@@ -27,18 +27,20 @@ jobs:
           restore-keys: gradle-
       - name: Compile
         run: |
-          chmod +x gradlew && ./gradlew --console=plain :app:compileReleaseKotlin 2>&1 | grep -vE '^(> Task|w: )' ; exit ${PIPESTATUS[0]}
+          chmod +x gradlew && ./gradlew --console=plain :app:compileReleaseKotlin :tv:compileReleaseKotlin --continue 2>&1 | grep -vE '^(> Task|w: )' ; exit ${PIPESTATUS[0]}
       - name: Test
         env: { LIVE: "1" }
         run: |
           ./gradlew --console=plain :app:testDebugUnitTest -i 2>&1 | grep -E 'LIVE|FAILED|rror|Exception|BUILD|at com.vickvam|went wrong|^> [A-Z]|^e: |not found' ; exit ${PIPESTATUS[0]}
       - name: Build the APKs
         run: |
-          ./gradlew --console=plain :app:assembleRelease :app:assembleSmoke 2>&1 | grep -vE '^(> Task|w: )' ; exit ${PIPESTATUS[0]}
+          ./gradlew --console=plain :app:assembleRelease :app:assembleSmoke :tv:assembleRelease :tv:assembleSmoke 2>&1 | grep -vE '^(> Task|w: )' ; exit ${PIPESTATUS[0]}
       - uses: actions/upload-artifact@v4
         with:
           name: apk
-          path: LumiTube/app/build/outputs/apk/**/*.apk
+          path: |
+            LumiTube/app/build/outputs/apk/**/*.apk
+            LumiTube/tv/build/outputs/apk/**/*.apk
   phone:
     needs: build
     runs-on: ubuntu-latest
@@ -68,7 +70,31 @@ jobs:
           arch: x86_64
           profile: pixel_6
           working-directory: LumiTube
-          script: bash tools/smoke.sh $(find apk -name "*smoke*.apk" | head -1)
+          script: bash tools/smoke.sh $(find apk -name "app-smoke*.apk" | head -1)
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: shots, path: LumiTube/shots }
+  television:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults: { run: { working-directory: LumiTube } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: apk, path: LumiTube/apk }
+      - name: Let the emulator use the hardware
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 28
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          working-directory: LumiTube
+          script: bash tools/smoke-tv.sh $(find apk -name "tv-smoke*.apk" | head -1)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: tv, path: LumiTube/shots }

@@ -1,5 +1,7 @@
 package com.vickvam.lumitube.ui
 
+import androidx.compose.material.icons.automirrored.rounded.PlaylistPlay
+import com.vickvam.lumitube.yt.ClipSet
 import android.view.TextureView
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -117,7 +119,7 @@ fun PreviewOf(id: String) {
             layout(c.maxWidth, c.maxHeight) { p.place((c.maxWidth - w) / 2, (c.maxHeight - h) / 2) }
         }, onRelease = { exo.clearVideoTextureView(it) })
         if (!Previews.drawn) Thumb(id, Modifier.fillMaxSize(), Previews.ratio < 0.8f)
-        else Box(Modifier.align(Alignment.TopEnd).padding(8.dp).clip(CircleShape).background(SHADE).clickable { Previews.toggleSound() }.padding(7.dp)) { Sym(if (Previews.sound) Icons.AutoMirrored.Rounded.VolumeUp else Icons.AutoMirrored.Rounded.VolumeOff, "Suara pratinjau", 18.dp, Color.White) }
+        else if (!com.vickvam.lumitube.BuildConfig.TV) Box(Modifier.align(Alignment.TopEnd).padding(8.dp).clip(CircleShape).background(SHADE).clickable { Previews.toggleSound() }.padding(7.dp)) { Sym(if (Previews.sound) Icons.AutoMirrored.Rounded.VolumeUp else Icons.AutoMirrored.Rounded.VolumeOff, "Suara pratinjau", 18.dp, Color.White) }
     }
 }
 
@@ -263,3 +265,11 @@ fun QualitySheet(clips: List<Clip>, close: () -> Unit) {
         Line(Icons.AutoMirrored.Rounded.VolumeUp, "Hanya suara") { Downloads.addAll(clips, 0); close() }
     }
 }
+
+/** The cover of a playlist with how many are in it. */
+@Composable
+fun SetPicture(s: ClipSet, modifier: Modifier) = Box(modifier.aspectRatio(16f / 9).clip(RoundedCornerShape(12.dp)).background(water.glass)) {
+    AsyncImage(s.cover, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+    Row(Modifier.align(Alignment.BottomEnd).padding(6.dp).clip(RoundedCornerShape(6.dp)).background(androidx.compose.ui.graphics.Color(0xCC02102E)).padding(horizontal = 6.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) { Sym(Icons.AutoMirrored.Rounded.PlaylistPlay, null, 14.dp, androidx.compose.ui.graphics.Color.White); Text(s.count.replace("videos", "video"), Modifier.padding(start = 3.dp), androidx.compose.ui.graphics.Color.White, style = Type.tiny) }
+}
+

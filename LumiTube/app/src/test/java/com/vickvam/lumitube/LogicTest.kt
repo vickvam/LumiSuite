@@ -180,4 +180,24 @@ class LogicTest {
             "tinggi=${a.heights} gambar=${code(p.url)} suara=${code(a.sound)} ukuran=${p.size}+${a.soundSize} subtitle=${a.captions.size} pratinjau=${a.board != null} papan=${a.board?.let { fetchBytes(it.url.replace("\$M", "0"))?.size }}"
         }
     }
+
+    @Test fun phoneAndTelevisionAgree() {
+        val door = java.net.ServerSocket(0)
+        val tv = java.util.concurrent.CompletableFuture.supplyAsync { door.accept().use { c -> val h = Handshake.answer(c.getInputStream(), c.getOutputStream()); val got = h.receive(c.getInputStream()); h.send(c.getOutputStream(), "ok"); h.digits to got } }
+        java.net.Socket("127.0.0.1", door.localPort).use { c ->
+            val h = Handshake.ask(c.getInputStream(), c.getOutputStream())
+            h.send(c.getOutputStream(), "SAPISID=a/b; LOGIN_INFO=x=y")
+            assertEquals("ok", h.receive(c.getInputStream()))
+            assertEquals(6, h.digits.length); assertEquals(h.digits to "SAPISID=a/b; LOGIN_INFO=x=y", tv.get())
+        }
+    }
+    @Test fun somebodyBetweenIsSeen() {
+        // one who answers the phone and calls the television himself ends up with other digits on each side
+        val a = java.net.ServerSocket(0); val b = java.net.ServerSocket(0)
+        val phone = java.util.concurrent.CompletableFuture.supplyAsync { java.net.Socket("127.0.0.1", a.localPort).use { Handshake.ask(it.getInputStream(), it.getOutputStream()).digits } }
+        val tv = java.util.concurrent.CompletableFuture.supplyAsync { b.accept().use { Handshake.answer(it.getInputStream(), it.getOutputStream()).digits } }
+        val seen = a.accept().use { Handshake.answer(it.getInputStream(), it.getOutputStream()).digits }
+        val shown = java.net.Socket("127.0.0.1", b.localPort).use { Handshake.ask(it.getInputStream(), it.getOutputStream()).digits }
+        assertEquals(seen, phone.get()); assertEquals(shown, tv.get()); assertNotEquals(phone.get(), tv.get())
+    }
 }

@@ -4,4 +4,4 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral(); maven("https://jitpack.io") { content { includeGroupByRegex("com\\.github\\..*") } } }
 }
 rootProject.name = "LumiTube"
-include(":app")
+include(":app", ":tv")

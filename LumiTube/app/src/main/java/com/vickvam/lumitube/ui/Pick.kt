@@ -129,7 +129,7 @@ fun LazyListScope.beside(b: Beside, of: List<Clip>, nav: Nav, onAdd: ((Clip) -> 
         item("terkait") { Text("Playlist terkait", Modifier.padding(start = 16.dp, top = 22.dp, bottom = 10.dp), water.text, style = Type.big) }
         item("rak") {
             LazyRow(contentPadding = PaddingValues(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                items(b.sets, key = { it.id }) { s -> Column(Modifier.width(170.dp).clickable { nav.go(Place.Set(s.id, s.name)) }) { SetCover(s, Modifier.fillMaxWidth()); Text(s.name, Modifier.padding(top = 7.dp), water.text, style = Type.action, maxLines = 2, overflow = TextOverflow.Ellipsis); Text("Playlist", color = water.soft, style = Type.small) } }
+                items(b.sets, key = { it.id }) { s -> Column(Modifier.width(170.dp).clickable { nav.go(Place.Set(s.id, s.name)) }) { SetPicture(s, Modifier.fillMaxWidth()); Text(s.name, Modifier.padding(top = 7.dp), water.text, style = Type.action, maxLines = 2, overflow = TextOverflow.Ellipsis); Text("Playlist", color = water.soft, style = Type.small) } }
             }
         }
     }

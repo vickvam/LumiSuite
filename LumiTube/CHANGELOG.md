@@ -1,5 +1,9 @@
 # Perubahan
 
+## 1.3.0
+
+- Masuk di TV: kirim sesi YouTube Anda ke LumiTube di TV lewat Wi-Fi yang sama, tanpa mengetik
+
 ## 1.2.2
 
 - Layar penuh pada siaran langsung punya tombol untuk membuka obrolan live di samping video

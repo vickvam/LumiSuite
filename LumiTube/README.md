@@ -1,8 +1,8 @@
 <p align="center"><img src="brand/lumitube-icon.svg" width="120" alt="Logo LumiTube"></p>
 <h1 align="center">LumiTube</h1>
-<p align="center">Menonton yang mengalir seperti air: tanpa iklan, bisa offline, untuk Android 8.0 ke atas.</p>
+<p align="center">Menonton yang mengalir seperti air: tanpa iklan, bisa offline, untuk HP dan TV dengan Android 8.0 ke atas.</p>
 
-**Unduh:** [`release/LumiTube.apk`](release/LumiTube.apk), atau lewat [GitHub Releases](https://github.com/vickvam/LumiSuite/releases).
+**Unduh untuk HP:** [`release/LumiTube.apk`](release/LumiTube.apk)<br>**Unduh untuk Android TV:** [`release/LumiTube-TV.apk`](release/LumiTube-TV.apk)<br>Atau lewat [GitHub Releases](https://github.com/vickvam/LumiSuite/releases).
 
 ## Fitur
 
@@ -28,6 +28,24 @@
 | Usap ke bawah / ke atas | Perkecil / layar penuh |
 | Cubit | Zoom sampai 8× |
 
+## LumiTube TV
+
+Isinya sama dengan versi HP, dengan tampilan untuk layar besar dan remote. Untuk Android TV dan Google TV, termasuk Android 9. TV Samsung (Tizen) dan LG (webOS) tidak bisa memasang APK.
+
+| Tombol remote | Hasil |
+| --- | --- |
+| Arah dan OK | Pindah dan pilih. Tahan OK di atas video untuk membuka menunya |
+| Kiri / kanan saat menonton | Mundur atau maju; tahan untuk makin cepat |
+| Bawah saat menonton | Tombol player, lalu video selanjutnya |
+| Atas / bawah di Shorts | Short lain; kanan untuk suka, simpan, dan komentar |
+| Kembali | Menutup panel, lalu halaman, lalu ke menu samping |
+
+**Masuk ke YouTube tanpa mengetik:** di TV buka *Koleksi > Masuk ke YouTube*. Di HP buka *Pengaturan > Masuk di TV*, pilih TV Anda, lalu cocokkan enam angkanya. Sesi dikirim langsung lewat Wi-Fi rumah dalam keadaan terenkripsi.
+
+## Susunan folder
+
+`app/` versi HP, `tv/` versi TV, `core/` kode yang dipakai keduanya, `release/` APK yang sudah jadi.
+
 ## Membuka tautan YouTube di LumiTube
 
 Android hanya mengizinkan pemilik sebuah situs membuka tautannya secara otomatis, jadi pilihan ini harus Anda aktifkan sendiri sekali saja:
@@ -40,9 +58,9 @@ Tautan juga selalu bisa dibuka lewat **Bagikan > LumiTube**.
 
 ## Merilis versi baru
 
-1. Naikkan `versionName` dan `versionCode` di `version.properties`.
+1. Naikkan `versionName` dan `versionCode` di `version.properties` (HP) atau `tv/version.properties` (TV).
 2. Simpan sekali saja dua secret di *Settings > Secrets and variables > Actions*: `LUMITUBE_KEYSTORE_BASE64` (isi file keystore dalam base64) dan `LUMITUBE_KEYSTORE_PASSWORD`.
-3. Jalankan workflow **LumiTube release** dari tab Actions. APK dibangun, ditandatangani, lalu dirilis dengan tag `lumitube-v<versi>`, yang dibaca tombol **Cek update**.
+3. Jalankan workflow **LumiTube release** dari tab Actions dan pilih `phone` atau `tv`. APK dibangun, ditandatangani, lalu dirilis dengan tag `lumitube-v<versi>` atau `lumitube-tv-v<versi>`, yang dibaca tombol **Cek update**.
 
 Selalu pakai keystore yang sama. Android menolak pembaruan yang ditandatangani kunci lain.
 

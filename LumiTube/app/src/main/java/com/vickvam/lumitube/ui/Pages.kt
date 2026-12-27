@@ -55,6 +55,7 @@ import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.ThumbUp
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.material.icons.rounded.WatchLater
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -196,6 +197,8 @@ private fun Entry(icon: ImageVector, title: String, sub: String, onClick: () -> 
 fun AccountCard(modifier: Modifier = Modifier) {
     val ctx = LocalContext.current
     var leaving by remember { mutableStateOf(false) }
+    var onTv by remember { mutableStateOf(false) }
+    if (onTv) TvSheet { onTv = false }
     Panel(modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
             val me = Store.lib.me
@@ -214,8 +217,9 @@ fun AccountCard(modifier: Modifier = Modifier) {
                 }
                 if (Sync.step != null) Wait()
                 Sync.problem?.let { Text(it, Modifier.padding(top = 10.dp), if (water.dark) Color(0xFFFFC9A3) else Color(0xFF9A3B00), style = Type.small) }
-                Row(Modifier.padding(top = 12.dp), Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.padding(top = 12.dp).horizontalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) {
                     Pill("Sinkronkan", Icons.Rounded.Sync, true) { Sync.run() }
+                    Pill("Masuk di TV", androidx.compose.material.icons.Icons.Rounded.Tv) { onTv = true }
                     Pill("Keluar", Icons.AutoMirrored.Rounded.Logout) { leaving = true }
                 }
             }

@@ -18,6 +18,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         versionCode = version.getProperty("versionCode").toInt()
         versionName = version.getProperty("versionName")
+        buildConfigField("boolean", "TV", "false")
     }
     // The release key comes from the environment. Without it the release build stays unsigned.
     signingConfigs {
@@ -47,6 +48,14 @@ android {
         isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+    // What the phone and the television have in common
+    sourceSets {
+        getByName("main") {
+            kotlin.directories.add("../core/java")
+            res.directories.add("../core/res")
+            assets.directories.add("../core/assets")
+        }
     }
     buildFeatures { compose = true; buildConfig = true }
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }

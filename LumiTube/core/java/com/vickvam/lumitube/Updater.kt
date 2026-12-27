@@ -24,7 +24,9 @@ import java.security.MessageDigest
 /** Updates from the GitHub releases of LumiSuite. The repo can hold more apps, so only tags "lumitube-v…" count. */
 object Updater {
     const val REPO = "vickvam/LumiSuite"
-    private const val TAG = "lumitube-v"
+    /** Each app has its own releases: the phone's are "lumitube-v…", those for a television "lumitube-tv-v…" */
+    private val TAG = if (BuildConfig.TV) "lumitube-tv-v" else "lumitube-v"
+    private val FILE = if (BuildConfig.TV) "LumiTube-TV" else "LumiTube"
 
     data class Release(val version: String, val url: String, val size: Long, val sha256: String?, val notes: String)
 
@@ -87,13 +89,13 @@ object Updater {
     /** The same without GitHub's API, which answers only 60 times an hour for everyone behind one address, as on mobile data:
      *  the version written in the repo, if its APK is really there. */
     fun published(installed: String): Release? {
-        val said = open("https://raw.githubusercontent.com/$REPO/main/LumiTube/version.properties", 12_000)
+        val said = open("https://raw.githubusercontent.com/$REPO/main/LumiTube/${if (BuildConfig.TV) "tv/" else ""}version.properties", 12_000)
         val v = try {
             if (said.responseCode >= 400) throw IOException("GitHub tidak bisa dihubungi (${said.responseCode})")
             said.inputStream.bufferedReader().readLines().firstOrNull { it.startsWith("versionName=") }?.substringAfter('=')?.trim() ?: throw IOException("Versi terbaru tidak terbaca")
         } finally { said.disconnect() }
         if (!newer(v, installed)) return null
-        val url = "https://github.com/$REPO/releases/download/$TAG$v/LumiTube-$v.apk"
+        val url = "https://github.com/$REPO/releases/download/$TAG$v/$FILE-$v.apk"
         val c = open(url, 12_000).apply { requestMethod = "HEAD" }
         try { return if (c.responseCode == 200) Release(v, url, c.contentLengthLong.coerceAtLeast(0), null, "") else null } finally { c.disconnect() }
     }

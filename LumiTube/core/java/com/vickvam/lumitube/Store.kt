@@ -35,7 +35,7 @@ data class Settings(
     /** Null until chosen: then the phone's memory decides. */
     val mode: Mode? = null,
     val look: Look = Look.Dark,
-    val wifiQuality: Int = 720,
+    val wifiQuality: Int = if (BuildConfig.TV) 1080 else 720,
     val mobileQuality: Int = 480,
     val skip: Int = 10,
     val autoplay: Boolean = true,
@@ -53,7 +53,7 @@ data class Settings(
     val previews: Boolean? = null,
     val partyName: String = "",
     /** Downloads are put into the gallery too */
-    val toGallery: Boolean = true,
+    val toGallery: Boolean = !BuildConfig.TV,
     /** The version that ran last */
     val ran: String = "",
 )
@@ -153,7 +153,7 @@ object Store {
     fun start(context: Context) {
         ctx = context.applicationContext
         val am = ctx.getSystemService(ActivityManager::class.java)
-        weak = am.isLowRamDevice || ActivityManager.MemoryInfo().also(am::getMemoryInfo).totalMem < 3_600_000_000L
+        weak = ActivityManager.MemoryInfo().also(am::getMemoryInfo).totalMem.let { if (BuildConfig.TV) it < 1_400_000_000L else am.isLowRamDevice || it < 3_600_000_000L }
         settings = read("settings.json", Settings())
         lib = read("library.json", Library())
         // where the last video stood when the app was closed all of a sudden
@@ -236,7 +236,7 @@ object Store {
     }
 
     /** The tallest picture to stream now. */
-    val quality: Int get() = (if (onWifi) settings.wifiQuality else settings.mobileQuality).let { if (fast) minOf(it, 480) else it }
+    val quality: Int get() = if (BuildConfig.TV) settings.wifiQuality else (if (onWifi) settings.wifiQuality else settings.mobileQuality).let { if (fast) minOf(it, 480) else it }
 }
 
 /** Reads your YouTube library after the sign-in, and again now and then. Nothing is ever changed on YouTube. */

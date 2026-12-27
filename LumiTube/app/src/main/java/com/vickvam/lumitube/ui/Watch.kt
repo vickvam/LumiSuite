@@ -539,26 +539,6 @@ private fun Seek(onScrub: (Boolean) -> Unit) {
     }
 }
 
-/** The still nearest to a moment, cut out of the sheet it's on. */
-@Composable
-private fun Preview(t: Double) { Now.addresses?.board?.let { b -> Frame(b, t, Modifier.padding(bottom = 5.dp).width(160.dp).height((160f * b.h / b.w).dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFF0A2354))) } }
-
-@Composable
-fun Frame(b: com.vickvam.lumitube.yt.Board, t: Double, modifier: Modifier) {
-    val i = (t * 1000 / b.everyMs).toInt().coerceIn(0, b.count - 1)
-    val sheet = i / (b.cols * b.rows)
-    val (col, row) = i % (b.cols * b.rows) % b.cols to i % (b.cols * b.rows) / b.cols
-    Box(modifier.clipToBounds()) {
-        AsyncImage(ImageRequest.Builder(LocalContext.current).data(b.url.replace("\$M", "$sheet")).size(CoilSize.ORIGINAL).build(), null, Modifier.layout { m, c ->
-            val (w, h) = c.maxWidth to c.maxHeight
-            val left = b.count - sheet * b.cols * b.rows
-            val rows = minOf(b.rows, (left + b.cols - 1) / b.cols)
-            val p = m.measure(Constraints.fixed(w * b.cols, h * rows))
-            layout(w, h) { p.place(-w * col, -h * row) }
-        }, contentScale = androidx.compose.ui.layout.ContentScale.FillBounds)
-    }
-}
-
 @Composable
 private fun PlayerMenu(which: String, close: () -> Unit, go: (String) -> Unit, onDownload: (Clip) -> Unit) = when (which) {
     "quality" -> Sheet(close, "Kualitas video") {

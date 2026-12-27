@@ -112,22 +112,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-class App : Application(), SingletonImageLoader.Factory {
-    override fun onCreate() {
-        super.onCreate()
-        Store.start(this)
-        Downloads.start(this)
-        Now.start(this)
-        Store.followNetwork()
-        com.vickvam.lumitube.yt.Solver.start(this)
-        Store.scope.launch(Dispatchers.IO) { com.vickvam.lumitube.yt.YouTube.warm() }
-    }
-
-    override fun newImageLoader(context: PlatformContext): ImageLoader = ImageLoader.Builder(context)
-        .memoryCache { MemoryCache.Builder().maxSizePercent(context, if (Store.fast) 0.12 else 0.22).build() }
-        .allowRgb565(Store.fast).crossfade(!Store.fast).build()
-}
-
 class MainActivity : ComponentActivity() {
     private var full by mutableStateOf(false)
     /** The opening animation; a link goes straight to its video */

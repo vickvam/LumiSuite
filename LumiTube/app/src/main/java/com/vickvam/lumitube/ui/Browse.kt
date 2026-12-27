@@ -106,34 +106,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.abs
 
-private const val FOR_YOU = "Untuk Anda"
-
-/** The home feeds, kept while the app runs. */
-object Feeds {
-    private val all = mutableStateMapOf<String, Pager>()
-    fun of(topic: String): Pager = all.getOrPut(topic) {
-        if (topic == FOR_YOU) Pager(::forYou) else Pager { more, _ -> if (more != null) Videos.searchMore(more) else Videos.topic(topic).let { f -> Found(f.clips, f.more, shorts = someShorts(topic)) } }
-    }
-
-    /** The first page has something to show, or can't. */
-    val ready get() = all[FOR_YOU]?.let { it.clips.isNotEmpty() || it.problem != null } == true
-    fun start() = of(FOR_YOU).first()
-    fun top() = all.values.forEach { it.scroll.requestScrollToItem(0) }
-
-    private val WORDS = listOf("viral indonesia", "lucu", "musik", "fakta unik", "masak", "teknologi", "olahraga", "alam")
-    private fun someShorts(topic: String) = runCatching { Videos.shorts("#shorts $topic").clips.shuffled() }.getOrDefault(emptyList())
-
-    private fun forYou(more: String?, there: List<Clip>): Found {
-        if (Sync.signedIn && (more == null || more != "feed")) runCatching { Videos.ownFeed(more) }.getOrNull()?.takeIf { it.clips.isNotEmpty() }?.let { f ->
-            return if (more == null && f.shorts.size < 4) Found(f.clips, f.more, shorts = f.shorts + someShorts(WORDS.random())) else f
-        }
-        val seen = Store.lib.history.take(60).map { it.id }.toSet()
-        val seeds = if (more != null) there.shuffled().take(4).map { it.id } else (Store.lib.history.take(12) + Store.lib.liked.take(20)).filter { !it.isShort }.shuffled().take(4).map { it.id }
-        val f = Videos.feed(seeds, if (more == null) News.clips.take(12) else emptyList(), emptyMap())
-        return Found(f.clips.filter { it.id !in seen }.ifEmpty { f.clips }, f.more, shorts = someShorts(WORDS.random()))
-    }
-}
-
 /** Plays the uppermost video once the list stands still. `of` tells which video an item is. */
 @Composable
 fun PlayWhereItStops(state: LazyListState, active: Boolean = true, of: (Any) -> Clip?) {
@@ -213,28 +185,6 @@ private fun Topic(topic: String, active: Boolean, nav: Nav) {
 }
 
 // ---------- search ----------
-
-/** What a search can be narrowed to, and what YouTube calls it: `params` as it takes the filter, or the name of its chip. */
-private enum class Kind(val label: String, val params: String? = null, val chip: String? = null) {
-    All("Semua"), Shorts("Shorts", "EgIQCQ=="), Unwatched("Belum ditonton", chip = "Unwatched"), Video("Video", "EgIQAQ=="), Recent("Baru diupload", chip = "Recently uploaded"), Live("Live", "EgJAAQ=="), Channel("Channel", "EgIQAg=="), Set("Playlist", "EgIQAw==")
-}
-
-private data class Asked(val words: String, val kind: Kind, val filter: Filter)
-private val searches = LinkedHashMap<Asked, Pager>()
-
-private fun searchOf(a: Asked): Pager = searches.getOrPut(a) {
-    if (searches.size > 14) searches.remove(searches.keys.first())
-    Pager { more, _ ->
-        val f = when {
-            more != null -> if (a.filter != Filter()) Videos.searchMore(more, a.filter) else Videos.searchOn(more)
-            a.filter != Filter() -> Videos.search(a.words, a.filter)
-            a.kind.params != null -> Videos.searchFor(a.words, a.kind.params)
-            a.kind.chip != null -> Videos.searchAll(a.words).chips[a.kind.chip]?.let(Videos::searchOn) ?: if (a.kind == Kind.Recent) Videos.search(a.words, Filter(date = 3)) else Videos.searchAll(a.words)
-            else -> Videos.searchAll(a.words)
-        }
-        if (a.kind != Kind.Unwatched) f else Found(f.clips.filter { Store.seen(it.id) == null && it.stopped == 0.0 }, f.more, f.channels, shorts = f.shorts)
-    }
-}
 
 @Composable
 fun SearchPage(start: String, nav: Nav) {
@@ -343,14 +293,8 @@ fun ChannelRow(ch: Channel, onClick: () -> Unit) = Row(Modifier.fillMaxWidth().c
 }
 
 @Composable
-fun SetCover(s: ClipSet, modifier: Modifier) = Box(modifier.aspectRatio(16f / 9).clip(RoundedCornerShape(12.dp)).background(water.glass)) {
-    AsyncImage(s.cover, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-    Row(Modifier.align(Alignment.BottomEnd).padding(6.dp).clip(RoundedCornerShape(6.dp)).background(androidx.compose.ui.graphics.Color(0xCC02102E)).padding(horizontal = 6.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) { Sym(Icons.AutoMirrored.Rounded.PlaylistPlay, null, 14.dp, androidx.compose.ui.graphics.Color.White); Text(s.count.replace("videos", "video"), Modifier.padding(start = 3.dp), androidx.compose.ui.graphics.Color.White, style = Type.tiny) }
-}
-
-@Composable
 fun SetRow(s: ClipSet, onClick: () -> Unit) = Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 7.dp)) {
-    SetCover(s, Modifier.width(148.dp))
+    SetPicture(s, Modifier.width(148.dp))
     Column(Modifier.padding(start = 12.dp)) { Text(s.name, color = water.text, style = Type.action, maxLines = 2, overflow = TextOverflow.Ellipsis); Text("Playlist", Modifier.padding(top = 3.dp), water.soft, style = Type.small) }
 }
 
@@ -395,31 +339,9 @@ fun SetPage(id: String, name: String, nav: Nav) {
 
 private val pages = HashMap<String, Result<ChannelPage>>()
 
-/** One part of a channel's page and how far down it you are. */
-private class Part(val load: () -> ChannelShelf, val next: (String) -> ChannelShelf) {
-    var shelf by mutableStateOf<ChannelShelf?>(null)
-    var problem by mutableStateOf<String?>(null)
-    var busy by mutableStateOf(false)
-    fun ask(further: Boolean) {
-        val m = shelf?.more
-        if (busy || further && m == null || !further && shelf != null) return
-        busy = true; problem = null
-        val was = shelf
-        Store.scope.launch {
-            runCatching { withContext(Dispatchers.IO) { if (further) next(m!!) else load() } }.onSuccess { n ->
-                shelf = if (was == null) n else ChannelShelf("", (was.clips + n.clips).distinctBy { it.id }, (was.sets + n.sets).distinctBy { it.id }, (was.posts + n.posts).distinctBy { it.id }, n.more?.takeIf { n.clips.isNotEmpty() || n.sets.isNotEmpty() || n.posts.isNotEmpty() || n.shorts.isNotEmpty() }, (was.shorts + n.shorts).distinctBy { it.id })
-            }.onFailure { problem = whyNot(it) }
-            busy = false
-        }
-    }
-}
-
 private val parts = HashMap<Pair<String, ChannelTab>, Part>()
 private val scrolls = HashMap<String, LazyListState>()
 private val tabs = mutableStateMapOf<String, ChannelTab>()
-private fun words(t: ChannelTab) = when (t) { ChannelTab.Home -> "Beranda"; ChannelTab.Videos -> "Video"; ChannelTab.Shorts -> "Shorts"; ChannelTab.Live -> "Live"; ChannelTab.Playlists -> "Playlist"; ChannelTab.Posts -> "Postingan" }
-private fun shelfWords(s: String) = when (s) { "For You" -> "Untuk Anda"; "Videos" -> "Video"; "Popular videos" -> "Video populer"; "Past live streams" -> "Live sebelumnya"; "Live now" -> "Sedang live"; "Playlists", "Created playlists" -> "Playlist"; "Posts" -> "Postingan"; else -> s }
-
 /** A channel opened anew starts at the top of its first part; going back to it doesn't. */
 fun freshChannel(id: String) { scrolls.remove(id); tabs.remove(id) }
 
