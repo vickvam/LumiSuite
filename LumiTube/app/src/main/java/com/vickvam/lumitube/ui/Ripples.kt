@@ -1,5 +1,12 @@
 package com.vickvam.lumitube.ui
 
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.foundation.gestures.calculateCentroid
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import android.view.HapticFeedbackConstants
 import android.view.TextureView
 import androidx.activity.compose.BackHandler
@@ -100,6 +107,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlin.math.PI
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 /** Shorts, one above the other. `bar`: how much the tabs cover below. */
 @Composable
 fun Ripples(deck: Deck, active: Boolean, nav: Nav, bar: Boolean, back: (() -> Unit)? = null) {
@@ -129,7 +137,15 @@ fun Ripples(deck: Deck, active: Boolean, nav: Nav, bar: Boolean, back: (() -> Un
         reels.halted = false
         onPauseOrDispose { reels.halted = reels.slot(shown.first).exo.playWhenReady; reels.pause() }
     }
-    LaunchedEffect(index, deck.clips.size) { if (index >= deck.clips.size - 5) deck.further() }
+    LaunchedEffect(index, deck.clips.size) { if (index >= deck.clips.size - 5) deck.further(); if (back == null) deck.keep(index + 1) }
+    LaunchedEffect(deck.turn) { if (deck.turn > 0) pager.scrollToPage(0) }
+    /** The Short on screen, pinched larger */
+    var zoom by remember { mutableFloatStateOf(1f) }
+    var shift by remember { mutableStateOf(Offset.Zero) }
+    LaunchedEffect(base?.id) { zoom = 1f; shift = Offset.Zero }
+    val large = zoom > 1.02f
+    var pulled by remember { mutableStateOf(false) }
+    LaunchedEffect(deck.busy) { if (!deck.busy) pulled = false }
     LaunchedEffect(base?.id, active) {
         if (base == null) return@LaunchedEffect
         if (active) Now.exo.pause()
@@ -144,7 +160,8 @@ fun Ripples(deck: Deck, active: Boolean, nav: Nav, bar: Boolean, back: (() -> Un
 
     Box(Modifier.fillMaxSize().background(Color(0xFF020A1E))) {
         if (deck.clips.isEmpty()) Box(Modifier.fillMaxSize(), Alignment.Center) { if (deck.problem != null) LumiTheme(true) { Empty("Shorts belum muncul", deck.problem.orEmpty(), "Coba lagi") { deck.further() } } else CircularProgressIndicator(color = Color(0xFF6BD6FF)) }
-        VerticalPager(pager, Modifier.fillMaxSize().navigationBarsPadding().padding(bottom = low), beyondViewportPageCount = 1, key = { deck.clips.getOrNull(it)?.id ?: it }) { i ->
+        PullToRefreshBox(pulled, { pulled = true; deck.refresh() }, Modifier.fillMaxSize()) {
+        VerticalPager(pager, Modifier.fillMaxSize().navigationBarsPadding().padding(bottom = low), userScrollEnabled = !large, beyondViewportPageCount = 1, key = { deck.clips.getOrNull(it)?.id ?: it }) { i ->
             val raw = deck.clips.getOrNull(i) ?: return@VerticalPager
             val c = full(raw)
             val slot = reels.slot(i)
@@ -155,15 +172,36 @@ fun Ripples(deck: Deck, active: Boolean, nav: Nav, bar: Boolean, back: (() -> Un
             Box(Modifier.fillMaxSize().pointerInput(raw.id) {
                 detectTapGestures(onTap = { if (on) { if (slot.why != null) reels.retry(i) else slot.exo.playWhenReady = !slot.exo.playWhenReady } }, onDoubleTap = { if (!Store.isLiked(raw.id)) Store.toggleLike(full(raw)); view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS) },
                     onLongPress = { if (on) { fast = true; slot.exo.setPlaybackSpeed(2f); view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS) } }, onPress = { tryAwaitRelease(); if (fast) { fast = false; slot.exo.setPlaybackSpeed(1f) } })
+            }.pointerInput(raw.id) {
+                // two fingers make it larger, one moves it then
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false)
+                    var pinched = false
+                    while (true) {
+                        val e = awaitPointerEvent()
+                        val down = e.changes.filter { it.pressed }
+                        if (down.isEmpty() || !on) break
+                        if (down.size > 1) {
+                            pinched = true
+                            val old = zoom
+                            zoom = (zoom * e.calculateZoom()).coerceIn(1f, 6f)
+                            val mid = e.calculateCentroid() - Offset(size.width / 2f, size.height / 2f)
+                            shift = held((shift - mid) * (zoom / old) + mid + e.calculatePan(), zoom, size.width, size.height)
+                        } else if (zoom > 1.02f) shift = held(shift + down[0].positionChange(), zoom, size.width, size.height)
+                        if (pinched || zoom > 1.02f && down[0].positionChange() != Offset.Zero) e.changes.forEach { it.consume() }
+                    }
+                    if (zoom < 1.06f) { zoom = 1f; shift = Offset.Zero }
+                }
             }, Alignment.Center) {
+                val near = here && large
                 // always in its own shape, never pulled to that of the screen
-                if (mine) AndroidView({ TextureView(it).also(slot.exo::setVideoTextureView) }, Modifier.shaped { slot.ratio }, onRelease = { slot.exo.clearVideoTextureView(it) })
+                if (mine) Box(Modifier.fillMaxSize().clipToBounds().graphicsLayer { if (here) { scaleX = zoom; scaleY = zoom; translationX = shift.x; translationY = shift.y } }) { AndroidView({ TextureView(it).also(slot.exo::setVideoTextureView) }, Modifier.shaped { slot.ratio }, onRelease = { slot.exo.clearVideoTextureView(it) }) }
                 if (!mine || !slot.begun) FirstPicture(raw.id, Modifier.fillMaxSize())
                 if (here && mine && slot.why == null && !slot.playing && slot.exo.playWhenReady) Late { CircularProgressIndicator(Modifier.size(44.dp), Color(0xFF6BD6FF), 3.dp) }
                 if (mine && slot.why != null) Text(slot.why.orEmpty(), Modifier.padding(30.dp).clip(RoundedCornerShape(18.dp)).background(Color(0xCC041A45)).padding(horizontal = 16.dp, vertical = 10.dp), Color.White, style = Type.action, textAlign = TextAlign.Center)
                 else if (here && mine && slot.begun && !slot.playing && !slot.exo.playWhenReady) Box(Modifier.clip(CircleShape).background(Color(0x66041A45)).padding(16.dp)) { Sym(Icons.Rounded.PlayArrow, "Dijeda", 44.dp, Color.White) }
                 if (here && mine) Spoken(side) { slot.exo.currentPosition / 1000.0 }
-                if (!clear) Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xD9020A1E)))).padding(start = 16.dp, end = 6.dp, top = 80.dp, bottom = 26.dp), verticalAlignment = Alignment.Bottom) {
+                if (!clear && !near) Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xD9020A1E)))).padding(start = 16.dp, end = 6.dp, top = 80.dp, bottom = 26.dp), verticalAlignment = Alignment.Bottom) {
                     Column(Modifier.weight(1f).padding(end = 8.dp)) {
                         if (c.channel.isNotEmpty()) Row(Modifier.padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Row(Modifier.weight(1f, false).clip(CircleShape).clickable(enabled = c.channelId.isNotEmpty()) { nav.go(Place.Of(c.channelId)) }, verticalAlignment = Alignment.CenterVertically) { Avatar(c.avatar, 34.dp, c.channel); Text(c.channel, Modifier.padding(horizontal = 9.dp), Color.White, style = Type.head, maxLines = 1, overflow = TextOverflow.Ellipsis) }
@@ -181,11 +219,13 @@ fun Ripples(deck: Deck, active: Boolean, nav: Nav, bar: Boolean, back: (() -> Un
                         Side(Icons.Rounded.MoreVert, "Lainnya", Color.White) { sheet = "menu" }
                     }
                 }
-                if (clear) Box(Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = 34.dp).clip(CircleShape).clickable { clear = false }.background(Color(0x59041A45)).padding(12.dp)) { Sym(Icons.Rounded.CloseFullscreen, "Tampilkan lagi tombolnya", 26.dp, Color.White) }
+                if (near) Text("%.1f×".format(zoom) + "  ·  Ukuran asli", Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 14.dp).clip(CircleShape).clickable { zoom = 1f; shift = Offset.Zero }.background(Color(0xB3041A45)).padding(horizontal = 14.dp, vertical = 8.dp), Color.White, style = Type.action)
+                if (clear && !near) Box(Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = 34.dp).clip(CircleShape).clickable { clear = false }.background(Color(0x59041A45)).padding(12.dp)) { Sym(Icons.Rounded.CloseFullscreen, "Tampilkan lagi tombolnya", 26.dp, Color.White) }
                 if (here && mine) ReelLine(slot, reels.known[raw.id]?.board, Modifier.align(Alignment.BottomCenter))
             }
         }
-        if (!clear) Row(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0x80020A1E), Color.Transparent))).statusBarsPadding().height(56.dp).padding(start = if (back == null) 16.dp else 4.dp), verticalAlignment = Alignment.CenterVertically) { if (back != null) Tap(Icons.AutoMirrored.Rounded.ArrowBack, "Kembali", Color.White, onClick = back); Text("Shorts", color = Color.White, style = Type.big) }
+        }
+        if (!clear && !large) Row(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0x80020A1E), Color.Transparent))).statusBarsPadding().height(56.dp).padding(start = if (back == null) 16.dp else 4.dp), verticalAlignment = Alignment.CenterVertically) { if (back != null) Tap(Icons.AutoMirrored.Rounded.ArrowBack, "Kembali", Color.White, onClick = back); Text("Shorts", color = Color.White, style = Type.big) }
         if (fast) Text("2×", Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 14.dp).clip(CircleShape).background(Color(0xB3041A45)).padding(horizontal = 14.dp, vertical = 6.dp), Color.White, style = Type.action)
     }
     if (base != null) ReelSheet(sheet, full(base), reels, side, nav, { sheet = it }, { clear = true }, { h -> reels.choose(h, deck.clips, index) }) {
@@ -193,6 +233,9 @@ fun Ripples(deck: Deck, active: Boolean, nav: Nav, bar: Boolean, back: (() -> Un
         scope.launch { if (index + 1 < deck.clips.size) pager.animateScrollToPage(index + 1) }
     }
 }
+
+/** Keeps an enlarged picture from being pushed off the screen. */
+private fun held(s: Offset, zoom: Float, w: Int, h: Int): Offset { val x = w * (zoom - 1) / 2; val y = h * (zoom - 1) / 2; return Offset(s.x.coerceIn(-x, x), s.y.coerceIn(-y, y)) }
 
 @Composable
 private fun androidx.compose.foundation.layout.BoxScope.Spoken(side: ReelSide?, at: () -> Double) {

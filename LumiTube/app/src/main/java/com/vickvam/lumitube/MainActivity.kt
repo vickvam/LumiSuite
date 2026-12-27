@@ -111,6 +111,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 class MainActivity : ComponentActivity() {
     private var full by mutableStateOf(false)
@@ -124,7 +125,7 @@ class MainActivity : ComponentActivity() {
     private val places = mutableStateListOf<Place>()
     private var wanted by mutableStateOf<String?>(null)
     private var deck by mutableStateOf<Deck?>(null)
-    private val stream by lazy { Deck(emptyList()) }
+    private val stream by lazy { Deck(Store.keptList("shorts")) }
     private var turner: OrientationEventListener? = null
     private val ask = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
@@ -224,7 +225,14 @@ class MainActivity : ComponentActivity() {
         val download = { c: Clip -> if (Build.VERSION.SDK_INT >= 33) ask.launch(Manifest.permission.POST_NOTIFICATIONS) else if (!Gallery.allowed) ask.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE); saving = c }
         val nav = remember { Nav({ if (it is Place.Of) freshChannel(it.channel); if (places.lastOrNull() != it) places += it; Now.expanded = false; full = false; deck = null }, { places.removeLastOrNull() }, { within = null; menu = it }, download, { l, i -> deck = Deck(l, i); Now.expanded = false; full = false }, { keeping = it }, { c, l -> within = l; menu = c }) }
         // the first Shorts are there before their tab is opened
-        LaunchedEffect(Unit) { delay(3000); if (stream.clips.isEmpty()) stream.further(); snapshotFlow { stream.clips.size }.first { it > 0 }; if (tab != 1 && !Now.playing) withContext(Dispatchers.IO) { stream.clips.take(2).forEach { c -> runCatching { com.vickvam.lumitube.yt.YouTube.peek(c.id) } } } }
+        LaunchedEffect(Unit) {
+            News.start(); withContext(Dispatchers.IO) { stream.clips }
+            // right after the first videos of the home page, so no other tab has to be waited for
+            withTimeoutOrNull(6000) { snapshotFlow { com.vickvam.lumitube.ui.Feeds.ready }.first { it } }
+            if (Sync.signedIn) News.load()
+            if (stream.clips.size < 5) stream.further()
+            snapshotFlow { stream.clips.size }.first { it > 0 }; if (tab != 1 && !Now.playing) withContext(Dispatchers.IO) { stream.clips.take(2).forEach { c -> runCatching { com.vickvam.lumitube.yt.YouTube.peek(c.id) } } }
+        }
         LaunchedEffect(deck != null, tab, full, inPip, Now.expanded) { Previews.covered(deck != null || tab == 1 && places.isEmpty() || full || inPip || Now.expanded) }
         LaunchedEffect(wanted) { wanted?.let { wanted = null; openTarget(it, nav) } }
         BackHandler(deck != null) { deck = null }
@@ -274,7 +282,7 @@ class MainActivity : ComponentActivity() {
             listOf(Icons.Rounded.Home to "Beranda", Icons.Rounded.WaterDrop to "Shorts", Icons.Rounded.Subscriptions to "Langganan", Icons.Rounded.VideoLibrary to "Koleksi").forEachIndexed { i, (icon, name) ->
                 val on = tab == i
                 val soft = if (ripple) Color(0xFFA6C1E4) else w.soft
-                Column(Modifier.weight(1f).fillMaxHeight().clickable(remember { MutableInteractionSource() }, null) { places.clear(); com.vickvam.lumitube.ui.Feeds.top(); tab = i; turn++; Now.expanded = false }, Arrangement.Center, Alignment.CenterHorizontally) {
+                Column(Modifier.weight(1f).fillMaxHeight().clickable(remember { MutableInteractionSource() }, null) { if (i == 1 && tab == 1 && places.isEmpty() && !Now.expanded) stream.refresh(); places.clear(); com.vickvam.lumitube.ui.Feeds.top(); tab = i; turn++; Now.expanded = false }, Arrangement.Center, Alignment.CenterHorizontally) {
                     Box(Modifier.width(56.dp).height(30.dp).clip(CircleShape).then(if (on) Modifier.background(w.flow) else Modifier), Alignment.Center) { Sym(icon, null, 22.dp, if (on) Color.White else soft) }
                     Text(name, Modifier.padding(top = 3.dp), if (on) (if (ripple) Color.White else w.text) else soft, style = Type.tiny)
                 }

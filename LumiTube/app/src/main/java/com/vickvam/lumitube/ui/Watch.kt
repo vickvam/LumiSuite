@@ -313,7 +313,10 @@ private fun Screen(large: Boolean, full: Boolean, pip: Boolean, setFull: (Boolea
                 val onButton = down.isConsumed
                 val slop = viewConfiguration.touchSlop
                 var sum = Offset.Zero
-                var mode = 0 // 1 pulling, 2 seeking, 3 held for double speed, 4 zooming
+                var mode = 0 // 1 pulling, 2 seeking, 3 held for double speed, 4 zooming, 7 the phone's own
+                // on the full screen a swipe in from the edge brings the phone's bars, nothing of the video
+                val rim = 40.dp.toPx()
+                val outer = isFull && down.position.let { it.x < rim || it.y < rim || it.x > size.width - rim || it.y > size.height - rim }
                 var from = 0.0
                 var to = 0.0
                 var speedY = 0f
@@ -331,6 +334,7 @@ private fun Screen(large: Boolean, full: Boolean, pip: Boolean, setFull: (Boolea
                         // on a slow phone a quick swipe can arrive as nothing but its end
                         val end = event.changes.first()
                         val all = end.position - down.position
+                        if (mode == 0 && outer && all.getDistance() > slop) mode = 7
                         if (mode == 0 && !end.isConsumed && all.getDistance() > slop * 2 && zoom <= 1.02f && abs(all.y) > abs(all.x)) { mode = 1; sum = all; speedY = all.y / (end.uptimeMillis - down.uptimeMillis).coerceAtLeast(1) * 1000 }
                         break
                     }
@@ -352,7 +356,8 @@ private fun Screen(large: Boolean, full: Boolean, pip: Boolean, setFull: (Boolea
                     val by = e.positionChange()
                     sum += by
                     if (mode == 0 && sum.getDistance() > slop && !e.isConsumed) {
-                        if (zoom > 1.02f) mode = 6
+                        if (outer) mode = 7
+                        else if (zoom > 1.02f) mode = 6
                         else if (abs(sum.y) > abs(sum.x)) { mode = 1; shown = false }
                         else { mode = 2; from = Now.at; to = from; scrubbing = true }
                     }
@@ -457,7 +462,7 @@ private fun Controls(full: Boolean, setFull: (Boolean) -> Unit, scrubbing: Boole
                 Tap(Icons.Rounded.SkipNext, "Berikutnya", white, 32.dp) { Now.next() }
             }
         }
-        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = if (full) 14.dp else 0.dp)) {
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = if (full) 26.dp else 0.dp, end = if (full) 26.dp else 0.dp, bottom = if (full) 22.dp else 0.dp)) {
             if (!scrubbing) Row(Modifier.padding(start = 14.dp, end = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                 val chapter = chapterNow(Now.page?.chapters.orEmpty(), Now.at)?.title
                 if (Now.onAir) {

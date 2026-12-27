@@ -1,5 +1,13 @@
 # Perubahan
 
+## 1.3.1
+
+- Layar penuh: usapan dari tepi layar untuk notifikasi atau tombol navigasi HP tidak lagi menggeser waktu atau menutup layar penuh
+- Tarik ke bawah di Beranda dan Shorts memberi video yang berbeda dari sebelumnya
+- Shorts bisa diperbesar dan diperkecil dengan dua jari
+- Kolom pesan di Nonton bersama tidak lagi tertutup menu
+- Langganan dan Shorts langsung tampil saat aplikasi baru dibuka
+
 ## 1.3.0
 
 - Masuk di TV: kirim sesi YouTube Anda ke LumiTube di TV lewat Wi-Fi yang sama, tanpa mengetik

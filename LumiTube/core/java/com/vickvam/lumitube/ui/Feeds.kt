@@ -27,7 +27,7 @@ const val FOR_YOU = "Untuk Anda"
 object Feeds {
     private val all = mutableStateMapOf<String, Pager>()
     fun of(topic: String): Pager = all.getOrPut(topic) {
-        if (topic == FOR_YOU) Pager(::forYou) else Pager { more, _ -> if (more != null) Videos.searchMore(more) else Videos.topic(topic).let { f -> Found(f.clips, f.more, shorts = someShorts(topic)) } }
+        if (topic == FOR_YOU) Pager(true, ::forYou) else Pager(true) { more, _ -> if (more != null) Videos.searchMore(more) else Videos.topic(topic).let { f -> Found(f.clips, f.more, shorts = someShorts(topic)) } }
     }
 
     /** The first page has something to show, or can't. */
@@ -35,8 +35,9 @@ object Feeds {
     fun start() = of(FOR_YOU).first()
     fun top() = all.values.forEach { it.scroll.requestScrollToItem(0) }
 
+    private val MOODS = listOf("", "terbaru", "viral", "keren", "hari ini", "2026")
     private val WORDS = listOf("viral indonesia", "lucu", "musik", "fakta unik", "masak", "teknologi", "olahraga", "alam")
-    private fun someShorts(topic: String) = runCatching { Videos.shorts("#shorts $topic").clips.shuffled() }.getOrDefault(emptyList())
+    private fun someShorts(topic: String) = runCatching { Videos.shorts("#shorts $topic ${MOODS.random()}".trim()).clips.shuffled() }.getOrDefault(emptyList())
 
     private fun forYou(more: String?, there: List<Clip>): Found {
         if (Sync.signedIn && (more == null || more != "feed")) runCatching { Videos.ownFeed(more) }.getOrNull()?.takeIf { it.clips.isNotEmpty() }?.let { f ->

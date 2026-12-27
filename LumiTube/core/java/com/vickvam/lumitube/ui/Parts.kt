@@ -89,7 +89,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** A list that grows as you scroll. */
-class Pager(private val load: (more: String?, there: List<Clip>) -> Found) {
+class Pager(private val renews: Boolean = false, private val load: (more: String?, there: List<Clip>) -> Found) {
+    /** What was shown before: a refresh brings others */
+    private val before = LinkedHashSet<String>()
+
     var clips by mutableStateOf<List<Clip>>(emptyList()); private set
     var found by mutableStateOf<Found?>(null); private set
     var busy by mutableStateOf(false); private set
@@ -108,15 +111,30 @@ class Pager(private val load: (more: String?, there: List<Clip>) -> Found) {
         problem = null
         val there = clips
         Store.scope.launch {
-            runCatching { withContext(Dispatchers.IO) { load(m, there) } }.onSuccess { f ->
+            runCatching { withContext(Dispatchers.IO) { if (new && renews && before.isNotEmpty()) others(there) else load(m, there) } }.onSuccess { f ->
+                if (renews) { before += f.clips.map { it.id }; before += f.shorts.map { it.id }; while (before.size > 900) before.remove(before.first()) }
                 val all = (if (new) f.clips else there + f.clips).distinctBy { it.id }.filter { !Store.isHidden(it) }
                 more = f.more?.takeIf { new || all.size > there.size }
                 clips = all
                 shorts = (if (new) f.shorts else shorts + f.shorts).distinctBy { it.id }
-                if (new) found = f
+                if (new) { if (found != null) scroll.requestScrollToItem(0); found = f }
             }.onFailure { problem = whyNot(it) }
             busy = false
         }
+    }
+
+    /** The first page without what was there before, and from the next pages till there's enough. */
+    private fun others(there: List<Clip>): Found {
+        val known = before.toSet()
+        val first = load(null, there)
+        val clips = first.clips.filter { it.id !in known }.toMutableList()
+        val shorts = first.shorts.filter { it.id !in known }.toMutableList()
+        var next = first.more
+        var n = 0
+        while (clips.size < 12 && next != null && n++ < 4) { val f = runCatching { load(next, there) }.getOrNull() ?: break; clips += f.clips.filter { it.id !in known }; shorts += f.shorts.filter { it.id !in known }; next = f.more }
+        // hardly anything new: the old ones again, in another order and after the new
+        if (clips.size < 6) clips += first.clips.shuffled()
+        return Found(clips.distinctBy { it.id }, next, shorts = shorts.distinctBy { it.id }.ifEmpty { first.shorts.shuffled() })
     }
 }
 

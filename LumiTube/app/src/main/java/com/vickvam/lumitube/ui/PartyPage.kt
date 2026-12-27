@@ -1,5 +1,9 @@
 package com.vickvam.lumitube.ui
 
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -114,7 +118,9 @@ private fun Room() {
             items(Party.members, key = { it.id }) { Person(it.name, if (it.host) "Tuan rumah" else "") }
         }
         Chat(Modifier.weight(1f))
-        Box(Modifier.height(if (Now.open) 150.dp else 86.dp))
+        // above the tabs, the small player and the phone's own bar; the keyboard covers them all
+        val typing = WindowInsets.ime.asPaddingValues().calculateBottomPadding() > 80.dp
+        Box(Modifier.height(if (typing) 8.dp else WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + (if (Now.open) 156.dp else 86.dp)))
     }
 }
 

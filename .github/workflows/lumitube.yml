@@ -12,7 +12,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 55
     defaults: { run: { working-directory: LumiTube } }
     steps:
       - uses: actions/checkout@v4
@@ -44,7 +44,7 @@ jobs:
   phone:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 55
     defaults: { run: { working-directory: LumiTube } }
     steps:
       - uses: actions/checkout@v4
@@ -77,7 +77,7 @@ jobs:
   television:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 55
     defaults: { run: { working-directory: LumiTube } }
     steps:
       - uses: actions/checkout@v4

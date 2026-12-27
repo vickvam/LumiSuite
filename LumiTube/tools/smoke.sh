@@ -9,6 +9,8 @@ tap() { # by text or description
   for i in 1 2; do b=$(ui | grep -oE "(text|content-desc)=\"$1\"[^>]*bounds=\"\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]\"" | head -1 | grep -oE '[0-9]+' | tail -4 | tr '\n' ' '); [ -n "$b" ] && break; sleep 1; done
   [ -z "$b" ] && { echo "TIDAK KETEMU: $1"; return; }
   set -- $b; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); }
+tabs() { # the tab with this name: the lowest place it stands
+  local b=$(ui | grep -oE "text=\"$1\"[^>]*bounds=\"\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]\"" | tail -1 | grep -oE '[0-9]+' | tail -4 | tr '\n' ' '); [ -z "$b" ] && { echo "TIDAK KETEMU tab: $1"; return; }; set -- $b; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); }
 adb shell settings put global hide_error_dialogs 1; sleep 25; tap Wait; tap "Close app"
 adb install -r "$1"; adb root; sleep 3; adb wait-for-device
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS
@@ -57,7 +59,12 @@ adb shell input swipe $((W/2)) $V $((W/2)) $((H*7/10)) 2000 & shot seret 0.9; wa
 adb shell input tap $((W/2)) $((H-280)); sleep 2
 adb shell "input tap $((W*9/10)) $V & sleep 0.12; input tap $((W*9/10)) $V"; shot lompat 0; sleep 2
 adb shell input tap $((W/2)) $V; sleep 0.4; adb shell input tap $((W*94/100)) $((W*9/16+30)); shot penuh 4
-adb shell input keyevent BACK; shot kembali 3
+penuh() { ui | grep -c 'bounds="\[0,0\]\['"$H"; }
+LANDSCAPE() { adb shell dumpsys window displays | grep -oE 'cur=[0-9]+x[0-9]+' | head -1; }
+adb shell dumpsys media_session | grep -oE 'position=[0-9]+' | head -1; echo "TEPI sebelum $(LANDSCAPE)"
+adb shell input swipe $((H/3)) 4 $((H/3)) $((W*6/10)) 250; shot tepi_atas 1; echo "TEPI sesudah atas $(LANDSCAPE)"; adb shell cmd statusbar collapse; sleep 1
+adb shell dumpsys media_session | grep -oE 'position=[0-9]+' | head -1; adb shell input swipe $((H-6)) $((W/2)) $((H/2)) $((W/2)) 250; shot tepi_kanan 0; adb shell dumpsys media_session | grep -oE 'position=[0-9]+' | head -1; echo "TEPI sesudah kanan $(LANDSCAPE)"; sleep 3
+adb shell input keyevent BACK; sleep 1; [ "$(LANDSCAPE)" = "cur=${W}x$H" ] || adb shell input keyevent BACK; shot kembali 3
 adb shell input keyevent HOME; shot pip 4
 adb shell dumpsys activity activities | grep -m3 -E "mResumed|pinned|topResumed" || true
 adb shell dumpsys media_session | grep -E "state=PlaybackState|description=" | head -4
@@ -65,7 +72,10 @@ adb shell am start -n $P/.MainActivity; sleep 3; adb shell input keyevent BACK; 
 adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/5)) 500; sleep 1; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/3)) 500; shot beranda_shorts 4
 adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/3)) 500; shot beranda_diam 6
 adb shell input swipe $((W*3/4)) $((H*7/8)) $((W/8)) $((H*7/8)) 200; adb shell input swipe $((W*9/10)) $((H/3)) $((W/10)) $((H/3)) 250; shot geser_topik 6
-tap Shorts; shot shorts 9
+tap Beranda; sleep 2; judul() { ui | grep -oE 'text="[^"]{18,}"' | sort -u; }
+judul > a.txt; adb shell input swipe $((W/2)) $((H/3)) $((W/2)) $((H*4/5)) 500; shot segar_tarik 0; shot segar 9; judul > b.txt; echo "SEGAR beranda: $(wc -l < a.txt) lalu $(wc -l < b.txt), sama $(comm -12 a.txt b.txt | wc -l)"
+tabs Shorts; shot shorts 9; judul > a.txt; adb shell input swipe $((W/2)) $((H/3)) $((W/2)) $((H*4/5)) 500; shot shorts_tarik 0; shot shorts_segar 7; judul > b.txt; echo "SEGAR shorts: sama $(comm -12 a.txt b.txt | wc -l)"
+adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity; sleep 3; tabs Shorts; shot shorts_dingin 0; sleep 4
 adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/5)) 200; shot shorts2 3
 tap Lainnya; shot shorts_menu 2; tap Deskripsi; shot shorts_deskripsi 4; adb shell input keyevent BACK; sleep 1
 tap Langganan; shot langganan 3
@@ -83,7 +93,7 @@ adb shell input swipe $((W/2)) $((H*4/5)) $((W/2)) $((H/2)) 400; shot deskripsi2
 C=$(ui | grep -oE 'text="Komentar[^"]*"' | head -1 | sed 's/text="//;s/"//'); tap "$C"; sleep 6; B=$(ui | grep -oE 'text="[0-9,]+ balasan"' | head -1 | sed 's/text="//;s/"//'); tap "$B"; shot komentar 5
 adb shell input keyevent BACK; sleep 1; adb shell input keyevent BACK; sleep 1; tap "Tutup player"
 adb shell am start -W -n $P/.MainActivity -a android.intent.action.VIEW -d "https://www.youtube.com/playlist?list=PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf"; shot playlist 7; tap "Unduh semua"; shot unduh_semua 2; adb shell input keyevent BACK; sleep 1; tap Pilih; sleep 1; tap "Pilih semua"; shot playlist_pilih 1; tap "Selesai memilih"; sleep 1; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 300; shot playlist_saran 6; adb shell input keyevent BACK; sleep 1
-tap Beranda; sleep 1; tap "Nonton bersama"; shot bersama 2; tap "Buat ruang baru"; shot ruang 9; tap Keluar; sleep 1; adb shell input keyevent BACK; sleep 1
+tap Beranda; sleep 1; tap "Nonton bersama"; shot bersama 2; tap "Buat ruang baru"; shot ruang 9; tap "Tulis pesan"; shot ruang_ketik 2; adb shell input keyevent BACK; sleep 1; tap Keluar; sleep 1; adb shell input keyevent BACK; sleep 1
 tap Beranda; sleep 1; tap Cari; sleep 4; adb shell input text "big%sbuck%sbunny%s60fps%s4k"; sleep 3; adb shell input keyevent ENTER; sleep 6; tap Video; shot pratinjau 9; tap "Suara pratinjau"; sleep 1
 bunyi() { echo "SUARA $1: $(adb shell dumpsys audio | grep -E "u/pid:$U/" | grep -c "state:started")"; }
 bunyi pratinjau; adb shell input keyevent HOME; sleep 4; bunyi "sesudah HOME"; adb shell am start -W -n $P/.MainActivity; sleep 4; bunyi kembali; adb shell input keyevent BACK; sleep 1
@@ -125,6 +135,6 @@ adb logcat -d | grep -E "lumitube|LumiTube|AndroidRuntime|ExoPlayer|MediaCodec" 
 adb shell dumpsys meminfo $P | head -40 > shots/mem.txt
 
 adb uninstall $P
-chmod +x gradlew; ./gradlew --console=plain :app:connectedDebugAndroidTest 2>&1 | grep -vE "^> Task" | tail -60 > uji.txt; find app/build -name "logcat*Test*" -exec grep -h "LUMI" {} + >> uji.txt
+chmod +x gradlew; timeout 900 ./gradlew --console=plain :app:connectedDebugAndroidTest 2>&1 | grep -vE "^> Task" | tail -60 > uji.txt; find app/build -name "logcat*Test*" -exec grep -h "LUMI" {} + >> uji.txt
 cp uji.txt shots/ 2>/dev/null
 true

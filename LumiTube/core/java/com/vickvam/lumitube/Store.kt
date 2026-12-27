@@ -173,6 +173,11 @@ object Store {
         new.renameTo(File(ctx.filesDir, name))
     }
 
+    /** A list as it was last time, to stand there at once while the new one is fetched. */
+    fun keepList(name: String, clips: List<Clip>) { scope.launch(Dispatchers.IO) { runCatching { synchronized(this@Store) { write("list-$name.json", json.encodeToString(clips)) } } } }
+    fun keptList(name: String): List<Clip> = File(ctx.filesDir, "list-$name.json").let { f -> if (System.currentTimeMillis() - f.lastModified() > 7 * 86400_000L) emptyList() else runCatching { json.decodeFromString<List<Clip>>(f.readText()) }.getOrDefault(emptyList()) }
+    fun forgetLists() { ctx.filesDir.listFiles().orEmpty().filter { it.name.startsWith("list-") }.forEach { it.delete() } }
+
     fun set(change: (Settings) -> Settings) {
         settings = change(settings)
         Videos.region = settings.region
@@ -251,7 +256,11 @@ object Sync {
         // lists read by an older version are read anew
         val new = Store.settings.ran != BuildConfig.VERSION_NAME
         if (new) Store.set { it.copy(ran = BuildConfig.VERSION_NAME) }
-        if (signedIn && new || signedIn && System.currentTimeMillis() - (Store.lib.me?.syncedAt ?: 0) > 2 * 60_000L) run()
+        if (signedIn && new || signedIn && System.currentTimeMillis() - (Store.lib.me?.syncedAt ?: 0) > 2 * 60_000L) Store.scope.launch {
+            // what you look at first comes first
+            kotlinx.coroutines.withTimeoutOrNull(8000) { while (!com.vickvam.lumitube.ui.Feeds.ready) delay(200) }
+            delay(2500); run()
+        }
     }
 
     fun run() {
@@ -286,6 +295,7 @@ object Sync {
     fun signOut(alsoData: Boolean) {
         Account.signOut()
         signedIn = false
+        Store.forgetLists(); News.forget()
         Store.update { if (alsoData) Library(searches = it.searches) else it.copy(me = null) }
     }
 }
@@ -301,6 +311,10 @@ object News {
     var problem by mutableStateOf<String?>(null); private set
     private var more: String? = null
 
+    /** Last time's, till the new ones are here. */
+    fun start() { if (clips.isEmpty() && Sync.signedIn) Store.scope.launch { val (c, s) = withContext(Dispatchers.IO) { Store.keptList("news") to Store.keptList("news-shorts") }; if (clips.isEmpty()) { clips = c; shorts = s } } }
+    fun forget() { clips = emptyList(); shorts = emptyList(); more = null; at = 0 }
+
     fun load(force: Boolean = false) {
         if (busy || !force && System.currentTimeMillis() - at < 20 * 60_000 && clips.isNotEmpty()) return
         if (!Sync.signedIn) return byChannel(force)
@@ -308,7 +322,7 @@ object News {
         Store.scope.launch {
             runCatching { withContext(Dispatchers.IO) { Videos.ownNews() } }.onSuccess { f ->
                 busy = false
-                if (f.clips.isEmpty()) byChannel(true) else { clips = f.clips; shorts = f.shorts; more = f.more; at = System.currentTimeMillis() }
+                if (f.clips.isEmpty()) byChannel(true) else { clips = f.clips; shorts = f.shorts; more = f.more; at = System.currentTimeMillis(); Store.keepList("news", f.clips.take(40)); Store.keepList("news-shorts", f.shorts.take(20)) }
             }.onFailure { busy = false; byChannel(true) }
         }
     }

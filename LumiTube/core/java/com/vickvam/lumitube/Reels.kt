@@ -35,28 +35,43 @@ class Deck(start: List<Clip>, val first: Int = 0) {
     private var more: String? = null
     private var words = (System.currentTimeMillis() / 1000 % WORDS.size).toInt()
 
-    fun further() {
+    /** Every Short that was in it, so a renewed pile holds others */
+    private val seen = start.mapTo(LinkedHashSet()) { it.id }
+    /** Counts the renewals: each starts at the top. */
+    var turn by mutableStateOf(0); private set
+
+    fun further() = ask(false)
+    /** Another pile, once its first ones are here. */
+    fun refresh() = ask(true)
+
+    private fun ask(new: Boolean) {
         if (busy) return
         busy = true; problem = null
         Store.scope.launch {
+            var got = 0
+            var clear = new
+            fun add(l: List<Clip>) {
+                val fresh = l.filter { it.id !in seen && !Store.isHidden(it) }.distinctBy { it.id }
+                if (fresh.isEmpty()) return
+                seen += fresh.map { it.id }; while (seen.size > 1500) seen.remove(seen.first())
+                got += fresh.size
+                if (clear) { clear = false; clips = fresh; turn++ } else clips = clips + fresh
+            }
             runCatching {
-                withContext(Dispatchers.IO) {
-                    val there = clips.mapTo(HashSet()) { it.id }
-                    fun new(l: List<Clip>) = l.filter { it.id !in there && !Store.isHidden(it) }
-                    val got = mutableListOf<Clip>()
-                    // the first page of the stream holds one only
-                    for (i in 0..3) {
-                        val f = runCatching { Videos.reels(more, Sync.signedIn) }.getOrNull() ?: break
-                        more = f.more; got += new(f.clips)
-                        if (got.size >= 4 || more == null) break
-                    }
-                    if (got.isEmpty()) got += new(Videos.shorts(WORDS[words++ % WORDS.size]).clips).shuffled()
-                    got.distinctBy { it.id }
+                // the first page of the stream holds one only: each is shown as soon as it's here
+                for (i in 0..4) {
+                    val f = withContext(Dispatchers.IO) { runCatching { Videos.reels(more, Sync.signedIn) }.getOrNull() } ?: break
+                    more = f.more; add(f.clips)
+                    if (got >= 4 || more == null) break
                 }
-            }.onSuccess { new -> clips = clips + new }.onFailure { problem = whyNot(it) }
+                if (got == 0) add(withContext(Dispatchers.IO) { Videos.shorts(WORDS[words++ % WORDS.size]).clips.shuffled() })
+            }.onFailure { if (it is CancellationException) throw it; problem = whyNot(it) }
             busy = false
         }
     }
+
+    /** Those not reached yet stand there at once the next time. */
+    fun keep(from: Int) = Store.keepList("shorts", clips.drop(from).take(12))
 
     private companion object { val WORDS = listOf("#shorts viral indonesia", "#shorts lucu", "#shorts musik", "#shorts fakta unik", "#shorts masak", "#shorts teknologi", "#shorts olahraga", "#shorts alam") }
 }

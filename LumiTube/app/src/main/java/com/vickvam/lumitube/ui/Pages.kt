@@ -128,7 +128,7 @@ sealed interface Place {
     data object Setup : Place
 }
 
-val BOTTOM = PaddingValues(bottom = 168.dp)
+val BOTTOM = PaddingValues(bottom = 190.dp)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
