@@ -45,7 +45,7 @@ object Updater {
         state = State.Checking
         Store.scope.launch {
             try {
-                val r = withContext(Dispatchers.IO) { newest(fetch(), BuildConfig.VERSION_NAME) }
+                val r = withContext(Dispatchers.IO) { runCatching { newest(fetch(), BuildConfig.VERSION_NAME) }.getOrElse { e -> runCatching { published(BuildConfig.VERSION_NAME) }.getOrElse { throw e } } }
                 if (r == null) { state = if (quiet) State.Idle else State.Latest; return@launch }
                 state = State.Loading(r, 0f)
                 state = State.Ready(r, withContext(Dispatchers.IO) { download(r) })
@@ -60,6 +60,20 @@ object Updater {
             if (c.responseCode >= 400) throw IOException("GitHub tidak bisa dihubungi (${c.responseCode})")
             return JSONArray(c.inputStream.bufferedReader().readText())
         } finally { c.disconnect() }
+    }
+
+    /** The same without GitHub's API, which answers only 60 times an hour for everyone behind one address, as on mobile data:
+     *  the version written in the repo, if its APK is really there. */
+    fun published(installed: String): Release? {
+        val said = open("https://raw.githubusercontent.com/$REPO/main/LumiTube/version.properties", 12_000)
+        val v = try {
+            if (said.responseCode >= 400) throw IOException("GitHub tidak bisa dihubungi (${said.responseCode})")
+            said.inputStream.bufferedReader().readLines().firstOrNull { it.startsWith("versionName=") }?.substringAfter('=')?.trim() ?: throw IOException("Versi terbaru tidak terbaca")
+        } finally { said.disconnect() }
+        if (!newer(v, installed)) return null
+        val url = "https://github.com/$REPO/releases/download/$TAG$v/LumiTube-$v.apk"
+        val c = open(url, 12_000).apply { requestMethod = "HEAD" }
+        try { return if (c.responseCode == 200) Release(v, url, c.contentLengthLong.coerceAtLeast(0), null, "") else null } finally { c.disconnect() }
     }
 
     /** The newest release above `installed` that has an APK. */

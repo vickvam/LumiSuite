@@ -5,10 +5,14 @@ P=com.vickvam.lumitube; mkdir -p shots; N=0
 shot() { sleep "${2:-2}"; N=$((N+1)); adb exec-out screencap -p > "shots/$(printf %02d $N)-$1.png"; }
 ui() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb exec-out cat /sdcard/u.xml; }
 tap() { # by text or description
-  local b; b=$(ui | grep -oE "(text|content-desc)=\"$1\"[^>]*bounds=\"\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]\"" | head -1 | grep -oE '[0-9]+' | tail -4 | tr '\n' ' ')
-  set -- $b; [ -n "$4" ] && adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)) || echo "TIDAK KETEMU: $1"; }
+  local b i
+  for i in 1 2; do b=$(ui | grep -oE "(text|content-desc)=\"$1\"[^>]*bounds=\"\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]\"" | head -1 | grep -oE '[0-9]+' | tail -4 | tr '\n' ' '); [ -n "$b" ] && break; sleep 1; done
+  [ -z "$b" ] && { echo "TIDAK KETEMU: $1"; return; }
+  set -- $b; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); }
+adb shell settings put global hide_error_dialogs 1; sleep 25; tap Wait; tap "Close app"
 adb install -r "$1"; adb root; sleep 3; adb wait-for-device
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS
+adb shell settings put global hide_error_dialogs 1
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
 adb shell am start -W -n $P/.MainActivity
@@ -17,9 +21,16 @@ shot beranda 14
 D=/sdcard/Android/data/$P/files/unduhan
 adb shell am force-stop $P
 adb shell mkdir -p $D; adb push tools/sample.video $D/aqz-KE-bpKQ.video; adb push tools/sample.audio $D/aqz-KE-bpKQ.audio; adb push tools/sample.jpg $D/aqz-KE-bpKQ.jpg
+for i in tPEE9ZwTmy0 dQw4w9WgXcQ; do for k in video audio; do adb shell cp $D/aqz-KE-bpKQ.$k $D/$i.$k; done; done
 U=$(adb shell stat -c %u /data/data/$P); adb shell chown -R $U:ext_data_rw $D
-echo '[{"clip":{"id":"aqz-KE-bpKQ","title":"Uji pemutaran offline LumiTube","channel":"LumiTube","length":60.0,"views":"1.2M views","age":"3 days ago"},"height":720,"done":true,"bytes":6400000}]' > d.json
+echo '[{"clip":{"id":"aqz-KE-bpKQ","title":"Uji pemutaran offline LumiTube","channel":"LumiTube","length":60.0,"views":"1.2M views","age":"3 days ago"},"height":720,"done":true,"bytes":6400000},{"clip":{"id":"tPEE9ZwTmy0","title":"Shorts satu","channel":"A","length":20.0,"short":true},"height":720,"done":true,"bytes":6400000},{"clip":{"id":"dQw4w9WgXcQ","title":"Shorts dua","channel":"B","length":20.0,"short":true},"height":720,"done":true,"bytes":6400000}]' > d.json
 adb push d.json /data/data/$P/files/downloads.json; adb shell chown $U:$U /data/data/$P/files/downloads.json
+NOW=$(date +%s)
+cat > l.json <<J
+{"history":[{"id":"aqz-KE-bpKQ","title":"Big Buck Bunny 60fps 4K","channel":"Blender","length":635.0,"views":"23M views","stopped":0.0,"seen":$NOW},{"id":"jNQXAC9IVRw","title":"Me at the zoo","channel":"jawed","length":19.0,"views":"300M views","stopped":10.0,"seen":$((NOW-60))},{"id":"tPEE9ZwTmy0","title":"Shorts satu","channel":"A","length":20.0,"short":true,"seen":$((NOW-90))},{"id":"dQw4w9WgXcQ","title":"Shorts dua","channel":"Rick","length":20.0,"short":true,"seen":$((NOW-95))},{"id":"XqZsoesa55w","title":"Baby Shark Dance","channel":"Pinkfong","length":136.0,"seen":$((NOW-400000))}]}
+J
+adb push l.json /data/data/$P/files/library.json; adb shell chown $U:$U /data/data/$P/files/library.json
+echo '{"previews":true,"closeWithPip":true}' > s.json; adb push s.json /data/data/$P/files/settings.json; adb shell chown $U:$U /data/data/$P/files/settings.json
 adb shell am start -W -n $P/.MainActivity; sleep 6
 S=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); W=${S%x*}; H=${S#*x}
 tap Koleksi; shot koleksi
@@ -37,13 +48,32 @@ adb shell "input tap $((W*9/10)) $V & sleep 0.12; input tap $((W*9/10)) $V"; sho
 adb shell input tap $((W/2)) $V; sleep 0.4; adb shell input tap $((W*94/100)) $((W*9/16+30)); shot penuh 4
 adb shell input keyevent BACK; shot kembali 3
 adb shell input keyevent HOME; shot pip 4
+adb shell dumpsys activity activities | grep -m3 -E "mResumed|pinned|topResumed" || true
 adb shell dumpsys media_session | grep -E "state=PlaybackState|description=" | head -4
 adb shell am start -n $P/.MainActivity; sleep 3; adb shell input keyevent BACK; sleep 1; shot mini2 1; tap "Tutup player"; sleep 1
-tap Riak; shot riak 9
+adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/5)) 500; sleep 1; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/3)) 500; shot beranda_shorts 4
+adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/3)) 500; shot beranda_diam 6
+tap Shorts; shot shorts 9
+adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/5)) 200; shot shorts2 3
+tap Lainnya; shot shorts_menu 2; tap Deskripsi; shot shorts_deskripsi 4; adb shell input keyevent BACK; sleep 1
 tap Langganan; shot langganan 3
-tap Beranda; sleep 1; tap Cari; sleep 1; adb shell input text "resep%snasi"; shot saran 4
+tap Beranda; sleep 1; tap Cari; sleep 1; adb shell input text gadgetin; shot saran 4
 adb shell input keyevent ENTER; shot hasil 9
+adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/3)) 500; shot hasil2 2; adb shell input swipe $((W/2)) $((H/3)) $((W/2)) $((H*3/4)) 200; adb shell input swipe $((W/2)) $((H/3)) $((W/2)) $((H*3/4)) 200; sleep 2
+tap GadgetIn; shot channel 7
+tap Selengkapnya; shot channel_info 5; adb shell input keyevent BACK; sleep 1
+for t in Video Shorts Playlist Postingan; do tap $t; shot channel_$t 6; done
+adb shell input keyevent BACK; shot kembali_ke_hasil 2
 adb shell input keyevent BACK; sleep 1
+adb shell am start -W -n $P/.MainActivity -a android.intent.action.VIEW -d "https://www.youtube.com/watch?v=xpP57cI4Tmo"; shot video 8
+adb shell input tap $((W/2)) $((W*9/16+330)); shot deskripsi 3
+adb shell input swipe $((W/2)) $((H*4/5)) $((W/2)) $((H/2)) 400; shot deskripsi2 2; tap Tutup; sleep 1
+C=$(ui | grep -oE 'text="Komentar[^"]*"' | head -1 | sed 's/text="//;s/"//'); tap "$C"; sleep 6; B=$(ui | grep -oE 'text="[0-9,]+ balasan"' | head -1 | sed 's/text="//;s/"//'); tap "$B"; shot komentar 5
+adb shell input keyevent BACK; sleep 1; adb shell input keyevent BACK; sleep 1; tap "Tutup player"
+adb shell am start -W -n $P/.MainActivity -a android.intent.action.VIEW -d "https://www.youtube.com/playlist?list=PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf"; shot playlist 7; tap "Unduh semua"; shot unduh_semua 2; adb shell input keyevent BACK; sleep 1; adb shell input keyevent BACK; sleep 1
+tap Beranda; sleep 1; tap "Nonton bersama"; shot bersama 2; tap "Buat ruang baru"; shot ruang 9; tap Keluar; sleep 1; adb shell input keyevent BACK; sleep 1
+tap Beranda; sleep 1; tap Cari; sleep 4; adb shell input text "big%sbuck%sbunny%s60fps%s4k"; sleep 3; adb shell input keyevent ENTER; sleep 6; tap Video; shot pratinjau 9; adb shell input keyevent BACK; sleep 1
+tap Koleksi; sleep 1; tap Histori; shot histori 3; tap "Shorts satu"; shot geser_shorts 3; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/5)) 150; shot geser_shorts_cepat 0; shot geser_shorts2 2; adb shell input keyevent BACK; sleep 1; adb shell input keyevent BACK; sleep 1
 tap Koleksi; sleep 1; tap Pengaturan; shot pengaturan 2
 tap Seimbang; shot seimbang 1
 tap "Cek update"; shot update 5
@@ -54,8 +84,19 @@ adb shell am start -W -n $P/.MainActivity -a android.intent.action.SEND -t text/
 tap Koleksi; sleep 1; tap Unduhan; sleep 1; tap "Uji pemutaran offline LumiTube"; shot putar_terang 5
 adb shell input swipe $((W/4)) $((W*9/16+80)) $((W*6/10)) $((W*9/16+80)) 2500 & shot geser 1.3; wait
 adb shell input keyevent BACK; sleep 1; tap "Tutup player"
+tap Koleksi; sleep 1; tap Pengaturan; sleep 1; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/3)) 400; sleep 2; shot opsi_pip 1; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 400; shot opsi2 2; adb shell input keyevent BACK; sleep 1
+tap Unduhan; sleep 1; tap "Uji pemutaran offline LumiTube"; sleep 4; adb shell input keyevent HOME; sleep 4
+B=$(adb shell dumpsys activity activities | grep -oE "mode=pinned.*" | head -1); echo "PIP: $B"
+R=$(adb shell dumpsys activity activities | grep -oE "Bounds=Rect\([0-9]+, [0-9]+ - [0-9]+, [0-9]+\)|mBounds=Rect\([0-9]+, [0-9]+ - [0-9]+, [0-9]+\)" | grep -v "(0, 0" | head -1 | grep -oE "[0-9]+" | tr "\n" " "); : $(adb shell dumpsys window | grep -A40 "$P/.*MainActivity" | grep -oE "mFrame=\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]|frame=\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]" | head -1 | grep -oE '[0-9]+' | tr '\n' ' '); set -- $R; echo "BINGKAI $R"
+X=$((($1+$3)/2)); Y=$((($2+$4)/2)); adb shell input draganddrop $X $Y $((W/2)) $((H-60)) 1500; shot pip_tutup 4
+adb shell dumpsys media_session | grep -E "$P|state=PlaybackState" | head -4; echo "PROSES: $(adb shell dumpsys activity recents | grep -E "Recent #" | grep -c "$P")"
+adb shell am start -W -n $P/.MainActivity; sleep 4
 tap Koleksi; sleep 1; tap "Masuk ke YouTube"; shot login 14
 adb logcat -d -b crash > shots/crash.txt
 adb logcat -d | grep -E "lumitube|AndroidRuntime|ExoPlayer|MediaCodec" | tail -400 > shots/log.txt
 adb shell dumpsys meminfo $P | head -40 > shots/mem.txt
+
+adb uninstall $P
+chmod +x gradlew; ./gradlew --console=plain :app:connectedDebugAndroidTest 2>&1 | grep -vE "^> Task" | tail -60 > uji.txt; find app/build -name "logcat*Test*" -exec grep -h "LUMI" {} + >> uji.txt
+cp uji.txt shots/ 2>/dev/null
 true

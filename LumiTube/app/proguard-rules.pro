@@ -9,3 +9,5 @@
 -dontwarn jdk.dynalink.**
 -dontwarn com.google.re2j.**
 -dontwarn org.jspecify.**
+
+-keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }

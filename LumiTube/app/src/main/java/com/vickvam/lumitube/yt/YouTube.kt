@@ -23,6 +23,7 @@ import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
 
 const val APP_UA = "LumiTube/1.0 (https://github.com/vickvam/LumiSuite)"
+private const val TV_UA = "Mozilla/5.0 (SMART-TV; Linux; Tizen 2.4.0) AppleWebKit/538.1 (KHTML, like Gecko) Version/2.4.0 TV Safari/538.1"
 private const val VISION_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 15_7_3) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15"
 
 fun open(url: String, timeoutMs: Int = 15_000, headers: Map<String, String> = emptyMap()): HttpURLConnection =
@@ -68,12 +69,18 @@ data class Picture(val url: String, val height: Int, val vp9: Boolean, val size:
 /** Small stills of the whole video on sheets, for the preview while scrubbing. */
 data class Board(val url: String, val w: Int, val h: Int, val count: Int, val cols: Int, val rows: Int, val everyMs: Int)
 
-class Addresses(val pictures: List<Picture>, val sound: String, val soundSize: Long, val captions: List<Caption>, val board: Board?, val at: Long = System.currentTimeMillis()) {
+class Addresses(
+    val pictures: List<Picture>, val sound: String, val soundSize: Long, val captions: List<Caption>, val board: Board?, val at: Long = System.currentTimeMillis(),
+    /** A broadcast under way: its playlist of pieces. Then there are no pictures. */
+    val hls: String? = null,
+    /** What the player knows of the video: Shorts come without it. */
+    val about: Clip? = null,
+) {
     val fresh get() = System.currentTimeMillis() - at < 3 * 3600_000L
 
     /** The best picture that is no taller than `max`; on slow phones H.264, which nearly every chip decodes. */
     fun pick(max: Int, plain: Boolean): Picture {
-        val fit = pictures.filter { it.height <= max }.ifEmpty { listOf(pictures.minBy { it.height }) }
+        val fit = pictures.ifEmpty { throw IOException("Ini siaran langsung") }.filter { it.height <= max }.ifEmpty { listOf(pictures.minBy { it.height }) }
         val top = fit.maxOf { it.height }
         return fit.filter { it.height == top }.let { l -> l.firstOrNull { it.vp9 != plain } ?: l.first() }
     }
@@ -91,9 +98,9 @@ object YouTube {
     /** A fresh address was refused: use the other way for an hour. */
     fun refusedQuickWay() { quickRefusedAt = System.currentTimeMillis() }
 
-    fun innertube(call: String, client: JSONObject, body: JSONObject = JSONObject(), site: String = "www", signedIn: Boolean = false): JSONObject {
-        body.put("context", JSONObject().put("client", client))
-        val headers = mutableMapOf("Content-Type" to "application/json", "User-Agent" to VISION_UA)
+    fun innertube(call: String, client: JSONObject, body: JSONObject = JSONObject(), site: String = "www", signedIn: Boolean = false, agent: String = VISION_UA, embed: Boolean = false): JSONObject {
+        body.put("context", JSONObject().put("client", client).apply { if (embed) put("thirdParty", JSONObject().put("embedUrl", "https://github.com/")) })
+        val headers = mutableMapOf("Content-Type" to "application/json", "User-Agent" to agent)
         if (signedIn) headers += Account.headers() ?: throw IOException("Belum masuk ke YouTube")
         val c = open("https://$site.youtube.com/youtubei/v1/$call?prettyPrint=false", 15_000, headers)
         c.doOutput = true
@@ -106,11 +113,55 @@ object YouTube {
     @Synchronized fun visitorId(): String = visitor ?: innertube("visitor_id", JSONObject().put("clientName", "WEB").put("clientVersion", "2.20260101.00.00"))
         .getJSONObject("responseContext").getString("visitorData").let { java.net.URLDecoder.decode(it.replace("+", "%2B"), "UTF-8") }.also { visitor = it }
 
+    /** The way the last lookup of a video failed, in YouTube's words. */
+    private val refusals = ConcurrentHashMap<String, String>()
+
     fun video(id: String): Addresses {
         resolved[id]?.takeIf { it.fresh }?.let { return it }
         val quick = if (System.currentTimeMillis() - quickRefusedAt > 3600_000) runCatching { visionOs(id) }.getOrNull() else null
-        return (quick ?: extracted(id)).also { if (resolved.size > 40) resolved.clear(); resolved[id] = it }
+        return (quick ?: byOther(id)).also { if (resolved.size > 40) resolved.clear(); resolved[id] = it }
     }
+
+    /** The other ways, for what the quick one can't have, like videos made for kids. */
+    private fun byOther(id: String): Addresses {
+        val said = refusals.remove(id).orEmpty()
+        if ("members" in said) throw IOException(MEMBERS)
+        if ("Private" in said || "private" in said) throw IOException("Video ini privat")
+        for (client in listOf(TV, EMBEDDED)) runCatching { signed(id, client) }.getOrNull()?.let { return it }
+        return runCatching { extracted(id) }.getOrElse { e -> throw if (said.isNotEmpty() && e !is SignInConfirmNotBotException && e !is java.net.UnknownHostException) IOException(reason(said), e) else e }
+    }
+
+    private class Client(val body: () -> JSONObject, val agent: String, val embedded: Boolean = false)
+    private val TV = Client({ JSONObject().put("clientName", "TVHTML5").put("clientVersion", "5.20260707").put("deviceMake", "Samsung").put("deviceModel", "SmartTV").put("osName", "Tizen").put("osVersion", "2.4.0") },
+        "Mozilla/5.0 (SMART-TV; Linux; Tizen 2.4.0) AppleWebKit/538.1 (KHTML, like Gecko) Version/2.4.0 TV Safari/538.1")
+    private val EMBEDDED = Client({ JSONObject().put("clientName", "WEB_EMBEDDED_PLAYER").put("clientVersion", "2.20260708.00.00") },
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.5 Safari/605.1.15,gzip(gfe)", true)
+
+    /** Clients whose addresses come locked: the player's own code, run by `Solver`, opens them. */
+    private fun signed(id: String, by: Client): Addresses? {
+        val stamp = Solver.stamp()
+        val playback = JSONObject().put("html5Preference", "HTML5_PREF_WANTS").put("signatureTimestamp", stamp)
+        val body = JSONObject().put("videoId", id).put("contentCheckOk", true).put("racyCheckOk", true)
+        if (by.embedded) {
+            val page = open("https://www.youtube.com/embed/$id?html5=1", 15_000, mapOf("User-Agent" to by.agent, "Referer" to "https://github.com/")).inputStream.use { it.bufferedReader().readText() }
+            Regex("\"encryptedHostFlags\":\"([^\"]+)\"").find(page)?.let { playback.put("encryptedHostFlags", it.groupValues[1]) }
+        }
+        body.put("playbackContext", JSONObject().put("contentPlaybackContext", playback))
+        val answer = innertube("player", by.body().put("hl", "en").put("visitorData", visitorId()), body, agent = by.agent, embed = by.embedded)
+        val formats = answer.optJSONObject("streamingData")?.optJSONArray("adaptiveFormats")?.objects().orEmpty()
+        val locks = formats.associateWith { f -> f.optString("signatureCipher").ifEmpty { null }?.let(::query) }
+        fun raw(f: JSONObject) = locks[f]?.get("url") ?: f.optString("url")
+        val solved = Solver.solve(locks.values.mapNotNull { it?.get("s") }.distinct(), formats.mapNotNull { query(raw(it).substringAfter('?'))["n"] }.distinct())
+        for (f in formats) {
+            var url = raw(f).ifEmpty { null } ?: continue
+            locks[f]?.let { l -> l["s"]?.let { sig -> url += "&${l["sp"] ?: "signature"}=" + URLEncoder.encode(solved.first[sig] ?: return@let, "UTF-8") } }
+            query(url.substringAfter('?'))["n"]?.let { n -> solved.second[n]?.let { url = url.replace(Regex("([?&]n=)[^&]+"), "$1" + URLEncoder.encode(it, "UTF-8")) } }
+            f.put("url", url)
+        }
+        return read(answer)
+    }
+
+    private fun query(q: String): Map<String, String> = q.split('&').filter { '=' in it }.associate { it.substringBefore('=') to java.net.URLDecoder.decode(it.substringAfter('='), "UTF-8") }
 
     private fun visionOs(id: String): Addresses? {
         repeat(2) { n ->
@@ -118,7 +169,9 @@ object YouTube {
                 .put("osName", "visionOS").put("osVersion", "26.5.23O471").put("hl", "en").put("visitorData", visitorId())
             val answer = innertube("player", client, JSONObject().put("videoId", id).put("contentCheckOk", true).put("racyCheckOk", true))
             read(answer)?.let { return it }
-            if (answer.optJSONObject("playabilityStatus")?.optString("status") != "LOGIN_REQUIRED") return null
+            val status = answer.optJSONObject("playabilityStatus")
+            refusals[id] = status?.toString().orEmpty().let { all -> if ("members" in all) "members" else status?.optString("reason").orEmpty() }
+            if (status?.optString("status") != "LOGIN_REQUIRED") return null
             if (n == 0) Thread.sleep(600)
         }
         return null
@@ -126,23 +179,24 @@ object YouTube {
 
     private fun extracted(id: String): Addresses {
         val info = StreamInfo.getInfo(ServiceList.YouTube, "https://www.youtube.com/watch?v=$id")
-        val sound = info.audioStreams.filter { it.deliveryMethod == DeliveryMethod.PROGRESSIVE_HTTP && it.isUrl }.maxByOrNull { it.averageBitrate } ?: throw IOException("Video ini tidak punya suara yang bisa diputar")
+        val sound = info.audioStreams.filter { it.deliveryMethod == DeliveryMethod.PROGRESSIVE_HTTP && it.isUrl }.sortedByDescending { it.audioTrackType == org.schabi.newpipe.extractor.stream.AudioTrackType.ORIGINAL }.let { l -> l.filter { it.audioTrackType == l.firstOrNull()?.audioTrackType } }.maxByOrNull { it.averageBitrate } ?: throw IOException("Video ini tidak punya suara yang bisa diputar")
         val pictures = info.videoOnlyStreams.filter { it.deliveryMethod == DeliveryMethod.PROGRESSIVE_HTTP && it.isUrl && it.height in 1..1440 }
             .map { Picture(it.content, minOf(it.height, it.width.takeIf { w -> w > 0 } ?: it.height), it.codec.orEmpty().startsWith("vp"), clen(it.content), it.fps) }
         if (pictures.isEmpty()) throw IOException("Video ini tidak punya gambar yang bisa diputar")
         val captions = info.subtitles.filter { it.isUrl }.distinctBy { it.languageTag to it.isAutoGenerated }
             .map { Caption(it.languageTag, it.displayLanguageName + if (it.isAutoGenerated) " (otomatis)" else "", it.isAutoGenerated, it.content.replace(Regex("&fmt=[^&]*"), "")) }
-        return Addresses(pictures, sound.content, clen(sound.content), captions, null)
+        return Addresses(pictures, sound.content, clen(sound.content), withTranslation(captions), null)
     }
 
     private fun clen(url: String) = Regex("[?&]clen=(\\d+)").find(url)?.groupValues?.get(1)?.toLongOrNull() ?: 0
 
     /** What a player answer has to play; null when it has nothing. */
     fun read(player: JSONObject): Addresses? {
+        val hls = player.optJSONObject("streamingData")?.optString("hlsManifestUrl").orEmpty()
+        if (hls.isNotEmpty() && player.optJSONObject("videoDetails")?.optBoolean("isLive") == true) return Addresses(emptyList(), "", 0, emptyList(), null, hls = hls, about = aboutOf(player))
         val all = player.optJSONObject("streamingData")?.optJSONArray("adaptiveFormats")?.objects().orEmpty().filter { it.has("url") }
-        // not a dubbed track, nor the copy with its loudness flattened
-        val sound = all.filter { it.optString("mimeType").startsWith("audio/") && !it.optBoolean("isDrc") && it.optJSONObject("audioTrack")?.optBoolean("audioIsDefault") != false }
-            .maxByOrNull { it.optInt("averageBitrate", it.optInt("bitrate")) } ?: return null
+        // the sound the video was made with, never a dubbed one; and not the copy with its loudness flattened
+        val sound = original(all.filter { it.optString("mimeType").startsWith("audio/") && !it.optBoolean("isDrc") }).maxByOrNull { it.optInt("averageBitrate", it.optInt("bitrate")) } ?: return null
         val pictures = all.mapNotNull { f ->
             val mime = f.optString("mimeType")
             val side = minOf(f.optInt("width"), f.optInt("height")) // upright videos count by their width
@@ -151,7 +205,21 @@ object YouTube {
             else Picture(f.getString("url"), side, vp9, f.optString("contentLength").toLongOrNull() ?: 0, f.optInt("fps"))
         }
         if (pictures.isEmpty()) return null
-        return Addresses(pictures, sound.getString("url"), sound.optString("contentLength").toLongOrNull() ?: 0, parseCaptions(player), parseBoard(player))
+        return Addresses(pictures, sound.getString("url"), sound.optString("contentLength").toLongOrNull() ?: 0, withTranslation(parseCaptions(player)), parseBoard(player), about = aboutOf(player))
+    }
+
+    private fun aboutOf(player: JSONObject): Clip? = player.optJSONObject("videoDetails")?.let { d ->
+        Clip(d.optString("videoId"), plainText(d.optString("title")), d.optString("author"), d.optString("channelId"), views = d.optString("viewCount").toLongOrNull()?.let { "${short(it)} views" }.orEmpty(), length = d.optString("lengthSeconds").toDoubleOrNull() ?: 0.0)
+    }
+
+    /** Of several languages, the original. The one YouTube calls the default follows the viewer's language and is often a dub. */
+    fun original(sounds: List<JSONObject>): List<JSONObject> {
+        fun track(f: JSONObject) = f.optJSONObject("audioTrack")
+        if (sounds.none { track(it) != null }) return sounds
+        fun tags(f: JSONObject) = java.net.URLDecoder.decode(f.optString("url").substringAfter("xtags=", "").substringBefore('&'), "UTF-8")
+        return sounds.filter { "acont=original" in tags(it) || track(it)?.optString("displayName").orEmpty().contains("original", true) }
+            .ifEmpty { sounds.filter { "dubbed" !in tags(it) && track(it)?.optBoolean("audioIsDefault") == true } }
+            .ifEmpty { sounds.filter { "dubbed" !in tags(it) } }.ifEmpty { sounds }
     }
 
     private fun parseCaptions(player: JSONObject): List<Caption> =
@@ -177,7 +245,7 @@ object YouTube {
 
     /** Headers the stream's client expects, or the download is refused or slowed. */
     fun headersFor(url: String): Map<String, String> =
-        if ("c=VISIONOS" in url) mapOf("User-Agent" to VISION_UA) else mapOf("Origin" to "https://www.youtube.com", "Referer" to "https://www.youtube.com/")
+        if ("c=VISIONOS" in url) mapOf("User-Agent" to VISION_UA) else if ("c=TVHTML5" in url) mapOf("User-Agent" to TV_UA) else if ("/manifest" in url || "/videoplayback/" in url) mapOf("User-Agent" to VISION_UA) else mapOf("Origin" to "https://www.youtube.com", "Referer" to "https://www.youtube.com/")
 
     private object Dl : Downloader() {
         override fun execute(request: Request): Response {
@@ -222,12 +290,27 @@ object Account {
     fun signOut() { CookieManager.getInstance().removeAllCookies(null); CookieManager.getInstance().flush() }
 }
 
+const val MEMBERS = "Video ini khusus pelanggan berbayar channel ini"
+
+/** YouTube's reasons in Indonesian. */
+fun reason(said: String): String = when {
+    "members" in said -> MEMBERS
+    "country" in said || "region" in said -> "Video ini tidak tersedia di negara Anda"
+    "private" in said.lowercase() -> "Video ini privat"
+    "age" in said && "confirm" in said || "inappropriate" in said -> "Video ini dibatasi umur"
+    "bot" in said -> "YouTube menolak sementara. Coba lagi beberapa menit lagi"
+    "copyright" in said || "removed" in said || "terminated" in said || "no longer" in said -> "Video ini sudah dihapus"
+    "live event will begin" in said || "Premieres" in said || "offline" in said -> "Siaran ini belum dimulai atau sudah berakhir"
+    else -> "Video ini tidak bisa diputar di sini"
+}
+
 /** Why something didn't load, in words. */
 fun whyNot(e: Throwable?): String = when (e) {
     is SignInConfirmNotBotException, is ReCaptchaException -> "YouTube menolak sementara. Coba lagi beberapa menit lagi"
-    is java.net.UnknownHostException, is java.net.ConnectException, is java.net.SocketTimeoutException -> "Tidak ada koneksi internet"
+    is java.net.UnknownHostException, is java.net.ConnectException -> "Tidak ada koneksi internet"
+    is java.net.SocketTimeoutException -> "Koneksi terlalu lambat. Coba lagi"
     else -> when (e?.cause) {
         is java.net.UnknownHostException, is java.net.ConnectException -> "Tidak ada koneksi internet"
-        else -> e?.message?.takeIf { it.length < 90 && "http" !in it } ?: "Gagal memuat"
+        else -> e?.message?.let { m -> if ("rror" in m || " is " in m || "video" in m && "Video" !in m) reason(m) else m.takeIf { it.length < 90 && "http" !in it } } ?: "Gagal memuat"
     }
 }

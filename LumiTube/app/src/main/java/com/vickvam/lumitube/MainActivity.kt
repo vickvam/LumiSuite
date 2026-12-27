@@ -87,6 +87,10 @@ import com.vickvam.lumitube.ui.LumiTheme
 import com.vickvam.lumitube.ui.Nav
 import com.vickvam.lumitube.ui.Place
 import com.vickvam.lumitube.ui.Ripples
+import com.vickvam.lumitube.ui.PartyPage
+import com.vickvam.lumitube.ui.SetPage
+import com.vickvam.lumitube.ui.freshChannel
+import com.vickvam.lumitube.ui.openTarget
 import com.vickvam.lumitube.ui.SearchPage
 import com.vickvam.lumitube.ui.SettingsPage
 import com.vickvam.lumitube.ui.Sym
@@ -97,7 +101,6 @@ import com.vickvam.lumitube.ui.isDark
 import com.vickvam.lumitube.ui.water
 import com.vickvam.lumitube.yt.Account
 import com.vickvam.lumitube.yt.Clip
-import com.vickvam.lumitube.yt.videoId
 import kotlinx.coroutines.launch
 
 class App : Application(), SingletonImageLoader.Factory {
@@ -106,6 +109,7 @@ class App : Application(), SingletonImageLoader.Factory {
         Store.start(this)
         Downloads.start(this)
         Now.start(this)
+        com.vickvam.lumitube.yt.Solver.start(this)
     }
 
     override fun newImageLoader(context: PlatformContext): ImageLoader = ImageLoader.Builder(context)
@@ -118,6 +122,9 @@ class MainActivity : ComponentActivity() {
     private var inPip by mutableStateOf(false)
     private var tab by mutableIntStateOf(0)
     private val places = mutableStateListOf<Place>()
+    private var wanted by mutableStateOf<String?>(null)
+    private var deck by mutableStateOf<Deck?>(null)
+    private val stream by lazy { Deck(emptyList()) }
     private var turner: OrientationEventListener? = null
     private val ask = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
@@ -130,10 +137,10 @@ class MainActivity : ComponentActivity() {
         setContent {
             LumiTheme {
                 val dark = isDark()
-                LaunchedEffect(dark, tab, places.size, full) { WindowCompat.getInsetsController(window, window.decorView).run { val light = !dark && !(tab == 1 && places.isEmpty()) && !full; isAppearanceLightStatusBars = light; isAppearanceLightNavigationBars = light } }
+                LaunchedEffect(dark, tab, places.size, full, deck) { WindowCompat.getInsetsController(window, window.decorView).run { val light = !dark && !(tab == 1 && places.isEmpty()) && deck == null && !full; isAppearanceLightStatusBars = light; isAppearanceLightNavigationBars = light } }
                 Shell()
             }
-            LaunchedEffect(full, Now.ratio, Now.live) { applyFull() }
+            LaunchedEffect(full, Now.ratio, Now.open) { applyFull() }
             LaunchedEffect(Unit) { snapshotFlow { Triple(Now.playing, Now.ratio, Now.expanded) }.collect { pipParams() } }
         }
         turner = object : OrientationEventListener(this) {
@@ -153,7 +160,7 @@ class MainActivity : ComponentActivity() {
     private val tablet get() = resources.configuration.smallestScreenWidthDp >= 600
 
     private fun applyFull() {
-        if (!Now.live && full) full = false
+        if (!Now.open && full) full = false
         requestedOrientation = if (full && Now.ratio > 1f) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else if (tablet) ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         val bars = WindowCompat.getInsetsController(window, window.decorView)
         bars.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
@@ -162,7 +169,8 @@ class MainActivity : ComponentActivity() {
 
     private fun handle(i: Intent?) {
         val link = i?.dataString ?: i?.getStringExtra(Intent.EXTRA_TEXT)?.let { t -> Regex("https?://\\S+").find(t)?.value }
-        link?.let(::videoId)?.let { Now.play(Clip(it)) }
+        // the pages are there only once the screen is drawn
+        if (link != null) wanted = link
         if (i?.getStringExtra("tab") == "koleksi") { tab = 3; places.clear(); places += Place.List("downloads"); Now.expanded = false }
     }
 
@@ -174,7 +182,8 @@ class MainActivity : ComponentActivity() {
         turner?.disable()
         Now.remember()
         Store.scope.launch { Store.save() }
-        if (!Store.settings.background || !isInPictureInPictureMode && inPip) Now.exo.pause()
+        Previews.release()
+        if (!Store.settings.background) Now.exo.pause()
     }
 
     private fun pipParams() {
@@ -188,32 +197,49 @@ class MainActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT < 31 && Store.settings.pip && Now.playing && Now.expanded) runCatching { enterPictureInPictureMode(PictureInPictureParams.Builder().setAspectRatio(Rational((Now.ratio.coerceIn(0.45f, 2.3f) * 1000).toInt(), 1000)).build()) }
     }
 
-    override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) { super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig); inPip = isInPictureInPictureMode }
+    override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) { super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+        val was = inPip
+        inPip = isInPictureInPictureMode
+        // closed with its cross, the activity is already stopped; opened large again, it's started
+        if (was && !isInPictureInPictureMode && lifecycle.currentState == androidx.lifecycle.Lifecycle.State.CREATED) {
+            Now.exo.pause(); Now.remember()
+            if (Store.settings.closeWithPip) { Now.close(); stopService(Intent(this, PlaybackService::class.java)); finishAndRemoveTask() }
+        }
+    }
 
     @Composable
     private fun Shell() {
         var menu by remember { mutableStateOf<Clip?>(null) }
         var saving by remember { mutableStateOf<Clip?>(null) }
         val keep = rememberSaveableStateHolder()
+        // a page that was closed is forgotten: opened again, it's new
+        val kept = remember { HashSet<String>() }
+        LaunchedEffect(places.toList()) { val now = places.map { it.toString() }.toSet(); (kept - now).forEach(keep::removeState); kept.clear(); kept += now }
         val download = { c: Clip -> if (Build.VERSION.SDK_INT >= 33) ask.launch(Manifest.permission.POST_NOTIFICATIONS); saving = c }
-        val nav = remember { Nav({ if (places.lastOrNull() != it) places += it; Now.expanded = false; full = false }, { places.removeLastOrNull() }, { menu = it }, download) }
-        BackHandler(places.isNotEmpty() || tab != 0) { if (places.isNotEmpty()) places.removeAt(places.lastIndex) else tab = 0 }
+        val nav = remember { Nav({ if (it is Place.Of) freshChannel(it.channel); if (places.lastOrNull() != it) places += it; Now.expanded = false; full = false; deck = null }, { places.removeLastOrNull() }, { menu = it }, download, { l, i -> deck = Deck(l, i); Now.expanded = false; full = false }) }
+        LaunchedEffect(deck) { if (deck != null) Previews.stop() }
+        LaunchedEffect(wanted) { wanted?.let { wanted = null; openTarget(it, nav) } }
+        BackHandler(deck != null) { deck = null }
+        BackHandler(deck == null && (places.isNotEmpty() || tab != 0)) { if (places.isNotEmpty()) places.removeAt(places.lastIndex) else tab = 0 }
         val barTall = 62.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-        Box(Modifier.fillMaxSize().backdrop(tab == 0 && places.isEmpty() && !Now.expanded)) {
+        Box(Modifier.fillMaxSize().backdrop(tab == 0 && places.isEmpty() && !Now.expanded && deck == null)) {
             if (!full && !inPip) {
                 val place = places.lastOrNull()
                 keep.SaveableStateProvider(place?.toString() ?: "tab$tab") {
                     when (place) {
-                        null -> when (tab) { 0 -> Home(nav); 1 -> Ripples(!Now.expanded, nav); 2 -> Following(nav); else -> Collection(nav) }
+                        null -> when (tab) { 0 -> Home(nav); 1 -> Ripples(stream, !Now.expanded && deck == null, nav, true); 2 -> Following(nav); else -> Collection(nav) }
                         is Place.Search -> SearchPage(place.words, nav)
                         is Place.Of -> ChannelView(place.channel, nav)
+                        is Place.Set -> SetPage(place.id, place.name, nav)
+                        Place.Party -> PartyPage(nav)
                         is Place.List -> ListPage(place.kind, nav)
                         Place.Setup -> SettingsPage(nav)
                     }
                 }
                 Tabs(Modifier.align(Alignment.BottomCenter))
+                deck?.let { d -> Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null) {}) { androidx.compose.runtime.key(d) { Ripples(d, !Now.expanded, nav, false) { deck = null } } } }
             }
-            WatchLayer(full, inPip, barTall, { full = it }, { menu = it }, download) { nav.go(Place.Of(it)) }
+            WatchLayer(full, inPip, barTall, { full = it }, nav)
             menu?.let { c -> ClipMenu(c, { menu = null }, download) }
             saving?.let { c -> DownloadSheet(c) { saving = null } }
         }
@@ -225,7 +251,7 @@ class MainActivity : ComponentActivity() {
         val ripple = tab == 1 && places.isEmpty()
         val base = if (ripple) Color(0xFF020A1E) else w.deep
         Row(modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(base.copy(alpha = 0f), base.copy(alpha = 0.94f), base))).padding(top = 10.dp).navigationBarsPadding().height(62.dp), Arrangement.SpaceAround, Alignment.CenterVertically) {
-            listOf(Icons.Rounded.Home to "Beranda", Icons.Rounded.WaterDrop to "Riak", Icons.Rounded.Subscriptions to "Langganan", Icons.Rounded.VideoLibrary to "Koleksi").forEachIndexed { i, (icon, name) ->
+            listOf(Icons.Rounded.Home to "Beranda", Icons.Rounded.WaterDrop to "Shorts", Icons.Rounded.Subscriptions to "Langganan", Icons.Rounded.VideoLibrary to "Koleksi").forEachIndexed { i, (icon, name) ->
                 val on = tab == i
                 val soft = if (ripple) Color(0xFFA6C1E4) else w.soft
                 Column(Modifier.weight(1f).fillMaxHeight().clickable(remember { MutableInteractionSource() }, null) { places.clear(); tab = i; Now.expanded = false }, Arrangement.Center, Alignment.CenterHorizontally) {

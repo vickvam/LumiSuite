@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.annotation.OptIn
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableFloatStateOf
@@ -28,6 +29,8 @@ import androidx.media3.datasource.HttpDataSource
 import androidx.media3.datasource.ResolvingDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.analytics.AnalyticsListener
+import androidx.media3.exoplayer.hls.HlsMediaSource
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.MergingMediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
@@ -82,7 +85,7 @@ class Parts(private val http: DataSource) : DataSource by http {
     override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
         if (at >= end) return C.RESULT_END_OF_INPUT
         if (at >= partEnd) { http.close(); next() }
-        return http.read(buffer, offset, length).also { if (it > 0) at += it }
+        return http.read(buffer, offset, minOf(length.toLong(), partEnd - at).toInt()).also { if (it > 0) at += it }
     }
 
     override fun getResponseHeaders(): Map<String, List<String>> = http.responseHeaders
@@ -94,22 +97,31 @@ object Sources {
     private val stream = ResolvingDataSource.Factory(http) { it.withAdditionalHeaders(YouTube.headersFor(it.uri.toString())) }
     private val net = ProgressiveMediaSource.Factory { Parts(stream.createDataSource()) }
 
-    fun online(a: Addresses, height: Int, meta: MediaItem): MediaSource = MergingMediaSource(
-        net.createMediaSource(meta.buildUpon().setUri(a.pick(height, Store.fast).url).build()),
+    fun live(a: Addresses, meta: MediaItem): MediaSource = HlsMediaSource.Factory(stream).setAllowChunklessPreparation(true).createMediaSource(meta.buildUpon().setUri(a.hls).build())
+
+    fun online(a: Addresses, height: Int, meta: MediaItem, plain: Boolean = Store.fast): MediaSource = if (a.hls != null) live(a, meta) else MergingMediaSource(
+        net.createMediaSource(meta.buildUpon().setUri(a.pick(height, plain).url).build()),
         net.createMediaSource(MediaItem.fromUri(a.sound)),
     )
 
     /** From the files of a download. Sound alone when there is no picture. */
-    fun offline(ctx: Context, video: File?, audio: File, meta: MediaItem): MediaSource {
+    fun offline(ctx: Context, video: File?, audio: File?, meta: MediaItem): MediaSource {
         val files = ProgressiveMediaSource.Factory(DefaultDataSource.Factory(ctx))
         fun of(f: File) = meta.buildUpon().setUri(Uri.fromFile(f)).build()
-        return if (video == null) files.createMediaSource(of(audio)) else MergingMediaSource(files.createMediaSource(of(video)), files.createMediaSource(of(audio)))
+        return if (video == null) files.createMediaSource(of(audio!!)) else if (audio == null) files.createMediaSource(of(video)) else MergingMediaSource(files.createMediaSource(of(video)), files.createMediaSource(of(audio)))
     }
 
+    /** For Shorts and previews: starts on a quarter of a second and keeps little, as several exist at once. */
+    fun small(ctx: Context, sound: Boolean): ExoPlayer = ExoPlayer.Builder(ctx)
+        .setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(1_500, 8_000, 250, 750).setTargetBufferBytes(4 shl 20).setPrioritizeTimeOverSizeThresholds(false).build())
+        .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), sound)
+        .setHandleAudioBecomingNoisy(sound).build().apply { repeatMode = Player.REPEAT_MODE_ONE }
+
     fun player(ctx: Context): ExoPlayer {
-        val (most, start) = if (Store.fast) 20_000 to 700 else 50_000 to 500
+        // enough before it starts, and more after a stall: better one short wait than many
+        val (least, most) = if (Store.fast) 15_000 to 30_000 else 30_000 to 70_000
         return ExoPlayer.Builder(ctx)
-            .setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(minOf(15_000, most), most, start, 1_500).setPrioritizeTimeOverSizeThresholds(true).build())
+            .setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(least, most, 1_000, 3_000).setPrioritizeTimeOverSizeThresholds(true).build())
             .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_NETWORK)
@@ -154,8 +166,19 @@ object Now {
     private var retried = 0
     private var saved = 0.0
 
-    val saying get() = cuesAt(cues, at).joinToString("\n") { it.text }
-    val live get() = clip != null
+    val saying by derivedStateOf { if (cues.isEmpty()) "" else cuesAt(cues, at).joinToString("\n") { it.text } }
+    val open get() = clip != null
+    /** A broadcast under way */
+    var onAir by mutableStateOf(false); private set
+    /** Seconds behind it */
+    var behind by mutableDoubleStateOf(0.0); private set
+    /** The quality went down by itself, for a slow network or phone */
+    var eased by mutableStateOf(false); private set
+    private var most = 0
+    private var plain = false
+    private var seekedAt = 0L
+    private val stalls = ArrayDeque<Long>()
+    private var shownPlace = 0L
 
     fun start(ctx: Context) {
         exo = Sources.player(ctx)
@@ -169,17 +192,25 @@ object Now {
             override fun onPlaybackStateChanged(state: Int) {
                 ended = state == Player.STATE_ENDED
                 if (state == Player.STATE_READY) problem = null
+                if (state == Player.STATE_BUFFERING && drawn && exo.playWhenReady && System.currentTimeMillis() - seekedAt > 4000) stalled()
                 if (ended) finished()
             }
             override fun onRenderedFirstFrame() { drawn = true }
             override fun onVideoSizeChanged(v: VideoSize) { if (v.height > 0) ratio = v.width * v.pixelWidthHeightRatio / v.height }
             override fun onPlayerError(e: PlaybackException) = failed(e)
         })
+        exo.addAnalyticsListener(object : AnalyticsListener {
+            override fun onDroppedVideoFrames(t: AnalyticsListener.EventTime, dropped: Int, elapsedMs: Long) {
+                // the chip can't keep up: H.264 is easier than VP9, and a smaller picture easier still
+                if (offline || chosen > 0 || elapsedMs <= 0 || dropped * 1000 / elapsedMs < 6) return
+                if (!plain) { plain = true; load(at) } else ease()
+            }
+        })
         Store.scope.launch {
             while (isActive) {
                 if (exo.isPlaying) {
                     tick()
-                    if (kotlin.math.abs(at - saved) > 15) remember()
+                    if (kotlin.math.abs(at - saved) > 15) { saved = at; clip?.let { c -> if (shownPlace == 0L && at > 3) { shownPlace = 1; Store.watched(c, at) } else Store.place(c, at) } }
                     if (sleepAt > 0 && System.currentTimeMillis() > sleepAt) { sleepAt = 0; exo.pause() }
                 }
                 delay(if (Store.fast) 500 else 200)
@@ -187,28 +218,54 @@ object Now {
         }
     }
 
-    private fun tick() { at = exo.currentPosition / 1000.0; buffered = exo.bufferedPosition / 1000.0 }
+    private fun tick() {
+        at = exo.currentPosition / 1000.0
+        buffered = exo.bufferedPosition / 1000.0
+        if (onAir) behind = exo.currentLiveOffset.let { if (it == C.TIME_UNSET) (length - at).coerceAtLeast(0.0) else it / 1000.0 }
+    }
+
+    private fun stalled() {
+        val now = System.currentTimeMillis()
+        stalls.addLast(now)
+        while (stalls.isNotEmpty() && now - stalls.first() > 60_000) stalls.removeFirst()
+        if (stalls.size >= 2 && chosen == 0 && !offline && !onAir) { stalls.clear(); ease() }
+    }
+
+    /** One step down in quality, when it was left to the app. */
+    private fun ease() {
+        val lower = addresses?.heights?.firstOrNull { it < height && it >= 240 } ?: return
+        most = lower; eased = true
+        load(at)
+    }
+
+    fun toLive() { seekedAt = System.currentTimeMillis(); exo.seekToDefaultPosition(); exo.play() }
 
     fun remember() { val c = clip ?: return; saved = at; if (at > 3) Store.watched(c, at) }
 
     /** Watch this one, the ones in `then` after it. */
-    fun play(c: Clip, then: List<Clip> = emptyList(), open: Boolean = true) {
+    fun play(c: Clip, then: List<Clip> = emptyList(), open: Boolean = true, from: Double? = null) {
+        if (!Party.mayPick(c)) return
         if (open) expanded = true
-        if (clip?.id == c.id && problem == null && !ended) { if (!exo.playWhenReady) exo.play(); return }
+        if (clip?.id == c.id && problem == null && !ended) { if (from != null) seek(from); if (!exo.playWhenReady) exo.play(); return }
         remember()
         clip?.let { past.addLast(it); if (past.size > 50) past.removeFirst() }
         if (then.isNotEmpty() || queue.none { it.id == c.id }) queue = then.filter { it.id != c.id } else queue = queue.dropWhile { it.id != c.id }.drop(1)
-        begin(c)
+        begin(c, from)
     }
 
-    private fun begin(c: Clip) {
+    /** As the host of a shared room says. */
+    fun follow(c: Clip, from: Double) { remember(); expanded = true; begin(c, from) }
+
+    private fun begin(c: Clip, from: Double? = null) {
         clip = c
         page = null; pageProblem = null; addresses = null; problem = null; ended = false; drawn = false
         caption = null; cues = emptyList(); chosen = 0; retried = 0; hurried = false
         at = 0.0; buffered = 0.0; length = c.length; saved = 0.0; ratio = 16f / 9
+        onAir = c.live; behind = 0.0; eased = false; most = 0; plain = Store.fast; stalls.clear(); shownPlace = 0
+        Previews.stop()
         exo.stop(); exo.clearMediaItems()
         PlaybackService.wake(Store.ctx)
-        load(Store.stoppedAt(c.id))
+        load(from ?: if (c.live) -1.0 else Store.stoppedAt(c.id))
         loadPage()
     }
 
@@ -219,7 +276,7 @@ object Now {
             runCatching { withContext(Dispatchers.IO) { Videos.page(c.id) } }.onSuccess { p ->
                 if (clip?.id != c.id) return@launch
                 page = p
-                clip = c.copy(title = p.title.ifEmpty { c.title }, channel = p.channel.ifEmpty { c.channel }, channelId = p.channelId.ifEmpty { c.channelId }, avatar = p.avatar ?: c.avatar, views = p.views.ifEmpty { c.views })
+                clip = c.copy(title = p.title.ifEmpty { c.title }, channel = p.channel.ifEmpty { c.channel }, channelId = p.channelId.ifEmpty { c.channelId }, avatar = p.avatar ?: c.avatar, views = p.views.ifEmpty { c.views }, length = if (length > 0 && !onAir) length else c.length)
             }.onFailure { if (clip?.id == c.id) pageProblem = whyNot(it) }
         }
     }
@@ -238,20 +295,21 @@ object Now {
             val d = Downloads.find(c.id)?.takeIf { it.done && chosen == 0 }
             offline = d != null
             val source = try {
-                if (d != null) { height = d.height; Sources.offline(Store.ctx, d.video(), d.audio(), item(c)) }
+                if (d != null) { height = d.height; onAir = false; Sources.offline(Store.ctx, d.video(), d.sound(), item(c)) }
                 else {
                     val a = withContext(Dispatchers.IO) { YouTube.video(c.id) }
                     addresses = a
-                    val pic = a.pick(if (chosen > 0) chosen else Store.quality, Store.fast)
-                    height = pic.height
-                    Sources.online(a, height, item(c))
+                    onAir = a.hls != null
+                    if (!onAir) height = a.pick(if (chosen > 0) chosen else if (most > 0) minOf(most, Store.quality) else Store.quality, plain).height
+                    Sources.online(a, height, item(c), plain)
                 }
             } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) {
                 loading = false
                 problem = whyNot(e)
                 return@launch
             }
-            exo.setMediaSource(source, (from * 1000).toLong())
+            seekedAt = System.currentTimeMillis()
+            if (onAir && (from < 0 || c.live && from == 0.0)) exo.setMediaSource(source) else exo.setMediaSource(source, (from.coerceAtLeast(0.0) * 1000).toLong())
             exo.setPlaybackSpeed(speed)
             exo.repeatMode = if (loop) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
             exo.prepare()
@@ -276,23 +334,25 @@ object Now {
 
     private fun finished() {
         remember()
+        if (Party.guest) return
         if (sleepAt == -1L) { sleepAt = 0; return }
         if (Store.settings.autoplay) next()
     }
 
-    fun toggle() { if (ended) { exo.seekTo(0); exo.play() } else if (exo.playWhenReady) { exo.pause(); remember() } else exo.play() }
-    fun seek(to: Double) { val t = to.coerceIn(0.0, if (length > 0) length else to); at = t; exo.seekTo((t * 1000).toLong()) }
+    fun toggle() { if (!Party.may(if (exo.playWhenReady) "pause" else "play")) return; if (ended) { exo.seekTo(0); exo.play() } else if (exo.playWhenReady) { exo.pause(); remember() } else exo.play() }
+    fun seek(to: Double) { if (Party.may("seek", to)) jump(to) }
+    fun jump(to: Double) { seekedAt = System.currentTimeMillis(); val t = to.coerceIn(0.0, if (length > 0) length else to); at = t; exo.seekTo((t * 1000).toLong()) }
     val upNext: Clip? get() = queue.firstOrNull() ?: page?.related?.firstOrNull { r -> !r.isShort && past.none { it.id == r.id } }
     val hasPrevious get() = past.isNotEmpty()
-    fun next() { val n = upNext ?: return; val rest = queue.drop(1); val c = clip; remember(); c?.let { past.addLast(it) }; queue = rest; begin(n) }
-    fun previous() { if (at > 5 || past.isEmpty()) seek(0.0) else { val p = past.removeLast(); clip?.let { queue = listOf(it) + queue }; remember(); begin(p) } }
+    fun next() { val n = upNext ?: return; if (!Party.mayPick(n)) return; val rest = queue.drop(1); val c = clip; remember(); c?.let { past.addLast(it) }; queue = rest; begin(n) }
+    fun previous() { if (Party.guest) return; if (at > 5 || past.isEmpty()) seek(0.0) else { val p = past.removeLast(); clip?.let { queue = listOf(it) + queue }; remember(); begin(p) } }
     fun add(c: Clip, first: Boolean) { queue = if (first) listOf(c) + queue.filter { it.id != c.id } else queue.filter { it.id != c.id } + c }
 
     fun go(speed: Float) { this.speed = speed; exo.setPlaybackSpeed(speed) }
     /** Twice as fast while a finger is held on the video. */
     fun hurry(on: Boolean) { hurried = on; exo.setPlaybackSpeed(if (on) 2f else speed) }
     fun toggleLoop() { loop = !loop; exo.repeatMode = if (loop) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF }
-    fun choose(height: Int) { chosen = height; retried = 0; load(at) }
+    fun choose(height: Int) { chosen = height; eased = false; most = 0; retried = 0; load(at) }
     fun showCaption(c: Caption?) {
         caption = c
         cues = emptyList()
@@ -303,7 +363,8 @@ object Now {
     fun close() {
         remember()
         job?.cancel()
-        expanded = false
+        Party.leave()
+        expanded = false; onAir = false
         clip = null; page = null; queue = emptyList(); past.clear(); addresses = null; cues = emptyList(); loading = false
         exo.stop(); exo.clearMediaItems()
     }

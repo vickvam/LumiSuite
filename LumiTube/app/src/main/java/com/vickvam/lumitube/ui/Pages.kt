@@ -109,172 +109,30 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 /** Where the app can go, handed to every page. */
-class Nav(val go: (Place) -> Unit, val back: () -> Unit, val menu: (Clip) -> Unit, val download: (Clip) -> Unit)
+class Nav(val go: (Place) -> Unit, val back: () -> Unit, val menu: (Clip) -> Unit, val download: (Clip) -> Unit, val reels: (List<Clip>, Int) -> Unit)
 
 sealed interface Place {
     data class Search(val words: String = "") : Place
     data class Of(val channel: String) : Place
+    data class Set(val id: String, val name: String) : Place
+    data object Party : Place
     data class List(val kind: String) : Place
     data object Setup : Place
 }
 
-private val BOTTOM = PaddingValues(bottom = 168.dp)
-private const val FOR_YOU = "Untuk Anda"
-
-/** The home feeds, kept while the app runs. */
-object Feeds {
-    private val all = mutableStateMapOf<String, Pager>()
-    fun of(topic: String): Pager = all.getOrPut(topic) {
-        if (topic == FOR_YOU) Pager(::forYou) else Pager { more, _ -> if (more != null) Videos.searchMore(more) else Videos.topic(topic) }
-    }
-
-    private fun forYou(more: String?, there: List<Clip>): Found {
-        if (Sync.signedIn && (more == null || more != "feed")) runCatching { Videos.ownFeed(more) }.getOrNull()?.takeIf { it.clips.isNotEmpty() }?.let { return it }
-        val seen = Store.lib.history.take(60).map { it.id }.toSet()
-        val seeds = if (more != null) there.shuffled().take(4).map { it.id } else (Store.lib.history.take(12) + Store.lib.liked.take(20)).filter { !it.isShort }.shuffled().take(4).map { it.id }
-        val f = Videos.feed(seeds, if (more == null) News.clips.take(12) else emptyList(), emptyMap())
-        return Found(f.clips.filter { it.id !in seen }.ifEmpty { f.clips }, f.more)
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun Home(nav: Nav) {
-    var topic by remember { mutableStateOf(FOR_YOU) }
-    val feed = Feeds.of(topic)
-    LaunchedEffect(topic) { feed.first() }
-    LoadMore(feed.scroll) { feed.further() }
-    Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().statusBarsPadding().height(58.dp).padding(start = 14.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Logo(34.dp)
-            Text("LumiTube", Modifier.weight(1f).padding(start = 8.dp), water.text, style = Type.big)
-            Tap(Icons.Rounded.Search, "Cari") { nav.go(Place.Search()) }
-            val me = Store.lib.me
-            if (Sync.signedIn && me != null) Box(Modifier.padding(horizontal = 8.dp).clip(CircleShape).clickable { nav.go(Place.Setup) }) { Avatar(me.picture, 32.dp, me.name) } else Tap(Icons.Rounded.Settings, "Pengaturan") { nav.go(Place.Setup) }
-        }
-        LazyRow(contentPadding = PaddingValues(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 8.dp)) { items(listOf(FOR_YOU) + TOPICS) { t -> Choice(t, t == topic) { topic = t } } }
-        PullToRefreshBox(feed.busy && feed.clips.isNotEmpty() && !feed.scroll.canScrollBackward, { feed.refresh() }, Modifier.fillMaxSize()) {
-            LazyColumn(Modifier.fillMaxSize(), feed.scroll, BOTTOM) { clipsOf(feed, true, nav.menu, { nav.go(Place.Of(it)) }) { c, l -> Now.play(c, l) } }
-        }
-    }
-}
-
-private val searches = HashMap<Pair<String, Filter>, Pager>()
-
-@Composable
-fun SearchPage(start: String, nav: Nav) {
-    var typed by remember { mutableStateOf(start) }
-    var asked by remember { mutableStateOf(start) }
-    var filter by remember { mutableStateOf(Filter()) }
-    var narrowing by remember { mutableStateOf(false) }
-    var ideas by remember { mutableStateOf<List<String>>(emptyList()) }
-    val focus = remember { FocusRequester() }
-    val keys = LocalFocusManager.current
-    fun ask(q: String) {
-        val t = q.trim()
-        if (t.isEmpty()) return
-        keys.clearFocus()
-        videoId(t)?.let { Now.play(Clip(it)); return }
-        typed = t; asked = t; Store.searched(t)
-    }
-    LaunchedEffect(Unit) { if (asked.isEmpty()) runCatching { focus.requestFocus() } }
-    LaunchedEffect(typed) { if (typed != asked && typed.isNotBlank()) { delay(180); ideas = withContext(Dispatchers.IO) { YouTube.suggestions(typed) } } else ideas = emptyList() }
-    Column(Modifier.fillMaxSize().imePadding()) {
-        Row(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 2.dp, end = 6.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Tap(Icons.AutoMirrored.Rounded.ArrowBack, "Kembali", onClick = nav.back)
-            Row(Modifier.weight(1f).height(46.dp).clip(RoundedCornerShape(23.dp)).background(water.glass).padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.weight(1f)) {
-                    if (typed.isEmpty()) Text("Cari video atau tempel tautan", color = water.soft, style = Type.body)
-                    BasicTextField(typed, { typed = it }, Modifier.fillMaxWidth().focusRequester(focus), textStyle = Type.body.copy(color = water.text), cursorBrush = SolidColor(water.accent), singleLine = true, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions { ask(typed) })
-                }
-                if (typed.isNotEmpty()) Tap(Icons.Rounded.Close, "Hapus", water.soft, 20.dp) { typed = ""; asked = ""; focus.requestFocus() }
-            }
-            if (asked.isNotEmpty()) Tap(Icons.Rounded.Tune, "Saring", if (filter != Filter()) water.accent else water.text) { narrowing = true }
-        }
-        if (asked.isEmpty() || typed != asked) LazyColumn(contentPadding = BOTTOM) {
-            items(if (typed.isBlank()) Store.lib.searches else ideas) { s ->
-                Row(Modifier.fillMaxWidth().clickable { ask(s) }.padding(start = 18.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Sym(if (typed.isBlank()) Icons.Rounded.History else Icons.Rounded.Search, null, 20.dp, water.soft)
-                    Text(s, Modifier.weight(1f).padding(horizontal = 14.dp), water.text, style = Type.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Tap(Icons.Rounded.NorthWest, "Pakai", water.soft, 18.dp) { typed = s }
-                }
-            }
-            if (typed.isBlank() && Store.lib.searches.isNotEmpty()) item { TextButton({ Store.update { it.copy(searches = emptyList()) } }, Modifier.padding(start = 8.dp)) { Text("Hapus riwayat pencarian", color = water.accent, style = Type.action) } }
-        } else {
-            val p = searches.getOrPut(asked to filter) { val (q, f) = asked to filter; if (searches.size > 12) searches.clear(); Pager { more, _ -> if (more != null) Videos.searchMore(more, f) else Videos.search(q, f) } }
-            LaunchedEffect(p) { p.first() }
-            LoadMore(p.scroll) { p.further() }
-            LazyColumn(Modifier.fillMaxSize(), p.scroll, BOTTOM) {
-                items(p.found?.channels.orEmpty().take(2), key = { "c" + it.id }) { ch -> ChannelRow(ch) { nav.go(Place.Of(ch.id)) } }
-                clipsOf(p, true, nav.menu, { nav.go(Place.Of(it)) }) { c, l -> Now.play(c, l) }
-            }
-        }
-    }
-    if (narrowing) Sheet({ narrowing = false }, "Saring hasil") {
-        Column(Modifier.padding(horizontal = 20.dp), Arrangement.spacedBy(10.dp)) {
-            Options(listOf("Relevan", "Terpopuler"), if (filter.popular) 1 else 0) { filter = filter.copy(popular = it == 1) }
-            Options(listOf("Kapan saja", "Hari ini", "Minggu ini", "Bulan ini", "Tahun ini"), filter.date) { filter = filter.copy(date = it) }
-            Options(listOf("Semua durasi", "< 3 menit", "3–20 menit", "> 20 menit", "> 1 jam"), filter.length) { filter = filter.copy(length = it) }
-        }
-    }
-}
-
-@Composable
-private fun Options(all: List<String>, on: Int, pick: (Int) -> Unit) = LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { items(all.size) { Choice(all[it], it == on) { pick(it) } } }
-
-@Composable
-fun ChannelRow(ch: Channel, onClick: () -> Unit) = Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-    Avatar(ch.avatar, 48.dp, ch.name)
-    Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-        Text(ch.name, color = water.text, style = Type.head, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        if (ch.subscribers.isNotEmpty()) Text(countWords(ch.subscribers) + " subscriber", color = water.soft, style = Type.small)
-    }
-    Pill(if (Store.follows(ch.id)) "Diikuti" else "Ikuti", strong = !Store.follows(ch.id)) { Store.toggleFollow(ch) }
-}
-
-private val channels = HashMap<String, Result<ChannelPage>>()
-private val uploads = HashMap<String, Pager>()
-
-@Composable
-fun ChannelView(id: String, nav: Nav) {
-    var page by remember(id) { mutableStateOf(channels[id]) }
-    var tries by remember { mutableStateOf(0) }
-    LaunchedEffect(id, tries) { if (page?.isSuccess != true) { page = null; page = withContext(Dispatchers.IO) { runCatching { Videos.channel(id) } }.also { channels[id] = it } } }
-    val p = uploads.getOrPut(id) { Pager { more, there -> val of = channels[id]?.getOrNull()?.channel ?: Channel(id, there.firstOrNull()?.channel.orEmpty()); if (more != null) Videos.channelMore(more, of) else Videos.videosOf(id) } }
-    LaunchedEffect(p) { p.first() }
-    LoadMore(p.scroll) { p.further() }
-    val ch = page?.getOrNull()
-    Column(Modifier.fillMaxSize()) {
-        Header(ch?.channel?.name.orEmpty(), nav.back) { Tap(Icons.Rounded.Search, "Cari") { nav.go(Place.Search()) } }
-        LazyColumn(Modifier.fillMaxSize(), p.scroll, BOTTOM) {
-            item {
-                Column(Modifier.padding(horizontal = 14.dp)) {
-                    ch?.banner?.let { AsyncImage(it, null, Modifier.fillMaxWidth().aspectRatio(5.2f).clip(RoundedCornerShape(18.dp)), contentScale = ContentScale.Crop) }
-                    if (ch != null) Row(Modifier.padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Avatar(ch.channel.avatar, 68.dp, ch.channel.name)
-                        Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-                            Text(ch.channel.name, color = water.text, style = Type.title)
-                            Text(listOf(ch.channel.handle, if (ch.channel.subscribers.isEmpty()) "" else countWords(ch.channel.subscribers) + " subscriber").filter { it.isNotEmpty() }.joinToString("  ·  "), color = water.soft, style = Type.small)
-                        }
-                        Pill(if (Store.follows(id)) "Diikuti" else "Ikuti", strong = !Store.follows(id)) { Store.toggleFollow(ch.channel) }
-                    } else if (page?.isFailure == true) Empty("Channel belum dimuat", whyNot(page?.exceptionOrNull()), "Coba lagi") { tries++ }
-                    if (ch?.about?.isNotEmpty() == true) Text(ch.about, Modifier.padding(bottom = 12.dp), water.soft, style = Type.small, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                }
-            }
-            clipsOf(p, false, nav.menu, {}) { c, l -> Now.play(c, l) }
-        }
-    }
-}
+val BOTTOM = PaddingValues(bottom = 168.dp)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Following(nav: Nav) {
     val all = Store.lib.channels
-    LaunchedEffect(all.size) { News.load() }
+    LaunchedEffect(all.size, Sync.signedIn) { News.load() }
     Column(Modifier.fillMaxSize()) {
         Header("Langganan") { Tap(Icons.Rounded.Search, "Cari") { nav.go(Place.Search()) } }
         PullToRefreshBox(News.busy && News.clips.isNotEmpty(), { News.load(true) }, Modifier.fillMaxSize()) {
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = BOTTOM) {
+            val scroll = rememberLazyListState()
+            LoadMore(scroll) { News.further() }
+            LazyColumn(Modifier.fillMaxSize(), scroll, contentPadding = BOTTOM) {
                 if (all.isEmpty()) item { Empty("Belum ada langganan", if (Sync.signedIn) "Sinkronkan akun YouTube Anda, atau ikuti channel dari halaman video." else "Masuk ke YouTube supaya semua langganan muncul otomatis, atau ikuti channel langsung.", if (Sync.signedIn) "Sinkronkan" else "Masuk ke YouTube") { if (Sync.signedIn) Sync.run() else nav.go(Place.Setup) } }
                 else item {
                     LazyRow(contentPadding = PaddingValues(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(bottom = 10.dp)) {
@@ -282,8 +140,9 @@ fun Following(nav: Nav) {
                         item { Box(Modifier.height(62.dp), Alignment.Center) { Pill("Semua") { nav.go(Place.List("channels")) } } }
                     }
                 }
-                if (all.isNotEmpty() && News.clips.isEmpty()) item { if (News.busy) Ghosts() else Empty("Belum ada video baru", "Tarik ke bawah untuk memuat ulang.") }
-                items(News.clips, key = { it.id }, contentType = { "clip" }) { c -> BigCard(c, nav.menu, { nav.go(Place.Of(it)) }) { Now.play(c) } }
+                if (all.isNotEmpty() && News.clips.isEmpty()) item { if (News.busy) Ghosts() else Empty("Belum ada video baru", News.problem ?: "Tarik ke bawah untuk memuat ulang.", "Muat ulang") { News.load(true) } }
+                if (News.shorts.isNotEmpty()) item("shorts") { ShortsRow(News.shorts, nav.reels) }
+                items(News.clips.filter { !Store.isHidden(it) }, key = { it.id }, contentType = { "clip" }) { c -> BigCard(c, nav.menu, { nav.go(Place.Of(it)) }) { Now.play(c) } }
             }
         }
     }
@@ -300,7 +159,7 @@ fun Collection(nav: Nav) {
                 Column(Modifier.padding(top = 8.dp)) {
                     val busy = Downloads.all.count { !it.done }
                     Entry(Icons.Rounded.Download, "Unduhan", if (busy > 0) "$busy sedang diproses" else "${Downloads.all.size} video  ·  ${bytes(Downloads.used).ifEmpty { "0 MB" }}") { nav.go(Place.List("downloads")) }
-                    Entry(Icons.Rounded.History, "Riwayat", "${l.history.size} video") { nav.go(Place.List("history")) }
+                    Entry(Icons.Rounded.History, "Histori", "${l.history.size} video") { nav.go(Place.List("history")) }
                     Entry(Icons.Rounded.WatchLater, "Tonton Nanti", "${l.later.size} video") { nav.go(Place.List("later")) }
                     Entry(Icons.Rounded.ThumbUp, "Disukai", "${l.liked.size} video") { nav.go(Place.List("liked")) }
                     Entry(Icons.Rounded.Subscriptions, "Channel yang diikuti", "${l.channels.size} channel") { nav.go(Place.List("channels")) }
@@ -310,7 +169,7 @@ fun Collection(nav: Nav) {
             items(l.playlists, key = { it.id }) { p -> Entry(Icons.AutoMirrored.Rounded.PlaylistPlay, p.name, "${p.clips.size} video") { nav.go(Place.List("p:" + p.id)) } }
             if (l.history.isNotEmpty()) {
                 item { Text("Terakhir ditonton", Modifier.padding(start = 18.dp, top = 18.dp, bottom = 8.dp), water.text, style = Type.head) }
-                item { LazyRow(contentPadding = PaddingValues(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) { items(l.history.take(15), key = { it.id }) { c -> Column(Modifier.width(170.dp).clickable { Now.play(c) }) { Still(c, Modifier.fillMaxWidth()); Text(c.title, Modifier.padding(top = 6.dp), water.text, style = Type.small, maxLines = 2, overflow = TextOverflow.Ellipsis) } } } }
+                item { LazyRow(contentPadding = PaddingValues(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) { items(l.history.filter { !it.isShort }.take(15), key = { it.id }) { c -> Column(Modifier.width(170.dp).clickable { Now.play(c) }) { Still(c, Modifier.fillMaxWidth()); Text(c.title, Modifier.padding(top = 6.dp), water.text, style = Type.small, maxLines = 2, overflow = TextOverflow.Ellipsis) } } } }
             }
         }
     }
@@ -361,18 +220,19 @@ fun AccountCard(modifier: Modifier = Modifier) {
 fun ListPage(kind: String, nav: Nav) {
     val l = Store.lib
     val playlist = if (kind.startsWith("p:")) l.playlists.firstOrNull { "p:" + it.id == kind } else null
-    val title = when (kind) { "downloads" -> "Unduhan"; "history" -> "Riwayat"; "later" -> "Tonton Nanti"; "liked" -> "Disukai"; "channels" -> "Channel yang diikuti"; else -> playlist?.name.orEmpty() }
+    val title = when (kind) { "downloads" -> "Unduhan"; "history" -> "Histori"; "later" -> "Tonton Nanti"; "liked" -> "Disukai"; "channels" -> "Channel yang diikuti"; else -> playlist?.name.orEmpty() }
     var clearing by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()) {
         Header(title, nav.back) { if (kind == "history" && l.history.isNotEmpty()) Tap(Icons.Rounded.Delete, "Hapus semua riwayat") { clearing = true } }
         when (kind) {
             "downloads" -> DownloadsList(nav)
+            "history" -> HistoryList(nav)
             "channels" -> LazyColumn(contentPadding = BOTTOM) { if (l.channels.isEmpty()) item { Empty("Belum ada channel", "Channel yang Anda ikuti muncul di sini.") }; items(l.channels, key = { it.id }) { ch -> ChannelRow(ch) { nav.go(Place.Of(ch.id)) } } }
             else -> {
                 val clips = when (kind) { "history" -> l.history; "later" -> l.later; "liked" -> l.liked; else -> playlist?.clips.orEmpty() }
                 LazyColumn(contentPadding = BOTTOM) {
                     if (clips.isEmpty()) item { Empty("Masih kosong", "Video yang masuk ke daftar ini akan muncul di sini.") }
-                    else if (kind != "history") item { Pill("Putar semua", Icons.Rounded.PlayArrow, true, Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) { Now.play(clips.first(), clips.drop(1)) } }
+                    else item { ListTools(clips) }
                     items(clips, key = { it.id }, contentType = { "clip" }) { c -> SmallCard(c, nav.menu) { Now.play(c, if (kind == "history") emptyList() else clips.dropWhile { it.id != c.id }.drop(1)) } }
                 }
             }
@@ -390,10 +250,20 @@ private fun DownloadsList(nav: Nav) {
         if (all.isEmpty()) item { Empty("Belum ada unduhan", "Unduh video untuk menontonnya tanpa internet.") }
         else item { Text("${ready.size} siap ditonton  ·  ${bytes(Downloads.used).ifEmpty { "0 MB" }} terpakai", Modifier.padding(horizontal = 16.dp, vertical = 6.dp), water.soft, style = Type.small) }
         items(all, key = { it.clip.id }) { d ->
-            if (d.done) SmallCard(d.clip, nav.menu, d.clip.channel + "\n" + (if (d.height == 0) "Suara" else "${d.height}p") + "  ·  " + bytes(d.bytes)) { Now.play(d.clip, ready.map { it.clip }.dropWhile { it.id != d.clip.id }.drop(1)) }
-            else Waiting(d)
+            if (d.done) SmallCard(d.clip, nav.menu, d.clip.channel + "\n" + (if (d.height == 0) "Suara" else "${d.height}p") + (if (d.live) "  ·  rekaman live" else "") + "  ·  " + bytes(d.bytes)) { Now.play(d.clip, ready.map { it.clip }.dropWhile { it.id != d.clip.id }.drop(1)) }
+            else if (d.live) Recording(d) else Waiting(d)
         }
     }
+}
+
+@Composable
+private fun Recording(d: Download) = Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+    Still(d.clip, Modifier.width(120.dp), 12.dp)
+    Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+        Text(d.clip.title, color = water.text, style = Type.action, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(d.problem ?: ("Merekam  ·  " + com.vickvam.lumitube.clock(Downloads.recorded[d.clip.id] ?: 0.0)), Modifier.padding(top = 5.dp), if (d.problem == null) LIVE else water.soft, style = Type.small)
+    }
+    if (d.problem == null) Pill("Selesai", strong = true) { Downloads.stop(d.clip.id) } else Tap(Icons.Rounded.Close, "Hapus") { Downloads.remove(d.clip.id) }
 }
 
 @Composable
@@ -439,6 +309,11 @@ fun SettingsPage(nav: Nav) {
                 Toggle("Putar otomatis", "Lanjut ke video berikutnya", s.autoplay) { v -> Store.set { it.copy(autoplay = v) } }
                 Toggle("Putar di latar belakang", "Suara tetap jalan saat layar mati", s.background) { v -> Store.set { it.copy(background = v) } }
                 Toggle("Gambar dalam gambar", "Video mengecil saat Anda membuka aplikasi lain", s.pip) { v -> Store.set { it.copy(pip = v) } }
+                if (s.pip) Toggle("Tutup aplikasi bersama jendela kecil", "Menutup gambar dalam gambar juga menutup LumiTube", s.closeWithPip) { v -> Store.set { it.copy(closeWithPip = v) } }
+            }
+            Group("Beranda dan tautan") {
+                Toggle("Putar otomatis di beranda", "Video tampil tanpa suara saat Anda berhenti menggulir", Store.previews) { v -> Store.set { it.copy(previews = v) }; if (!v) com.vickvam.lumitube.Previews.stop() }
+                LinksRow()
             }
             Group("Unduhan") {
                 Pick("Kualitas yang disarankan", "${s.downloadQuality}p") { pick = Triple("Kualitas unduhan", heights.map { "${it}p" to s.copy(downloadQuality = it) }, s) }
@@ -446,6 +321,7 @@ fun SettingsPage(nav: Nav) {
             }
             Group("Privasi dan wilayah") {
                 Toggle("Simpan riwayat tontonan", "Hanya di HP ini", s.keepHistory) { v -> Store.set { it.copy(keepHistory = v) } }
+                if (Store.lib.hidden.isNotEmpty()) Pick("Yang disembunyikan", "${Store.lib.hidden.size} video dan channel. Ketuk untuk menampilkan semua lagi") { Store.update { it.copy(hidden = emptyList()) } }
                 val regions = listOf("ID" to "Indonesia", "MY" to "Malaysia", "SG" to "Singapura", "US" to "Amerika Serikat", "GB" to "Inggris", "JP" to "Jepang", "KR" to "Korea Selatan", "IN" to "India")
                 Pick("Wilayah konten", regions.firstOrNull { it.first == s.region }?.second ?: s.region) { pick = Triple("Wilayah konten", regions.map { it.second to s.copy(region = it.first) }, s) }
             }
@@ -458,6 +334,24 @@ fun SettingsPage(nav: Nav) {
     }
     pick?.let { (title, all, now) -> Sheet({ pick = null }, title) { all.forEach { (name, new) -> Line(null, name, on = new == now) { Store.set { new }; pick = null } } } }
 }
+
+/** Whether YouTube links open here, and the way to Android's own switch for it: only its owner can claim a website by itself. */
+@Composable
+private fun LinksRow() {
+    val ctx = LocalContext.current
+    var on by remember { mutableStateOf(opensLinks(ctx)) }
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) { on = opensLinks(ctx); onPauseOrDispose {} }
+    Pick("Buka tautan YouTube di LumiTube", if (on) "Aktif. Tautan YouTube langsung terbuka di sini" else "Ketuk, aktifkan \"Buka tautan yang didukung\", lalu centang semua alamat youtube.com dan youtu.be") {
+        val uri = android.net.Uri.parse("package:${ctx.packageName}")
+        val i = if (android.os.Build.VERSION.SDK_INT >= 31) Intent(android.provider.Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS, uri) else Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, uri)
+        runCatching { ctx.startActivity(i) }.onFailure { runCatching { ctx.startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, uri)) } }
+    }
+}
+
+private fun opensLinks(ctx: android.content.Context): Boolean = if (android.os.Build.VERSION.SDK_INT >= 31) runCatching {
+    val s = ctx.getSystemService(android.content.pm.verify.domain.DomainVerificationManager::class.java).getDomainVerificationUserState(ctx.packageName)
+    s?.isLinkHandlingAllowed == true && s.hostToStateMap["www.youtube.com"].let { it == android.content.pm.verify.domain.DomainVerificationUserState.DOMAIN_STATE_SELECTED || it == android.content.pm.verify.domain.DomainVerificationUserState.DOMAIN_STATE_VERIFIED }
+}.getOrDefault(false) else ctx.packageManager.resolveActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://www.youtube.com/watch?v=aqz-KE-bpKQ")), 0)?.activityInfo?.packageName == ctx.packageName
 
 @Composable
 private fun UpdateRow() {

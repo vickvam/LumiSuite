@@ -6,8 +6,11 @@
 
 ## Fitur
 
-- Beranda, pencarian, langganan, komentar, bab, subtitle, dan **Riak** untuk video pendek
-- Unduhan video atau suara saja, bisa dijeda dan diputar tanpa internet
+- Beranda, pencarian, halaman channel, langganan, komentar, segmen, transkrip, dan **Shorts**
+- Suara asli selalu dipakai, dan subtitle bisa diterjemahkan otomatis ke Indonesia
+- **Nonton bersama** lewat kode ruang, lengkap dengan obrolan
+- Siaran langsung bisa ditonton dan direkam, dari awal atau dari detik itu
+- Unduhan video, suara saja, atau satu playlist sekaligus, bisa dijeda dan diputar tanpa internet
 - Masuk ke YouTube lewat WebView, lalu langganan, riwayat, video disukai, Tonton Nanti, dan playlist tersinkron otomatis (hanya dibaca, tidak mengubah akun)
 - Mode **Performa** untuk HP low-end dan **Seimbang** untuk tampilan penuh
 - Putar di latar belakang, gambar dalam gambar, timer tidur, kecepatan 0,25× sampai 2×
@@ -23,6 +26,16 @@
 | Geser garis waktu | Pratinjau; tarik ke atas untuk presisi, kembali ke titik awal untuk batal |
 | Usap ke bawah / ke atas | Perkecil / layar penuh |
 | Cubit | Zoom sampai 8× |
+
+## Membuka tautan YouTube di LumiTube
+
+Android hanya mengizinkan pemilik sebuah situs membuka tautannya secara otomatis, jadi pilihan ini harus Anda aktifkan sendiri sekali saja:
+
+1. Di LumiTube, buka **Pengaturan > Buka tautan YouTube di LumiTube**.
+2. Aktifkan *Buka tautan yang didukung*, lalu *Tambahkan link* dan centang semuanya.
+3. Kalau alamatnya tidak bisa dicentang, buka info aplikasi YouTube, pilih *Buka secara default*, dan matikan tautannya di sana.
+
+Tautan juga selalu bisa dibuka lewat **Bagikan > LumiTube**.
 
 ## Merilis versi baru
 

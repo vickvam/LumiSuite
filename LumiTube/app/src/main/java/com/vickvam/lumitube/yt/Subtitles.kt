@@ -18,6 +18,14 @@ fun pickCaption(all: List<Caption>, key: String): Caption? {
     return all.filter { key.isNotEmpty() && it.lang.substringBefore('-') == lang.substringBefore('-') }.minWithOrNull(compareBy({ it.auto != auto }, { it.lang != lang }))
 }
 
+/** What can be shown: what the video has, and Indonesian translated by YouTube when it has none. */
+fun withTranslation(all: List<Caption>): List<Caption> {
+    if (all.isEmpty() || all.any { it.lang.startsWith("id") && !it.auto }) return all
+    val from = all.firstOrNull { !it.auto && it.lang.startsWith("en") } ?: all.firstOrNull { !it.auto } ?: all.first()
+    if (from.lang.startsWith("id")) return all
+    return listOf(Caption("id", "Indonesia (terjemahan otomatis)", true, from.url.replace(Regex("&tlang=[^&]*"), "") + "&tlang=id")) + all
+}
+
 fun loadSubtitles(c: Caption): List<Cue> = parseSubtitles(fetchBytes(c.url)?.decodeToString() ?: throw java.io.IOException("Subtitle gagal dimuat"))
 
 fun parseSubtitles(xml: String): List<Cue> = xml.split("<text ").drop(1).mapNotNull { part ->

@@ -33,7 +33,11 @@ import androidx.compose.material.icons.automirrored.rounded.PlaylistPlay
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.DownloadDone
 import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.FiberManualRecord
+import androidx.compose.material.icons.rounded.FirstPage
 import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.NotInterested
+import androidx.compose.material.icons.rounded.RemoveCircleOutline
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.WatchLater
 import androidx.compose.material.icons.rounded.WaterDrop
@@ -84,6 +88,7 @@ class Pager(private val load: (more: String?, there: List<Clip>) -> Found) {
     var found by mutableStateOf<Found?>(null); private set
     var busy by mutableStateOf(false); private set
     var problem by mutableStateOf<String?>(null); private set
+    var shorts by mutableStateOf<List<Clip>>(emptyList()); private set
     private var more: String? = null
     val scroll = LazyListState()
 
@@ -98,9 +103,10 @@ class Pager(private val load: (more: String?, there: List<Clip>) -> Found) {
         val there = clips
         Store.scope.launch {
             runCatching { withContext(Dispatchers.IO) { load(m, there) } }.onSuccess { f ->
-                val all = if (new) f.clips.distinctBy { it.id } else (there + f.clips).distinctBy { it.id }
+                val all = (if (new) f.clips else there + f.clips).distinctBy { it.id }.filter { !Store.isHidden(it) }
                 more = f.more?.takeIf { new || all.size > there.size }
                 clips = all
+                shorts = (if (new) f.shorts else shorts + f.shorts).distinctBy { it.id }
                 if (new) found = f
             }.onFailure { problem = whyNot(it) }
             busy = false
@@ -154,34 +160,6 @@ fun Avatar(url: String?, size: Dp, name: String = "") = Box(Modifier.size(size).
     else AsyncImage(url, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
 }
 
-/** The still of a video with its length and how far you watched it. */
-@Composable
-fun Still(c: Clip, modifier: Modifier, corner: Dp = 14.dp) = Box(modifier.aspectRatio(16f / 9).clip(RoundedCornerShape(corner)).background(water.glass)) {
-    val d = Downloads.find(c.id)
-    AsyncImage(if (d?.done == true && d.art().exists()) d.art() else thumb(c.id), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-    Row(Modifier.align(Alignment.BottomEnd).padding(7.dp), Arrangement.spacedBy(5.dp), Alignment.CenterVertically) {
-        if (d?.done == true) Box(Modifier.clip(CircleShape).background(Color(0xCC02102E)).padding(3.dp)) { Sym(Icons.Rounded.DownloadDone, "Terunduh", 13.dp, Color(0xFF7FE0FF)) }
-        if (c.length > 0) Text(clock(c.length), Modifier.clip(RoundedCornerShape(6.dp)).background(Color(0xCC02102E)).padding(horizontal = 6.dp, vertical = 2.dp), Color.White, style = Type.tiny)
-    }
-    val seen = remember(c.id, Store.lib.history.size) { Store.lib.history.firstOrNull { it.id == c.id }?.let { h -> val l = if (c.length > 0) c.length else h.length; if (l > 0) (h.stopped / l).toFloat() else 0f } ?: 0f }
-    if (seen > 0.02f) Box(Modifier.align(Alignment.BottomStart).fillMaxWidth(seen.coerceAtMost(1f)).height(4.dp).background(water.flow))
-}
-
-/** A video as a wide card, like on the home page. */
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-fun BigCard(c: Clip, onMenu: (Clip) -> Unit, onChannel: ((String) -> Unit)? = null, onClick: () -> Unit) = Column(Modifier.fillMaxWidth().combinedClickable(onLongClick = { onMenu(c) }, onClick = onClick).padding(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 12.dp)) {
-    Still(c, Modifier.fillMaxWidth(), 18.dp)
-    Row(Modifier.padding(top = 10.dp)) {
-        Box(Modifier.clip(CircleShape).clickable(enabled = onChannel != null && c.channelId.isNotEmpty()) { onChannel?.invoke(c.channelId) }) { Avatar(c.avatar, 38.dp, c.channel) }
-        Column(Modifier.weight(1f).padding(horizontal = 11.dp)) {
-            Text(c.title, color = water.text, style = Type.head, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(about(c), Modifier.padding(top = 3.dp), water.soft, style = Type.small, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        }
-        Sym(Icons.Rounded.MoreVert, "Menu", 20.dp, water.soft, Modifier.clip(CircleShape).clickable { onMenu(c) }.padding(1.dp))
-    }
-}
-
 /** A video as a row. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -218,10 +196,10 @@ fun Empty(title: String, text: String, action: String? = null, onClick: () -> Un
     if (action != null) Pill(action, strong = true, modifier = Modifier.padding(top = 8.dp), onClick = onClick)
 }
 
-fun LazyListScope.clipsOf(p: Pager, big: Boolean, onMenu: (Clip) -> Unit, onChannel: (String) -> Unit, play: (Clip, List<Clip>) -> Unit) {
+fun LazyListScope.clipsOf(p: Pager, big: Boolean, onMenu: (Clip) -> Unit, onChannel: (String) -> Unit, quiet: Boolean = false, play: (Clip, List<Clip>) -> Unit) {
     if (p.clips.isEmpty() && p.busy) item { Ghosts() }
     else if (p.clips.isEmpty() && p.problem != null) item { Empty("Belum bisa dimuat", p.problem.orEmpty(), "Coba lagi") { p.refresh() } }
-    else if (p.clips.isEmpty() && p.found != null) item { Empty("Tidak ada video", "Coba kata atau saringan lain.") }
+    else if (p.clips.isEmpty() && p.found != null && !quiet) item { Empty("Tidak ada video", "Coba kata atau saringan lain.") }
     items(p.clips, key = { it.id }, contentType = { "clip" }) { c ->
         val go = { play(c, if (big) emptyList() else p.clips.dropWhile { it.id != c.id }.drop(1).take(40)) }
         if (big) BigCard(c, onMenu, onChannel, go) else SmallCard(c, onMenu, onClick = go)
@@ -232,7 +210,7 @@ fun LazyListScope.clipsOf(p: Pager, big: Boolean, onMenu: (Clip) -> Unit, onChan
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Sheet(onClose: () -> Unit, title: String? = null, full: Boolean = false, content: @Composable () -> Unit) =
-    ModalBottomSheet(onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = !full), containerColor = water.panel, contentColor = water.text, shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)) {
+    ModalBottomSheet(onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = water.panel, contentColor = water.text, shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)) {
         if (title != null) Text(title, Modifier.padding(start = 20.dp, end = 20.dp, bottom = 10.dp), water.text, style = Type.title)
         content()
         Spacer(Modifier.height(18.dp))
@@ -258,15 +236,27 @@ fun ClipMenu(c: Clip, onClose: () -> Unit, onDownload: (Clip) -> Unit) {
         val d = Downloads.find(c.id)
         Line(Icons.AutoMirrored.Rounded.PlaylistPlay, "Putar berikutnya") { Now.add(c, true); onClose() }
         Line(Icons.Rounded.WatchLater, if (Store.isLater(c.id)) "Hapus dari Tonton Nanti" else "Simpan ke Tonton Nanti") { Store.toggleLater(c); onClose() }
-        if (d == null) Line(Icons.Rounded.Download, "Unduh") { onClose(); onDownload(c) } else Line(Icons.Rounded.DownloadDone, "Hapus unduhan") { Downloads.remove(c.id); onClose() }
+        if (c.members) Unit else if (d == null) Line(Icons.Rounded.Download, "Unduh") { onClose(); onDownload(c) } else Line(Icons.Rounded.DownloadDone, "Hapus unduhan") { Downloads.remove(c.id); onClose() }
         Line(Icons.Rounded.Share, "Bagikan") { share(ctx, c); onClose() }
-        if (Store.lib.history.any { it.id == c.id }) Line(Icons.Rounded.Block, "Hapus dari riwayat") { Store.update { l -> l.copy(history = l.history.filter { it.id != c.id }) }; onClose() }
+        Line(Icons.Rounded.NotInterested, "Tidak tertarik") { Store.hide(c.id); onClose() }
+        if (c.channelId.isNotEmpty() || c.channel.isNotEmpty()) Line(Icons.Rounded.RemoveCircleOutline, "Jangan rekomendasikan channel ini") { Store.hide(c.channelId.ifEmpty { "@" + c.channel }); onClose() }
+        if (Store.seen(c.id) != null) Line(Icons.Rounded.Block, "Hapus dari riwayat") { Store.update { l -> l.copy(history = l.history.filter { it.id != c.id }) }; onClose() }
     }
 }
 
 fun share(ctx: android.content.Context, c: Clip) {
     val i = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, "${c.title}\nhttps://youtu.be/${c.id}")
     runCatching { ctx.startActivity(android.content.Intent.createChooser(i, "Bagikan").addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+}
+
+/** A broadcast is recorded: from now on, or with what was before. */
+@Composable
+private fun LiveChoice(c: Clip, onClose: () -> Unit) = Column {
+    var tall by remember { mutableStateOf(Store.settings.downloadQuality.coerceAtLeast(360)) }
+    Text("Siaran langsung direkam terus sampai selesai atau Anda hentikan dari halaman Unduhan.", Modifier.padding(horizontal = 20.dp), water.soft, style = Type.body)
+    Row(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), Arrangement.spacedBy(8.dp)) { listOf(360, 480, 720, 1080).forEach { h -> Choice("${h}p", h == tall) { tall = h } } }
+    Line(Icons.Rounded.FirstPage, "Dari awal", "Sejauh yang masih disimpan YouTube, biasanya beberapa jam terakhir") { Downloads.record(c, true, tall); onClose() }
+    Line(Icons.Rounded.FiberManualRecord, "Dari detik ini", "Hanya siaran mulai sekarang") { Downloads.record(c, false, tall); onClose() }
 }
 
 /** How good and how large a download will be. */
@@ -279,6 +269,7 @@ fun DownloadSheet(c: Clip, onClose: () -> Unit) {
         when {
             got == null -> Wait()
             a == null -> Empty("Belum bisa diunduh", whyNot(got?.exceptionOrNull()))
+            a.hls != null -> LiveChoice(c, onClose)
             else -> {
                 for (h in a.heights.filter { it >= 144 }) {
                     val p = a.pick(h, Store.fast)

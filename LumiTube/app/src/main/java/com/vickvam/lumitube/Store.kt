@@ -47,6 +47,11 @@ data class Settings(
     val keepHistory: Boolean = true,
     val updateOnStart: Boolean = true,
     val region: String = "ID",
+    /** Closing the small window closes the app too */
+    val closeWithPip: Boolean = false,
+    /** Videos on the home page play by themselves, without sound, when you stop scrolling. Null: not in the performance mode. */
+    val previews: Boolean? = null,
+    val partyName: String = "",
 )
 
 @Serializable
@@ -65,10 +70,20 @@ data class Library(
     val playlists: List<Playlist> = emptyList(),
     val searches: List<String> = emptyList(),
     val me: Me? = null,
+    /** Not to be recommended again: videos, and channels by id or name */
+    val hidden: List<String> = emptyList(),
 )
 
 /** Adds what YouTube has to what's here. What you did in LumiTube stays, and nothing comes twice. */
 fun merged(own: List<Clip>, theirs: List<Clip>, most: Int = 3000): List<Clip> = (own + theirs).distinctBy { it.id }.take(most)
+
+/** Your history with YouTube's: the later watching of each video counts. */
+fun mergedHistory(own: List<Clip>, theirs: List<Clip>, most: Int = 3000): List<Clip> {
+    val all = LinkedHashMap<String, Clip>()
+    for (c in own) all[c.id] = c
+    for (c in theirs) { val o = all[c.id]; all[c.id] = if (o == null) c else if (c.seen > o.seen) c.copy(stopped = maxOf(c.stopped, o.stopped)) else o }
+    return all.values.sortedByDescending { it.seen }.take(most)
+}
 
 object Store {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
@@ -88,6 +103,8 @@ object Store {
         weak = am.isLowRamDevice || ActivityManager.MemoryInfo().also(am::getMemoryInfo).totalMem < 3_600_000_000L
         settings = read("settings.json", Settings())
         lib = read("library.json", Library())
+        // where the last video stood when the app was closed all of a sudden
+        runCatching { File(ctx.filesDir, "place.json").takeIf { it.exists() }?.let { f -> val c = json.decodeFromString<Clip>(f.readText()); f.delete(); watched(c, c.stopped) } }
         Videos.region = settings.region
     }
 
@@ -118,6 +135,19 @@ object Store {
 
     suspend fun save() { val now = lib; withContext(Dispatchers.IO) { synchronized(this@Store) { write("library.json", json.encodeToString(now)) } } }
 
+    val previews get() = settings.previews ?: !fast
+
+    /** Where a video is while it plays. Kept aside: changing the library each time would redraw every list. */
+    fun place(c: Clip, at: Double) { scope.launch(Dispatchers.IO) { runCatching { write("place.json", json.encodeToString(c.copy(stopped = at, seen = System.currentTimeMillis() / 1000))) } } }
+
+    private var indexed: List<Clip>? = null
+    private var index = emptyMap<String, Clip>()
+    /** A video of the history by its id. */
+    fun seen(id: String): Clip? { val h = lib.history; if (h !== indexed) { index = h.associateBy { it.id }; indexed = h }; return index[id] }
+
+    fun isHidden(c: Clip) = lib.hidden.isNotEmpty() && (c.id in lib.hidden || c.channelId.isNotEmpty() && c.channelId in lib.hidden || c.channel.isNotEmpty() && "@" + c.channel in lib.hidden)
+    fun hide(what: String) = update { l -> l.copy(hidden = (listOf(what) + l.hidden).distinct().take(2000)) }
+
     // ---------- what you do ----------
 
     fun watched(c: Clip, at: Double) {
@@ -125,7 +155,7 @@ object Store {
         val now = System.currentTimeMillis() / 1000
         update { l -> l.copy(history = (listOf(c.copy(stopped = at, seen = now)) + l.history.filter { it.id != c.id }).take(3000)) }
     }
-    fun stoppedAt(id: String): Double = lib.history.firstOrNull { it.id == id }?.let { if (it.stopped < 10 || it.length > 0 && it.stopped > it.length - 15) 0.0 else it.stopped } ?: 0.0
+    fun stoppedAt(id: String): Double = seen(id)?.let { if (it.stopped < 10 || it.length > 0 && it.stopped > it.length - 15) 0.0 else it.stopped } ?: 0.0
     fun isLiked(id: String) = lib.liked.any { it.id == id }
     fun isLater(id: String) = lib.later.any { it.id == id }
     fun follows(id: String) = lib.channels.any { it.id == id }
@@ -168,7 +198,7 @@ object Sync {
             }
             part("profil", { Videos.me() }) { (name, pic) -> Store.update { it.copy(me = Me(name, pic, it.me?.syncedAt ?: 0)) } }
             part("subscription", { Videos.ownChannels() }) { all -> Store.update { l -> l.copy(channels = (all + l.channels).distinctBy { it.id }) } }
-            part("riwayat", { Videos.ownHistory(1000) }) { all -> Store.update { l -> l.copy(history = merged(l.history, all)) } }
+            part("riwayat", { Videos.ownHistory(1000) }) { all -> Store.update { l -> l.copy(history = mergedHistory(l.history, all)) } }
             part("video disukai", { Videos.playlist("LL", true, 1000).second }) { all -> Store.update { l -> l.copy(liked = merged(l.liked, all)) } }
             part("Tonton Nanti", { Videos.playlist("WL", true, 1000).second }) { all -> Store.update { l -> l.copy(later = merged(l.later, all)) } }
             part("playlist", {
@@ -195,20 +225,52 @@ object News {
     private var at = 0L
     private var of = 0
 
+    var shorts by mutableStateOf<List<Clip>>(emptyList()); private set
+    var problem by mutableStateOf<String?>(null); private set
+    private var more: String? = null
+
     fun load(force: Boolean = false) {
-        val all = Store.lib.channels.take(150)
+        if (busy || !force && System.currentTimeMillis() - at < 20 * 60_000 && clips.isNotEmpty()) return
+        if (!Sync.signedIn) return byChannel(force)
+        busy = true; problem = null
+        Store.scope.launch {
+            runCatching { withContext(Dispatchers.IO) { Videos.ownNews() } }.onSuccess { f ->
+                busy = false
+                if (f.clips.isEmpty()) byChannel(true) else { clips = f.clips; shorts = f.shorts; more = f.more; at = System.currentTimeMillis() }
+            }.onFailure { busy = false; byChannel(true) }
+        }
+    }
+
+    fun further() {
+        val m = more ?: return
+        if (busy) return
+        busy = true
+        Store.scope.launch {
+            runCatching { withContext(Dispatchers.IO) { Videos.ownNews(m) } }.onSuccess { f -> val all = (clips + f.clips).distinctBy { it.id }; more = f.more?.takeIf { all.size > clips.size }; clips = all }
+            busy = false
+        }
+    }
+
+    /** Signed out: from each channel's own page, shown as they come in. */
+    private fun byChannel(force: Boolean) {
+        val all = Store.lib.channels.take(60)
         if (busy || !force && of == all.size && System.currentTimeMillis() - at < 20 * 60_000) return
         busy = true
         Store.scope.launch {
             val gate = Semaphore(if (Store.fast) 4 else 8)
             val now = System.currentTimeMillis() / 1000
-            val found = withContext(Dispatchers.IO) {
+            val got = java.util.concurrent.ConcurrentLinkedQueue<Clip>()
+            fun show() { val sorted = got.distinctBy { it.id }.sortedByDescending { it.published }.take(300); if (sorted.isNotEmpty()) clips = sorted }
+            val watch = launch { while (true) { delay(1500); show() } }
+            var why: Throwable? = null
+            withContext(Dispatchers.IO) {
                 all.map { ch -> async { gate.withPermit {
-                    val list = runCatching { Videos.newest(ch.id) }.getOrNull()?.takeIf { it.isNotEmpty() } ?: runCatching { Videos.latest(ch.id, now) }.getOrDefault(emptyList())
-                    list.take(8).map { it.copy(avatar = ch.avatar) }
-                } } }.awaitAll().flatten()
+                    val list = runCatching { Videos.latest(ch.id, now) }.onFailure { why = it }.getOrDefault(emptyList())
+                    got += list.take(8).map { it.copy(avatar = ch.avatar) }
+                } } }.awaitAll()
             }
-            if (found.isNotEmpty() || all.isEmpty()) { clips = found.distinctBy { it.id }.sortedByDescending { it.published }.take(300); at = System.currentTimeMillis(); of = all.size }
+            watch.cancel(); show()
+            if (got.isEmpty() && all.isNotEmpty()) problem = whyNot(why) else { at = System.currentTimeMillis(); of = all.size }
             busy = false
         }
     }
@@ -256,7 +318,7 @@ fun shortNumber(n: Long): String {
 
 fun about(c: Clip, withChannel: Boolean = true): String = listOf(
     if (withChannel) c.channel else "",
-    if (c.views.isEmpty()) "" else countWords(c.views) + " ditonton",
+    if (c.views.isEmpty()) "" else if ("watching" in c.views) countWords(c.views) + " sedang menonton" else countWords(c.views) + " ditonton",
     c.aged(System.currentTimeMillis() / 1000).let(::ageWords),
 ).filter { it.isNotEmpty() }.joinToString(" · ")
 

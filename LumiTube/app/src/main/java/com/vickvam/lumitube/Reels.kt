@@ -1,0 +1,190 @@
+package com.vickvam.lumitube
+
+import android.content.Context
+import androidx.annotation.OptIn
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.common.VideoSize
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.ExoPlayer
+import com.vickvam.lumitube.yt.Addresses
+import com.vickvam.lumitube.yt.Caption
+import com.vickvam.lumitube.yt.Clip
+import com.vickvam.lumitube.yt.Cue
+import com.vickvam.lumitube.yt.VideoPage
+import com.vickvam.lumitube.yt.Videos
+import com.vickvam.lumitube.yt.YouTube
+import com.vickvam.lumitube.yt.loadSubtitles
+import com.vickvam.lumitube.yt.whyNot
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/** A pile of Shorts: some to start with, then YouTube's own stream of them. */
+class Deck(start: List<Clip>, val first: Int = 0) {
+    var clips by mutableStateOf(start); private set
+    var problem by mutableStateOf<String?>(null); private set
+    var busy by mutableStateOf(false); private set
+    private var more: String? = null
+    private var words = (System.currentTimeMillis() / 1000 % WORDS.size).toInt()
+
+    fun further() {
+        if (busy) return
+        busy = true; problem = null
+        Store.scope.launch {
+            runCatching {
+                withContext(Dispatchers.IO) {
+                    val there = clips.mapTo(HashSet()) { it.id }
+                    fun new(l: List<Clip>) = l.filter { it.id !in there && !Store.isHidden(it) }
+                    val got = mutableListOf<Clip>()
+                    // the first page of the stream holds one only
+                    for (i in 0..3) {
+                        val f = runCatching { Videos.reels(more, Sync.signedIn) }.getOrNull() ?: break
+                        more = f.more; got += new(f.clips)
+                        if (got.size >= 4 || more == null) break
+                    }
+                    if (got.isEmpty()) got += new(Videos.shorts(WORDS[words++ % WORDS.size]).clips).shuffled()
+                    got.distinctBy { it.id }
+                }
+            }.onSuccess { new -> clips = clips + new }.onFailure { problem = whyNot(it) }
+            busy = false
+        }
+    }
+
+    private companion object { val WORDS = listOf("#shorts viral indonesia", "#shorts lucu", "#shorts musik", "#shorts fakta unik", "#shorts masak", "#shorts teknologi", "#shorts olahraga", "#shorts alam") }
+}
+
+/** Several players taking turns, as Flow does it: the Short on screen and its neighbours are ready at once, so a swipe
+ *  only starts a player that already shows its first picture. */
+@OptIn(UnstableApi::class)
+class Reels(private val ctx: Context) {
+    inner class Slot(val exo: ExoPlayer) {
+        var id by mutableStateOf<String?>(null)
+        var drawn by mutableStateOf(false)
+        var playing by mutableStateOf(false)
+        /** Has been seen moving. What a player drew off the screen may not be there yet once it slides in, so till then its still is shown */
+        var begun by mutableStateOf(false)
+        var ratio by mutableStateOf(9f / 16)
+        var why by mutableStateOf<String?>(null)
+        var height by mutableStateOf(0)
+        var job: Job? = null
+        var tries = 0
+        init {
+            exo.addListener(object : Player.Listener {
+                override fun onRenderedFirstFrame() { drawn = true; if (playing) begun = true }
+                override fun onIsPlayingChanged(isPlaying: Boolean) { playing = isPlaying; if (isPlaying && drawn) begun = true }
+                override fun onVideoSizeChanged(v: VideoSize) { if (v.height > 0) ratio = v.width.toFloat() / v.height }
+                override fun onPlayerError(e: PlaybackException) {
+                    val c = id ?: return
+                    YouTube.forget(c)
+                    if (tries++ < 2) { val on = exo.playWhenReady; id = null; load(this@Slot, c, on) } else why = "Video ini tidak bisa diputar"
+                }
+            })
+        }
+    }
+
+    private val slots = List(if (Store.fast) 2 else 3) { Slot(Sources.small(ctx, true)) }
+    /** What's known of each: title, channel, and where it is. */
+    val known = mutableStateMapOf<String, Addresses>()
+    var chosen by mutableStateOf(0); private set
+    private var ahead: Job? = null
+
+    fun slot(index: Int) = slots[index % slots.size]
+    private fun quality() = if (chosen > 0) chosen else minOf(Store.quality, 720)
+
+    private suspend fun lookUp(id: String): Addresses = known[id]?.takeIf { it.fresh } ?: withContext(Dispatchers.IO) { YouTube.video(id) }.also { known[id] = it }
+
+    private fun load(s: Slot, id: String, play: Boolean) {
+        if (s.id == id) { s.exo.playWhenReady = play; return }
+        s.job?.cancel()
+        s.id = id; s.drawn = false; s.begun = false; s.why = null
+        s.exo.stop(); s.exo.clearMediaItems()
+        s.exo.playWhenReady = play
+        s.job = Store.scope.launch {
+            try {
+                val item = MediaItem.Builder().setMediaId(id).build()
+                val d = Downloads.find(id)?.takeIf { it.done && it.height > 0 }
+                if (d != null) { s.height = d.height; s.exo.setMediaSource(Sources.offline(ctx, d.video(), d.sound(), item)); s.exo.prepare(); runCatching { lookUp(id) }; return@launch }
+                val a = lookUp(id)
+                s.height = if (a.hls != null) 0 else a.pick(quality(), Store.fast).height
+                s.exo.setMediaSource(Sources.online(a, quality(), item))
+                s.exo.prepare()
+            } catch (e: CancellationException) { throw e } catch (e: Throwable) { s.why = whyNot(e) }
+        }
+    }
+
+    /** `index` is on screen now. */
+    fun settle(clips: List<Clip>, index: Int, play: Boolean) {
+        val c = clips.getOrNull(index) ?: return
+        slots.forEach { if (it !== slot(index)) it.exo.playWhenReady = false }
+        slot(index).let { it.tries = 0; load(it, c.id, play) }
+        clips.getOrNull(index + 1)?.let { load(slot(index + 1), it.id, false) }
+        if (slots.size > 2) clips.getOrNull(index - 1)?.let { load(slot(index - 1), it.id, false) }
+        // the addresses of a few more, so none is waited for even when you swipe fast
+        ahead?.cancel()
+        ahead = Store.scope.launch { for (n in clips.drop(index + 2).take(if (Store.fast) 1 else 4)) runCatching { lookUp(n.id) } }
+    }
+
+    fun choose(height: Int, clips: List<Clip>, index: Int) { chosen = height; val s = slot(index); s.id = null; load(s, clips[index].id, true) }
+    fun pause() = slots.forEach { it.exo.playWhenReady = false }
+    fun release() { ahead?.cancel(); slots.forEach { it.job?.cancel(); it.exo.release() } }
+}
+
+/** The one small player of the lists: the video you stopped at plays there without sound. */
+@OptIn(UnstableApi::class)
+object Previews {
+    private var exo: ExoPlayer? = null
+    var id by mutableStateOf<String?>(null); private set
+    var drawn by mutableStateOf(false); private set
+    var ratio by mutableStateOf(16f / 9); private set
+    var sound by mutableStateOf(false); private set
+    private var job: Job? = null
+    val player get() = exo
+    val at get() = exo?.currentPosition?.div(1000.0) ?: 0.0
+
+    fun show(c: Clip?) {
+        if (c?.id == id) return
+        job?.cancel()
+        exo?.stop(); exo?.clearMediaItems()
+        id = null; drawn = false
+        if (c == null || c.members || !Store.previews || Now.playing) return
+        val p = exo ?: Sources.small(Store.ctx, false).also { e ->
+            exo = e
+            e.addListener(object : Player.Listener {
+                override fun onRenderedFirstFrame() { drawn = true }
+                override fun onVideoSizeChanged(v: VideoSize) { if (v.height > 0) ratio = v.width.toFloat() / v.height }
+                override fun onPlayerError(error: PlaybackException) { stop() }
+            })
+        }
+        p.volume = if (sound) 1f else 0f
+        id = c.id
+        job = Store.scope.launch {
+            try {
+                val item = MediaItem.Builder().setMediaId(c.id).build()
+                val d = Downloads.find(c.id)?.takeIf { it.done && it.height > 0 }
+                p.setMediaSource(if (d != null) Sources.offline(Store.ctx, d.video(), d.sound(), item) else Sources.online(withContext(Dispatchers.IO) { YouTube.video(c.id) }, 360, item))
+                p.prepare(); p.play()
+            } catch (e: CancellationException) { throw e } catch (e: Throwable) { id = null }
+        }
+    }
+
+    fun stop() { job?.cancel(); id = null; drawn = false; exo?.stop(); exo?.clearMediaItems() }
+    fun toggleSound() { sound = !sound; exo?.volume = if (sound) 1f else 0f }
+    fun release() { stop(); exo?.release(); exo = null }
+}
+
+/** Subtitles and the page of the Short on screen. */
+class ReelSide(val id: String) {
+    var page by mutableStateOf<VideoPage?>(null); private set
+    var caption by mutableStateOf<Caption?>(null); private set
+    var cues by mutableStateOf<List<Cue>>(emptyList()); private set
+    fun load() { Store.scope.launch { page = withContext(Dispatchers.IO) { runCatching { Videos.page(id) }.getOrNull() } } }
+    fun show(c: Caption?) { caption = c; cues = emptyList(); if (c != null) Store.scope.launch { cues = withContext(Dispatchers.IO) { runCatching { loadSubtitles(c) }.getOrDefault(emptyList()) } } }
+}

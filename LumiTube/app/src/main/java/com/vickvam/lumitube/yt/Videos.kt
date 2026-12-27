@@ -35,6 +35,12 @@ data class Clip(
     val seen: Long = 0,
     /** YouTube showed it as a Short */
     val short: Boolean = false,
+    /** Only for paying members of the channel */
+    val members: Boolean = false,
+    /** Being broadcast right now */
+    val live: Boolean = false,
+    /** Its chapters, when a search shows them */
+    @Transient val segments: List<Chapter> = emptyList(),
 ) {
     val isShort get() = short || length > 0 && length <= 60 || title.contains("#short", ignoreCase = true)
 
@@ -75,9 +81,11 @@ data class Channel(
 
 /** Videos found, what to ask for the ones after them, and the channels a search found. `orders`: the ones a channel's
  *  videos come in, and what to ask for each. */
-class Found(val clips: List<Clip> = emptyList(), val more: String? = null, val channels: List<Channel> = emptyList(), val orders: List<Pair<String, String>> = emptyList())
+class Found(val clips: List<Clip> = emptyList(), val more: String? = null, val channels: List<Channel> = emptyList(), val orders: List<Pair<String, String>> = emptyList(),
+    /** Short videos shown apart from the others, playlists, and what to ask for each narrower view of a search. */
+    val shorts: List<Clip> = emptyList(), val sets: List<ClipSet> = emptyList(), val chips: Map<String, String> = emptyMap())
 
-enum class ChannelTab { Home, Videos, Playlists, Posts }
+enum class ChannelTab { Home, Videos, Shorts, Live, Playlists, Posts }
 
 /** The top of a channel's page, and its Home. */
 class ChannelPage(
@@ -98,7 +106,7 @@ class ChannelPage(
 )
 
 /** A line on a channel's Home, or everything on one of its other parts. */
-class ChannelShelf(val title: String = "", val clips: List<Clip> = emptyList(), val sets: List<ClipSet> = emptyList(), val posts: List<Post> = emptyList(), val more: String? = null)
+class ChannelShelf(val title: String = "", val clips: List<Clip> = emptyList(), val sets: List<ClipSet> = emptyList(), val posts: List<Post> = emptyList(), val more: String? = null, val shorts: List<Clip> = emptyList())
 
 /** A playlist as a channel shows it. `count` is "11 videos". */
 data class ClipSet(val id: String, val name: String, val count: String, val cover: String?)
@@ -142,7 +150,7 @@ data class Comment(
 /** `count` is empty when YouTube doesn't say; `orders`: Top and Newest, and what to ask for each. */
 class Comments(val count: String = "", val list: List<Comment> = emptyList(), val more: String? = null, val orders: List<Pair<String, String>> = emptyList())
 
-data class Chapter(val title: String, val start: Double)
+data class Chapter(val title: String, val start: Double, val picture: String? = null)
 
 sealed interface Link {
     /** Seconds into this video */
@@ -169,6 +177,7 @@ class VideoPage(
     val chapters: List<Chapter> = emptyList(),
     /** What to ask for the comments; null when they're turned off */
     val comments: String? = null,
+    val live: Boolean = false,
 )
 
 /** What a video can have, and its place in YouTube's filter. */
@@ -232,6 +241,23 @@ object Videos {
         return Found(f.clips, f.more, channels.get())
     }
 
+    /** Everything a search finds: videos, channels, playlists and Shorts, with the chips that narrow it. */
+    fun searchAll(query: String): Found = everything(ask("search", JSONObject().put("query", query)))
+
+    /** One kind of result: the filter as YouTube takes it. */
+    fun searchFor(query: String, params: String): Found = everything(ask("search", JSONObject().put("query", query).put("params", params)))
+
+    /** On from a token: the next page, or what a chip leads to. */
+    fun searchOn(token: String): Found = everything(ask("search", JSONObject().put("continuation", token)))
+
+    private fun everything(a: JSONObject): Found {
+        val f = found(a)
+        return Found(
+            f.clips.filter { !it.short }, f.more, f.channels, shorts = shortsIn(a), sets = under(a, "lockupViewModel").mapNotNull(::fromSet).distinctBy { it.id },
+            chips = under(a, "chipCloudChipRenderer").mapNotNull { c -> (c["navigationEndpoint"]["continuationCommand"]["token"] as? String)?.let { words(c["text"]) to it } }.toMap(),
+        )
+    }
+
     /** The results after the ones that came with `more`. */
     fun searchMore(more: String, filter: Filter = Filter()) = fitting(found(ask("search", JSONObject().put("continuation", more))), filter)
 
@@ -290,7 +316,7 @@ object Videos {
     fun partOf(channel: Channel, of: String, further: Boolean): ChannelShelf {
         val answer = ask("browse", if (further) JSONObject().put("continuation", of) else JSONObject().put("browseId", channel.id).put("params", of))
         // the head of the page has more to ask for too
-        return shelf(answer["contents"] ?: answer, channel)
+        return shelf(answer.opt("contents") ?: answer, channel)
     }
 
     fun about(more: String) = parseAbout(ask("browse", JSONObject().put("continuation", more))) ?: throw java.io.IOException("Jawaban YouTube tidak terbaca")
@@ -330,7 +356,7 @@ object Videos {
     fun playlist(id: String, signedIn: Boolean = false, most: Int = 5000): Pair<String, List<Clip>> {
         val gone = java.io.IOException("Playlist ini privat atau sudah dihapus")
         var answer = runCatching { ask("browse", JSONObject().put("browseId", "VL$id"), signedIn) }.getOrElse { throw gone }
-        val name = answer["metadata"]["playlistMetadataRenderer"]["title"] as? String ?: throw gone
+        val name = answer.opt("metadata")["playlistMetadataRenderer"]["title"] as? String ?: throw gone
         var clips = listed(answer)
         while (clips.size < most) {
             answer = ask("browse", JSONObject().put("continuation", next(answer) ?: break), signedIn)
@@ -341,15 +367,18 @@ object Videos {
         return plainText(name) to clips
     }
 
-    /** Short videos from a search: the shelves of Shorts, and plain results under a minute. */
-    fun shorts(words: String, more: String? = null): Found {
-        val answer = ask("search", if (more != null) JSONObject().put("continuation", more) else JSONObject().put("query", words))
-        val shelf = under(answer, "shortsLockupViewModel").mapNotNull { v ->
-            val id = under(v, "videoId").firstNotNullOfOrNull { (it as? String)?.takeIf(::isId) } ?: return@mapNotNull null
-            Clip(id, words(v["overlayMetadata"]["primaryText"]), views = words(v["overlayMetadata"]["secondaryText"]), short = true)
+    /** Short videos from a search. */
+    fun shorts(words: String): Found { val a = ask("search", JSONObject().put("query", words)); return Found((shortsIn(a) + found(a).clips.filter { it.isShort }).distinctBy { it.id }) }
+
+    /** YouTube's own endless stream of Shorts; yours when you're signed in. Its entries carry no titles: `about` finds them. */
+    fun reels(token: String?, signedIn: Boolean): Found {
+        val a = ask("reel/reel_watch_sequence", JSONObject().put("sequenceParams", token ?: "CA8%3D"), signedIn)
+        val clips = items(a.opt("entries")).mapNotNull { e ->
+            val r = e["command"]["reelWatchEndpoint"]
+            if (r["videoType"] == "REEL_VIDEO_TYPE_AD" || r["adClientParams"]["isAd"] == true) null else (r["videoId"] as? String)?.takeIf(::isId)?.let { Clip(it, short = true) }
         }
-        val f = found(answer)
-        return Found((shelf + f.clips.filter { it.isShort }).distinctBy { it.id }, f.more)
+        val more = a.opt("continuation") as? String ?: a.opt("continuationEndpoint").let { it["continuationCommand"]["token"] as? String ?: it["reelWatchSequenceEndpoint"]["sequenceParams"] as? String }
+        return Found(clips.distinctBy { it.id }, more?.takeIf { it.isNotBlank() })
     }
 
     // ---------- signed in: reading your own library ----------
@@ -357,7 +386,14 @@ object Videos {
     /** Your home page as YouTube makes it for you. */
     fun ownFeed(more: String? = null): Found {
         val a = ask("browse", if (more != null) JSONObject().put("continuation", more) else JSONObject().put("browseId", "FEwhat_to_watch"), true)
-        return Found((under(a, "lockupViewModel").mapNotNull(::fromLockup) + found(a).clips).filter { !it.isShort }.distinctBy { it.id }, next(a))
+        return Found(found(a).clips.filter { !it.isShort }, next(a), shorts = shortsIn(a))
+    }
+
+    /** The new videos of the channels you subscribe to, as YouTube lists them for you. */
+    fun ownNews(more: String? = null): Found {
+        val a = ask("browse", if (more != null) JSONObject().put("continuation", more) else JSONObject().put("browseId", "FEsubscriptions"), true)
+        val f = found(a)
+        return Found(f.clips.filter { !it.isShort }, f.more, shorts = (shortsIn(a) + f.clips.filter { it.isShort }).distinctBy { it.id })
     }
 
     /** All pages of one of your lists, until `most`. */
@@ -375,7 +411,7 @@ object Videos {
 
     fun ownChannels(): List<Channel> = pages("FEchannels", 3000, { it.id }) { a -> under(a, "channelRenderer").mapNotNull(::fromChannel).distinctBy { it.id } }
 
-    fun ownHistory(most: Int): List<Clip> = pages("FEhistory", most, { it.id }) { a -> (under(a, "lockupViewModel").mapNotNull(::fromLockup) + found(a).clips).distinctBy { it.id } }
+    fun ownHistory(most: Int): List<Clip> = pages("FEhistory", most, { it.id }) { a -> dated(a, System.currentTimeMillis() / 1000) }
 
     /** Your playlists: id and name. */
     fun ownPlaylists(): List<Pair<String, String>> = pages("FEplaylist_aggregation", 200, { it.first }) { a ->
@@ -388,6 +424,10 @@ object Videos {
         return words(h["accountName"]) to largest(h["accountPhoto"]["thumbnails"])
     }
 
+    /** The id of the channel at an address like youtube.com/@name. */
+    fun channelAt(address: String): String = Regex("/channel/(UC[\\w-]{22})").find(address)?.groupValues?.get(1)
+        ?: under(ask("navigation/resolve_url", JSONObject().put("url", address)), "browseId").firstNotNullOfOrNull { (it as? String)?.takeIf(::isChannel) } ?: throw java.io.IOException("Channel ini tidak tersedia")
+
     /** All public playlists of a channel by its address, with their videos. */
     fun playlistsOf(channel: String): List<Pair<String, List<Clip>>> {
         val gone = java.io.IOException("Channel ini tidak tersedia")
@@ -397,7 +437,7 @@ object Videos {
         val ids = LinkedHashSet<String>()
         while (true) {
             // the head of the page has more to ask for too, but of the channel's description
-            val list = answer["contents"] ?: answer
+            val list = answer.opt("contents") ?: answer
             val before = ids.size
             under(list, "lockupViewModel").filter { it["contentType"] == "LOCKUP_CONTENT_TYPE_PLAYLIST" }.mapNotNullTo(ids) { l -> (l["contentId"] as? String)?.takeIf { it.startsWith("PL") } }
             val more = next(list)?.takeIf { ids.size in before + 1..199 } ?: break
@@ -494,10 +534,45 @@ fun maker(v: Any?): Channel {
 private fun channelId(v: Any?) = under(v, "browseId").firstNotNullOfOrNull { (it as? String)?.takeIf { id -> id.startsWith("UC") } }.orEmpty()
 
 fun found(answer: Any?) = Found(
-    under(answer, "videoRenderer").mapNotNull(::fromSearch).distinctBy { it.id },
+    (under(answer, "videoRenderer").mapNotNull(::fromSearch) + under(answer, "lockupViewModel").mapNotNull(::fromLockup)).distinctBy { it.id },
     next(answer),
     under(answer, "channelRenderer").mapNotNull(::fromChannel),
 )
+
+/** The Shorts on a page. */
+fun shortsIn(v: Any?): List<Clip> = under(v, "shortsLockupViewModel").mapNotNull { l ->
+    val id = (l["entityId"] as? String)?.takeLast(11)?.takeIf(::isId) ?: under(l["onTap"], "videoId").firstNotNullOfOrNull { (it as? String)?.takeIf(::isId) } ?: return@mapNotNull null
+    Clip(id, words(l["overlayMetadata"]["primaryText"]), views = words(l["overlayMetadata"]["secondaryText"] ?: items(l["overlayMetadata"]["secondRow"]["metadataParts"]).firstOrNull()["text"]).substringBefore(" · "), short = true)
+}.distinctBy { it.id }
+
+private fun fromSet(l: Any?): ClipSet? {
+    if (l["contentType"] != "LOCKUP_CONTENT_TYPE_PLAYLIST") return null
+    return ClipSet(
+        (l["contentId"] as? String)?.takeIf { it.startsWith("PL") } ?: return null, words(l["metadata"]["lockupMetadataViewModel"]["title"]),
+        under(l["contentImage"], "thumbnailBadgeViewModel").firstNotNullOfOrNull { (it["text"] as? String)?.takeIf { t -> t.isNotEmpty() } }.orEmpty(), largest(under(l["contentImage"], "sources").firstOrNull()),
+    )
+}
+
+/** A history page: each video with about when it was watched, from the day it stands under. */
+fun dated(answer: Any?, now: Long): List<Clip> = under(answer, "itemSectionRenderer").flatMap { s ->
+    val day = dayOf(words(under(s["header"], "title").firstOrNull()), now)
+    (found(s).clips + shortsIn(s)).mapIndexed { i, c -> if (day == 0L) c else c.copy(seen = day - i) }
+}.distinctBy { it.id }
+
+/** The end of the day a heading of the history names ("Today", "Monday", "Dec 20", "Dec 20, 2025"), in seconds; 0 when it names none. */
+fun dayOf(head: String, now: Long, zone: java.time.ZoneId = java.time.ZoneId.systemDefault()): Long {
+    val today = java.time.Instant.ofEpochSecond(now).atZone(zone).toLocalDate()
+    val day = when (head) {
+        "Today" -> today
+        "Yesterday" -> today.minusDays(1)
+        else -> java.time.DayOfWeek.entries.firstOrNull { it.name.equals(head, true) }?.let { d -> (2L..7L).map(today::minusDays).firstOrNull { it.dayOfWeek == d } }
+            ?: Regex("([A-Z][a-z]{2})[a-z]* (\\d{1,2})(?:, (\\d{4}))?").matchEntire(head)?.let { m ->
+                val month = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec").indexOf(m.groupValues[1]) + 1
+                runCatching { java.time.LocalDate.of(m.groupValues[3].toIntOrNull() ?: today.year, month, m.groupValues[2].toInt()) }.getOrNull()?.let { if (it > today) it.minusYears(1) else it }
+            } ?: return 0
+    }
+    return if (day == today) now - 60 else day.atTime(23, 59).atZone(zone).toEpochSecond()
+}
 
 /** What to ask for the rest of a list. */
 private fun next(v: Any?): String? = under(v, "continuationItemRenderer").firstNotNullOfOrNull { it["continuationEndpoint"]["continuationCommand"]["token"] as? String }
@@ -518,8 +593,8 @@ private fun uploads(answer: Any?, of: Channel) = Found(
 )
 
 fun parseChannel(answer: JSONObject, id: String): ChannelPage? {
-    val meta = answer["metadata"]["channelMetadataRenderer"]
-    val header = answer["header"]["pageHeaderRenderer"]["content"]["pageHeaderViewModel"]
+    val meta = answer.opt("metadata")["channelMetadataRenderer"]
+    val header = answer.opt("header")["pageHeaderRenderer"]["content"]["pageHeaderViewModel"]
     val name = meta["title"] as? String ?: return null
     val parts = under(header, "metadataParts").flatMap(::items).map { words(it["text"]) }
     val channel = Channel(id, plainText(name), largest(meta["avatar"]["thumbnails"]), parts.firstOrNull { it.startsWith("@") }.orEmpty(), parts.firstOrNull { " subscriber" in it }.orEmpty())
@@ -538,7 +613,7 @@ fun parseChannel(answer: JSONObject, id: String): ChannelPage? {
             (t["endpoint"]["browseEndpoint"]["params"] as? String)?.let { tab to it }
         },
         // those of Shorts, members and other channels come out empty
-        shelves = under((answer as Any?)["contents"], "shelfRenderer").map { shelf(it, channel, words(it["title"])) }.filter { it.clips.isNotEmpty() || it.sets.isNotEmpty() || it.posts.isNotEmpty() },
+        shelves = under((answer as Any?)["contents"], "shelfRenderer").map { shelf(it, channel, words(it["title"])) }.filter { it.clips.isNotEmpty() || it.sets.isNotEmpty() || it.posts.isNotEmpty() || it.shorts.isNotEmpty() },
     )
 }
 
@@ -559,6 +634,7 @@ private fun shelf(v: Any?, of: Channel, title: String = ""): ChannelShelf {
         }.distinctBy { it.id },
         (under(v, "backstagePostRenderer") + under(v, "postRenderer")).mapNotNull(::fromPost).distinctBy { it.id },
         next(v),
+        shortsIn(v).map { it.copy(channel = of.name, channelId = of.id, avatar = of.avatar) },
     )
 }
 
@@ -670,7 +746,7 @@ fun short(n: Long): String {
 /** "1,848,951,425 views" as lists word it: "1.8B views". */
 fun brief(views: String): String = views.substringBefore(' ').replace(",", "").toLongOrNull()?.let { "${short(it)} ${views.substringAfter(' ')}" } ?: views
 
-/** A search result. Live streams and premieres have no length, and are left out: they can't be played yet. */
+/** A search result. Premieres have no length and are left out: they can't be played yet. */
 private fun fromSearch(v: Any?): Clip? = Clip(
     id = (v["videoId"] as? String)?.takeIf(::isId) ?: return null,
     title = words(v["title"]),
@@ -679,14 +755,29 @@ private fun fromSearch(v: Any?): Clip? = Clip(
     avatar = largest(v["channelThumbnailSupportedRenderers"]["channelThumbnailWithLinkRenderer"]["thumbnail"]["thumbnails"]),
     views = words(v["shortViewCountText"]),
     age = words(v["publishedTimeText"]),
-    length = seconds(words(v["lengthText"])) ?: return null,
+    live = badge(v, "BADGE_STYLE_TYPE_LIVE_NOW"),
+    length = seconds(words(v["lengthText"])) ?: if (badge(v, "BADGE_STYLE_TYPE_LIVE_NOW")) 0.0 else return null,
+    members = badge(v, "BADGE_STYLE_TYPE_MEMBERS_ONLY"),
+    stopped = watched(v, seconds(words(v["lengthText"]))),
+    segments = under(v["expandableMetadata"], "macroMarkersListItemRenderer").mapNotNull { m ->
+        val at = m["onTap"]["watchEndpoint"]["startTimeSeconds"] as? Number ?: 0
+        words(m["title"]).takeIf { it.isNotEmpty() && m["timeDescription"] != null }?.let { Chapter(it, at.toDouble(), largest(m["thumbnail"]["thumbnails"])) }
+    }.distinctBy { it.start },
 )
+
+private fun badge(v: Any?, style: String) = items(v["badges"]).any { it["metadataBadgeRenderer"]["style"] == style }
+
+/** Where a signed-in list says you stopped, in seconds. */
+private fun watched(v: Any?, length: Double?): Double =
+    ((under(v, "percentDurationWatched") + under(v["contentImage"], "startPercent")).firstNotNullOfOrNull { it as? Number }?.toDouble() ?: 0.0) / 100 * (length ?: 0.0)
 
 /** A related video, or one in any of YouTube's newer lists. */
 fun fromLockup(v: Any?): Clip? {
     if (v["contentType"] != "LOCKUP_CONTENT_TYPE_VIDEO") return null
     val id = (v["contentId"] as? String)?.takeIf(::isId) ?: return null
-    val length = under(v["contentImage"], "thumbnailBadgeViewModel").firstNotNullOfOrNull { (it["text"] as? String)?.let(::seconds) } ?: return null
+    val marks = under(v["contentImage"], "thumbnailBadgeViewModel")
+    val live = marks.any { it["badgeStyle"] == "THUMBNAIL_OVERLAY_BADGE_STYLE_LIVE" }
+    val length = marks.firstNotNullOfOrNull { (it["text"] as? String)?.let(::seconds) } ?: if (live) 0.0 else return null
     val meta = v["metadata"]["lockupMetadataViewModel"]
     var (channel, views, age) = listOf("", "", "")
     for (part in under(meta["metadata"], "metadataParts").flatMap(::items)) {
@@ -694,13 +785,15 @@ fun fromLockup(v: Any?): Clip? {
         val label = part["accessibilityLabel"] as? String ?: text
         when {
             label.endsWith(" ago") -> age = label
+            " watching" in text -> views = text
             " view" in label || " view" in text -> views = if (" view" in text) text else "$text views"
             channel.isEmpty() -> channel = text
         }
     }
     // the still of a Short is cut in a way of its own
     val short = under(v["contentImage"], "url").any { "sqp=-oaymwF" in it.toString() }
-    return Clip(id, words(meta["title"]), channel, channelId(meta), largest(under(meta["image"], "sources").firstOrNull()), views, age, length, short = short)
+    return Clip(id, words(meta["title"]), channel, channelId(meta), largest(under(meta["image"], "sources").firstOrNull()), views, age, length, stopped = watched(v, length), short = short, live = live,
+        members = under(v["metadata"], "badgeStyle").any { it == "BADGE_MEMBERS_ONLY" })
 }
 
 fun parsePage(answer: JSONObject, id: String): VideoPage? {
@@ -711,8 +804,12 @@ fun parsePage(answer: JSONObject, id: String): VideoPage? {
     val (description, links) = described(side["attributedDescription"], id)
     // the ones the channel wrote before those YouTube made up
     val chapters = under(answer, "markersMap").flatMap(::items).sortedBy { it["key"] != "DESCRIPTION_CHAPTERS" }.map { l ->
-        items(l["value"]["chapters"]).mapNotNull { c -> c["chapterRenderer"].let { r -> (r["timeRangeStartMillis"] as? Number)?.let { Chapter(words(r["title"]), it.toDouble() / 1000) } } }
-    }.firstOrNull { it.size > 1 }.orEmpty()
+        items(l["value"]["chapters"]).mapNotNull { c -> c["chapterRenderer"].let { r -> (r["timeRangeStartMillis"] as? Number)?.let { Chapter(words(r["title"]), it.toDouble() / 1000, largest(r["thumbnail"]["thumbnails"])) } } }
+    }.firstOrNull { it.size > 1 }.orEmpty().let { all ->
+        // the list beside the video has a picture of each moment
+        val seen = under(answer, "macroMarkersListItemRenderer").mapNotNull { m -> largest(m["thumbnail"]["thumbnails"])?.let { ((m["onTap"]["watchEndpoint"]["startTimeSeconds"] as? Number)?.toDouble() ?: 0.0) to it } }.toMap()
+        all.map { c -> seen[c.start]?.let { c.copy(picture = it) } ?: c }
+    }
     return VideoPage(
         title = words(main["title"]),
         views = words(main["viewCount"]["videoViewCountRenderer"]["viewCount"]),
@@ -727,6 +824,7 @@ fun parsePage(answer: JSONObject, id: String): VideoPage? {
         links = links,
         related = under((answer as Any?)["contents"]["twoColumnWatchNextResults"]["secondaryResults"], "lockupViewModel").mapNotNull(::fromLockup).filter { it.id != id }.distinctBy { it.id },
         chapters = chapters,
+        live = main["viewCount"]["videoViewCountRenderer"]["isLive"] == true,
         comments = next(under(answer, "itemSectionRenderer").firstOrNull { it["sectionIdentifier"] == "comment-item-section" }),
     )
 }
@@ -758,3 +856,18 @@ fun outside(url: String): String? {
 
 /** The chapter a moment is in. */
 fun chapterNow(all: List<Chapter>, at: Double) = all.lastOrNull { it.start <= at }
+
+
+/** What a YouTube address leads to. */
+sealed interface Target { data class Video(val id: String, val at: Double) : Target; data class Set(val id: String) : Target; data class Page(val address: String) : Target }
+
+/** Reads a YouTube link of any kind; null when it's something else. */
+fun target(link: String): Target? {
+    val l = link.trim().replace("//youtube.com", "//www.youtube.com").replace("//m.youtube.com", "//www.youtube.com")
+    videoId(l)?.let { id ->
+        val t = Regex("[?&#](?:t|start)=(?:(\\d+)h)?(?:(\\d+)m)?(\\d+)?").find(l)
+        return Target.Video(id, t?.groupValues?.let { g -> (g[1].toIntOrNull() ?: 0) * 3600.0 + (g[2].toIntOrNull() ?: 0) * 60 + (g[3].toIntOrNull() ?: 0) } ?: 0.0)
+    }
+    playlistId(l)?.let { return Target.Set(it) }
+    return channelLink(l)?.let(Target::Page)
+}

@@ -37,10 +37,13 @@ import kotlin.coroutines.coroutineContext
 
 /** A download. `height` 0: the sound only. */
 @Serializable
-data class Download(val clip: Clip, val height: Int, val done: Boolean = false, val bytes: Long = 0, val problem: String? = null, val paused: Boolean = false, val added: Long = 0) {
+data class Download(val clip: Clip, val height: Int, val done: Boolean = false, val bytes: Long = 0, val problem: String? = null, val paused: Boolean = false, val added: Long = 0,
+    /** A recording of a broadcast; `apart`: its sound is in a file of its own */
+    val live: Boolean = false, val fromStart: Boolean = false, val apart: Boolean = true) {
     private fun file(kind: String) = File(Downloads.dir, "${clip.id}.$kind")
     fun video(): File? = if (height == 0) null else file("video")
     fun audio(): File = file("audio")
+    fun sound(): File? = if (apart) audio() else null
     fun art(): File = file("jpg")
 }
 
@@ -59,7 +62,9 @@ object Downloads {
         dir = File(ctx.getExternalFilesDir(null) ?: ctx.filesDir, "unduhan").apply { mkdirs() }
         all = runCatching { json.decodeFromString<List<Download>>(File(ctx.filesDir, "downloads.json").readText()) }.getOrDefault(emptyList())
             // files somebody deleted by hand aren't downloads any more
-            .filter { !it.done || it.audio().exists() && it.video()?.exists() != false }
+            .filter { !it.done || it.sound()?.exists() != false && it.video()?.exists() != false }
+            // a recording the app was closed in the middle of: what's there can be watched
+            .map { if (it.live && !it.done) it.copy(done = (it.video()?.length() ?: 0) > 0, bytes = it.video()?.length() ?: 0, problem = "Rekaman terhenti", clip = it.clip.copy(live = false)) else it }
     }
 
     private fun change(new: List<Download>) {
@@ -79,10 +84,58 @@ object Downloads {
         go()
     }
 
+    /** A whole list at once, in the order it has. */
+    fun addAll(clips: List<Clip>, height: Int): Int {
+        val new = clips.filter { c -> !c.members && !c.live && find(c.id) == null }
+        val now = System.currentTimeMillis()
+        change(new.reversed().mapIndexed { i, c -> Download(c, height, added = now + i) } + all)
+        go()
+        return new.size
+    }
+
+    // ---------- broadcasts ----------
+
+    private val recording = HashMap<String, Job>()
+    /** Seconds recorded so far. */
+    val recorded = mutableStateMapOf<String, Double>()
+
+    /** Records a broadcast until it ends or you stop it: from now on, or from as far back as YouTube keeps it. */
+    fun record(c: Clip, fromStart: Boolean, height: Int) {
+        if (find(c.id) != null) return
+        change(listOf(Download(c, height, added = System.currentTimeMillis(), live = true, fromStart = fromStart)) + all)
+        recorded[c.id] = 0.0
+        DownloadService.start(Store.ctx)
+        recording[c.id] = Store.scope.launch {
+            var why: String? = null
+            try {
+                withContext(Dispatchers.IO) {
+                    fetchBytes(thumb(c.id, true))?.let { find(c.id)?.art()?.writeBytes(it) }
+                    Recorder(c.id, height, fromStart, dir) { seconds, title ->
+                        withContext(Dispatchers.Main) { recorded[c.id] = seconds; DownloadService.show(Store.ctx, "Merekam: ${title.ifEmpty { c.title }}", -1f) }
+                    }.run { apart, tall -> withContext(Dispatchers.Main) { edit(c.id) { it.copy(apart = apart, height = tall) } } }
+                }
+            } catch (e: CancellationException) { /* stopped by you */ } catch (e: Throwable) { why = whyNot(e) }
+            finished(c.id, why)
+        }
+    }
+
+    fun stop(id: String) { recording[id]?.cancel() }
+
+    private fun finished(id: String, why: String?) {
+        recording.remove(id)
+        val seconds = recorded.remove(id) ?: 0.0
+        find(id)?.let { d ->
+            val size = (d.video()?.length() ?: 0) + (d.sound()?.length() ?: 0)
+            edit(id) { if (size > 0) it.copy(done = true, bytes = size, problem = null, clip = it.clip.copy(live = false, length = seconds)) else it.copy(problem = why ?: "Belum ada yang terekam") }
+        }
+        if (recording.isEmpty() && job?.isActive != true) DownloadService.stop(Store.ctx)
+    }
+
     fun pause(id: String) { edit(id) { it.copy(paused = true) }; if (current == id) { job?.cancel(); job = null; go() } }
     fun resume(id: String) { edit(id) { it.copy(paused = false, problem = null) }; go() }
     fun remove(id: String) {
         val d = find(id) ?: return
+        recording[id]?.let { it.cancel(); recording.remove(id) }
         val was = if (current == id) job else null
         was?.cancel()
         if (was != null) job = null
@@ -91,11 +144,11 @@ object Downloads {
         Store.scope.launch { was?.join(); withContext(Dispatchers.IO) { if (find(id) == null) listOfNotNull(d.audio(), File(dir, "$id.video"), d.art()).forEach { it.delete() } }; go() }
     }
 
-    private fun nextOne() = all.lastOrNull { !it.done && !it.paused && it.problem == null }
+    private fun nextOne() = all.lastOrNull { !it.live && !it.done && !it.paused && it.problem == null }
 
     fun go() {
         if (job?.isActive == true) return
-        if (nextOne() == null) { DownloadService.stop(Store.ctx); return }
+        if (nextOne() == null) { if (recording.isEmpty()) DownloadService.stop(Store.ctx); return }
         DownloadService.start(Store.ctx)
         job = Store.scope.launch {
             var tries = 0
@@ -115,12 +168,13 @@ object Downloads {
             }
             current = null
             speed = 0
-            DownloadService.stop(Store.ctx)
+            if (recording.isEmpty()) DownloadService.stop(Store.ctx)
         }
     }
 
     private suspend fun fetch(d: Download): Long {
         val a = YouTube.video(d.clip.id)
+        if (a.hls != null) throw IOException("Ini siaran langsung. Unduh lewat halaman videonya")
         val pic = if (d.height == 0) null else a.pick(d.height, Store.fast)
         if (pic != null && pic.height != d.height) withContext(Dispatchers.Main) { edit(d.clip.id) { it.copy(height = pic.height) } }
         if (!d.art().exists()) (fetchBytes(thumb(d.clip.id, true)))?.let { d.art().writeBytes(it) }
@@ -191,8 +245,8 @@ class DownloadService : Service() {
         private fun note(ctx: Context, title: String, p: Float): Notification {
             ctx.getSystemService(NotificationManager::class.java).createNotificationChannel(NotificationChannel(CHANNEL, "Unduhan", NotificationManager.IMPORTANCE_LOW))
             val open = PendingIntent.getActivity(ctx, 1, Intent(ctx, MainActivity::class.java).putExtra("tab", "koleksi"), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-            return NotificationCompat.Builder(ctx, CHANNEL).setSmallIcon(R.drawable.ic_stat).setContentTitle(title).setContentText("Mengunduh ${(p * 100).toInt()}%")
-                .setProgress(100, (p * 100).toInt(), p <= 0f).setOngoing(true).setOnlyAlertOnce(true).setContentIntent(open).build()
+            return NotificationCompat.Builder(ctx, CHANNEL).setSmallIcon(R.drawable.ic_stat).setContentTitle(title).setContentText(if (p < 0) "Siaran langsung sedang direkam" else "Mengunduh ${(p * 100).toInt()}%")
+                .setProgress(100, (p * 100).toInt().coerceAtLeast(0), p <= 0f).setOngoing(true).setOnlyAlertOnce(true).setContentIntent(open).build()
         }
     }
 
