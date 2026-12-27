@@ -100,15 +100,15 @@ fun AboutVideo(c: Clip, page: VideoPage?, nav: Nav?, captions: List<Caption>, at
     LazyColumn(contentPadding = PaddingValues(bottom = 60.dp)) {
         item {
             Column(Modifier.padding(horizontal = 20.dp)) {
-                Text(c.title, color = water.text, style = Type.title)
+                Linked(c.title, remember(c.title) { com.vickvam.lumitube.yt.tags(c.title) }, nav, style = Type.title)
                 Row(Modifier.fillMaxWidth().padding(vertical = 16.dp), Arrangement.SpaceAround) {
                     val date = (page?.date ?: c.age).let(::dateWords)
                     listOf((page?.likes?.takeIf { it.isNotEmpty() }?.let(::countWords) ?: "–") to "Suka", (page?.views ?: c.views).let { if (it.isEmpty()) "–" else countWords(it) } to if (Now.onAir && Now.clip?.id == c.id) "Menonton" else "Ditonton", date.ifEmpty { "–" } to "Tanggal").forEach { (n, l) -> Column(horizontalAlignment = Alignment.CenterHorizontally) { Text(n, color = water.text, style = Type.head); Text(l, color = water.soft, style = Type.small) } }
                 }
-                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(water.glass).padding(14.dp)) { if (page != null) Linked(page.description.ifEmpty { "Tidak ada deskripsi." }, page.links, nav) else Wait() }
+                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(water.glass).padding(14.dp)) { if (page != null) Description(page.description.ifEmpty { "Tidak ada deskripsi." }, page.links, nav, seek) else Wait() }
             }
         }
-        if (page != null && page.chapters.isNotEmpty()) item { Text("Segmen", Modifier.padding(start = 20.dp, top = 22.dp, bottom = 12.dp), water.text, style = Type.title); SegmentRow(page.chapters, at) { seek(it.start) } }
+        if (page != null && page.chapters.isNotEmpty()) item { Text("Segmen", Modifier.padding(start = 20.dp, top = 22.dp, bottom = 12.dp), water.text, style = Type.title); SegmentRow(page.chapters, at, c.id) { seek(it.start) } }
         if (captions.isNotEmpty()) {
             item { Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 22.dp)) { Text("Transkrip", color = water.text, style = Type.title); Text("Ikuti isi video lewat teks. Ketuk satu baris untuk melompat ke sana.", Modifier.padding(top = 4.dp, bottom = 12.dp), water.soft, style = Type.small); Pill(if (reading) "Sembunyikan transkrip" else "Tampilkan transkrip", modifier = Modifier.fillMaxWidth()) { reading = !reading } } }
             if (reading) {
@@ -120,23 +120,56 @@ fun AboutVideo(c: Clip, page: VideoPage?, nav: Nav?, captions: List<Caption>, at
     }
 }
 
+/** A description: lines that start with a time stand in two columns, the times under each other and the words too. */
 @Composable
-fun Linked(text: String, links: List<Pair<IntRange, Link>>, nav: Nav? = null) {
+private fun Description(text: String, links: List<Pair<IntRange, Link>>, nav: Nav?, seek: (Double) -> Unit) {
+    class Part(val from: Int, val to: Int, val time: Double?, val label: String)
+    val parts = remember(text, links) {
+        val all = mutableListOf<Part>()
+        var at = 0
+        for (line in text.split('\n')) {
+            val end = at + line.length
+            val first = at + line.takeWhile { it.isWhitespace() || it in "-–•*▶►([" }.length
+            val hit = links.firstOrNull { (r, l) -> l is Link.Time && r.first <= first && r.last + 1 in (first + 3)..end && r.first >= at }
+            if (hit != null) {
+                var words = hit.first.last + 1
+                while (words < end && (text[words].isWhitespace() || text[words] in "-–—:|)].")) words++
+                all += Part(words, end, (hit.second as Link.Time).at, text.substring(first, hit.first.last + 1).trim())
+            } else { val last = all.lastOrNull(); if (last != null && last.time == null) all[all.lastIndex] = Part(last.from, end, null, "") else all += Part(at, end, null, "") }
+            at = end + 1
+        }
+        all
+    }
+    fun within(p: Part) = links.filter { it.first.first >= p.from && it.first.last < p.to }.map { (r, l) -> (r.first - p.from..r.last - p.from) to l }
+    val even = Type.body.copy(fontFeatureSettings = "tnum", fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+    val ruler = androidx.compose.ui.text.rememberTextMeasurer()
+    val wide = with(androidx.compose.ui.platform.LocalDensity.current) { remember(parts) { parts.filter { it.time != null }.maxOfOrNull { ruler.measure(it.label, even).size.width } ?: 0 }.toDp() }
+    Column {
+        for (p in parts) if (p.time == null) { if (p.to > p.from) Linked(text.substring(p.from, p.to), within(p), nav) else Box(Modifier.height(8.dp)) }
+        else Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { seek(p.time) }.padding(vertical = 4.dp)) {
+            Text(p.label, Modifier.width(wide), water.accent, style = even, maxLines = 1, textAlign = androidx.compose.ui.text.style.TextAlign.End)
+            Box(Modifier.weight(1f).padding(start = 14.dp)) { Linked(text.substring(p.from, p.to), within(p), nav) }
+        }
+    }
+}
+
+@Composable
+fun Linked(text: String, links: List<Pair<IntRange, Link>>, nav: Nav? = null, ink: androidx.compose.ui.graphics.Color = water.text, style: androidx.compose.ui.text.TextStyle = Type.body, lines: Int = Int.MAX_VALUE, color: androidx.compose.ui.graphics.Color = water.accent) {
     val uri = LocalUriHandler.current
-    val color = water.accent
-    val said = remember(text, links) {
+    val said = remember(text, links, color) {
         buildAnnotatedString {
             append(text)
             for ((r, l) in links) if (r.last < text.length) addLink(LinkAnnotation.Clickable("l", TextLinkStyles(SpanStyle(color = color))) {
                 when (l) {
                     is Link.Time -> Now.seek(l.at); is Link.Video -> Now.play(Clip(l.id))
                     is Link.Channel -> nav?.go(Place.Of(l.id))
+                    is Link.Tag -> nav?.go(Place.Search(l.words))
                     is Link.Web -> if (nav != null && com.vickvam.lumitube.yt.target(l.url) != null) openTarget(l.url, nav) else runCatching { uri.openUri(l.url) }
                 }
             }, r.first, r.last + 1)
         }
     }
-    Text(said, color = water.text, style = Type.body)
+    Text(said, color = ink, style = style, maxLines = lines, overflow = TextOverflow.Ellipsis)
 }
 
 /** The comments, with lines from each to its replies. */

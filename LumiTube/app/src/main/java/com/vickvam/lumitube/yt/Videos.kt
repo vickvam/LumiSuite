@@ -157,6 +157,8 @@ sealed interface Link {
     data class Time(val at: Double) : Link
     data class Video(val id: String) : Link
     data class Channel(val id: String) : Link
+    /** "#kucing", to search for */
+    data class Tag(val words: String) : Link
     data class Web(val url: String) : Link
 }
 
@@ -178,7 +180,14 @@ class VideoPage(
     /** What to ask for the comments; null when they're turned off */
     val comments: String? = null,
     val live: Boolean = false,
+    /** What to ask for the live chat */
+    val chat: String? = null,
 )
+
+/** One message of a live chat. `parts`: text, or the picture of an emoji with its name. */
+class Said(val id: String, val name: String, val avatar: String?, val parts: List<Pair<String, String?>>, val role: String, val paid: String, val color: Long)
+/** `orders`: how to ask for the top messages and for all, in the first answer. */
+class Talk(val list: List<Said>, val more: String?, val waitMs: Long, val orders: List<String> = emptyList())
 
 /** What a video can have, and its place in YouTube's filter. */
 val FEATURES = listOf("4K" to 14, "HD" to 4, "HDR" to 25, "Subtitles" to 5, "Creative Commons" to 6, "360°" to 15)
@@ -223,9 +232,22 @@ object Videos {
     private const val SEARCH_TAB = "EgZzZWFyY2jyBgQKAloA"
 
 
-    private fun ask(endpoint: String, body: JSONObject, signedIn: Boolean = false): JSONObject = try {
-        YouTube.innertube(endpoint, JSONObject().put("clientName", "WEB").put("clientVersion", "2.20261201.00.00").put("hl", "en").put("gl", region), body, signedIn = signedIn)
-    } catch (e: java.io.FileNotFoundException) { throw java.io.IOException("YouTube tidak mengenali permintaan ini", e) }
+    /** Asked again by itself when it's refused: that mostly passes at the second or third time, with another visitor id. */
+    private fun ask(endpoint: String, body: JSONObject, signedIn: Boolean = false, only: String? = null): JSONObject {
+        val text = body.toString()
+        var n = 0
+        while (true) try {
+            val client = JSONObject().put("clientName", "WEB").put("clientVersion", "2.20261201.00.00").put("hl", "en").put("gl", region)
+            if (!signedIn) YouTube.visitorOrNull()?.let { client.put("visitorData", it) }
+            return YouTube.innertube(endpoint, client, JSONObject(text), site = if (n == 2 && !signedIn) "youtubei.googleapis.com" else "www", signedIn = signedIn, agent = BROWSER, only = only)
+        } catch (e: java.io.IOException) {
+            // what is asked for doesn't exist, or there's no network at all
+            if (e is Refused && e.code == 404 || e is java.net.UnknownHostException || e !is Refused && e !is java.net.SocketException && e !is java.net.SocketTimeoutException && e !is javax.net.ssl.SSLException || ++n > 3) throw e
+            if (e is Refused && !signedIn) YouTube.anotherVisitor()
+            Thread.sleep(400L * n * n)
+        }
+    }
+    private const val BROWSER = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36"
 
     fun search(query: String, filter: Filter = Filter()): Found {
         fun of(body: JSONObject) = runCatching { found(ask("search", body)).channels }.getOrDefault(emptyList())
@@ -319,10 +341,16 @@ object Videos {
         return shelf(answer.opt("contents") ?: answer, channel)
     }
 
+    /** The broadcast a channel has on the air right now. */
+    fun onAir(channel: String): String? = broadcastIn(ask("browse", JSONObject().put("browseId", channel), only = "header.pageHeaderRenderer.content.pageHeaderViewModel.image").opt("header"))
+
     fun about(more: String) = parseAbout(ask("browse", JSONObject().put("continuation", more))) ?: throw java.io.IOException("Jawaban YouTube tidak terbaca")
 
     /** A channel's videos in another order, or the ones after those already there. */
     fun channelMore(token: String, of: Channel) = uploads(ask("browse", JSONObject().put("continuation", token)), of)
+
+    /** What was written in a live chat since the last time. */
+    fun talk(token: String): Talk = parseTalk(ask("live_chat/get_live_chat", JSONObject().put("continuation", token)))
 
     fun comments(token: String, id: String) = parseComments(ask("next", JSONObject().put("continuation", token)), id)
 
@@ -349,7 +377,7 @@ object Videos {
         val list = to.split('?', '&').firstOrNull { it.startsWith("list=") }?.removePrefix("list=")
             // one id that never was a video spoils the whole list
             ?: return if (ids.size < 2) emptyList() else named(ids.take(ids.size / 2)) + named(ids.drop(ids.size / 2))
-        return listed(ask("browse", JSONObject().put("browseId", "VL$list")))
+        return listed(ask("browse", JSONObject().put("browseId", "VL$list")), "")
     }
 
     /** A public playlist's name and all its videos, a hundred at a time. */
@@ -357,12 +385,15 @@ object Videos {
         val gone = java.io.IOException("Playlist ini privat atau sudah dihapus")
         var answer = runCatching { ask("browse", JSONObject().put("browseId", "VL$id"), signedIn) }.getOrElse { throw gone }
         val name = answer.opt("metadata")["playlistMetadataRenderer"]["title"] as? String ?: throw gone
-        var clips = listed(answer)
+        var clips = listed(answer, id)
+        // YouTube says how many there are; what stands after them is only proposed
+        val said = said(answer)
+        if (said != null && next(answer) == null) clips = clips.take(said)
         while (clips.size < most) {
             answer = ask("browse", JSONObject().put("continuation", next(answer) ?: break), signedIn)
-            val all = (clips + listed(answer)).distinctBy { it.id }
+            val all = (clips + listed(answer, id)).distinctBy { it.id }
             if (all.size == clips.size) break
-            clips = all
+            clips = if (said != null) all.take(said) else all
         }
         return plainText(name) to clips
     }
@@ -449,7 +480,26 @@ object Videos {
         }.filter { it.second.isNotEmpty() }.ifEmpty { throw java.io.IOException("Tidak bisa terhubung ke YouTube") }
     }
 
-    private fun listed(answer: JSONObject) = (under(answer, "lockupViewModel").mapNotNull(::fromLockup) + under(answer, "playlistVideoRenderer").mapNotNull(::fromSearch)).distinctBy { it.id }
+    /** "3 videos" at the head of a playlist. */
+    private fun said(answer: JSONObject): Int? = under(answer.opt("header"), "metadataParts").flatMap(::items).firstNotNullOfOrNull { p -> Regex("^([\\d,.]+) videos?$").find(words(p["text"]).trim())?.groupValues?.get(1)?.filter { it.isDigit() }?.toIntOrNull() }
+
+    /** The videos of this playlist. Under your own YouTube proposes others in the same shape: those don't lead into the playlist. */
+    fun listed(answer: JSONObject, id: String): List<Clip> {
+        val raw = under(answer, "lockupViewModel").map { it to fromLockup(it) } + under(answer, "playlistVideoRenderer").map { it to fromSearch(it) }
+        fun inside(v: Any?) = under(v, "playlistId").any { it == id } || v["setVideoId"] is String
+        val own = if (raw.any { inside(it.first) }) raw.filter { inside(it.first) } else raw
+        return own.mapNotNull { it.second }.distinctBy { it.id }
+    }
+
+    /** Videos that would fit among these, other ones each time. */
+    fun fitting(clips: List<Clip>, most: Int = 6): List<Clip> {
+        val there = clips.mapTo(HashSet()) { it.id }
+        val lists = clips.filter { !it.isShort }.shuffled().take(3).map { c -> FutureTask { runCatching { page(c.id).related }.getOrDefault(emptyList()) }.also { thread(block = it::run) } }.map { it.get() }
+        val good = lists.map { l -> l.filter { !it.isShort && !it.live && !it.members && it.id !in there && it.length in 1.0..5400.0 }.take(12).shuffled() }
+        return (0 until 12).flatMap { i -> good.mapNotNull { it.getOrNull(i) } }.distinctBy { it.id }.take(most)
+    }
+    fun setsLike(name: String, id: String): List<ClipSet> = searchFor(name, "EgIQAw==").sets.filter { it.id != id }.take(10)
+
 }
 
 /** How far down the videos beside one of yours are still about the same: after that YouTube fills up with what's popular. */
@@ -592,7 +642,11 @@ private fun uploads(answer: Any?, of: Channel) = Found(
     under(answer, "lockupViewModel").mapNotNull(::fromLockup).distinctBy { it.id }.map { it.copy(channel = of.name, channelId = of.id, avatar = of.avatar) }, next(answer),
 )
 
+/** YouTube marks the picture of a channel that is on the air, and it leads to the broadcast. */
+fun broadcastIn(v: Any?): String? = under(v, "decoratedAvatarViewModel").firstOrNull { it["liveData"] != null }?.let { a -> under(a, "videoId").firstNotNullOfOrNull { (it as? String)?.takeIf(::isId) } }
+
 fun parseChannel(answer: JSONObject, id: String): ChannelPage? {
+    com.vickvam.lumitube.OnAir.say(id, broadcastIn(answer.opt("header")))
     val meta = answer.opt("metadata")["channelMetadataRenderer"]
     val header = answer.opt("header")["pageHeaderRenderer"]["content"]["pageHeaderViewModel"]
     val name = meta["title"] as? String ?: return null
@@ -675,6 +729,27 @@ fun parseAbout(answer: JSONObject): About? {
     }
     return About(said("description").trim(), links, said("displayCanonicalChannelUrl"), words(a["joinedDateText"]), said("viewCountText"), said("country"))
 }
+
+fun parseTalk(answer: JSONObject): Talk {
+    val all = answer.opt("continuationContents")["liveChatContinuation"]
+    val list = items(all["actions"]).mapNotNull { a ->
+        val item = a["addChatItemAction"]["item"]
+        val r = item["liveChatTextMessageRenderer"] ?: item["liveChatPaidMessageRenderer"] ?: item["liveChatMembershipItemRenderer"] ?: return@mapNotNull null
+        val parts = items((r["message"] ?: r["headerSubtext"])["runs"]).mapNotNull { p ->
+            (p["text"] as? String)?.let { it to null } ?: p["emoji"]?.let { e -> val name = items(e["shortcuts"]).firstOrNull() as? String ?: ""; if (e["isCustomEmoji"] == true) name.ifEmpty { "□" } to largest(e["image"]["thumbnails"]) else ((e["emojiId"] as? String) ?: name) to null }
+        }
+        val marks = under(r["authorBadges"], "iconType").mapNotNull { it as? String }
+        Said(r["id"] as? String ?: return@mapNotNull null, words(r["authorName"]), largest(r["authorPhoto"]["thumbnails"]), parts,
+            when { "OWNER" in marks -> "owner"; "MODERATOR" in marks -> "mod"; items(r["authorBadges"]).any { it["liveChatAuthorBadgeRenderer"]["customThumbnail"] != null } -> "member"; else -> "" },
+            words(r["purchaseAmountText"]), (r["bodyBackgroundColor"] as? Number)?.toLong() ?: 0)
+    }
+    val next = items(all["continuations"]).firstOrNull().let { c -> c["invalidationContinuationData"] ?: c["timedContinuationData"] ?: c["reloadContinuationData"] }
+    return Talk(list, next["continuation"] as? String, (next["timeoutMs"] as? Number)?.toLong() ?: 5000,
+        under(all["header"], "subMenuItems").flatMap(::items).mapNotNull { o -> under(o["continuation"], "continuation").firstOrNull { it is String } as? String }.filter { it.length > 60 })
+}
+
+/** The "#words" in a title. */
+fun tags(text: String): List<Pair<IntRange, Link>> = Regex("(?<![\\p{L}\\p{N}_&/])#[\\p{L}\\p{N}_]{2,}").findAll(text).map { it.range to Link.Tag(it.value) }.toList()
 
 fun parseComments(answer: JSONObject, id: String): Comments {
     val header = under(answer, "commentsHeaderRenderer").firstOrNull()
@@ -792,6 +867,7 @@ fun fromLockup(v: Any?): Clip? {
     }
     // the still of a Short is cut in a way of its own
     val short = under(v["contentImage"], "url").any { "sqp=-oaymwF" in it.toString() }
+    broadcastIn(meta["image"])?.let { com.vickvam.lumitube.OnAir.say(channelId(meta), it) }
     return Clip(id, words(meta["title"]), channel, channelId(meta), largest(under(meta["image"], "sources").firstOrNull()), views, age, length, stopped = watched(v, length), short = short, live = live,
         members = under(v["metadata"], "badgeStyle").any { it == "BADGE_MEMBERS_ONLY" })
 }
@@ -825,6 +901,8 @@ fun parsePage(answer: JSONObject, id: String): VideoPage? {
         related = under((answer as Any?)["contents"]["twoColumnWatchNextResults"]["secondaryResults"], "lockupViewModel").mapNotNull(::fromLockup).filter { it.id != id }.distinctBy { it.id },
         chapters = chapters,
         live = main["viewCount"]["videoViewCountRenderer"]["isLive"] == true,
+        // the menu for "top" and "all" has tokens too, but they don't say of which video; the first answer has whole ones
+        chat = under(answer, "liveChatRenderer").firstOrNull { it["isReplay"] != true }?.let { r -> under(r["continuations"], "continuation").firstOrNull { it is String } as? String },
         comments = next(under(answer, "itemSectionRenderer").firstOrNull { it["sectionIdentifier"] == "comment-item-section" }),
     )
 }
@@ -837,9 +915,12 @@ fun described(v: Any?, id: String): Pair<String, List<Pair<IntRange, Link>>> {
         val to = from + ((run["length"] as? Number)?.toInt() ?: return@mapNotNull null)
         val command = run["onTap"]["innertubeCommand"]
         val video = command["watchEndpoint"]["videoId"] as? String
+        val browse = command["browseEndpoint"]["browseId"] as? String
         val link = when {
             video == id -> Link.Time((command["watchEndpoint"]["startTimeSeconds"] as? Number)?.toDouble() ?: 0.0)
             video != null && isId(video) -> Link.Video(video)
+            browse == "FEhashtag" -> Link.Tag(text.substring(from.coerceIn(0, text.length), to.coerceIn(from.coerceIn(0, text.length), text.length)).trim())
+            browse != null && browse.startsWith("UC") -> Link.Channel(browse)
             else -> Link.Web((command["urlEndpoint"]["url"] as? String)?.let(::outside) ?: return@mapNotNull null)
         }
         if (from < 0 || to > text.length || from >= to) null else (from until to) to link

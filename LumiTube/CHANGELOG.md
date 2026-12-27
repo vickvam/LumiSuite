@@ -1,5 +1,38 @@
 # Perubahan
 
+## 1.2.0
+
+**Shorts**
+- Gambar tampil dalam ukuran aslinya, tidak ditarik
+- Garis waktu bisa digeser, dan bergelombang di mode Seimbang
+- Hapus layar punya tombol untuk kembali; ketukan di layar menjeda dan memutar
+- Shorts yang macet dimuat ulang sendiri, dan foto profil lebih jarang kosong
+- Tagar bisa ditekan
+- Menu Laporkan dihapus
+
+**Memutar video**
+- Mulai lebih cepat, tanpa kilatan thumbnail di awal
+- Siaran langsung memakai jalur baru, lengkap dengan obrolan live
+- Pilihan unduh siaran dari awal atau dari detik ini
+- Gambar segmen yang tajam
+- Waktu dan judul segmen di deskripsi sejajar
+
+**Playlist dan unduhan**
+- Simpan video dan Shorts ke playlist, atau buat playlist baru
+- Ubah urutan dengan menahan dan menggeser tombol "="
+- Saran dan playlist terkait terpisah di bawah daftar
+- Pilih semua atau centang beberapa untuk diunduh, dihapus, atau dikeluarkan
+- Unduhan bisa dibatalkan
+- Hasil unduhan masuk juga ke galeri (bisa dimatikan di Pengaturan)
+
+**Lainnya**
+- Beranda, Langganan, dan Koleksi terbuka dari paling atas setiap kali tabnya ditekan
+- Geser ke kiri atau kanan untuk berpindah kategori di beranda, pencarian, dan channel
+- Tanda LIVE di foto profil channel yang sedang siaran
+- Tanda kecil saat offline, juga di jendela kecil, dan semuanya dimuat lagi sendiri saat internet kembali
+- Pencarian mengulang sendiri kalau ditolak YouTube
+- Baris tab channel menyatu dengan latarnya
+
 ## 1.1.0
 
 **Menonton**

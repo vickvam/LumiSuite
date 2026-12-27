@@ -61,6 +61,16 @@ class Deck(start: List<Clip>, val first: Int = 0) {
     private companion object { val WORDS = listOf("#shorts viral indonesia", "#shorts lucu", "#shorts musik", "#shorts fakta unik", "#shorts masak", "#shorts teknologi", "#shorts olahraga", "#shorts alam") }
 }
 
+/** Looks up where videos are before they're asked for, so a tap finds it known. */
+object Ahead {
+    private var job: Job? = null
+    fun look(ids: List<String>) {
+        job?.cancel()
+        if (!Store.online) return
+        job = Store.scope.launch { for (id in ids) if (YouTube.known(id) == null && Downloads.find(id)?.done != true) withContext(Dispatchers.IO) { runCatching { YouTube.peek(id) } } }
+    }
+}
+
 /** Several players taking turns, as Flow does it: the Short on screen and its neighbours are ready at once, so a swipe
  *  only starts a player that already shows its first picture. */
 @OptIn(UnstableApi::class)
@@ -76,6 +86,8 @@ class Reels(private val ctx: Context) {
         var height by mutableStateOf(0)
         var job: Job? = null
         var tries = 0
+        /** After a stall in a smaller size */
+        var small = false
         init {
             exo.addListener(object : Player.Listener {
                 override fun onRenderedFirstFrame() { drawn = true; if (playing) begun = true }
@@ -83,11 +95,22 @@ class Reels(private val ctx: Context) {
                 override fun onVideoSizeChanged(v: VideoSize) { if (v.height > 0) ratio = v.width.toFloat() / v.height }
                 override fun onPlayerError(e: PlaybackException) {
                     val c = id ?: return
-                    YouTube.forget(c)
-                    if (tries++ < 2) { val on = exo.playWhenReady; id = null; load(this@Slot, c, on) } else why = "Video ini tidak bisa diputar"
+                    if (tries++ < 3) again() else why = "Video ini tidak bisa diputar"
+                    known.remove(c)
                 }
             })
         }
+    }
+
+    /** Loads what this slot holds anew from where it stands, with a new address: the old one may be what's wrong. */
+    private fun Slot.again() {
+        val c = id ?: return
+        val on = exo.playWhenReady
+        val from = exo.currentPosition
+        YouTube.forget(c); known.remove(c)
+        small = tries > 1
+        id = null
+        load(this, c, on, from)
     }
 
     private val slots = List(if (Store.fast) 2 else 3) { Slot(Sources.small(ctx, true)) }
@@ -101,7 +124,7 @@ class Reels(private val ctx: Context) {
 
     private suspend fun lookUp(id: String): Addresses = known[id]?.takeIf { it.fresh } ?: withContext(Dispatchers.IO) { YouTube.video(id) }.also { known[id] = it }
 
-    private fun load(s: Slot, id: String, play: Boolean) {
+    private fun load(s: Slot, id: String, play: Boolean, from: Long = 0) {
         if (s.id == id) { s.exo.playWhenReady = play; return }
         s.job?.cancel()
         s.id = id; s.drawn = false; s.begun = false; s.why = null
@@ -113,8 +136,9 @@ class Reels(private val ctx: Context) {
                 val d = Downloads.find(id)?.takeIf { it.done && it.height > 0 }
                 if (d != null) { s.height = d.height; s.exo.setMediaSource(Sources.offline(ctx, d.video(), d.sound(), item)); s.exo.prepare(); runCatching { lookUp(id) }; return@launch }
                 val a = lookUp(id)
-                s.height = if (a.hls != null) 0 else a.pick(quality(), Store.fast).height
-                s.exo.setMediaSource(Sources.online(a, quality(), item))
+                val h = if (s.small) minOf(quality(), 360) else quality()
+                s.height = if (a.hls != null) 0 else a.pick(h, Store.fast).height
+                s.exo.setMediaSource(Sources.online(a, h, item), from)
                 s.exo.prepare()
             } catch (e: CancellationException) { throw e } catch (e: Throwable) { s.why = whyNot(e) }
         }
@@ -124,17 +148,38 @@ class Reels(private val ctx: Context) {
     fun settle(clips: List<Clip>, index: Int, play: Boolean) {
         val c = clips.getOrNull(index) ?: return
         slots.forEach { if (it !== slot(index)) it.exo.playWhenReady = false }
-        slot(index).let { it.tries = 0; load(it, c.id, play) }
+        slot(index).let { if (it.id != c.id) it.small = false; it.tries = 0; load(it, c.id, play) }
+        watch(index, c.id)
         clips.getOrNull(index + 1)?.let { load(slot(index + 1), it.id, false) }
         if (slots.size > 2) clips.getOrNull(index - 1)?.let { load(slot(index - 1), it.id, false) }
         // the addresses of a few more, so none is waited for even when you swipe fast
         ahead?.cancel()
-        ahead = Store.scope.launch { for (n in clips.drop(index + 2).take(if (Store.fast) 1 else 4)) runCatching { lookUp(n.id) } }
+        ahead = Store.scope.launch { for (n in clips.drop(index + 2).take(if (Store.fast) 1 else 4)) if (known[n.id]?.fresh != true) withContext(Dispatchers.IO) { YouTube.peek(n.id) }?.let { known[n.id] = it } }
     }
+
+    private var guard: Job? = null
+    /** One that doesn't get on for some seconds is started over by itself. */
+    private fun watch(index: Int, id: String) {
+        guard?.cancel()
+        guard = Store.scope.launch {
+            var last = -1L
+            var idle = 0
+            while (true) {
+                kotlinx.coroutines.delay(1000)
+                val s = slot(index)
+                if (s.id != id || !s.exo.playWhenReady || s.playing || s.why != null || s.job?.isActive == true || s.exo.playbackSuppressionReason != Player.PLAYBACK_SUPPRESSION_REASON_NONE) { idle = 0; continue }
+                val now = s.exo.bufferedPosition
+                if (now == last) idle++ else idle = 0
+                last = now
+                if (idle >= 4) { idle = 0; if (s.tries++ < 4) s.again() else s.why = "Jaringan terlalu lambat. Ketuk untuk mencoba lagi" }
+            }
+        }
+    }
+    fun retry(index: Int) { val s = slot(index); s.tries = 0; s.why = null; s.exo.playWhenReady = true; s.again() }
 
     fun choose(height: Int, clips: List<Clip>, index: Int) { chosen = height; val s = slot(index); s.id = null; load(s, clips[index].id, true) }
     fun pause() = slots.forEach { it.exo.playWhenReady = false }
-    fun release() { ahead?.cancel(); slots.forEach { it.job?.cancel(); it.exo.release() } }
+    fun release() { ahead?.cancel(); guard?.cancel(); slots.forEach { it.job?.cancel(); it.exo.release() } }
 }
 
 /** The one small player of the lists: the video you stopped at plays there without sound. */
@@ -147,6 +192,10 @@ object Previews {
     var sound by mutableStateOf(false); private set
     private var job: Job? = null
     val player get() = exo
+    private var view: java.lang.ref.WeakReference<android.view.TextureView>? = null
+    fun show(on: android.view.TextureView) { view = java.lang.ref.WeakReference(on); exo?.setVideoTextureView(on) }
+    /** What it shows right now, to stand there till the large player has started. */
+    fun picture(): android.graphics.Bitmap? = view?.get()?.takeIf { it.isAvailable && it.width > 0 }?.let { v -> runCatching { v.getBitmap(v.width, v.height) }.getOrNull() }
     val at get() = exo?.currentPosition?.div(1000.0) ?: 0.0
 
     fun show(c: Clip?) {
@@ -169,7 +218,7 @@ object Previews {
             try {
                 val item = MediaItem.Builder().setMediaId(c.id).build()
                 val d = Downloads.find(c.id)?.takeIf { it.done && it.height > 0 }
-                p.setMediaSource(if (d != null) Sources.offline(Store.ctx, d.video(), d.sound(), item) else Sources.online(withContext(Dispatchers.IO) { YouTube.video(c.id) }, 360, item))
+                p.setMediaSource(if (d != null) Sources.offline(Store.ctx, d.video(), d.sound(), item) else Sources.online(withContext(Dispatchers.IO) { YouTube.peek(c.id) } ?: error("Belum tersedia"), 360, item))
                 p.prepare(); p.play()
             } catch (e: CancellationException) { throw e } catch (e: Throwable) { id = null }
         }
@@ -185,6 +234,23 @@ class ReelSide(val id: String) {
     var page by mutableStateOf<VideoPage?>(null); private set
     var caption by mutableStateOf<Caption?>(null); private set
     var cues by mutableStateOf<List<Cue>>(emptyList()); private set
-    fun load() { Store.scope.launch { page = withContext(Dispatchers.IO) { runCatching { Videos.page(id) }.getOrNull() } } }
+    var avatar by mutableStateOf<String?>(null); private set
+    private var asked = false
+    fun load() {
+        if (asked) return
+        asked = true
+        Store.scope.launch {
+            for (n in 0..2) { page = withContext(Dispatchers.IO) { runCatching { Videos.page(id) }.getOrNull() }; if (page != null) break; kotlinx.coroutines.delay(900L * (n + 1)) }
+            val p = page
+            if (p == null) { asked = false; return@launch }
+            // several makers, or an answer without their pictures: ask the channel itself
+            avatar = p.avatar ?: p.channelId.ifEmpty { null }?.let { c -> withContext(Dispatchers.IO) { runCatching { Videos.channel(c).channel.avatar }.getOrNull() } }
+        }
+    }
+    companion object {
+        private val all = LinkedHashMap<String, ReelSide>()
+        fun of(id: String) = all.getOrPut(id) { if (all.size > 60) all.remove(all.keys.first()); ReelSide(id) }
+    }
+
     fun show(c: Caption?) { caption = c; cues = emptyList(); if (c != null) Store.scope.launch { cues = withContext(Dispatchers.IO) { runCatching { loadSubtitles(c) }.getOrDefault(emptyList()) } } }
 }

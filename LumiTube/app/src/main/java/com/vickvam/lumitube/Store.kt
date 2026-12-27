@@ -52,10 +52,20 @@ data class Settings(
     /** Videos on the home page play by themselves, without sound, when you stop scrolling. Null: not in the performance mode. */
     val previews: Boolean? = null,
     val partyName: String = "",
+    /** Downloads are put into the gallery too */
+    val toGallery: Boolean = true,
+    /** The version that ran last */
+    val ran: String = "",
 )
 
 @Serializable
-data class Playlist(val id: String, val name: String, val clips: List<Clip> = emptyList(), val fromYouTube: Boolean = false)
+data class Playlist(val id: String, val name: String, val clips: List<Clip> = emptyList(), val fromYouTube: Boolean = false,
+    /** Put into a playlist of YouTube here: LumiTube only reads your account, so these stay on the phone */
+    val added: List<String> = emptyList(),
+    /** Taken out of it here; YouTube still has them */
+    val removed: List<String> = emptyList(),
+    /** The order you gave it here; empty: as it came */
+    val order: List<String> = emptyList())
 
 @Serializable
 data class Me(val name: String = "", val picture: String? = null, val syncedAt: Long = 0)
@@ -85,7 +95,32 @@ fun mergedHistory(own: List<Clip>, theirs: List<Clip>, most: Int = 3000): List<C
     return all.values.sortedByDescending { it.seen }.take(most)
 }
 
+/** A playlist anew from YouTube, with what was added to it on this phone. */
+fun joined(new: Playlist, old: Playlist?): Playlist {
+    val own = old?.clips.orEmpty().filter { c -> c.id in old!!.added && new.clips.none { it.id == c.id } }
+    val out = old?.removed.orEmpty().filter { id -> new.clips.any { it.id == id } }
+    val all = new.clips.filter { it.id !in out } + own
+    val place = old?.order.orEmpty().withIndex().associate { it.value to it.index }
+    // what is new in it stands after what you arranged
+    return new.copy(clips = if (place.isEmpty()) all else all.sortedBy { place[it.id] ?: Int.MAX_VALUE }, order = old?.order.orEmpty(), added = own.map { it.id }, removed = out)
+}
+
 object Store {
+    /** Puts a video into a playlist or takes it out again. LumiTube only reads your account, so YouTube's own playlist stays as it is. */
+    fun togglePlaylist(id: String, c: Clip) = update { l -> l.copy(playlists = l.playlists.map { p ->
+        if (p.id != id) p else if (p.clips.none { it.id == c.id }) p.copy(clips = p.clips + c, added = if (p.fromYouTube && c.id !in p.removed) p.added + c.id else p.added, removed = p.removed - c.id) else p.without(setOf(c.id))
+    }) }
+    private fun Playlist.without(ids: Set<String>) = copy(clips = clips.filter { it.id !in ids }, added = added - ids, removed = if (fromYouTube) (removed + (ids - added.toSet())).distinct() else removed)
+    /** Takes videos out of one of your lists: "later", "liked", or a playlist by its id. */
+    fun takeOut(list: String, ids: Set<String>) = update { l -> when (list) {
+        "later" -> l.copy(later = l.later.filter { it.id !in ids }); "liked" -> l.copy(liked = l.liked.filter { it.id !in ids })
+        else -> l.copy(playlists = l.playlists.map { if (it.id == list.removePrefix("p:")) it.without(ids) else it })
+    } }
+    /** Gives one of your lists another order. */
+    fun arrange(list: String, clips: List<Clip>) = update { l -> if (list == "later") l.copy(later = clips) else l.copy(playlists = l.playlists.map { if (it.id == list.removePrefix("p:")) it.copy(clips = clips, order = clips.map { c -> c.id }) else it }) }
+    fun newPlaylist(name: String, c: Clip? = null) = update { l -> l.copy(playlists = listOf(Playlist("own" + System.currentTimeMillis(), name.trim().take(80), listOfNotNull(c))) + l.playlists) }
+    fun kept(id: String) = isLater(id) || lib.playlists.any { p -> p.clips.any { it.id == id } }
+
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
     lateinit var ctx: Context; private set
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -167,7 +202,18 @@ object Store {
     val onWifi: Boolean get() = ctx.getSystemService(ConnectivityManager::class.java).let { cm ->
         cm.getNetworkCapabilities(cm.activeNetwork)?.let { it.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) || it.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) } == true
     }
-    val online: Boolean get() = ctx.getSystemService(ConnectivityManager::class.java).let { cm -> cm.getNetworkCapabilities(cm.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true }
+    /** Follows the network, so screens can say it and go on by themselves once it's back. */
+    var online by mutableStateOf(true); private set
+    private fun reaches(c: NetworkCapabilities?) = c != null && c.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) && c.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+    fun followNetwork() {
+        val cm = ctx.getSystemService(ConnectivityManager::class.java)
+        online = reaches(cm.getNetworkCapabilities(cm.activeNetwork))
+        fun say(on: Boolean) { scope.launch(Dispatchers.Main) { if (on == online) return@launch; online = on; if (on) { if (Now.open && Now.problem != null) Now.retry() else if (Now.open && Now.pageProblem != null) Now.loadPage(); Downloads.again() } } }
+        runCatching { cm.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
+            override fun onCapabilitiesChanged(n: android.net.Network, c: NetworkCapabilities) = say(reaches(c))
+            override fun onLost(n: android.net.Network) = say(false)
+        }) }
+    }
 
     /** The tallest picture to stream now. */
     val quality: Int get() = (if (onWifi) settings.wifiQuality else settings.mobileQuality).let { if (fast) minOf(it, 480) else it }
@@ -181,7 +227,10 @@ object Sync {
 
     fun check() {
         signedIn = Account.signedIn
-        if (signedIn && System.currentTimeMillis() - (Store.lib.me?.syncedAt ?: 0) > 6 * 3600_000L) run()
+        // lists read by an older version are read anew
+        val new = Store.settings.ran != BuildConfig.VERSION_NAME
+        if (new) Store.set { it.copy(ran = BuildConfig.VERSION_NAME) }
+        if (signedIn && new || signedIn && System.currentTimeMillis() - (Store.lib.me?.syncedAt ?: 0) > 6 * 3600_000L) run()
     }
 
     fun run() {
@@ -203,7 +252,7 @@ object Sync {
             part("Tonton Nanti", { Videos.playlist("WL", true, 1000).second }) { all -> Store.update { l -> l.copy(later = merged(l.later, all)) } }
             part("playlist", {
                 Videos.ownPlaylists().mapNotNull { (id, name) -> runCatching { Playlist(id, name, Videos.playlist(id, true, 1000).second, true) }.getOrNull() }
-            }) { all -> Store.update { l -> l.copy(playlists = l.playlists.filter { !it.fromYouTube } + all) } }
+            }) { all -> Store.update { l -> l.copy(playlists = l.playlists.filter { !it.fromYouTube } + all.map { p -> joined(p, l.playlists.firstOrNull { it.id == p.id }) }) } }
             // without any answer it isn't done, and is tried again at the next start
             if (failed.size < 6) Store.update { l -> l.copy(me = (l.me ?: Me()).copy(syncedAt = System.currentTimeMillis())) }
             problem = if (failed.isEmpty()) null else "Belum terambil: ${failed.joinToString()}. ${whyNot(why)}"

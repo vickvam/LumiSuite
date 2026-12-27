@@ -9,8 +9,9 @@
 - Beranda, pencarian, halaman channel, langganan, komentar, segmen, transkrip, dan **Shorts**
 - Suara asli selalu dipakai, dan subtitle bisa diterjemahkan otomatis ke Indonesia
 - **Nonton bersama** lewat kode ruang, lengkap dengan obrolan
-- Siaran langsung bisa ditonton dan direkam, dari awal atau dari detik itu
-- Unduhan video, suara saja, atau satu playlist sekaligus, bisa dijeda dan diputar tanpa internet
+- Siaran langsung dengan obrolan live, bisa direkam dari awal atau dari detik itu
+- Playlist sendiri yang bisa diurutkan, dengan saran di bawahnya
+- Unduhan video, suara saja, atau satu playlist sekaligus, yang masuk juga ke galeri, bisa dijeda dan diputar tanpa internet
 - Masuk ke YouTube lewat WebView, lalu langganan, riwayat, video disukai, Tonton Nanti, dan playlist tersinkron otomatis (hanya dibaca, tidak mengubah akun)
 - Mode **Performa** untuk HP low-end dan **Seimbang** untuk tampilan penuh
 - Putar di latar belakang, gambar dalam gambar, timer tidur, kecepatan 0,25× sampai 2×

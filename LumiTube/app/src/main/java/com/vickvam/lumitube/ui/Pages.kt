@@ -3,6 +3,7 @@ package com.vickvam.lumitube.ui
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,7 +37,10 @@ import androidx.compose.material.icons.automirrored.rounded.Login
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.automirrored.rounded.PlaylistPlay
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Checklist
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.NorthWest
@@ -109,7 +113,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 /** Where the app can go, handed to every page. */
-class Nav(val go: (Place) -> Unit, val back: () -> Unit, val menu: (Clip) -> Unit, val download: (Clip) -> Unit, val reels: (List<Clip>, Int) -> Unit)
+class Nav(val go: (Place) -> Unit, val back: () -> Unit, val menu: (Clip) -> Unit, val download: (Clip) -> Unit, val reels: (List<Clip>, Int) -> Unit, val save: (Clip) -> Unit)
 
 sealed interface Place {
     data class Search(val words: String = "") : Place
@@ -151,6 +155,8 @@ fun Following(nav: Nav) {
 @Composable
 fun Collection(nav: Nav) {
     val l = Store.lib
+    var naming by remember { mutableStateOf(false) }
+    if (naming) NameDialog("Playlist baru", "", { naming = false }) { Store.newPlaylist(it); naming = false }
     Column(Modifier.fillMaxSize()) {
         Header("Koleksi") { Tap(Icons.Rounded.Settings, "Pengaturan") { nav.go(Place.Setup) } }
         LazyColumn(Modifier.fillMaxSize(), contentPadding = BOTTOM) {
@@ -165,7 +171,7 @@ fun Collection(nav: Nav) {
                     Entry(Icons.Rounded.Subscriptions, "Channel yang diikuti", "${l.channels.size} channel") { nav.go(Place.List("channels")) }
                 }
             }
-            if (l.playlists.isNotEmpty()) item { Text("Playlist", Modifier.padding(start = 18.dp, top = 18.dp, bottom = 4.dp), water.text, style = Type.head) }
+            item { Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 14.dp, top = 14.dp), verticalAlignment = Alignment.CenterVertically) { Text("Playlist", Modifier.weight(1f), water.text, style = Type.head); Pill("Buat baru", Icons.Rounded.Add) { naming = true } } }
             items(l.playlists, key = { it.id }) { p -> Entry(Icons.AutoMirrored.Rounded.PlaylistPlay, p.name, "${p.clips.size} video") { nav.go(Place.List("p:" + p.id)) } }
             if (l.history.isNotEmpty()) {
                 item { Text("Terakhir ditonton", Modifier.padding(start = 18.dp, top = 18.dp, bottom = 8.dp), water.text, style = Type.head) }
@@ -222,19 +228,45 @@ fun ListPage(kind: String, nav: Nav) {
     val playlist = if (kind.startsWith("p:")) l.playlists.firstOrNull { "p:" + it.id == kind } else null
     val title = when (kind) { "downloads" -> "Unduhan"; "history" -> "Histori"; "later" -> "Tonton Nanti"; "liked" -> "Disukai"; "channels" -> "Channel yang diikuti"; else -> playlist?.name.orEmpty() }
     var clearing by remember { mutableStateOf(false) }
+    var naming by remember { mutableStateOf(false) }
+    var gone by remember { mutableStateOf(false) }
+    if (naming && playlist != null) NameDialog("Ubah nama", playlist.name, { naming = false }) { n -> Store.update { s -> s.copy(playlists = s.playlists.map { if (it.id == playlist.id) it.copy(name = n.trim()) else it }) }; naming = false }
+    if (gone && playlist != null) AlertDialog({ gone = false }, title = { Text("Hapus playlist ini?") }, text = { Text("\"${playlist.name}\" hilang dari Koleksi. Videonya dan unduhannya tidak ikut terhapus.") },
+        confirmButton = { TextButton({ gone = false; nav.back(); Store.update { s -> s.copy(playlists = s.playlists.filter { it.id != playlist.id }) } }) { Text("Hapus") } }, dismissButton = { TextButton({ gone = false }) { Text("Batal") } }, containerColor = water.panel)
     Column(Modifier.fillMaxSize()) {
-        Header(title, nav.back) { if (kind == "history" && l.history.isNotEmpty()) Tap(Icons.Rounded.Delete, "Hapus semua riwayat") { clearing = true } }
+        Header(title, nav.back) { if (kind == "history" && l.history.isNotEmpty()) Tap(Icons.Rounded.Delete, "Hapus semua riwayat") { clearing = true }; if (playlist != null && !playlist.fromYouTube) { Tap(Icons.Rounded.Edit, "Ubah nama") { naming = true }; Tap(Icons.Rounded.Delete, "Hapus playlist") { gone = true } } }
         when (kind) {
             "downloads" -> DownloadsList(nav)
             "history" -> HistoryList(nav)
             "channels" -> LazyColumn(contentPadding = BOTTOM) { if (l.channels.isEmpty()) item { Empty("Belum ada channel", "Channel yang Anda ikuti muncul di sini.") }; items(l.channels, key = { it.id }) { ch -> ChannelRow(ch) { nav.go(Place.Of(ch.id)) } } }
             else -> {
                 val clips = when (kind) { "history" -> l.history; "later" -> l.later; "liked" -> l.liked; else -> playlist?.clips.orEmpty() }
-                LazyColumn(contentPadding = BOTTOM) {
+                val pick = remember(kind) { Picking() }
+                var asking by remember { mutableStateOf<List<Clip>?>(null) }
+                var taking by remember { mutableStateOf(false) }
+                val beside = playlist?.let { Beside.of(it.id, it.name) }
+                if (beside != null) LoadBeside(beside, clips)
+                val scroll = rememberLazyListState()
+                val order = rememberArranging(clips, scroll)
+                val sorted = playlist != null || kind == "later"
+                LazyColumn(Modifier.fillMaxSize(), scroll, BOTTOM) {
                     if (clips.isEmpty()) item { Empty("Masih kosong", "Video yang masuk ke daftar ini akan muncul di sini.") }
-                    else item { ListTools(clips) }
-                    items(clips, key = { it.id }, contentType = { "clip" }) { c -> SmallCard(c, nav.menu) { Now.play(c, if (kind == "history") emptyList() else clips.dropWhile { it.id != c.id }.drop(1)) } }
+                    else if (pick.on) item("tools") { PickBar(pick, clips.map { it.id }) {
+                        val some = clips.filter { it.id in pick.ids }
+                        if (some.any { Downloads.find(it.id) == null }) Pill("Unduh", Icons.Rounded.Download, true) { asking = some }
+                        if (some.any { Downloads.find(it.id)?.done == false }) Pill("Batalkan unduhan", Icons.Rounded.Close) { Downloads.cancel(pick.ids) }
+                        if (some.any { Downloads.find(it.id)?.done == true }) Pill("Hapus unduhan", Icons.Rounded.Delete) { Downloads.remove(some.filter { Downloads.find(it.id)?.done == true }.map { it.id }.toSet()); pick.stop() }
+                        if (some.isNotEmpty()) Pill("Keluarkan dari daftar", Icons.Rounded.Delete) { taking = true }
+                        if (some.isEmpty()) Text("Centang video yang ingin diatur", Modifier.padding(vertical = 9.dp), water.soft, style = Type.small)
+                    } }
+                    else item("tools") { ListTools(clips) { pick.start() } }
+                    if (sorted && !pick.on) items(order.clips, key = { it.id }, contentType = { "clip" }) { c -> ArrangeCard(c, order, nav.menu, { Store.arrange(kind, it) }) { Now.play(c, clips.dropWhile { it.id != c.id }.drop(1)) } }
+                    else items(clips, key = { it.id }, contentType = { "clip" }) { c -> PickCard(c, pick, nav.menu) { Now.play(c, clips.dropWhile { it.id != c.id }.drop(1)) } }
+                    if (beside != null && !pick.on) beside(beside, clips, nav) { c -> Store.togglePlaylist(playlist!!.id, c) }
                 }
+                asking?.let { l -> QualitySheet(l) { asking = null; pick.stop() } }
+                if (taking) AlertDialog({ taking = false }, title = { Text("Keluarkan ${pick.ids.size} video?") }, text = { Text(if (playlist?.fromYouTube == true || kind != "later" && kind != "liked" && playlist == null) "Video hilang dari daftar ini di LumiTube. Playlist di akun YouTube Anda tidak berubah, karena LumiTube hanya membaca akun." else "Video hilang dari daftar ini. Unduhannya tidak ikut terhapus.") },
+                    confirmButton = { TextButton({ Store.takeOut(kind, pick.ids); taking = false; pick.stop() }) { Text("Keluarkan") } }, dismissButton = { TextButton({ taking = false }) { Text("Batal") } }, containerColor = water.panel)
             }
         }
     }
@@ -246,14 +278,28 @@ fun ListPage(kind: String, nav: Nav) {
 private fun DownloadsList(nav: Nav) {
     val all = Downloads.all
     val ready = all.filter { it.done }
+    val open = all.filter { !it.done && !it.live }
+    val pick = remember { Picking() }
+    var deleting by remember { mutableStateOf<Set<String>?>(null) }
     LazyColumn(contentPadding = BOTTOM) {
         if (all.isEmpty()) item { Empty("Belum ada unduhan", "Unduh video untuk menontonnya tanpa internet.") }
-        else item { Text("${ready.size} siap ditonton  ·  ${bytes(Downloads.used).ifEmpty { "0 MB" }} terpakai", Modifier.padding(horizontal = 16.dp, vertical = 6.dp), water.soft, style = Type.small) }
+        else if (pick.on) item("tools") { PickBar(pick, ready.map { it.clip.id }) { if (pick.ids.isEmpty()) Text("Centang video yang ingin dihapus", Modifier.padding(vertical = 9.dp), water.soft, style = Type.small) else Pill("Hapus ${pick.ids.size} unduhan", Icons.Rounded.Delete, true) { deleting = pick.ids } } }
+        else item("tools") {
+            Column(Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) {
+                Row(Modifier.horizontalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) {
+                    if (ready.isNotEmpty()) { Pill("Putar semua", Icons.Rounded.PlayArrow, true) { Now.play(ready.first().clip, ready.drop(1).map { it.clip }) }; Pill("Pilih", Icons.Rounded.Checklist) { pick.start() }; Pill("Hapus semua", Icons.Rounded.Delete) { deleting = ready.map { it.clip.id }.toSet() } }
+                    if (open.size > 1) Pill("Batalkan ${open.size} unduhan", Icons.Rounded.Close) { Downloads.cancel(open.map { it.clip.id }) }
+                }
+                Text("${ready.size} siap ditonton  ·  ${bytes(Downloads.used).ifEmpty { "0 MB" }} terpakai" + (if (com.vickvam.lumitube.Gallery.busy != null) "  ·  menyalin ke galeri…" else ""), Modifier.padding(top = 8.dp), water.soft, style = Type.small)
+            }
+        }
         items(all, key = { it.clip.id }) { d ->
-            if (d.done) SmallCard(d.clip, nav.menu, d.clip.channel + "\n" + (if (d.height == 0) "Suara" else "${d.height}p") + (if (d.live) "  ·  rekaman live" else "") + "  ·  " + bytes(d.bytes)) { Now.play(d.clip, ready.map { it.clip }.dropWhile { it.id != d.clip.id }.drop(1)) }
+            if (d.done) PickCard(d.clip, pick, nav.menu, d.clip.channel + "\n" + (if (d.height == 0) "Suara" else "${d.height}p") + (if (d.live) "  ·  rekaman live" else "") + "  ·  " + bytes(d.bytes) + (if (d.gallery != null && d.gallery != "-") "  ·  di galeri" else "")) { Now.play(d.clip, ready.map { it.clip }.dropWhile { it.id != d.clip.id }.drop(1)) }
             else if (d.live) Recording(d) else Waiting(d)
         }
     }
+    deleting?.let { ids -> AlertDialog({ deleting = null }, title = { Text(if (ids.size == ready.size && ids.size > 1) "Hapus semua unduhan?" else "Hapus ${ids.size} unduhan?") }, text = { Text("File videonya dihapus dari LumiTube dan dari galeri, dan tidak bisa dikembalikan. Videonya bisa diunduh lagi kapan saja.") },
+        confirmButton = { TextButton({ Downloads.remove(ids); deleting = null; pick.stop() }) { Text("Hapus") } }, dismissButton = { TextButton({ deleting = null }) { Text("Batal") } }, containerColor = water.panel) }
 }
 
 @Composable
@@ -318,6 +364,7 @@ fun SettingsPage(nav: Nav) {
             Group("Unduhan") {
                 Pick("Kualitas yang disarankan", "${s.downloadQuality}p") { pick = Triple("Kualitas unduhan", heights.map { "${it}p" to s.copy(downloadQuality = it) }, s) }
                 Toggle("Hanya lewat Wi-Fi", null, s.downloadWifiOnly) { v -> Store.set { it.copy(downloadWifiOnly = v) }; Downloads.go() }
+                Toggle("Simpan juga ke galeri", "Salinannya ada di folder Movies/LumiTube, jadi memakai ruang dua kali", s.toGallery) { v -> Store.set { it.copy(toGallery = v) }; com.vickvam.lumitube.Gallery.go() }
             }
             Group("Privasi dan wilayah") {
                 Toggle("Simpan riwayat tontonan", "Hanya di HP ini", s.keepHistory) { v -> Store.set { it.copy(keepHistory = v) } }

@@ -36,6 +36,13 @@ class LiveTest {
         assertTrue(name, from >= 0 && at - from > seconds * 1000)
     }
 
+    @Test fun sharpPictures() {
+        val at = System.currentTimeMillis()
+        val all = runBlocking { listOf(5.0, 60.0, 200.0).map { t -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { Frames.picture(MediaItem.fromUri("https://storage.googleapis.com/exoplayer-test-media-0/BigBuckBunny_320x180.mp4"), t, false) } } }
+        println("LUMI gambar segmen: ${all.map { "${it.width}x${it.height}" }} ${System.currentTimeMillis() - at} ms")
+        assertTrue(all.all { it.width >= 320 } && all[0].getPixel(160, 90) != all[1].getPixel(160, 90))
+    }
+
     @Test fun broadcast() {
         val url = live()
         val a = Addresses(emptyList(), "", 0, emptyList(), null, hls = url)

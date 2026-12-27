@@ -75,6 +75,8 @@ class Addresses(
     val hls: String? = null,
     /** What the player knows of the video: Shorts come without it. */
     val about: Clip? = null,
+    /** The sound as AAC, which every gallery and player knows; for downloads */
+    val plainSound: String = sound, val plainSize: Long = soundSize,
 ) {
     val fresh get() = System.currentTimeMillis() - at < 3 * 3600_000L
 
@@ -87,7 +89,13 @@ class Addresses(
     val heights get() = pictures.map { it.height }.distinct().sortedDescending()
 }
 
+/** An answer that isn't one. */
+class Refused(val code: Int) : IOException("YouTube menolak permintaan ini ($code). Coba lagi sebentar lagi")
+
 object YouTube {
+    /** A visitor YouTube knows is refused less than one it has never seen; without one it's asked for as before. */
+    fun visitorOrNull(): String? = runCatching { visitorId() }.getOrNull()
+    fun anotherVisitor() = newVisitor()
     init { NewPipe.init(Dl) }
 
     private val resolved = ConcurrentHashMap<String, Addresses>()
@@ -98,28 +106,58 @@ object YouTube {
     /** A fresh address was refused: use the other way for an hour. */
     fun refusedQuickWay() { quickRefusedAt = System.currentTimeMillis() }
 
-    fun innertube(call: String, client: JSONObject, body: JSONObject = JSONObject(), site: String = "www", signedIn: Boolean = false, agent: String = VISION_UA, embed: Boolean = false): JSONObject {
+    fun innertube(call: String, client: JSONObject, body: JSONObject = JSONObject(), site: String = "www", signedIn: Boolean = false, agent: String = VISION_UA, embed: Boolean = false, only: String? = null): JSONObject {
         body.put("context", JSONObject().put("client", client).apply { if (embed) put("thirdParty", JSONObject().put("embedUrl", "https://github.com/")) })
         val headers = mutableMapOf("Content-Type" to "application/json", "User-Agent" to agent)
+        // the parts of the answer that are wanted, which makes it much smaller
+        if (only != null) headers["X-Goog-FieldMask"] = only
         if (signedIn) headers += Account.headers() ?: throw IOException("Belum masuk ke YouTube")
-        val c = open("https://$site.youtube.com/youtubei/v1/$call?prettyPrint=false", 15_000, headers)
+        val c = open("https://${if ('.' in site) site else "$site.youtube.com"}/youtubei/v1/$call?prettyPrint=false", 15_000, headers)
         c.doOutput = true
         c.outputStream.use { it.write(body.toString().toByteArray()) }
+        if (c.responseCode == 429) { pausedUntil = System.currentTimeMillis() + 10 * 60_000; throw IOException("YouTube sedang membatasi permintaan. Coba lagi beberapa menit lagi") }
         if (c.responseCode == 401 || c.responseCode == 403 && signedIn) throw IOException("Sesi YouTube berakhir, silakan masuk lagi")
+        if (c.responseCode >= 400) {
+            android.util.Log.w("LumiTube", "lumitube $call ${client.optString("clientName")} ${c.responseCode} ${runCatching { c.errorStream?.bufferedReader()?.readText()?.take(300)?.replace('\n', ' ') }.getOrNull()}")
+            throw Refused(c.responseCode)
+        }
         return JSONObject(c.inputStream.use { it.bufferedReader().readText() })
     }
 
     /** One visitor id for all lookups: a new one each time soon looks like a bot. */
-    @Synchronized fun visitorId(): String = visitor ?: innertube("visitor_id", JSONObject().put("clientName", "WEB").put("clientVersion", "2.20260101.00.00"))
-        .getJSONObject("responseContext").getString("visitorData").let { java.net.URLDecoder.decode(it.replace("+", "%2B"), "UTF-8") }.also { visitor = it }
+    @Synchronized fun visitorId(): String = visitor ?: kept() ?: innertube("visitor_id", JSONObject().put("clientName", "WEB").put("clientVersion", "2.20260101.00.00"))
+        .getJSONObject("responseContext").getString("visitorData").let { java.net.URLDecoder.decode(it.replace("+", "%2B"), "UTF-8") }.also { visitor = it; runCatching { box()?.edit()?.putString("visitor", it)?.putLong("since", System.currentTimeMillis())?.apply() } }
+
+    /** Kept for some days, which saves a question each time the app starts. */
+    private fun box() = runCatching { com.vickvam.lumitube.Store.ctx.getSharedPreferences("youtube", 0) }.getOrNull()
+    private fun kept(): String? = box()?.takeIf { System.currentTimeMillis() - it.getLong("since", 0) < 5 * 24 * 3600_000L }?.getString("visitor", null)?.also { visitor = it }
+    @Synchronized private fun newVisitor() { visitor = null; runCatching { box()?.edit()?.clear()?.apply() } }
+
+    /** Opens the way to YouTube before the first video is asked for. */
+    fun warm() { runCatching { visitorId(); open("https://www.youtube.com/generate_204", 8_000, mapOf("User-Agent" to VISION_UA)).let { it.responseCode; it.inputStream.close() } } }
 
     /** The way the last lookup of a video failed, in YouTube's words. */
     private val refusals = ConcurrentHashMap<String, String>()
 
-    fun video(id: String): Addresses {
-        resolved[id]?.takeIf { it.fresh }?.let { return it }
+    /** Till then nothing is looked up that nobody asked for. */
+    @Volatile private var pausedUntil = 0L
+
+    /** For what may be watched next: one short question, never the other ways, and none at all while YouTube is reluctant. */
+    fun peek(id: String): Addresses? {
+        known(id)?.let { return it }
+        if (System.currentTimeMillis() < pausedUntil || System.currentTimeMillis() - quickRefusedAt < 3600_000) return null
+        return synchronized(locks.getOrPut(id) { Any() }) { known(id) ?: runCatching { visionOs(id, 1) }.getOrNull()?.also { resolved[id] = it } }.also { locks.remove(id) }
+    }
+
+    private val locks = ConcurrentHashMap<String, Any>()
+    fun known(id: String) = resolved[id]?.takeIf { it.fresh }
+
+    /** Asked for twice at once, as by a preview and a tap, it's looked up once. */
+    fun video(id: String): Addresses = known(id) ?: synchronized(locks.getOrPut(id) { Any() }) { known(id) ?: lookUp(id) }.also { locks.remove(id) }
+
+    private fun lookUp(id: String): Addresses {
         val quick = if (System.currentTimeMillis() - quickRefusedAt > 3600_000) runCatching { visionOs(id) }.getOrNull() else null
-        return (quick ?: byOther(id)).also { if (resolved.size > 40) resolved.clear(); resolved[id] = it }
+        return (quick ?: byOther(id)).also { if (resolved.size > 80) resolved.clear(); resolved[id] = it }
     }
 
     /** The other ways, for what the quick one can't have, like videos made for kids. */
@@ -127,13 +165,41 @@ object YouTube {
         val said = refusals.remove(id).orEmpty()
         if ("members" in said) throw IOException(MEMBERS)
         if ("Private" in said || "private" in said) throw IOException("Video ini privat")
+        if (lives.remove(id)) return broadcast(id)
         for (client in listOf(TV, EMBEDDED)) runCatching { signed(id, client) }.getOrNull()?.let { return it }
         return runCatching { extracted(id) }.getOrElse { e -> throw if (said.isNotEmpty() && e !is SignInConfirmNotBotException && e !is java.net.UnknownHostException) IOException(reason(said), e) else e }
+    }
+
+    /** Seen to be on the air, but without a playlist from the quick way. */
+    private val lives = java.util.Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
+
+    /** A broadcast: whichever of YouTube's players gives its playlist. Its single pieces are never taken for a file, which would load without end. */
+    private fun broadcast(id: String): Addresses {
+        val said = StringBuilder()
+        for ((name, client) in listOf("safari" to SAFARI, "mweb" to MWEB, "ios" to IOS)) {
+            val answer = runCatching { innertube("player", client.body().put("hl", "en").put("visitorData", visitorId()), JSONObject().put("videoId", id).put("contentCheckOk", true).put("racyCheckOk", true).apply {
+                if (client !== IOS) put("playbackContext", JSONObject().put("contentPlaybackContext", JSONObject().put("html5Preference", "HTML5_PREF_WANTS").put("signatureTimestamp", Solver.stamp())))
+            }, agent = client.agent) }.getOrNull()
+            val hls = answer?.optJSONObject("streamingData")?.optString("hlsManifestUrl").orEmpty()
+            if (hls.isNotEmpty() && answer != null) return Addresses(emptyList(), "", 0, emptyList(), null, hls = runCatching { unlocked(hls) }.getOrDefault(hls), about = aboutOf(answer))
+            said.append(' ').append(name).append(':').append(answer?.optJSONObject("playabilityStatus")?.optString("status") ?: "-")
+        }
+        runCatching { extracted(id) }.getOrNull()?.takeIf { it.hls != null }?.let { return it }
+        throw IOException("Siaran ini belum bisa dibuka ($said )")
+    }
+
+    /** The web players' playlists carry the same lock as their videos, in the path. */
+    private fun unlocked(hls: String): String {
+        val n = Regex("/n/([^/]+)/").find(hls)?.groupValues?.get(1) ?: return hls
+        return Solver.solve(emptyList(), listOf(n)).second[n]?.let { hls.replace("/n/$n/", "/n/$it/") } ?: hls
     }
 
     private class Client(val body: () -> JSONObject, val agent: String, val embedded: Boolean = false)
     private val TV = Client({ JSONObject().put("clientName", "TVHTML5").put("clientVersion", "5.20260707").put("deviceMake", "Samsung").put("deviceModel", "SmartTV").put("osName", "Tizen").put("osVersion", "2.4.0") },
         "Mozilla/5.0 (SMART-TV; Linux; Tizen 2.4.0) AppleWebKit/538.1 (KHTML, like Gecko) Version/2.4.0 TV Safari/538.1")
+    private val SAFARI = Client({ JSONObject().put("clientName", "WEB").put("clientVersion", "2.20260708.00.00") }, "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.5 Safari/605.1.15,gzip(gfe)")
+    private val MWEB = Client({ JSONObject().put("clientName", "MWEB").put("clientVersion", "2.20260708.05.00") }, "Mozilla/5.0 (iPad; CPU OS 16_7_10 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6 Mobile/15E148 Safari/604.1,gzip(gfe)")
+    private val IOS = Client({ JSONObject().put("clientName", "IOS").put("clientVersion", "21.26.4").put("deviceMake", "Apple").put("deviceModel", "iPhone16,2").put("osName", "iPhone").put("osVersion", "18.3.2.22D82") }, "com.google.ios.youtube/21.26.4 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X;)")
     private val EMBEDDED = Client({ JSONObject().put("clientName", "WEB_EMBEDDED_PLAYER").put("clientVersion", "2.20260708.00.00") },
         "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.5 Safari/605.1.15,gzip(gfe)", true)
 
@@ -163,22 +229,25 @@ object YouTube {
 
     private fun query(q: String): Map<String, String> = q.split('&').filter { '=' in it }.associate { it.substringBefore('=') to java.net.URLDecoder.decode(it.substringAfter('='), "UTF-8") }
 
-    private fun visionOs(id: String): Addresses? {
-        repeat(2) { n ->
+    private fun visionOs(id: String, most: Int = 2): Addresses? {
+        repeat(most) { n ->
             val client = JSONObject().put("clientName", "VISIONOS").put("clientVersion", "1.02").put("deviceMake", "Apple").put("deviceModel", "RealityDevice17,1")
                 .put("osName", "visionOS").put("osVersion", "26.5.23O471").put("hl", "en").put("visitorData", visitorId())
             val answer = innertube("player", client, JSONObject().put("videoId", id).put("contentCheckOk", true).put("racyCheckOk", true))
             read(answer)?.let { return it }
+            if (onAir(answer)) { lives += id; return null }
             val status = answer.optJSONObject("playabilityStatus")
             refusals[id] = status?.toString().orEmpty().let { all -> if ("members" in all) "members" else status?.optString("reason").orEmpty() }
             if (status?.optString("status") != "LOGIN_REQUIRED") return null
-            if (n == 0) Thread.sleep(600)
+            pausedUntil = System.currentTimeMillis() + 10 * 60_000
+            if (n + 1 < most) { newVisitor(); Thread.sleep(400) }
         }
         return null
     }
 
     private fun extracted(id: String): Addresses {
         val info = StreamInfo.getInfo(ServiceList.YouTube, "https://www.youtube.com/watch?v=$id")
+        if (info.streamType == org.schabi.newpipe.extractor.stream.StreamType.LIVE_STREAM && !info.hlsUrl.isNullOrEmpty()) return Addresses(emptyList(), "", 0, emptyList(), null, hls = info.hlsUrl)
         val sound = info.audioStreams.filter { it.deliveryMethod == DeliveryMethod.PROGRESSIVE_HTTP && it.isUrl }.sortedByDescending { it.audioTrackType == org.schabi.newpipe.extractor.stream.AudioTrackType.ORIGINAL }.let { l -> l.filter { it.audioTrackType == l.firstOrNull()?.audioTrackType } }.maxByOrNull { it.averageBitrate } ?: throw IOException("Video ini tidak punya suara yang bisa diputar")
         val pictures = info.videoOnlyStreams.filter { it.deliveryMethod == DeliveryMethod.PROGRESSIVE_HTTP && it.isUrl && it.height in 1..1440 }
             .map { Picture(it.content, minOf(it.height, it.width.takeIf { w -> w > 0 } ?: it.height), it.codec.orEmpty().startsWith("vp"), clen(it.content), it.fps) }
@@ -192,8 +261,7 @@ object YouTube {
 
     /** What a player answer has to play; null when it has nothing. */
     fun read(player: JSONObject): Addresses? {
-        val hls = player.optJSONObject("streamingData")?.optString("hlsManifestUrl").orEmpty()
-        if (hls.isNotEmpty() && player.optJSONObject("videoDetails")?.optBoolean("isLive") == true) return Addresses(emptyList(), "", 0, emptyList(), null, hls = hls, about = aboutOf(player))
+        if (onAir(player)) return player.optJSONObject("streamingData")?.optString("hlsManifestUrl").orEmpty().ifEmpty { null }?.let { Addresses(emptyList(), "", 0, emptyList(), null, hls = it, about = aboutOf(player)) }
         val all = player.optJSONObject("streamingData")?.optJSONArray("adaptiveFormats")?.objects().orEmpty().filter { it.has("url") }
         // the sound the video was made with, never a dubbed one; and not the copy with its loudness flattened
         val sound = original(all.filter { it.optString("mimeType").startsWith("audio/") && !it.optBoolean("isDrc") }).maxByOrNull { it.optInt("averageBitrate", it.optInt("bitrate")) } ?: return null
@@ -205,8 +273,13 @@ object YouTube {
             else Picture(f.getString("url"), side, vp9, f.optString("contentLength").toLongOrNull() ?: 0, f.optInt("fps"))
         }
         if (pictures.isEmpty()) return null
-        return Addresses(pictures, sound.getString("url"), sound.optString("contentLength").toLongOrNull() ?: 0, withTranslation(parseCaptions(player)), parseBoard(player), about = aboutOf(player))
+        val plain = original(all.filter { it.optString("mimeType").startsWith("audio/mp4") && "mp4a" in it.optString("mimeType") && !it.optBoolean("isDrc") }).maxByOrNull { it.optInt("averageBitrate", it.optInt("bitrate")) } ?: sound
+        return Addresses(pictures, sound.getString("url"), sound.optString("contentLength").toLongOrNull() ?: 0, withTranslation(parseCaptions(player)), parseBoard(player), about = aboutOf(player), plainSound = plain.getString("url"), plainSize = plain.optString("contentLength").toLongOrNull() ?: 0)
     }
+
+    /** On the air, however the player says it: not each says it in the same place. */
+    fun onAir(player: JSONObject): Boolean = player.optJSONObject("videoDetails")?.optBoolean("isLive") == true || player.optJSONObject("playabilityStatus")?.has("liveStreamability") == true ||
+        player.optJSONObject("streamingData")?.optJSONArray("adaptiveFormats")?.objects().orEmpty().any { it.has("targetDurationSec") }
 
     private fun aboutOf(player: JSONObject): Clip? = player.optJSONObject("videoDetails")?.let { d ->
         Clip(d.optString("videoId"), plainText(d.optString("title")), d.optString("author"), d.optString("channelId"), views = d.optString("viewCount").toLongOrNull()?.let { "${short(it)} views" }.orEmpty(), length = d.optString("lengthSeconds").toDoubleOrNull() ?: 0.0)
@@ -232,7 +305,7 @@ object YouTube {
     /** The spec is "address|w#h#count#cols#rows#ms#name#key|…", one part for each size. */
     fun parseBoard(player: JSONObject): Board? = runCatching {
         val parts = player.getJSONObject("storyboards").getJSONObject("playerStoryboardSpecRenderer").getString("spec").split('|')
-        val level = (parts.size - 2).coerceAtMost(2)
+        val level = (parts.size - 2).coerceAtMost(3)
         val f = parts[level + 1].split('#')
         val every = f[5].toInt()
         if (every <= 0) null else Board(parts[0].replace("\$L", "$level").replace("\$N", f[6]) + "&sigh=" + URLEncoder.encode(f[7], "UTF-8"), f[0].toInt(), f[1].toInt(), f[2].toInt(), f[3].toInt(), f[4].toInt(), every)

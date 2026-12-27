@@ -20,6 +20,10 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -29,6 +33,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.PlaylistPlay
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Link
@@ -49,6 +54,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -66,8 +72,11 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.vickvam.lumitube.Ahead
+import com.vickvam.lumitube.Downloads
 import com.vickvam.lumitube.News
 import com.vickvam.lumitube.Now
+import com.vickvam.lumitube.OnAir
 import com.vickvam.lumitube.Party
 import com.vickvam.lumitube.Playlist
 import com.vickvam.lumitube.Previews
@@ -95,6 +104,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.math.abs
 
 private const val FOR_YOU = "Untuk Anda"
 
@@ -104,6 +114,8 @@ object Feeds {
     fun of(topic: String): Pager = all.getOrPut(topic) {
         if (topic == FOR_YOU) Pager(::forYou) else Pager { more, _ -> if (more != null) Videos.searchMore(more) else Videos.topic(topic).let { f -> Found(f.clips, f.more, shorts = someShorts(topic)) } }
     }
+
+    fun top() = all.values.forEach { it.scroll.requestScrollToItem(0) }
 
     private val WORDS = listOf("viral indonesia", "lucu", "musik", "fakta unik", "masak", "teknologi", "olahraga", "alam")
     private fun someShorts(topic: String) = runCatching { Videos.shorts("#shorts $topic").clips.shuffled() }.getOrDefault(emptyList())
@@ -121,33 +133,34 @@ object Feeds {
 
 /** Plays the uppermost video once the list stands still. `of` tells which video an item is. */
 @Composable
-fun PlayWhereItStops(state: LazyListState, of: (Any) -> Clip?) {
+fun PlayWhereItStops(state: LazyListState, active: Boolean = true, of: (Any) -> Clip?) {
     val now by rememberUpdatedState(of)
-    LaunchedEffect(state, Now.expanded, Store.previews) {
-        if (Now.expanded || !Store.previews) { Previews.show(null); return@LaunchedEffect }
+    LaunchedEffect(state, active, Now.expanded, Store.previews) {
+        if (!active) return@LaunchedEffect
+        if (Now.expanded) { Previews.show(null); return@LaunchedEffect }
         snapshotFlow {
             val i = state.layoutInfo
             // the first one that stands there nearly whole
             val all = i.visibleItemsInfo.filter { v -> (v.key as? String)?.let { now(it) } != null }
             val best = all.firstOrNull { it.offset >= -it.size / 5 } ?: all.lastOrNull()
-            state.isScrollInProgress to best?.key
-        }.collectLatest { (moving, key) ->
+            Triple(state.isScrollInProgress, best?.key, all.map { it.key })
+        }.collectLatest { (moving, key, seen) ->
             val c = key?.let(now)
-            if (c?.id != Previews.id) { if (Previews.id != null && !moving) Previews.show(null); if (!moving) { delay(700); Previews.show(c) } }
+            if (!moving) launch { delay(1200); OnAir.look(seen.mapNotNull { now(it) }) }
+            if (!Store.previews) { if (!moving) { delay(600); Ahead.look(seen.take(2).mapNotNull { now(it)?.id }) }; return@collectLatest }
+            if (c?.id != Previews.id) { if (Previews.id != null && !moving) Previews.show(null); if (!moving) { delay(600); Previews.show(c) } }
+            // those beside it will start at once when tapped
+            if (!moving) { delay(900); Ahead.look(seen.take(3).mapNotNull { now(it)?.takeIf { x -> x.id != c?.id }?.id }) }
         }
     }
-    DisposableEffect(Unit) { onDispose { Previews.show(null) } }
+    DisposableEffect(active) { onDispose { if (active) Previews.show(null) } }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Home(nav: Nav) {
-    var topic by rememberSaveable { mutableStateOf(FOR_YOU) }
-    val feed = Feeds.of(topic)
-    LaunchedEffect(topic) { feed.first() }
-    LoadMore(feed.scroll) { feed.further() }
-    val shorts = feed.shorts.chunked(4).filter { it.size >= 2 }
-    PlayWhereItStops(feed.scroll) { key -> val k = key.toString(); if (k.startsWith("shorts")) shorts.getOrNull(k.drop(6).toIntOrNull() ?: -1)?.firstOrNull() else feed.clips.firstOrNull { it.id == k } }
+    val topics = remember { listOf(FOR_YOU) + TOPICS }
+    val pager = rememberPagerState { topics.size }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().statusBarsPadding().height(58.dp).padding(start = 14.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Logo(34.dp)
@@ -157,7 +170,29 @@ fun Home(nav: Nav) {
             val me = Store.lib.me
             if (Sync.signedIn && me != null) Box(Modifier.padding(horizontal = 8.dp).clip(CircleShape).clickable { nav.go(Place.Setup) }) { Avatar(me.picture, 32.dp, me.name) } else Tap(Icons.Rounded.Settings, "Pengaturan") { nav.go(Place.Setup) }
         }
-        LazyRow(contentPadding = PaddingValues(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 8.dp)) { items(listOf(FOR_YOU) + TOPICS) { t -> Choice(t, t == topic) { topic = t } } }
+        Chips(topics, pager, Modifier.padding(bottom = 8.dp))
+        // swiped sideways, the next topic comes in
+        HorizontalPager(pager, Modifier.fillMaxSize(), key = { topics[it] }) { i -> Topic(topics[i], pager.settledPage == i, nav) }
+    }
+}
+
+/** The names above pages that can be swiped; the one on screen is always in sight. */
+@Composable
+private fun Chips(names: List<String>, pager: PagerState, modifier: Modifier = Modifier) {
+    val row = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(pager.currentPage) { row.animateScrollToItem((pager.currentPage - 1).coerceAtLeast(0)) }
+    LazyRow(modifier, row, PaddingValues(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { items(names.size) { i -> Choice(names[i], i == pager.currentPage) { scope.launch { if (abs(pager.currentPage - i) > 2 || Store.fast) pager.scrollToPage(i) else pager.animateScrollToPage(i) } } } }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun Topic(topic: String, active: Boolean, nav: Nav) {
+    val feed = Feeds.of(topic)
+    LaunchedEffect(topic) { feed.first() }
+    LoadMore(feed.scroll) { feed.further() }
+    val shorts = feed.shorts.chunked(4).filter { it.size >= 2 }
+    PlayWhereItStops(feed.scroll, active) { key -> val k = key.toString(); if (k.startsWith("shorts")) shorts.getOrNull(k.drop(6).toIntOrNull() ?: -1)?.firstOrNull() else feed.clips.firstOrNull { it.id == k } }
         PullToRefreshBox(feed.busy && feed.clips.isNotEmpty() && !feed.scroll.canScrollBackward, { feed.refresh() }, Modifier.fillMaxSize()) {
             LazyColumn(Modifier.fillMaxSize(), feed.scroll, BOTTOM) {
                 if (feed.clips.isEmpty()) clipsOf(feed, true, nav.menu, {}) { _, _ -> }
@@ -172,7 +207,6 @@ fun Home(nav: Nav) {
                 }
             }
         }
-    }
 }
 
 // ---------- search ----------
@@ -203,7 +237,9 @@ private fun searchOf(a: Asked): Pager = searches.getOrPut(a) {
 fun SearchPage(start: String, nav: Nav) {
     var typed by rememberSaveable { mutableStateOf(start) }
     var asked by rememberSaveable { mutableStateOf(start) }
-    var kind by rememberSaveable { mutableStateOf(Kind.All) }
+    val kinds = rememberPagerState { Kind.entries.size }
+    val kind = Kind.entries[kinds.currentPage]
+    val scope = rememberCoroutineScope()
     var filter by remember { mutableStateOf(Filter()) }
     var narrowing by remember { mutableStateOf(false) }
     var ideas by remember { mutableStateOf<List<String>>(emptyList()) }
@@ -214,7 +250,7 @@ fun SearchPage(start: String, nav: Nav) {
         if (t.isEmpty()) return
         keys.clearFocus()
         if ("youtu" in t && target(t) != null) { openTarget(t, nav); return }
-        if (t != asked) { kind = Kind.All; filter = Filter() }
+        if (t != asked) { scope.launch { kinds.scrollToPage(0) }; filter = Filter() }
         typed = t; asked = t; Store.searched(t)
         // asked anew it starts at the top, even when the answer is still known
         searches.filterKeys { it.words == t }.values.forEach { it.scroll.requestScrollToItem(0) }
@@ -243,11 +279,25 @@ fun SearchPage(start: String, nav: Nav) {
             }
             if (typed.isBlank() && Store.lib.searches.isNotEmpty()) item { TextButton({ Store.update { it.copy(searches = emptyList()) } }, Modifier.padding(start = 8.dp)) { Text("Hapus riwayat pencarian", color = water.accent, style = Type.action) } }
         } else {
-            LazyRow(contentPadding = PaddingValues(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 2.dp, bottom = 8.dp)) { items(Kind.entries) { k -> Choice(k.label, k == kind) { kind = k; filter = Filter() } } }
+            Chips(remember { Kind.entries.map { it.label } }, kinds, Modifier.padding(top = 2.dp, bottom = 8.dp))
+            HorizontalPager(kinds, Modifier.fillMaxSize()) { i -> val k = Kind.entries[i]; Results(asked, k, if (k == kind) filter else Filter(), kinds.settledPage == i, nav) }
+        }
+    }
+    if (narrowing) Sheet({ narrowing = false }, "Saring hasil") {
+        Column(Modifier.padding(horizontal = 20.dp), Arrangement.spacedBy(10.dp)) {
+            Options(listOf("Relevan", "Terpopuler"), if (filter.popular) 1 else 0) { filter = filter.copy(popular = it == 1) }
+            Options(listOf("Kapan saja", "Hari ini", "Minggu ini", "Bulan ini", "Tahun ini"), filter.date) { filter = filter.copy(date = it) }
+            Options(listOf("Semua durasi", "< 3 menit", "3–20 menit", "> 20 menit", "> 1 jam"), filter.length) { filter = filter.copy(length = it) }
+        }
+    }
+}
+
+@Composable
+private fun Results(asked: String, kind: Kind, filter: Filter, active: Boolean, nav: Nav) {
             val p = searchOf(Asked(asked, kind, filter))
             LaunchedEffect(p) { p.first() }
             LoadMore(p.scroll) { p.further() }
-            PlayWhereItStops(p.scroll) { key -> p.clips.firstOrNull { it.id == key } }
+            PlayWhereItStops(p.scroll, active) { key -> p.clips.firstOrNull { it.id == key } }
             val found = p.found
             LazyColumn(Modifier.fillMaxSize(), p.scroll, BOTTOM) {
                 if (found != null) {
@@ -258,15 +308,6 @@ fun SearchPage(start: String, nav: Nav) {
                 val quiet = found != null && (found.channels.isNotEmpty() || found.sets.isNotEmpty() || p.shorts.isNotEmpty())
                 if (kind != Kind.Shorts || p.clips.isEmpty()) clipsOf(p, true, nav.menu, { nav.go(Place.Of(it)) }, quiet) { c, l -> if (c.isShort && kind == Kind.Shorts) nav.reels(p.clips, p.clips.indexOf(c)) else Now.play(c, l) }
             }
-        }
-    }
-    if (narrowing) Sheet({ narrowing = false }, "Saring hasil") {
-        Column(Modifier.padding(horizontal = 20.dp), Arrangement.spacedBy(10.dp)) {
-            Options(listOf("Relevan", "Terpopuler"), if (filter.popular) 1 else 0) { filter = filter.copy(popular = it == 1) }
-            Options(listOf("Kapan saja", "Hari ini", "Minggu ini", "Bulan ini", "Tahun ini"), filter.date) { filter = filter.copy(date = it) }
-            Options(listOf("Semua durasi", "< 3 menit", "3–20 menit", "> 20 menit", "> 1 jam"), filter.length) { filter = filter.copy(length = it) }
-        }
-    }
 }
 
 @Composable
@@ -290,7 +331,7 @@ fun openTarget(link: String, nav: Nav) {
 
 @Composable
 fun ChannelRow(ch: Channel, onClick: () -> Unit) = Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-    Avatar(ch.avatar, 52.dp, ch.name)
+    ChannelFace(ch.avatar, 52.dp, ch.name, ch.id)
     Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
         Text(ch.name, color = water.text, style = Type.head, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (ch.subscribers.isNotEmpty()) Text(countWords(ch.subscribers) + " subscriber", color = water.soft, style = Type.small)
@@ -299,11 +340,14 @@ fun ChannelRow(ch: Channel, onClick: () -> Unit) = Row(Modifier.fillMaxWidth().c
 }
 
 @Composable
+fun SetCover(s: ClipSet, modifier: Modifier) = Box(modifier.aspectRatio(16f / 9).clip(RoundedCornerShape(12.dp)).background(water.glass)) {
+    AsyncImage(s.cover, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+    Row(Modifier.align(Alignment.BottomEnd).padding(6.dp).clip(RoundedCornerShape(6.dp)).background(androidx.compose.ui.graphics.Color(0xCC02102E)).padding(horizontal = 6.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) { Sym(Icons.AutoMirrored.Rounded.PlaylistPlay, null, 14.dp, androidx.compose.ui.graphics.Color.White); Text(s.count.replace("videos", "video"), Modifier.padding(start = 3.dp), androidx.compose.ui.graphics.Color.White, style = Type.tiny) }
+}
+
+@Composable
 fun SetRow(s: ClipSet, onClick: () -> Unit) = Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 7.dp)) {
-    Box(Modifier.width(148.dp).aspectRatio(16f / 9).clip(RoundedCornerShape(12.dp)).background(water.glass)) {
-        AsyncImage(s.cover, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-        Row(Modifier.align(Alignment.BottomEnd).padding(6.dp).clip(RoundedCornerShape(6.dp)).background(androidx.compose.ui.graphics.Color(0xCC02102E)).padding(horizontal = 6.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) { Sym(Icons.AutoMirrored.Rounded.PlaylistPlay, null, 14.dp, androidx.compose.ui.graphics.Color.White); Text(s.count.replace("videos", "video"), Modifier.padding(start = 3.dp), androidx.compose.ui.graphics.Color.White, style = Type.tiny) }
-    }
+    SetCover(s, Modifier.width(148.dp))
     Column(Modifier.padding(start = 12.dp)) { Text(s.name, color = water.text, style = Type.action, maxLines = 2, overflow = TextOverflow.Ellipsis); Text("Playlist", Modifier.padding(top = 3.dp), water.soft, style = Type.small) }
 }
 
@@ -317,17 +361,28 @@ fun SetPage(id: String, name: String, nav: Nav) {
     var tries by remember { mutableStateOf(0) }
     LaunchedEffect(id, tries) { if (got?.isSuccess != true) { got = null; got = withContext(Dispatchers.IO) { runCatching { Videos.playlist(id) }.recoverCatching { if (Sync.signedIn) Videos.playlist(id, true) else throw it } }.onSuccess { sets[id] = it } } }
     val l = got?.getOrNull()
+    val pick = remember(id) { Picking() }
+    var asking by remember { mutableStateOf<List<Clip>?>(null) }
+    val beside = remember(id, l?.first) { l?.let { Beside.of(id, it.first) } }
+    if (l != null && beside != null) LoadBeside(beside, l.second)
+    asking?.let { a -> QualitySheet(a) { asking = null; pick.stop() } }
     Column(Modifier.fillMaxSize()) {
         Header(l?.first ?: name, nav.back)
         LazyColumn(contentPadding = BOTTOM) {
             if (l == null) item { if (got == null) Wait() else Empty("Playlist belum dimuat", whyNot(got?.exceptionOrNull()), "Coba lagi") { tries++ } }
             else {
-                item {
-                    ListTools(l.second)
+                if (pick.on) item("tools") { PickBar(pick, l.second.map { it.id }) {
+                    val some = l.second.filter { it.id in pick.ids }
+                    if (some.any { Downloads.find(it.id) == null }) Pill("Unduh", Icons.Rounded.Download, true) { asking = some }
+                    if (some.any { Downloads.find(it.id)?.done == false }) Pill("Batalkan unduhan", Icons.Rounded.Close) { Downloads.cancel(pick.ids) }
+                    if (some.isEmpty()) Text("Centang video yang ingin diunduh", Modifier.padding(vertical = 9.dp), water.soft, style = Type.small)
+                } } else item("tools") {
+                    ListTools(l.second) { pick.start() }
                     val kept = Store.lib.playlists.any { it.id == id }
                     Pill(if (kept) "Tersimpan di Koleksi" else "Simpan ke Koleksi", strong = kept, modifier = Modifier.padding(start = 14.dp, bottom = 8.dp)) { Store.update { s -> s.copy(playlists = if (kept) s.playlists.filter { it.id != id } else listOf(Playlist(id, l.first, l.second)) + s.playlists) } }
                 }
-                items(l.second, key = { it.id }, contentType = { "clip" }) { c -> SmallCard(c, nav.menu) { Now.play(c, l.second.dropWhile { it.id != c.id }.drop(1)) } }
+                items(l.second, key = { it.id }, contentType = { "clip" }) { c -> PickCard(c, pick, nav.menu) { Now.play(c, l.second.dropWhile { it.id != c.id }.drop(1)) } }
+                if (beside != null && !pick.on) beside(beside, l.second, nav, null)
             }
         }
     }
@@ -381,13 +436,14 @@ fun ChannelView(given: String, nav: Nav) {
     LoadMore(scroll) { part?.ask(true) }
     Column(Modifier.fillMaxSize()) {
         Header(ch?.channel?.name.orEmpty(), nav.back) { Tap(Icons.Rounded.Search, "Cari") { nav.go(Place.Search()) } }
-        LazyColumn(Modifier.fillMaxSize(), scroll, BOTTOM) {
+        LazyColumn(Modifier.fillMaxSize().swiped { by -> all.getOrNull(all.indexOf(tab) + by)?.let { tabs[given] = it; if (scroll.firstVisibleItemIndex > 0) scroll.requestScrollToItem(1) } }, scroll, BOTTOM) {
             item("head") {
                 Column(Modifier.padding(horizontal = 14.dp)) {
                     if (ch != null) {
                         ch.banner?.let { AsyncImage(it, null, Modifier.fillMaxWidth().aspectRatio(5.2f).clip(RoundedCornerShape(18.dp)), contentScale = ContentScale.Crop) }
                         Row(Modifier.padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Avatar(ch.channel.avatar, 72.dp, ch.channel.name)
+                            val live = OnAir.of(ch.channel.id)
+                            Box(Modifier.clickable(enabled = live != null) { live?.let { Now.play(Clip(it, channel = ch.channel.name, channelId = ch.channel.id, avatar = ch.channel.avatar, live = true)) } }) { ChannelFace(ch.channel.avatar, 72.dp, ch.channel.name, ch.channel.id) }
                             Column(Modifier.weight(1f).padding(start = 14.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) { Text(ch.channel.name, Modifier.weight(1f, false), water.text, style = Type.big, maxLines = 1, overflow = TextOverflow.Ellipsis); if (ch.verified) Sym(Icons.Rounded.Verified, "Terverifikasi", 24.dp, water.accent, Modifier.padding(start = 6.dp)) }
                                 Text(ch.channel.handle, color = water.text, style = Type.action, maxLines = 1)
@@ -404,7 +460,7 @@ fun ChannelView(given: String, nav: Nav) {
                 }
             }
             if (ch != null) stickyHeader("tabs") {
-                LazyRow(Modifier.fillMaxWidth().background(water.top), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { items(all) { t -> Choice(words(t), t == tab) { tabs[given] = t; if (scroll.firstVisibleItemIndex > 0) scroll.requestScrollToItem(1) } } }
+                LazyRow(Modifier.fillMaxWidth().backdropHere(), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { items(all) { t -> Choice(words(t), t == tab) { tabs[given] = t; if (scroll.firstVisibleItemIndex > 0) scroll.requestScrollToItem(1) } } }
             }
             if (ch != null && tab == ChannelTab.Home) {
                 if (ch.shelves.isEmpty()) item { Empty("Beranda channel kosong", "Lihat bagian Video atau Shorts.") }

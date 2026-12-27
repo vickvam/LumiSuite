@@ -29,7 +29,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
 import androidx.compose.material.icons.automirrored.rounded.PlaylistPlay
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.DownloadDone
 import androidx.compose.material.icons.rounded.Download
@@ -59,6 +61,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -67,6 +70,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.vickvam.lumitube.Downloads
 import com.vickvam.lumitube.Now
@@ -79,6 +83,7 @@ import com.vickvam.lumitube.yt.Clip
 import com.vickvam.lumitube.yt.Found
 import com.vickvam.lumitube.yt.whyNot
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -156,8 +161,20 @@ fun Choice(text: String, on: Boolean, onClick: () -> Unit) = Pill(text, strong =
 
 @Composable
 fun Avatar(url: String?, size: Dp, name: String = "") = Box(Modifier.size(size).clip(CircleShape).background(water.flow), Alignment.Center) {
-    if (url == null) Text(name.take(1).uppercase(), color = Color.White, style = if (size > 50.dp) Type.big else Type.action)
-    else AsyncImage(url, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+    // some channels' pictures are refused by YouTube itself: the letter stands there then
+    var broken by remember(url) { mutableStateOf(url == null) }
+    if (broken) Text(name.trim().take(1).uppercase(), color = Color.White, style = if (size > 50.dp) Type.big else Type.action)
+    else AsyncImage(url, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, onError = { broken = true })
+}
+
+/** The picture of a channel, with a ring and "LIVE" while it's on the air. */
+@Composable
+fun ChannelFace(url: String?, size: Dp, name: String, channel: String) {
+    if (com.vickvam.lumitube.OnAir.of(channel) == null) { Avatar(url, size, name); return }
+    Box(Modifier.size(size), Alignment.TopCenter) {
+        Box(Modifier.size(size).border(2.dp, androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color(0xFFFF3B5C), Color(0xFFE1009E))), CircleShape).padding(4.dp)) { Avatar(url, size - 8.dp, name) }
+        Text("LIVE", Modifier.align(Alignment.BottomCenter).graphicsLayer { translationY = 5.dp.toPx() }.clip(RoundedCornerShape(5.dp)).background(LIVE).padding(horizontal = 5.dp, vertical = 1.dp), Color.White, style = if (size > 50.dp) Type.tiny else Type.tiny.copy(fontSize = 9.sp, lineHeight = 11.sp), maxLines = 1)
+    }
 }
 
 /** A video as a row. */
@@ -198,7 +215,7 @@ fun Empty(title: String, text: String, action: String? = null, onClick: () -> Un
 
 fun LazyListScope.clipsOf(p: Pager, big: Boolean, onMenu: (Clip) -> Unit, onChannel: (String) -> Unit, quiet: Boolean = false, play: (Clip, List<Clip>) -> Unit) {
     if (p.clips.isEmpty() && p.busy) item { Ghosts() }
-    else if (p.clips.isEmpty() && p.problem != null) item { Empty("Belum bisa dimuat", p.problem.orEmpty(), "Coba lagi") { p.refresh() } }
+    else if (p.clips.isEmpty() && p.problem != null) item { LaunchedEffect(p) { snapshotFlow { Store.online }.drop(1).collect { if (it) p.refresh() } }; Empty(if (Store.online) "Belum bisa dimuat" else "Anda sedang offline", if (Store.online) p.problem.orEmpty() else "Dimuat sendiri begitu internet kembali. Unduhan tetap bisa ditonton di Koleksi.", "Coba lagi") { p.refresh() } }
     else if (p.clips.isEmpty() && p.found != null && !quiet) item { Empty("Tidak ada video", "Coba kata atau saringan lain.") }
     items(p.clips, key = { it.id }, contentType = { "clip" }) { c ->
         val go = { play(c, if (big) emptyList() else p.clips.dropWhile { it.id != c.id }.drop(1).take(40)) }
@@ -230,18 +247,43 @@ fun Line(icon: ImageVector?, text: String, sub: String? = null, on: Boolean = fa
 
 /** What can be done with a video from a list. */
 @Composable
-fun ClipMenu(c: Clip, onClose: () -> Unit, onDownload: (Clip) -> Unit) {
+fun ClipMenu(c: Clip, onClose: () -> Unit, onDownload: (Clip) -> Unit, onSave: (Clip) -> Unit) {
     val ctx = LocalContext.current
     Sheet(onClose, c.title.ifEmpty { "Video" }) {
         val d = Downloads.find(c.id)
         Line(Icons.AutoMirrored.Rounded.PlaylistPlay, "Putar berikutnya") { Now.add(c, true); onClose() }
         Line(Icons.Rounded.WatchLater, if (Store.isLater(c.id)) "Hapus dari Tonton Nanti" else "Simpan ke Tonton Nanti") { Store.toggleLater(c); onClose() }
+        Line(Icons.AutoMirrored.Rounded.PlaylistAdd, "Simpan ke playlist") { onClose(); onSave(c) }
         if (c.members) Unit else if (d == null) Line(Icons.Rounded.Download, "Unduh") { onClose(); onDownload(c) } else Line(Icons.Rounded.DownloadDone, "Hapus unduhan") { Downloads.remove(c.id); onClose() }
         Line(Icons.Rounded.Share, "Bagikan") { share(ctx, c); onClose() }
         Line(Icons.Rounded.NotInterested, "Tidak tertarik") { Store.hide(c.id); onClose() }
         if (c.channelId.isNotEmpty() || c.channel.isNotEmpty()) Line(Icons.Rounded.RemoveCircleOutline, "Jangan rekomendasikan channel ini") { Store.hide(c.channelId.ifEmpty { "@" + c.channel }); onClose() }
         if (Store.seen(c.id) != null) Line(Icons.Rounded.Block, "Hapus dari riwayat") { Store.update { l -> l.copy(history = l.history.filter { it.id != c.id }) }; onClose() }
     }
+}
+
+/** Where to keep a video: Watch Later, your playlists, or a new one. */
+@Composable
+fun SaveSheet(c: Clip, onClose: () -> Unit) {
+    var naming by remember { mutableStateOf(false) }
+    Sheet(onClose, "Simpan ke playlist") {
+        androidx.compose.foundation.lazy.LazyColumn(Modifier.heightIn(max = 460.dp)) {
+            item { Line(Icons.Rounded.Add, "Buat playlist baru") { naming = true } }
+            item { Line(Icons.Rounded.WatchLater, "Tonton Nanti", on = Store.isLater(c.id)) { Store.toggleLater(c) } }
+            items(Store.lib.playlists, key = { it.id }) { p ->
+                val has = p.clips.any { it.id == c.id }
+                Line(Icons.AutoMirrored.Rounded.PlaylistPlay, p.name, "${p.clips.size} video" + (if (p.fromYouTube) "  ·  dari YouTube, perubahan hanya di LumiTube" else ""), has) { Store.togglePlaylist(p.id, c) }
+            }
+        }
+    }
+    if (naming) NameDialog("Playlist baru", "", { naming = false }) { Store.newPlaylist(it, c); naming = false }
+}
+
+@Composable
+fun NameDialog(title: String, start: String, onClose: () -> Unit, onDone: (String) -> Unit) {
+    var name by remember { mutableStateOf(start) }
+    androidx.compose.material3.AlertDialog(onClose, title = { Text(title) }, text = { androidx.compose.material3.OutlinedTextField(name, { name = it.take(80) }, singleLine = true, label = { Text("Nama playlist") }) },
+        confirmButton = { androidx.compose.material3.TextButton({ if (name.isNotBlank()) onDone(name) }, enabled = name.isNotBlank()) { Text("Simpan") } }, dismissButton = { androidx.compose.material3.TextButton(onClose) { Text("Batal") } }, containerColor = water.panel)
 }
 
 fun share(ctx: android.content.Context, c: Clip) {
@@ -264,9 +306,11 @@ private fun LiveChoice(c: Clip, onClose: () -> Unit) = Column {
 fun DownloadSheet(c: Clip, onClose: () -> Unit) {
     var got by remember { mutableStateOf<Result<com.vickvam.lumitube.yt.Addresses>?>(null) }
     LaunchedEffect(c.id) { got = withContext(Dispatchers.IO) { runCatching { com.vickvam.lumitube.yt.YouTube.video(c.id) } } }
-    Sheet(onClose, "Unduh untuk offline") {
+    Sheet(onClose, if (c.live || got?.getOrNull()?.hls != null) "Unduh siaran langsung" else "Unduh untuk offline") {
         val a = got?.getOrNull()
         when {
+            // a broadcast can be chosen from at once
+            c.live && (got == null || a?.hls != null) -> LiveChoice(c, onClose)
             got == null -> Wait()
             a == null -> Empty("Belum bisa diunduh", whyNot(got?.exceptionOrNull()))
             a.hls != null -> LiveChoice(c, onClose)

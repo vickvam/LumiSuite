@@ -39,7 +39,9 @@ import kotlin.coroutines.coroutineContext
 @Serializable
 data class Download(val clip: Clip, val height: Int, val done: Boolean = false, val bytes: Long = 0, val problem: String? = null, val paused: Boolean = false, val added: Long = 0,
     /** A recording of a broadcast; `apart`: its sound is in a file of its own */
-    val live: Boolean = false, val fromStart: Boolean = false, val apart: Boolean = true) {
+    val live: Boolean = false, val fromStart: Boolean = false, val apart: Boolean = true,
+    /** Its copy in the phone's gallery; "-": it couldn't be put there */
+    val gallery: String? = null) {
     private fun file(kind: String) = File(Downloads.dir, "${clip.id}.$kind")
     fun video(): File? = if (height == 0) null else file("video")
     fun audio(): File = file("audio")
@@ -75,6 +77,7 @@ object Downloads {
 
     fun find(id: String) = all.firstOrNull { it.clip.id == id }
     private fun edit(id: String, f: (Download) -> Download) = change(all.map { if (it.clip.id == id) f(it) else it })
+    fun inGallery(id: String, uri: String) = edit(id) { it.copy(gallery = uri) }
     val used get() = all.filter { it.done }.sumOf { it.bytes }
 
     fun add(c: Clip, height: Int) {
@@ -129,19 +132,28 @@ object Downloads {
             edit(id) { if (size > 0) it.copy(done = true, bytes = size, problem = null, clip = it.clip.copy(live = false, length = seconds)) else it.copy(problem = why ?: "Belum ada yang terekam") }
         }
         if (recording.isEmpty() && job?.isActive != true) DownloadService.stop(Store.ctx)
+        Gallery.go()
     }
+
+    /** The network is back: those that failed for want of it go on. */
+    fun again() { if (all.any { !it.done && !it.live && !it.paused && it.problem != null }) { change(all.map { if (!it.done && !it.live && it.problem != null) it.copy(problem = null) else it }); go() } }
 
     fun pause(id: String) { edit(id) { it.copy(paused = true) }; if (current == id) { job?.cancel(); job = null; go() } }
     fun resume(id: String) { edit(id) { it.copy(paused = false, problem = null) }; go() }
-    fun remove(id: String) {
-        val d = find(id) ?: return
-        recording[id]?.let { it.cancel(); recording.remove(id) }
-        val was = if (current == id) job else null
+    fun remove(id: String) = remove(setOf(id))
+    /** Stops everything of a list that isn't there yet. */
+    fun cancel(ids: Collection<String>) = remove(ids.filter { find(it)?.done == false }.toSet())
+
+    fun remove(ids: Set<String>) {
+        val gone = all.filter { it.clip.id in ids }
+        if (gone.isEmpty()) return
+        for (id in ids) recording[id]?.let { it.cancel(); recording.remove(id) }
+        val was = if (current in ids) job else null
         was?.cancel()
         if (was != null) job = null
-        change(all.filter { it.clip.id != id })
-        progress.remove(id)
-        Store.scope.launch { was?.join(); withContext(Dispatchers.IO) { if (find(id) == null) listOfNotNull(d.audio(), File(dir, "$id.video"), d.art()).forEach { it.delete() } }; go() }
+        change(all.filter { it.clip.id !in ids })
+        ids.forEach(progress::remove)
+        Store.scope.launch { was?.join(); withContext(Dispatchers.IO) { for (d in gone) { val id = d.clip.id; if (find(id) == null) listOf(d.audio(), File(dir, "$id.video"), d.art(), File(dir, "$id.part")).forEach { it.delete() }; d.gallery?.let(Gallery::delete) } }; go() }
     }
 
     private fun nextOne() = all.lastOrNull { !it.live && !it.done && !it.paused && it.problem == null }
@@ -161,6 +173,7 @@ object Downloads {
                     val size = withContext(Dispatchers.IO) { fetch(d) }
                     edit(id) { it.copy(done = true, bytes = size) }
                     progress.remove(id); tries = 0
+                    Gallery.go()
                 } catch (e: CancellationException) { throw e } catch (e: Throwable) {
                     YouTube.forget(id)
                     if (++tries < 4 && find(id) != null) delay(2_000L * tries) else { edit(id) { it.copy(problem = whyNot(e)) }; tries = 0 }
@@ -175,18 +188,18 @@ object Downloads {
     private suspend fun fetch(d: Download): Long {
         val a = YouTube.video(d.clip.id)
         if (a.hls != null) throw IOException("Ini siaran langsung. Unduh lewat halaman videonya")
-        val pic = if (d.height == 0) null else a.pick(d.height, Store.fast)
+        val pic = if (d.height == 0) null else a.pick(d.height, true)
         if (pic != null && pic.height != d.height) withContext(Dispatchers.Main) { edit(d.clip.id) { it.copy(height = pic.height) } }
         if (!d.art().exists()) (fetchBytes(thumb(d.clip.id, true)))?.let { d.art().writeBytes(it) }
-        val total = (pic?.size ?: 0) + a.soundSize
+        val total = (pic?.size ?: 0) + a.plainSize
         if (total > 0 && dir.usableSpace < total + 50_000_000) throw IOException("Ruang penyimpanan tidak cukup")
         // another picture than the last time can't go on in the same file
         val mark = File(dir, "${d.clip.id}.part")
-        val kind = "${pic?.height}-${pic?.vp9}-${pic?.size}-${a.soundSize}"
+        val kind = "${pic?.height}-${pic?.vp9}-${pic?.size}-${a.plainSize}"
         if (!mark.exists() || mark.readText() != kind) { d.audio().delete(); File(dir, "${d.clip.id}.video").delete(); mark.writeText(kind) }
         var before = 0L
         if (pic != null) before = part(d, pic.url, File(dir, "${d.clip.id}.video"), pic.size, 0, total)
-        val sum = before + part(d, a.sound, d.audio(), a.soundSize, before, total)
+        val sum = before + part(d, a.plainSound, d.audio(), a.plainSize, before, total)
         mark.delete()
         return sum
     }

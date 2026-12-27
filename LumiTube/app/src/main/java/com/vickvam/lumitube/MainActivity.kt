@@ -42,6 +42,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CloudDone
+import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Subscriptions
 import androidx.compose.material.icons.rounded.VideoLibrary
@@ -88,6 +90,7 @@ import com.vickvam.lumitube.ui.Nav
 import com.vickvam.lumitube.ui.Place
 import com.vickvam.lumitube.ui.Ripples
 import com.vickvam.lumitube.ui.PartyPage
+import com.vickvam.lumitube.ui.SaveSheet
 import com.vickvam.lumitube.ui.SetPage
 import com.vickvam.lumitube.ui.freshChannel
 import com.vickvam.lumitube.ui.openTarget
@@ -101,7 +104,11 @@ import com.vickvam.lumitube.ui.isDark
 import com.vickvam.lumitube.ui.water
 import com.vickvam.lumitube.yt.Account
 import com.vickvam.lumitube.yt.Clip
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class App : Application(), SingletonImageLoader.Factory {
     override fun onCreate() {
@@ -109,7 +116,9 @@ class App : Application(), SingletonImageLoader.Factory {
         Store.start(this)
         Downloads.start(this)
         Now.start(this)
+        Store.followNetwork()
         com.vickvam.lumitube.yt.Solver.start(this)
+        Store.scope.launch(Dispatchers.IO) { com.vickvam.lumitube.yt.YouTube.warm() }
     }
 
     override fun newImageLoader(context: PlatformContext): ImageLoader = ImageLoader.Builder(context)
@@ -121,6 +130,8 @@ class MainActivity : ComponentActivity() {
     private var full by mutableStateOf(false)
     private var inPip by mutableStateOf(false)
     private var tab by mutableIntStateOf(0)
+    /** Counts the taps on the tabs: each opens its page at the top. Going back from a video or channel doesn't. */
+    private var turn by mutableIntStateOf(0)
     private val places = mutableStateListOf<Place>()
     private var wanted by mutableStateOf<String?>(null)
     private var deck by mutableStateOf<Deck?>(null)
@@ -134,6 +145,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(SystemBarStyle.dark(0), SystemBarStyle.dark(0))
         if (savedInstanceState == null) { handle(intent); if (Store.settings.updateOnStart) Updater.check(quiet = true) }
         Downloads.go()
+        Gallery.go()
         setContent {
             LumiTheme {
                 val dark = isDark()
@@ -211,21 +223,28 @@ class MainActivity : ComponentActivity() {
     private fun Shell() {
         var menu by remember { mutableStateOf<Clip?>(null) }
         var saving by remember { mutableStateOf<Clip?>(null) }
+        var keeping by remember { mutableStateOf<Clip?>(null) }
         val keep = rememberSaveableStateHolder()
         // a page that was closed is forgotten: opened again, it's new
         val kept = remember { HashSet<String>() }
         LaunchedEffect(places.toList()) { val now = places.map { it.toString() }.toSet(); (kept - now).forEach(keep::removeState); kept.clear(); kept += now }
-        val download = { c: Clip -> if (Build.VERSION.SDK_INT >= 33) ask.launch(Manifest.permission.POST_NOTIFICATIONS); saving = c }
-        val nav = remember { Nav({ if (it is Place.Of) freshChannel(it.channel); if (places.lastOrNull() != it) places += it; Now.expanded = false; full = false; deck = null }, { places.removeLastOrNull() }, { menu = it }, download, { l, i -> deck = Deck(l, i); Now.expanded = false; full = false }) }
-        LaunchedEffect(deck) { if (deck != null) Previews.stop() }
+        val download = { c: Clip -> if (Build.VERSION.SDK_INT >= 33) ask.launch(Manifest.permission.POST_NOTIFICATIONS) else if (!Gallery.allowed) ask.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE); saving = c }
+        val nav = remember { Nav({ if (it is Place.Of) freshChannel(it.channel); if (places.lastOrNull() != it) places += it; Now.expanded = false; full = false; deck = null }, { places.removeLastOrNull() }, { menu = it }, download, { l, i -> deck = Deck(l, i); Now.expanded = false; full = false }, { keeping = it }) }
+        // the first Shorts are there before their tab is opened
+        LaunchedEffect(Unit) { delay(3000); if (stream.clips.isEmpty()) stream.further(); snapshotFlow { stream.clips.size }.first { it > 0 }; if (tab != 1 && !Now.playing) withContext(Dispatchers.IO) { stream.clips.take(2).forEach { c -> runCatching { com.vickvam.lumitube.yt.YouTube.peek(c.id) } } } }
+        LaunchedEffect(deck, tab) { if (deck != null || tab == 1) Previews.release() }
         LaunchedEffect(wanted) { wanted?.let { wanted = null; openTarget(it, nav) } }
         BackHandler(deck != null) { deck = null }
         BackHandler(deck == null && (places.isNotEmpty() || tab != 0)) { if (places.isNotEmpty()) places.removeAt(places.lastIndex) else tab = 0 }
-        val barTall = 62.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        val navTall = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        // offline is said once it lasts, and shortly that it's over
+        var line by remember { mutableStateOf<Boolean?>(null) }
+        LaunchedEffect(Store.online) { if (!Store.online) { delay(1200); line = false } else if (line == false) { line = true; delay(2500); line = null } }
+        val barTall = 62.dp + navTall + (if (line != null) 24.dp else 0.dp)
         Box(Modifier.fillMaxSize().backdrop(tab == 0 && places.isEmpty() && !Now.expanded && deck == null)) {
             if (!full && !inPip) {
                 val place = places.lastOrNull()
-                keep.SaveableStateProvider(place?.toString() ?: "tab$tab") {
+                keep.SaveableStateProvider(place?.toString() ?: "tab$tab-$turn") {
                     when (place) {
                         null -> when (tab) { 0 -> Home(nav); 1 -> Ripples(stream, !Now.expanded && deck == null, nav, true); 2 -> Following(nav); else -> Collection(nav) }
                         is Place.Search -> SearchPage(place.words, nav)
@@ -239,8 +258,15 @@ class MainActivity : ComponentActivity() {
                 Tabs(Modifier.align(Alignment.BottomCenter))
                 deck?.let { d -> Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null) {}) { androidx.compose.runtime.key(d) { Ripples(d, !Now.expanded, nav, false) { deck = null } } } }
             }
-            WatchLayer(full, inPip, barTall, { full = it }, nav)
-            menu?.let { c -> ClipMenu(c, { menu = null }, download) }
+            // no small player over Shorts, as they have their own sound and controls
+            if (Now.expanded || full || inPip || deck == null && !(tab == 1 && places.isEmpty())) WatchLayer(full, inPip, barTall, { full = it }, nav)
+            if (!full && !inPip) line?.let { on ->
+                Row(Modifier.align(Alignment.BottomCenter).padding(bottom = navTall + (if (Now.expanded || deck != null) 0.dp else 62.dp)).fillMaxWidth().height(24.dp).background(if (on) Color(0xFF1F7BFF) else Color(0xFF26364F)), Arrangement.spacedBy(7.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
+                    Sym(if (on) Icons.Rounded.CloudDone else Icons.Rounded.CloudOff, null, 14.dp, Color.White); Text(if (on) "Kembali online" else "Anda sedang offline", color = Color.White, style = Type.tiny)
+                }
+            }
+            menu?.let { c -> ClipMenu(c, { menu = null }, download, { keeping = it }) }
+            keeping?.let { c -> SaveSheet(c) { keeping = null } }
             saving?.let { c -> DownloadSheet(c) { saving = null } }
         }
     }
@@ -254,7 +280,7 @@ class MainActivity : ComponentActivity() {
             listOf(Icons.Rounded.Home to "Beranda", Icons.Rounded.WaterDrop to "Shorts", Icons.Rounded.Subscriptions to "Langganan", Icons.Rounded.VideoLibrary to "Koleksi").forEachIndexed { i, (icon, name) ->
                 val on = tab == i
                 val soft = if (ripple) Color(0xFFA6C1E4) else w.soft
-                Column(Modifier.weight(1f).fillMaxHeight().clickable(remember { MutableInteractionSource() }, null) { places.clear(); tab = i; Now.expanded = false }, Arrangement.Center, Alignment.CenterHorizontally) {
+                Column(Modifier.weight(1f).fillMaxHeight().clickable(remember { MutableInteractionSource() }, null) { places.clear(); com.vickvam.lumitube.ui.Feeds.top(); tab = i; turn++; Now.expanded = false }, Arrangement.Center, Alignment.CenterHorizontally) {
                     Box(Modifier.width(56.dp).height(30.dp).clip(CircleShape).then(if (on) Modifier.background(w.flow) else Modifier), Alignment.Center) { Sym(icon, null, 22.dp, if (on) Color.White else soft) }
                     Text(name, Modifier.padding(top = 3.dp), if (on) (if (ripple) Color.White else w.text) else soft, style = Type.tiny)
                 }

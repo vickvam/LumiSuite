@@ -48,9 +48,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Comment
+import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.ClosedCaption
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.DownloadDone
@@ -70,7 +72,6 @@ import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.ThumbUp
-import androidx.compose.material.icons.rounded.WatchLater
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -96,6 +97,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
@@ -267,15 +269,18 @@ private fun Screen(large: Boolean, full: Boolean, pip: Boolean, setFull: (Boolea
 
     Box(Modifier.fillMaxSize().clipToBounds(), Alignment.Center) {
         // the picture keeps its shape; the scale is the pinch
-        Box(Modifier.layout { m, c ->
-            val r = Now.ratio
-            val (w, h) = if (c.maxWidth / r <= c.maxHeight) c.maxWidth to (c.maxWidth / r).toInt() else (c.maxHeight * r).toInt() to c.maxHeight
-            val p = m.measure(Constraints.fixed(w.coerceAtLeast(1), h.coerceAtLeast(1)))
-            layout(c.maxWidth, c.maxHeight) { p.place((c.maxWidth - w) / 2, (c.maxHeight - h) / 2) }
-        }.graphicsLayer { scaleX = zoom; scaleY = zoom; translationX = shift.x; translationY = shift.y }) {
+        Box(Modifier.shaped { Now.ratio }.graphicsLayer { scaleX = zoom; scaleY = zoom; translationX = shift.x; translationY = shift.y }) {
             AndroidView({ TextureView(it).also(Now.exo::setVideoTextureView) }, Modifier.fillMaxSize(), onRelease = { Now.exo.clearVideoTextureView(it) })
         }
-        if (!Now.drawn) Now.clip?.let { AsyncImage(com.vickvam.lumitube.thumb(it.id, true), null, Modifier.fillMaxSize().background(Color.Black), alpha = if (Now.height == 0 && Now.offline) 1f else 0.6f, contentScale = androidx.compose.ui.layout.ContentScale.Crop) }
+        // till it moves: where its preview was, or its own first picture. The cover only where there's no picture at all
+        if (!Now.drawn) Now.clip?.let { c ->
+            val still = Now.still
+            Box(Modifier.fillMaxSize().background(Color.Black), Alignment.Center) {
+                if (still != null) androidx.compose.foundation.Image(still.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+                else if (Now.offline && Now.height == 0) Thumb(c.id, Modifier.fillMaxSize())
+                else if (!Now.midway && !c.live && !Now.onAir) FirstPicture(c.id, Modifier.fillMaxSize())
+            }
+        }
 
         if (large && !pip) Box(Modifier.fillMaxSize().semantics { contentDescription = "Player video" }.pointerInput(Unit) {
             var lastTap = 0L
@@ -372,7 +377,7 @@ private fun Screen(large: Boolean, full: Boolean, pip: Boolean, setFull: (Boolea
             AnimatedVisibility(shown && Now.problem == null && !Now.hurried, enter = fadeIn(tween(if (Store.fast) 0 else 160)), exit = fadeOut(tween(if (Store.fast) 0 else 220))) {
                 Controls(full, setFull, scrubbing, { scrubbing = it; touched++ }, { menu = it }, { shown = false })
             }
-            if (Now.loading && Now.problem == null) CircularProgressIndicator(Modifier.size(54.dp), Color(0xFF6BD6FF), 3.dp)
+            if (Now.loading && Now.problem == null) Late { CircularProgressIndicator(Modifier.size(54.dp), Color(0xFF6BD6FF), 3.dp) }
             if (Now.eased) { var tell by remember { mutableStateOf(true) }; LaunchedEffect(Unit) { delay(3500); tell = false }; if (tell && note == null) Text("Kualitas diturunkan ke ${Now.height}p supaya lancar", Modifier.align(Alignment.TopCenter).padding(top = 14.dp).clip(CircleShape).background(Color(0xB3041A45)).padding(horizontal = 14.dp, vertical = 7.dp), Color.White, style = Type.action) }
             Party.note?.let { n -> LaunchedEffect(n) { delay(3000); Party.note = null }; Text(n, Modifier.align(Alignment.TopCenter).padding(top = 14.dp, start = 40.dp, end = 40.dp).clip(RoundedCornerShape(18.dp)).background(Color(0xCC041A45)).padding(horizontal = 14.dp, vertical = 7.dp), Color.White, style = Type.action, textAlign = TextAlign.Center) }
             note?.let { Text(it, Modifier.align(Alignment.TopCenter).padding(top = 14.dp).clip(CircleShape).background(Color(0xB3041A45)).padding(horizontal = 14.dp, vertical = 7.dp), Color.White, style = Type.action) }
@@ -384,6 +389,10 @@ private fun Screen(large: Boolean, full: Boolean, pip: Boolean, setFull: (Boolea
                 Box(Modifier.align(Alignment.TopStart)) { Tap(Icons.Rounded.KeyboardArrowDown, "Perkecil", Color.White, 30.dp) { if (full) setFull(false) else Now.expanded = false } }
             }
         } else if (Now.loading) CircularProgressIndicator(Modifier.size(24.dp), Color(0xFF6BD6FF), 2.dp)
+        // also in the small window; a downloaded video doesn't need the network
+        if (!Store.online && !Now.offline && (large || pip || full)) Late(1200) {
+            Row(Modifier.align(Alignment.BottomCenter).padding(bottom = if (pip) 6.dp else 34.dp).clip(CircleShape).background(Color(0xD926364F)).padding(horizontal = 10.dp, vertical = 4.dp), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) { Sym(Icons.Rounded.CloudOff, null, 13.dp, Color.White); Text("Offline", color = Color.White, style = Type.tiny) }
+        }
     }
     menu?.let { PlayerMenu(it, { menu = null }, { menu = it }, onDownload) }
 }
@@ -569,18 +578,21 @@ private fun Details(nav: Nav, related: Boolean) {
     var panel by remember(c.id) { mutableStateOf<String?>(null) }
     var count by remember(c.id) { mutableStateOf("") }
     val scroll = rememberLazyListState()
-    LaunchedEffect(c.id) { scroll.scrollToItem(0) }
+    LaunchedEffect(c.id) { scroll.scrollToItem(0); com.vickvam.lumitube.Frames.fresh() }
+    val talk = remember(c.id, page?.chat) { page?.chat?.let(::LiveTalk) }
+    // a broadcast opens with its chat, like on YouTube
+    LaunchedEffect(talk, Now.onAir) { if (talk != null && Now.onAir && panel == null) panel = "talk" }
     Box(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize(), scroll, contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 90.dp)) {
             item {
                 Column(Modifier.clickable { panel = "about" }.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
-                    Text(c.title.ifEmpty { "Memuat…" }, color = water.text, style = Type.title, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Linked(c.title.ifEmpty { "Memuat…" }, remember(c.title) { com.vickvam.lumitube.yt.tags(c.title) }, nav, style = Type.title, lines = 2)
                     Text(listOf(if (c.views.isEmpty()) "" else countWords(c.views) + (if (Now.onAir) " sedang menonton" else " ditonton"), page?.date?.let(::dateWords) ?: ageWords(c.age)).filter { it.isNotEmpty() }.joinToString("  ·  ") + "  ·  selengkapnya", Modifier.padding(top = 4.dp), water.soft, style = Type.small)
                 }
             }
             item {
                 Row(Modifier.fillMaxWidth().clickable(enabled = c.channelId.isNotEmpty()) { nav.go(Place.Of(c.channelId)) }.padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Avatar(c.avatar, 40.dp, c.channel)
+                    ChannelFace(c.avatar, 40.dp, c.channel, c.channelId)
                     Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                         Text(c.channel, color = water.text, style = Type.head, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         if (page?.subscribers?.isNotEmpty() == true) Text(countWords(page.subscribers) + " subscriber", color = water.soft, style = Type.small)
@@ -593,10 +605,15 @@ private fun Details(nav: Nav, related: Boolean) {
                     Pill(page?.likes?.takeIf { it.isNotEmpty() }?.let(::countWords) ?: "Suka", Icons.Rounded.ThumbUp, Store.isLiked(c.id)) { Store.toggleLike(c) }
                     val d = Downloads.find(c.id)
                     if (d?.live == true && !d.done) Pill("Merekam ${clock(Downloads.recorded[c.id] ?: 0.0)}", Icons.Rounded.Download, true) { nav.go(Place.List("downloads")) }
-                    else Pill(if (d == null) (if (Now.onAir) "Rekam" else "Unduh") else if (d.done) "Terunduh" else "${((Downloads.progress[c.id] ?: 0f) * 100).toInt()}%", if (d?.done == true) Icons.Rounded.DownloadDone else Icons.Rounded.Download, d?.done == true) { if (d == null) nav.download(c) else onMenu(c) }
+                    else Pill(if (d == null) "Unduh" else if (d.done) "Terunduh" else "${((Downloads.progress[c.id] ?: 0f) * 100).toInt()}%", if (d?.done == true) Icons.Rounded.DownloadDone else Icons.Rounded.Download, d?.done == true) { if (d == null) nav.download(c.copy(live = Now.onAir)) else onMenu(c) }
                     Pill(if (Party.code == null) "Nonton bersama" else "Ruang ${Party.members.size + 1} orang", Icons.Rounded.Groups, Party.code != null) { if (Party.code == null) nav.go(Place.Party) else panel = "party" }
-                    Pill("Simpan", Icons.Rounded.WatchLater, Store.isLater(c.id)) { Store.toggleLater(c) }
+                    Pill("Simpan", Icons.AutoMirrored.Rounded.PlaylistAdd, Store.kept(c.id)) { nav.save(c) }
                     Pill("Bagikan", Icons.Rounded.Share) { share(ctx, c) }
+                }
+            }
+            if (talk != null) item {
+                Panel(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
+                    Row(Modifier.fillMaxWidth().clickable { panel = "talk" }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(8.dp).clip(CircleShape).background(LIVE)); Text("Obrolan live", Modifier.weight(1f).padding(start = 12.dp), water.text, style = Type.action); Text("Buka", color = water.accent, style = Type.action) }
                 }
             }
             if (page?.comments != null) item {
@@ -604,7 +621,7 @@ private fun Details(nav: Nav, related: Boolean) {
                     Row(Modifier.fillMaxWidth().clickable { panel = "comments" }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) { Sym(Icons.AutoMirrored.Rounded.Comment, null, 20.dp, water.accent); Text("Komentar" + if (count.isEmpty()) "" else "  ${countWords(count)}", Modifier.padding(start = 12.dp), water.text, style = Type.action) }
                 }
             }
-            if (page != null && page.chapters.isNotEmpty()) item("segments") { Row(Modifier.fillMaxWidth().clickable { panel = "about" }.padding(start = 16.dp, top = 12.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) { Text("${page.chapters.size} segmen", color = water.text, style = Type.head) }; Segs(page.chapters) }
+            if (page != null && page.chapters.isNotEmpty()) item("segments") { Row(Modifier.fillMaxWidth().clickable { panel = "about" }.padding(start = 16.dp, top = 12.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) { Text("${page.chapters.size} segmen", color = water.text, style = Type.head) }; Segs(page.chapters, c.id) }
             if (Now.queue.isNotEmpty()) {
                 item { Row(Modifier.padding(start = 16.dp, top = 14.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) { Sym(Icons.AutoMirrored.Rounded.QueueMusic, null, 20.dp, water.accent); Text("Antrean berikutnya", Modifier.padding(start = 8.dp), water.text, style = Type.head) } }
                 items(Now.queue.take(3), key = { "q" + it.id }) { q -> SmallCard(q, onMenu) { Now.play(q) } }
@@ -618,6 +635,7 @@ private fun Details(nav: Nav, related: Boolean) {
         when (panel) {
             "about" -> UnderPanel("Deskripsi", { panel = null }) { Said(c, nav) }
             "comments" -> UnderPanel("Komentar" + if (count.isEmpty()) "" else "  ${countWords(count)}", { panel = null }) { CommentList(page?.comments.orEmpty(), c.id, nav) { count = it } }
+            "talk" -> if (talk != null) UnderPanel("Obrolan live", { panel = null }) { TalkPanel(talk) }
             "party" -> UnderPanel("Ruang ${Party.code.orEmpty().chunked(4).joinToString(" ")}", { panel = null }) { Chat(Modifier.fillMaxSize().padding(horizontal = 16.dp).padding(bottom = 20.dp)) }
         }
     }
@@ -625,6 +643,6 @@ private fun Details(nav: Nav, related: Boolean) {
 
 /** These two follow the time, so the rest of the page needn't be drawn again each moment. */
 @Composable
-private fun Segs(all: List<com.vickvam.lumitube.yt.Chapter>) { val at by remember { derivedStateOf { (Now.at / 2).toInt() * 2.0 } }; SegmentRow(all, at) { Now.seek(it.start) } }
+private fun Segs(all: List<com.vickvam.lumitube.yt.Chapter>, id: String) { val at by remember { derivedStateOf { (Now.at / 2).toInt() * 2.0 } }; SegmentRow(all, at, id) { Now.seek(it.start) } }
 @Composable
 private fun Said(c: Clip, nav: Nav) { val at by remember { derivedStateOf { (Now.at / 2).toInt() * 2.0 } }; AboutVideo(c, Now.page, nav, Now.addresses?.captions.orEmpty(), at) { Now.seek(it) } }

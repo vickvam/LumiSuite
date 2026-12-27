@@ -5,6 +5,8 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,6 +26,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.Checklist
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.DownloadDone
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
@@ -34,6 +38,7 @@ import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,7 +58,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import coil3.compose.AsyncImage
 import com.vickvam.lumitube.Downloads
+import com.vickvam.lumitube.Frames
 import com.vickvam.lumitube.Now
+import com.vickvam.lumitube.OnAir
 import com.vickvam.lumitube.Previews
 import com.vickvam.lumitube.Store
 import com.vickvam.lumitube.about
@@ -61,6 +68,7 @@ import com.vickvam.lumitube.clock
 import com.vickvam.lumitube.countWords
 import com.vickvam.lumitube.yt.Chapter
 import com.vickvam.lumitube.yt.Clip
+import kotlinx.coroutines.delay
 
 val LIVE = Color(0xFFFF4D6D)
 private val SHADE = Color(0xCC02102E)
@@ -73,6 +81,25 @@ fun Thumb(id: String, modifier: Modifier, short: Boolean = false, alpha: Float =
     AsyncImage("https://i.ytimg.com/vi/$id/${names[n]}.jpg", null, modifier, contentScale = ContentScale.Crop, alpha = alpha, onError = { if (n < names.lastIndex) n++ })
 }
 
+/** The very first picture of a video in its own shape: when the video starts over it, nothing jumps. */
+@Composable
+fun FirstPicture(id: String, modifier: Modifier) {
+    var n by remember(id) { mutableStateOf(0) }
+    if (n < 2) AsyncImage("https://i.ytimg.com/vi/$id/${if (n == 0) "frame0" else "oar2"}.jpg", null, modifier, contentScale = ContentScale.Fit, onError = { n++ })
+}
+
+/** Takes the largest place with this shape. */
+fun Modifier.shaped(ratio: () -> Float) = layout { m, c ->
+    val r = ratio()
+    val (w, h) = if (c.maxWidth / r <= c.maxHeight) c.maxWidth to (c.maxWidth / r).toInt() else (c.maxHeight * r).toInt() to c.maxHeight
+    val p = m.measure(Constraints.fixed(w.coerceAtLeast(1), h.coerceAtLeast(1)))
+    layout(c.maxWidth, c.maxHeight) { p.place((c.maxWidth - w) / 2, (c.maxHeight - h) / 2) }
+}
+
+/** Only shown when something takes longer. */
+@Composable
+fun Late(ms: Long = 450, content: @Composable () -> Unit) { var on by remember { mutableStateOf(false) }; LaunchedEffect(Unit) { delay(ms); on = true }; if (on) content() }
+
 @Composable
 private fun Tag(text: String, color: Color = SHADE, content: @Composable () -> Unit = {}) = Row(Modifier.clip(RoundedCornerShape(6.dp)).background(color).padding(horizontal = 6.dp, vertical = 2.dp), Arrangement.spacedBy(3.dp), Alignment.CenterVertically) { content(); Text(text, color = Color.White, style = Type.tiny, maxLines = 1) }
 
@@ -82,7 +109,7 @@ fun PreviewOf(id: String) {
     if (Previews.id != id) return
     val exo = Previews.player ?: return
     Box(Modifier.fillMaxSize().clipToBounds()) {
-        AndroidView({ TextureView(it).apply { isOpaque = false }.also(exo::setVideoTextureView) }, Modifier.layout { m, c ->
+        AndroidView({ TextureView(it).apply { isOpaque = false }.also(Previews::show) }, Modifier.layout { m, c ->
             // fills the frame, whatever the shape of the picture
             val r = Previews.ratio
             val (w, h) = if (c.maxWidth / r >= c.maxHeight) c.maxWidth to (c.maxWidth / r).toInt() else (c.maxHeight * r).toInt() to c.maxHeight
@@ -118,7 +145,7 @@ fun Still(c: Clip, modifier: Modifier, corner: Dp = 14.dp, preview: Boolean = fa
 fun BigCard(c: Clip, onMenu: (Clip) -> Unit, onChannel: ((String) -> Unit)? = null, onClick: () -> Unit) = Column(Modifier.fillMaxWidth().combinedClickable(onLongClick = { onMenu(c) }, onClick = onClick).padding(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 12.dp)) {
     Still(c, Modifier.fillMaxWidth(), 18.dp, true)
     Row(Modifier.padding(top = 10.dp)) {
-        Box(Modifier.clip(CircleShape).clickable(enabled = onChannel != null && c.channelId.isNotEmpty()) { onChannel?.invoke(c.channelId) }) { Avatar(c.avatar, 38.dp, c.channel) }
+        Box(Modifier.clickable(enabled = onChannel != null && c.channelId.isNotEmpty()) { val on = OnAir.of(c.channelId); if (on != null && on != c.id) Now.play(Clip(on, channel = c.channel, channelId = c.channelId, avatar = c.avatar, live = true)) else onChannel?.invoke(c.channelId) }) { ChannelFace(c.avatar, 38.dp, c.channel, c.channelId) }
         Column(Modifier.weight(1f).padding(horizontal = 11.dp)) {
             Text(c.title, color = water.text, style = Type.head, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(about(c), Modifier.padding(top = 3.dp), water.soft, style = Type.small, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -149,14 +176,18 @@ private fun Segments(c: Clip) {
 
 /** The segments beside each other over a time line, as under a video. */
 @Composable
-fun SegmentRow(all: List<Chapter>, now: Double, pick: (Chapter) -> Unit) {
+fun SegmentRow(all: List<Chapter>, now: Double, id: String? = null, pick: (Chapter) -> Unit) {
     val on = all.indexOfLast { it.start <= now }
     // sometimes YouTube gives the same picture for all of them
     val board = Now.addresses?.board?.takeIf { Now.page?.chapters === all && all.mapNotNull { c -> c.picture?.substringBefore('?') }.distinct().size < 2 }
     LazyRow(contentPadding = PaddingValues(horizontal = 20.dp)) {
         itemsIndexed(all) { i, s ->
             Column(Modifier.width(172.dp).clickable { pick(s) }) {
-                Modifier.padding(end = 10.dp).fillMaxWidth().aspectRatio(16f / 9).clip(RoundedCornerShape(12.dp)).background(water.glass).let { m -> if (board != null) Frame(board, s.start + 1, m) else AsyncImage(s.picture, null, m, contentScale = ContentScale.Crop) }
+                Modifier.padding(end = 10.dp).fillMaxWidth().aspectRatio(16f / 9).clip(RoundedCornerShape(12.dp)).background(water.glass).let { m -> Box(m) {
+                    if (board != null) Frame(board, s.start + 1, Modifier.fillMaxSize()) else AsyncImage(s.picture, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                    // the sharp one from the video itself, once it's there
+                    if (id != null) { LaunchedEffect(id, s.start) { delay(300); Frames.want(id, s.start) }; Frames.ready[Frames.key(id, s.start)]?.let { AsyncImage(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) } }
+                } }
                 Row(Modifier.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(clock(s.start), Modifier.clip(RoundedCornerShape(6.dp)).then(if (i == on) Modifier.background(water.flow) else Modifier.background(water.glass)).padding(horizontal = 7.dp, vertical = 2.dp), if (i == on) Color.White else water.text, style = Type.tiny)
                     Box(Modifier.weight(1f).height(1.dp).background(water.line))
@@ -200,21 +231,35 @@ fun ShortsRow(all: List<Clip>, open: (List<Clip>, Int) -> Unit, title: String = 
 
 /** What can be done with a whole list. */
 @Composable
-fun ListTools(clips: List<Clip>) {
+fun ListTools(clips: List<Clip>, onPick: (() -> Unit)? = null) {
     var asking by remember { mutableStateOf(false) }
+    var stopping by remember { mutableStateOf(false) }
     val waiting = clips.count { c -> Downloads.find(c.id)?.done == false }
     val done = clips.count { c -> Downloads.find(c.id)?.done == true }
     val can = clips.count { !it.members && !it.live }
     Column(Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) {
             Pill("Putar semua", Icons.Rounded.PlayArrow, true) { Now.play(clips.first(), clips.drop(1)) }
-            if (done < can) Pill(if (waiting > 0) "Mengunduh $done/$can" else "Unduh semua", Icons.Rounded.Download) { asking = true } else Pill("Terunduh semua", Icons.Rounded.DownloadDone) {}
+            if (waiting > 0) Pill("Mengunduh $done/${done + waiting}  ·  Batal", Icons.Rounded.Close) { stopping = true }
+            else if (done < can) Pill("Unduh semua", Icons.Rounded.Download) { asking = true } else Pill("Terunduh semua", Icons.Rounded.DownloadDone) {}
+            if (onPick != null) Pill("Pilih", Icons.Rounded.Checklist, onClick = onPick)
         }
         Text("${clips.size} video" + (if (done > 0) "  ·  $done terunduh" else ""), Modifier.padding(top = 8.dp), water.soft, style = Type.small)
     }
-    if (asking) Sheet({ asking = false }, "Unduh ${can - done} video") {
+    if (stopping) Sheet({ stopping = false }, "Unduhan sedang berjalan") {
+        Line(Icons.Rounded.Close, "Batalkan $waiting unduhan yang belum selesai", if (done > 0) "$done video yang sudah terunduh tetap ada" else null) { Downloads.cancel(clips.map { it.id }); stopping = false }
+        if (done + waiting < can) Line(Icons.Rounded.Download, "Unduh juga yang lainnya", "${can - done - waiting} video") { stopping = false; asking = true }
+    }
+    if (asking) QualitySheet(clips) { asking = false }
+}
+
+/** In which quality to download several. */
+@Composable
+fun QualitySheet(clips: List<Clip>, close: () -> Unit) {
+    val new = clips.count { !it.members && !it.live && Downloads.find(it.id) == null }
+    Sheet(close, "Unduh $new video") {
         Text("Pilih kualitas. Video yang tidak punya kualitas itu diunduh dengan yang terdekat di bawahnya.", Modifier.padding(horizontal = 20.dp, vertical = 4.dp), water.soft, style = Type.body)
-        listOf(1080, 720, 480, 360).forEach { h -> Line(Icons.Rounded.Download, "${h}p", on = h == Store.settings.downloadQuality) { Downloads.addAll(clips, h); asking = false } }
-        Line(Icons.AutoMirrored.Rounded.VolumeUp, "Hanya suara") { Downloads.addAll(clips, 0); asking = false }
+        listOf(1080, 720, 480, 360).forEach { h -> Line(Icons.Rounded.Download, "${h}p", on = h == Store.settings.downloadQuality) { Downloads.addAll(clips, h); close() } }
+        Line(Icons.AutoMirrored.Rounded.VolumeUp, "Hanya suara") { Downloads.addAll(clips, 0); close() }
     }
 }

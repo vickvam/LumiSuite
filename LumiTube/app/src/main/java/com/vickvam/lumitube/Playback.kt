@@ -24,7 +24,6 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.DefaultDataSource
-import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.datasource.HttpDataSource
 import androidx.media3.datasource.ResolvingDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
@@ -93,9 +92,11 @@ class Parts(private val http: DataSource) : DataSource by http {
 
 @OptIn(UnstableApi::class)
 object Sources {
-    private val http = DefaultHttpDataSource.Factory().setAllowCrossProtocolRedirects(false).setConnectTimeoutMs(12_000).setReadTimeoutMs(15_000)
+    private val http = // one open line to each server for all requests: a new one for each costs a round trip or three
+        androidx.media3.datasource.okhttp.OkHttpDataSource.Factory(okhttp3.OkHttpClient.Builder().connectTimeout(12, java.util.concurrent.TimeUnit.SECONDS).readTimeout(15, java.util.concurrent.TimeUnit.SECONDS)
+            .connectionPool(okhttp3.ConnectionPool(8, 5, java.util.concurrent.TimeUnit.MINUTES)).build() as okhttp3.Call.Factory)
     private val stream = ResolvingDataSource.Factory(http) { it.withAdditionalHeaders(YouTube.headersFor(it.uri.toString())) }
-    private val net = ProgressiveMediaSource.Factory { Parts(stream.createDataSource()) }
+    val net = ProgressiveMediaSource.Factory { Parts(stream.createDataSource()) }
 
     fun live(a: Addresses, meta: MediaItem): MediaSource = HlsMediaSource.Factory(stream).setAllowChunklessPreparation(true).createMediaSource(meta.buildUpon().setUri(a.hls).build())
 
@@ -111,17 +112,19 @@ object Sources {
         return if (video == null) files.createMediaSource(of(audio!!)) else if (audio == null) files.createMediaSource(of(video)) else MergingMediaSource(files.createMediaSource(of(video)), files.createMediaSource(of(audio)))
     }
 
-    /** For Shorts and previews: starts on a quarter of a second and keeps little, as several exist at once. */
-    fun small(ctx: Context, sound: Boolean): ExoPlayer = ExoPlayer.Builder(ctx)
-        .setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(1_500, 8_000, 250, 750).setTargetBufferBytes(4 shl 20).setPrioritizeTimeOverSizeThresholds(false).build())
+    private fun parts(ctx: Context) = androidx.media3.exoplayer.DefaultRenderersFactory(ctx).setEnableDecoderFallback(true)
+
+    /** For Shorts and previews: starts on a quarter of a second. It fills up all the time, not only once it's nearly empty. */
+    fun small(ctx: Context, sound: Boolean): ExoPlayer = ExoPlayer.Builder(ctx, parts(ctx))
+        .setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(10_000, 15_000, 250, 800).setTargetBufferBytes(8 shl 20).setPrioritizeTimeOverSizeThresholds(false).build())
         .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), sound)
         .setHandleAudioBecomingNoisy(sound).build().apply { repeatMode = Player.REPEAT_MODE_ONE }
 
     fun player(ctx: Context): ExoPlayer {
         // enough before it starts, and more after a stall: better one short wait than many
         val (least, most) = if (Store.fast) 15_000 to 30_000 else 30_000 to 70_000
-        return ExoPlayer.Builder(ctx)
-            .setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(least, most, 1_000, 3_000).setPrioritizeTimeOverSizeThresholds(true).build())
+        return ExoPlayer.Builder(ctx, parts(ctx))
+            .setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(least, most, 400, 2_000).setPrioritizeTimeOverSizeThresholds(true).build())
             .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_NETWORK)
@@ -145,6 +148,10 @@ object Now {
     var ended by mutableStateOf(false); private set
     /** A picture of this very video is on screen. */
     var drawn by mutableStateOf(false); private set
+    /** What stands there till the video moves: the last picture of its preview. */
+    var still by mutableStateOf<android.graphics.Bitmap?>(null); private set
+    /** It goes on from the middle, so its first picture would be the wrong one. */
+    var midway by mutableStateOf(false); private set
     var at by mutableDoubleStateOf(0.0); private set
     var length by mutableDoubleStateOf(0.0); private set
     var buffered by mutableDoubleStateOf(0.0); private set
@@ -177,6 +184,8 @@ object Now {
     private var most = 0
     private var plain = false
     private var seekedAt = 0L
+    /** Its address is being looked up */
+    private var looking = false
     private val stalls = ArrayDeque<Long>()
     private var shownPlace = 0L
 
@@ -185,7 +194,7 @@ object Now {
         exo.addListener(object : Player.Listener {
             override fun onEvents(player: Player, events: Player.Events) {
                 playing = player.isPlaying
-                loading = player.playbackState == Player.STATE_BUFFERING
+                loading = looking || player.playbackState == Player.STATE_BUFFERING
                 if (player.duration != C.TIME_UNSET) length = player.duration / 1000.0
                 tick()
             }
@@ -260,12 +269,16 @@ object Now {
         clip = c
         page = null; pageProblem = null; addresses = null; problem = null; ended = false; drawn = false
         caption = null; cues = emptyList(); chosen = 0; retried = 0; hurried = false
-        at = 0.0; buffered = 0.0; length = c.length; saved = 0.0; ratio = 16f / 9
+        val seen = Previews.id == c.id && Previews.drawn
+        still = if (seen) Previews.picture() else null
+        at = 0.0; buffered = 0.0; length = c.length; saved = 0.0; ratio = if (seen) Previews.ratio else 16f / 9
         onAir = c.live; behind = 0.0; eased = false; most = 0; plain = Store.fast; stalls.clear(); shownPlace = 0
-        Previews.stop()
         exo.stop(); exo.clearMediaItems()
         PlaybackService.wake(Store.ctx)
-        load(from ?: if (c.live) -1.0 else Store.stoppedAt(c.id))
+        val start = from ?: if (seen && !c.live && Previews.at > 1) Previews.at else if (c.live) -1.0 else Store.stoppedAt(c.id)
+        midway = start > 2
+        Previews.stop()
+        load(start)
         loadPage()
     }
 
@@ -276,8 +289,12 @@ object Now {
             runCatching { withContext(Dispatchers.IO) { Videos.page(c.id) } }.onSuccess { p ->
                 if (clip?.id != c.id) return@launch
                 page = p
+                if (p.live && !offline) onAir = true
                 clip = c.copy(title = p.title.ifEmpty { c.title }, channel = p.channel.ifEmpty { c.channel }, channelId = p.channelId.ifEmpty { c.channelId }, avatar = p.avatar ?: c.avatar, views = p.views.ifEmpty { c.views }, length = if (length > 0 && !onAir) length else c.length)
-            }.onFailure { if (clip?.id == c.id) pageProblem = whyNot(it) }
+                // the next one is ready when its turn comes
+                delay(9000)
+                if (clip?.id == c.id && playing && !offline) upNext?.let { n -> withContext(Dispatchers.IO) { runCatching { YouTube.peek(n.id) } } }
+            }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it; if (clip?.id == c.id) pageProblem = whyNot(it) }
         }
     }
 
@@ -290,7 +307,7 @@ object Now {
     private fun load(from: Double) {
         val c = clip ?: return
         job?.cancel()
-        loading = true
+        loading = true; looking = true
         job = Store.scope.launch {
             val d = Downloads.find(c.id)?.takeIf { it.done && chosen == 0 }
             offline = d != null
@@ -304,10 +321,11 @@ object Now {
                     Sources.online(a, height, item(c), plain)
                 }
             } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) {
-                loading = false
+                loading = false; looking = false
                 problem = whyNot(e)
                 return@launch
             }
+            looking = false
             seekedAt = System.currentTimeMillis()
             if (onAir && (from < 0 || c.live && from == 0.0)) exo.setMediaSource(source) else exo.setMediaSource(source, (from.coerceAtLeast(0.0) * 1000).toLong())
             exo.setPlaybackSpeed(speed)
@@ -364,7 +382,7 @@ object Now {
         remember()
         job?.cancel()
         Party.leave()
-        expanded = false; onAir = false
+        expanded = false; onAir = false; looking = false
         clip = null; page = null; queue = emptyList(); past.clear(); addresses = null; cues = emptyList(); loading = false
         exo.stop(); exo.clearMediaItems()
     }

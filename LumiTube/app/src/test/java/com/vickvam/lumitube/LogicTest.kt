@@ -90,6 +90,37 @@ class LogicTest {
         assertEquals(listOf(41L, 42L), p.all.map { it.number }); assertTrue(p.over); assertEquals("https://h/x/b.ts", p.all[1].url)
     }
 
+    @Test fun broadcastsAreKnownAsSuch() {
+        // the pieces of a broadcast look like files, but have no end
+        val pieces = """{"playabilityStatus":{"status":"OK","liveStreamability":{}},"videoDetails":{"videoId":"abc"},"streamingData":{"adaptiveFormats":[{"mimeType":"video/mp4; codecs=\"avc1\"","url":"https://a","width":640,"height":360,"targetDurationSec":5},{"mimeType":"audio/mp4","url":"https://b"}]}}"""
+        assertNull(YouTube.read(JSONObject(pieces)))
+        val list = JSONObject(pieces).apply { getJSONObject("streamingData").put("hlsManifestUrl", "https://m/x.m3u8") }
+        assertEquals("https://m/x.m3u8", YouTube.read(list)!!.hls)
+        val film = JSONObject(pieces).apply { remove("playabilityStatus"); getJSONObject("streamingData").getJSONArray("adaptiveFormats").getJSONObject(0).remove("targetDurationSec") }
+        assertNull(YouTube.read(film)!!.hls)
+    }
+
+    @Test fun tagsAndPlaylists() {
+        assertEquals(listOf("#gatos", "#humor_id"), tags("Gatos #gatos #humor_id a#b #1x&").map { (it.second as Link.Tag).words }.take(2))
+        val old = Playlist("p", "a", listOf(Clip("1"), Clip("9")), true, listOf("9"))
+        assertEquals(listOf("1", "2", "9"), joined(Playlist("p", "a", listOf(Clip("1"), Clip("2")), true), old).clips.map { it.id })
+        assertEquals(emptyList<String>(), joined(Playlist("p", "a", listOf(Clip("9")), true), old).added)
+    }
+
+    @Test fun proposalsAreNotInThePlaylist() {
+        fun video(id: String, list: String?) = """{"lockupViewModel":{"contentId":"$id","contentType":"LOCKUP_CONTENT_TYPE_VIDEO","contentImage":{"thumbnailBadgeViewModel":{"text":"3:38"}},"metadata":{"lockupMetadataViewModel":{"title":{"content":"t$id"}}},"rendererContext":{"commandContext":{"onTap":{"innertubeCommand":{"watchEndpoint":{"videoId":"$id"${if (list == null) "" else ",\"playlistId\":\"$list\""}}}}}}}}"""
+        val a = JSONObject("""{"contents":[${video("aaaaaaaaaaa", "PL1")},${video("bbbbbbbbbbb", "PL1")},${video("ccccccccccc", null)}]}""")
+        assertEquals(listOf("aaaaaaaaaaa", "bbbbbbbbbbb"), Videos.listed(a, "PL1").map { it.id })
+        assertEquals(3, Videos.listed(a, "PL2").size)
+        val out = Playlist("p", "a", listOf(Clip("1")), true, removed = listOf("2"))
+        assertEquals(listOf("1", "3"), joined(Playlist("p", "a", listOf(Clip("1"), Clip("2"), Clip("3")), true), out).clips.map { it.id })
+    }
+
+    @Test fun yourOrderStays() {
+        val old = Playlist("p", "a", listOf(Clip("3"), Clip("1")), true, order = listOf("3", "1"))
+        assertEquals(listOf("3", "1", "2"), joined(Playlist("p", "a", listOf(Clip("1"), Clip("2"), Clip("3")), true), old).clips.map { it.id })
+    }
+
     @Test fun roomsAreSealed() {
         val k = RoomKey("ABCD2345")
         assertEquals("halo", RoomKey("ABCD2345").open(k.seal("halo"))); assertNull(RoomKey("ABCD2346").open(k.seal("halo"))); assertNotEquals(k.topic, RoomKey("ABCD2346").topic)
@@ -116,6 +147,11 @@ class LogicTest {
         step("shorts tekotok") { Videos.channel(Videos.search("tekotok").channels.first().id).let { c -> Videos.partOf(c.channel, c.tabs.first { it.first == ChannelTab.Shorts }.second, false).let { s -> "${s.shorts.size} ${s.shorts.first()} +" + s.more?.let { Videos.partOf(c.channel, it, true).shorts.size } } } }
         step("pelanggan") { Videos.search("tekotok").channels.first().id.let { id -> Videos.videosOf(id).clips.filter { it.members }.map { it.title } } }
         step("alamat") { Videos.channelAt("https://www.youtube.com/@GadgetIn") }
+        step("obrolan") { val id = Videos.searchFor("berita live streaming", "EgJAAQ==").clips.first { it.live }.id; val p = Videos.page(id); val t = Videos.talk(p.chat!!); "$id live=${p.live} pilihan=${t.orders.map { o -> Videos.talk(o).list.size }} lanjut=${Videos.talk(t.more!!).list.size} pesan=${t.list.size} tunggu=${t.waitMs} " + t.list.takeLast(3).map { m -> m.name + ":" + m.parts + m.role } }
+        step("tautan deskripsi") { Videos.page("xpP57cI4Tmo").links.map { it.second }.groupBy { it::class.simpleName }.mapValues { it.value.size } }
+        step("shorts foto profil") { Videos.shorts("#shorts kucing").clips.take(6).map { c -> Videos.page(c.id).let { p -> p.channel + "=" + (p.avatar != null) } } }
+        step("playlist") { val id = "PLbUHgBJmETy1PsqGoYj0RLZsGKUVa57X1"; val l = Videos.playlist(id); "${l.first} ${l.second.size} | saran=${Videos.fitting(l.second).map { it.title }} | terkait=${Videos.setsLike(l.first, id).map { it.name }}" }
+        step("channel live") { val c = Videos.searchFor("berita live streaming", "EgJAAQ==").clips.first { it.live }; "${c.channel}: ${Videos.onAir(c.channelId)} pinkfong=${Videos.onAir("UCcdwLMPsaU2ezNSJU1nFoBQ")} gadgetin=${Videos.onAir("UC1dI4tO13ApuSX0QeX8pHng")}" }
         step("pembaruan") { "${Updater.published("0.9.0")} | ${Updater.published("99.0.0")}" }
         step("terbaru") { Videos.latest("UC1dI4tO13ApuSX0QeX8pHng", System.currentTimeMillis() / 1000).size }
         for (code in listOf("ABCDEFGH", "BBCDEFGH")) step("ruang ${Party.server(code)}") {

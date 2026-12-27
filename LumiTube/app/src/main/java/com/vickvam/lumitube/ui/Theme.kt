@@ -22,6 +22,13 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.layout.findRootCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -99,6 +106,16 @@ fun Modifier.backdrop(waves: Boolean = false): Modifier {
             }
         }
     }
+}
+
+/** For what stays in place while the page moves under it: the piece of the backdrop that is behind it, so no edge shows. */
+@Composable
+fun Modifier.backdropHere(): Modifier {
+    val w = water
+    var y by remember { mutableFloatStateOf(0f) }
+    var tall by remember { mutableFloatStateOf(1f) }
+    return onGloballyPositioned { y = it.positionInRoot().y; tall = it.findRootCoordinates().size.height.toFloat() }
+        .drawBehind { drawRect(Brush.verticalGradient(listOf(w.top, w.mid, w.deep), -y, tall - y)) }
 }
 
 /** A line of water: still when paused. */
