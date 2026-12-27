@@ -17,6 +17,7 @@ adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
 adb shell am start -W -n $P/.MainActivity
 shot beranda 14
+adb shell am force-stop $P; U=$(adb shell stat -c %u /data/data/$P); echo '{"mode":"Balance"}' > s.json; adb push s.json /data/data/$P/files/settings.json; adb shell chown $U:$U /data/data/$P/files/settings.json; (adb shell screenrecord --time-limit 7 --bit-rate 6000000 /sdcard/buka.mp4 &) ; sleep 1.5; adb shell am start -n $P/.MainActivity; sleep 8; adb pull /sdcard/buka.mp4 shots/buka.mp4
 # a finished download, to test offline playback without YouTube
 D=/sdcard/Android/data/$P/files/unduhan
 adb shell am force-stop $P
@@ -37,6 +38,7 @@ tap Koleksi; shot koleksi
 adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/2)) 300; sleep 1; tap "Daftar uji"; shot daftar 8
 R=$(ui | grep -oE 'content-desc="Geser untuk mengubah urutan"[^>]*bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | tr '[],' '   '); set -- $R
 adb shell input swipe $((($1+$3)/2)) $((($2+$4)/2)) $((($1+$3)/2)) $((${10}+(${12}-${10})*8/10)) 1800 & shot daftar_geser 1.4; wait; shot daftar_urut 1
+tap Menu; shot daftar_menu 1; tap "Hapus dari playlist"; shot daftar_hapus 1
 adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 300; shot daftar_saran 2; adb shell input keyevent BACK; sleep 1
 tap Unduhan; shot unduhan
 adb shell content query --uri content://media/external/video/media --projection _display_name:mime_type:duration:_size:relative_path:is_pending
@@ -79,7 +81,9 @@ C=$(ui | grep -oE 'text="Komentar[^"]*"' | head -1 | sed 's/text="//;s/"//'); ta
 adb shell input keyevent BACK; sleep 1; adb shell input keyevent BACK; sleep 1; tap "Tutup player"
 adb shell am start -W -n $P/.MainActivity -a android.intent.action.VIEW -d "https://www.youtube.com/playlist?list=PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf"; shot playlist 7; tap "Unduh semua"; shot unduh_semua 2; adb shell input keyevent BACK; sleep 1; tap Pilih; sleep 1; tap "Pilih semua"; shot playlist_pilih 1; tap "Selesai memilih"; sleep 1; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 300; shot playlist_saran 6; adb shell input keyevent BACK; sleep 1
 tap Beranda; sleep 1; tap "Nonton bersama"; shot bersama 2; tap "Buat ruang baru"; shot ruang 9; tap Keluar; sleep 1; adb shell input keyevent BACK; sleep 1
-tap Beranda; sleep 1; tap Cari; sleep 4; adb shell input text "big%sbuck%sbunny%s60fps%s4k"; sleep 3; adb shell input keyevent ENTER; sleep 6; tap Video; shot pratinjau 9; adb shell input keyevent BACK; sleep 1
+tap Beranda; sleep 1; tap Cari; sleep 4; adb shell input text "big%sbuck%sbunny%s60fps%s4k"; sleep 3; adb shell input keyevent ENTER; sleep 6; tap Video; shot pratinjau 9; tap "Suara pratinjau"; sleep 1
+bunyi() { echo "SUARA $1: $(adb shell dumpsys audio | grep -E "u/pid:$U/" | grep -c "state:started")"; }
+bunyi pratinjau; adb shell input keyevent HOME; sleep 4; bunyi "sesudah HOME"; adb shell am start -W -n $P/.MainActivity; sleep 4; bunyi kembali; adb shell input keyevent BACK; sleep 1
 tap Koleksi; sleep 1; tap Seimbang; tap Pengaturan; sleep 1; tap Seimbang; adb shell input keyevent BACK; sleep 1
 tap Histori; sleep 1; tap Shorts; shot histori 3; adb shell input swipe $((W*4/5)) $((H*5/12)) $((W/5)) $((H*5/12)) 400; sleep 1; tap "Shorts satu"; shot geser_shorts 3; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/5)) 150; shot geser_shorts_cepat 0; shot geser_shorts2 2
 L=$(ui | grep -oE 'content-desc="Garis waktu"[^>]*bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | head -1 | grep -oE '[0-9]+' | tail -1); adb shell input swipe $((W/5)) $((L-20)) $((W*7/10)) $((L-20)) 2500 & shot shorts_garis 1.6; wait
@@ -105,7 +109,8 @@ B=$(adb shell dumpsys activity activities | grep -oE "mode=pinned.*" | head -1);
 R=$(adb shell dumpsys activity activities | grep -oE "Bounds=Rect\([0-9]+, [0-9]+ - [0-9]+, [0-9]+\)|mBounds=Rect\([0-9]+, [0-9]+ - [0-9]+, [0-9]+\)" | grep -v "(0, 0" | head -1 | grep -oE "[0-9]+" | tr "\n" " "); : $(adb shell dumpsys window | grep -A40 "$P/.*MainActivity" | grep -oE "mFrame=\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]|frame=\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]" | head -1 | grep -oE '[0-9]+' | tr '\n' ' '); set -- $R; echo "BINGKAI $R"
 X=$((($1+$3)/2)); Y=$((($2+$4)/2)); adb shell input draganddrop $X $Y $((W/2)) $((H-60)) 1500; shot pip_tutup 4
 adb shell dumpsys media_session | grep -E "$P|state=PlaybackState" | head -4; echo "PROSES: $(adb shell dumpsys activity recents | grep -E "Recent #" | grep -c "$P")"
-adb shell am start -W -n $P/.MainActivity; sleep 4
+echo 1.0.0 > v.txt; adb push v.txt /data/data/$P/files/version.txt; adb shell chown $U:$U /data/data/$P/files/version.txt
+adb shell am start -W -n $P/.MainActivity; shot pop_update 8; tap "Unduh dan pasang"; shot pop_unduh 1; shot pop_selesai 8; tap "Lain kali"; sleep 1
 tap Koleksi; sleep 1; tap "Masuk ke YouTube"; shot login 14
 adb logcat -d -b crash > shots/crash.txt
 adb logcat -d | grep -E "lumitube|LumiTube|AndroidRuntime|ExoPlayer|MediaCodec" | tail -400 > shots/log.txt

@@ -82,7 +82,25 @@ data class Library(
     val me: Me? = null,
     /** Not to be recommended again: videos, and channels by id or name */
     val hidden: List<String> = emptyList(),
+    /** What you took out of a list here, and when: YouTube still has it, and a sync must not bring it back.
+     *  "later:", "liked:", "channel:" or "history:" with the id; "history:*" for all of it */
+    val dropped: Map<String, Long> = emptyMap(),
 )
+
+/** Notes what a change took out of the lists, and forgets what it put in again. */
+fun noted(old: Library, new: Library, now: Long): Library {
+    val out = LinkedHashMap(new.dropped)
+    fun look(kind: String, before: List<String>, after: List<String>) { val a = after.toSet(); val b = before.toSet(); (b - a).forEach { out["$kind:$it"] = now }; (a - b).forEach { out.remove("$kind:$it") } }
+    look("later", old.later.map { it.id }, new.later.map { it.id })
+    look("liked", old.liked.map { it.id }, new.liked.map { it.id })
+    look("channel", old.channels.map { it.id }, new.channels.map { it.id })
+    if (new.history.isEmpty() && old.history.isNotEmpty()) { out.keys.removeAll { it.startsWith("history:") }; out["history:*"] = now } else look("history", old.history.map { it.id }, new.history.map { it.id })
+    return new.copy(dropped = if (out.size > 5000) out.entries.sortedByDescending { it.value }.take(5000).associate { it.key to it.value } else out)
+}
+
+/** What a sync found new, before what's here; without what was taken out. */
+fun Library.withNew(kind: String, own: List<Clip>, theirs: List<Clip>): List<Clip> { val there = own.mapTo(HashSet()) { it.id }; return (theirs.filter { it.id !in there && "$kind:${it.id}" !in dropped } + own).distinctBy { it.id }.take(3000) }
+fun Library.unseen(theirs: List<Clip>): List<Clip> = theirs.filter { c -> maxOf(dropped["history:*"] ?: 0, dropped["history:${c.id}"] ?: 0).let { it == 0L || c.seen * 1000 > it } }
 
 /** Adds what YouTube has to what's here. What you did in LumiTube stays, and nothing comes twice. */
 fun merged(own: List<Clip>, theirs: List<Clip>, most: Int = 3000): List<Clip> = (own + theirs).distinctBy { it.id }.take(most)
@@ -112,7 +130,7 @@ object Store {
     }) }
     private fun Playlist.without(ids: Set<String>) = copy(clips = clips.filter { it.id !in ids }, added = added - ids, removed = if (fromYouTube) (removed + (ids - added.toSet())).distinct() else removed)
     /** Takes videos out of one of your lists: "later", "liked", or a playlist by its id. */
-    fun takeOut(list: String, ids: Set<String>) = update { l -> when (list) {
+    fun takeOut(list: String, ids: Set<String>) = edit { l -> when (list) {
         "later" -> l.copy(later = l.later.filter { it.id !in ids }); "liked" -> l.copy(liked = l.liked.filter { it.id !in ids })
         else -> l.copy(playlists = l.playlists.map { if (it.id == list.removePrefix("p:")) it.without(ids) else it })
     } }
@@ -162,6 +180,8 @@ object Store {
         scope.launch(Dispatchers.IO) { synchronized(this@Store) { write("settings.json", json.encodeToString(now)) } }
     }
 
+    /** A change you made yourself: what it takes out stays out. */
+    fun edit(change: (Library) -> Library) = update { l -> noted(l, change(l), System.currentTimeMillis()) }
     fun update(change: (Library) -> Library) {
         lib = change(lib)
         saving?.cancel()
@@ -194,9 +214,9 @@ object Store {
     fun isLiked(id: String) = lib.liked.any { it.id == id }
     fun isLater(id: String) = lib.later.any { it.id == id }
     fun follows(id: String) = lib.channels.any { it.id == id }
-    fun toggleLike(c: Clip) = update { l -> l.copy(liked = if (l.liked.any { it.id == c.id }) l.liked.filter { it.id != c.id } else listOf(c) + l.liked) }
-    fun toggleLater(c: Clip) = update { l -> l.copy(later = if (l.later.any { it.id == c.id }) l.later.filter { it.id != c.id } else listOf(c) + l.later) }
-    fun toggleFollow(c: Channel) = update { l -> l.copy(channels = if (l.channels.any { it.id == c.id }) l.channels.filter { it.id != c.id } else listOf(c) + l.channels) }
+    fun toggleLike(c: Clip) = edit { l -> l.copy(liked = if (l.liked.any { it.id == c.id }) l.liked.filter { it.id != c.id } else listOf(c) + l.liked) }
+    fun toggleLater(c: Clip) = edit { l -> l.copy(later = if (l.later.any { it.id == c.id }) l.later.filter { it.id != c.id } else listOf(c) + l.later) }
+    fun toggleFollow(c: Channel) = edit { l -> l.copy(channels = if (l.channels.any { it.id == c.id }) l.channels.filter { it.id != c.id } else listOf(c) + l.channels) }
     fun searched(q: String) = update { l -> l.copy(searches = (listOf(q) + l.searches.filter { !it.equals(q, true) }).take(30)) }
 
     val onWifi: Boolean get() = ctx.getSystemService(ConnectivityManager::class.java).let { cm ->
@@ -225,12 +245,13 @@ object Sync {
     var problem by mutableStateOf<String?>(null); private set
     var signedIn by mutableStateOf(false); private set
 
+    /** At every opening of the app, unless it was done just before. */
     fun check() {
         signedIn = Account.signedIn
         // lists read by an older version are read anew
         val new = Store.settings.ran != BuildConfig.VERSION_NAME
         if (new) Store.set { it.copy(ran = BuildConfig.VERSION_NAME) }
-        if (signedIn && new || signedIn && System.currentTimeMillis() - (Store.lib.me?.syncedAt ?: 0) > 6 * 3600_000L) run()
+        if (signedIn && new || signedIn && System.currentTimeMillis() - (Store.lib.me?.syncedAt ?: 0) > 2 * 60_000L) run()
     }
 
     fun run() {
@@ -238,6 +259,8 @@ object Sync {
         if (step != null || !signedIn) return
         step = "Menyambung…"
         problem = null
+        // everything once a day, else what is new: that takes a few seconds
+        val most = if (System.currentTimeMillis() - (Store.lib.me?.syncedAt ?: 0) > 24 * 3600_000L) 1000 else 200
         Store.scope.launch {
             val failed = mutableListOf<String>()
             var why: Throwable? = null
@@ -246,10 +269,10 @@ object Sync {
                 runCatching { withContext(Dispatchers.IO) { read() } }.onSuccess(keep).onFailure { failed += name; why = it }
             }
             part("profil", { Videos.me() }) { (name, pic) -> Store.update { it.copy(me = Me(name, pic, it.me?.syncedAt ?: 0)) } }
-            part("subscription", { Videos.ownChannels() }) { all -> Store.update { l -> l.copy(channels = (all + l.channels).distinctBy { it.id }) } }
-            part("riwayat", { Videos.ownHistory(1000) }) { all -> Store.update { l -> l.copy(history = mergedHistory(l.history, all)) } }
-            part("video disukai", { Videos.playlist("LL", true, 1000).second }) { all -> Store.update { l -> l.copy(liked = merged(l.liked, all)) } }
-            part("Tonton Nanti", { Videos.playlist("WL", true, 1000).second }) { all -> Store.update { l -> l.copy(later = merged(l.later, all)) } }
+            part("subscription", { Videos.ownChannels() }) { all -> Store.update { l -> l.copy(channels = (all.filter { "channel:${it.id}" !in l.dropped } + l.channels).distinctBy { it.id }) } }
+            part("riwayat", { Videos.ownHistory(most) }) { all -> Store.update { l -> l.copy(history = mergedHistory(l.history, l.unseen(all))) } }
+            part("video disukai", { Videos.playlist("LL", true, most).second }) { all -> Store.update { l -> l.copy(liked = l.withNew("liked", l.liked, all)) } }
+            part("Tonton Nanti", { Videos.playlist("WL", true, most).second }) { all -> Store.update { l -> l.copy(later = l.withNew("later", l.later, all)) } }
             part("playlist", {
                 Videos.ownPlaylists().mapNotNull { (id, name) -> runCatching { Playlist(id, name, Videos.playlist(id, true, 1000).second, true) }.getOrNull() }
             }) { all -> Store.update { l -> l.copy(playlists = l.playlists.filter { !it.fromYouTube } + all.map { p -> joined(p, l.playlists.firstOrNull { it.id == p.id }) }) } }

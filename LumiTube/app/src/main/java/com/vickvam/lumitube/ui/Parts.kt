@@ -39,6 +39,7 @@ import androidx.compose.material.icons.rounded.FiberManualRecord
 import androidx.compose.material.icons.rounded.FirstPage
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.NotInterested
+import androidx.compose.material.icons.rounded.PlaylistRemove
 import androidx.compose.material.icons.rounded.RemoveCircleOutline
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.WatchLater
@@ -247,18 +248,22 @@ fun Line(icon: ImageVector?, text: String, sub: String? = null, on: Boolean = fa
 
 /** What can be done with a video from a list. */
 @Composable
-fun ClipMenu(c: Clip, onClose: () -> Unit, onDownload: (Clip) -> Unit, onSave: (Clip) -> Unit) {
+fun ClipMenu(c: Clip, onClose: () -> Unit, onDownload: (Clip) -> Unit, onSave: (Clip) -> Unit, within: String? = null) {
     val ctx = LocalContext.current
     Sheet(onClose, c.title.ifEmpty { "Video" }) {
         val d = Downloads.find(c.id)
         Line(Icons.AutoMirrored.Rounded.PlaylistPlay, "Putar berikutnya") { Now.add(c, true); onClose() }
+        // in one of your lists: out of it, first of all
+        val list = within?.removePrefix("p:")?.let { id -> Store.lib.playlists.firstOrNull { it.id == id } }
+        if (list != null) Line(Icons.Rounded.PlaylistRemove, "Hapus dari playlist", list.name + (if (list.fromYouTube) "  ·  di YouTube tetap ada" else "")) { Store.takeOut(within, setOf(c.id)); onClose() }
+        if (within == "liked") Line(Icons.Rounded.PlaylistRemove, "Hapus dari Disukai") { Store.takeOut("liked", setOf(c.id)); onClose() }
         Line(Icons.Rounded.WatchLater, if (Store.isLater(c.id)) "Hapus dari Tonton Nanti" else "Simpan ke Tonton Nanti") { Store.toggleLater(c); onClose() }
-        Line(Icons.AutoMirrored.Rounded.PlaylistAdd, "Simpan ke playlist") { onClose(); onSave(c) }
+        Line(Icons.AutoMirrored.Rounded.PlaylistAdd, if (list != null) "Simpan ke playlist lain" else "Simpan ke playlist") { onClose(); onSave(c) }
         if (c.members) Unit else if (d == null) Line(Icons.Rounded.Download, "Unduh") { onClose(); onDownload(c) } else Line(Icons.Rounded.DownloadDone, "Hapus unduhan") { Downloads.remove(c.id); onClose() }
         Line(Icons.Rounded.Share, "Bagikan") { share(ctx, c); onClose() }
-        Line(Icons.Rounded.NotInterested, "Tidak tertarik") { Store.hide(c.id); onClose() }
-        if (c.channelId.isNotEmpty() || c.channel.isNotEmpty()) Line(Icons.Rounded.RemoveCircleOutline, "Jangan rekomendasikan channel ini") { Store.hide(c.channelId.ifEmpty { "@" + c.channel }); onClose() }
-        if (Store.seen(c.id) != null) Line(Icons.Rounded.Block, "Hapus dari riwayat") { Store.update { l -> l.copy(history = l.history.filter { it.id != c.id }) }; onClose() }
+        if (within == null) Line(Icons.Rounded.NotInterested, "Tidak tertarik") { Store.hide(c.id); onClose() }
+        if (within == null && (c.channelId.isNotEmpty() || c.channel.isNotEmpty())) Line(Icons.Rounded.RemoveCircleOutline, "Jangan rekomendasikan channel ini") { Store.hide(c.channelId.ifEmpty { "@" + c.channel }); onClose() }
+        if (Store.seen(c.id) != null) Line(Icons.Rounded.Block, "Hapus dari riwayat") { Store.edit { l -> l.copy(history = l.history.filter { it.id != c.id }) }; onClose() }
     }
 }
 

@@ -1,5 +1,13 @@
 # Perubahan
 
+## 1.2.1
+
+- Animasi pembuka: tetes air yang mengalir menjadi ombak
+- Titik tiga pada video di dalam playlist sekarang berisi "Hapus dari playlist"
+- Akun YouTube disinkronkan setiap kali aplikasi dibuka. Yang Anda hapus di LumiTube tidak muncul lagi
+- Versi baru dicek setiap kali aplikasi dibuka, dan Anda bisa memilih memasangnya atau lain kali
+- Suara pratinjau dan Shorts berhenti saat video lain dibuka atau aplikasi diminimalkan
+
 ## 1.2.0
 
 **Shorts**

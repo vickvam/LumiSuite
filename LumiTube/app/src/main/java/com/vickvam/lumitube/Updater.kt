@@ -32,6 +32,8 @@ object Updater {
         data object Idle : State
         data object Checking : State
         data object Latest : State
+        /** There is one; whether it's wanted is asked first. */
+        data class Available(val release: Release) : State
         data class Loading(val release: Release, val progress: Float) : State
         data class Ready(val release: Release, val file: File) : State
         data class Failed(val why: String) : State
@@ -39,17 +41,37 @@ object Updater {
 
     var state by mutableStateOf<State>(State.Idle); private set
 
-    /** Looks for a newer release and downloads it at once. `quiet`: says nothing when there is none. */
+    /** Whether the question about an update is on screen. */
+    var asking by mutableStateOf(false)
+    private var lookedAt = 0L
+    /** The version that runs; the test build can pretend to be another. */
+    private val installed get() = if (BuildConfig.BUILD_TYPE == "smoke") runCatching { File(Store.ctx.filesDir, "version.txt").readText().trim() }.getOrDefault(BuildConfig.VERSION_NAME) else BuildConfig.VERSION_NAME
+
+    /** At every opening of the app. */
+    fun opened() { if (Store.settings.updateOnStart && System.currentTimeMillis() - lookedAt > 60_000) { lookedAt = System.currentTimeMillis(); check(quiet = true) } }
+
+    /** Looks for a newer release and asks whether to install it. `quiet`: says nothing when there is none. */
     fun check(quiet: Boolean = false) {
-        if (state is State.Checking || state is State.Loading || quiet && state is State.Ready) return
+        if (state is State.Checking || state is State.Loading || quiet && state is State.Ready) { if (state is State.Ready) asking = true; return }
         state = State.Checking
         Store.scope.launch {
             try {
-                val r = withContext(Dispatchers.IO) { runCatching { newest(fetch(), BuildConfig.VERSION_NAME) }.getOrElse { e -> runCatching { published(BuildConfig.VERSION_NAME) }.getOrElse { throw e } } }
+                val r = withContext(Dispatchers.IO) { runCatching { newest(fetch(), installed) }.getOrElse { e -> runCatching { published(installed) }.getOrElse { throw e } } }
                 if (r == null) { state = if (quiet) State.Idle else State.Latest; return@launch }
-                state = State.Loading(r, 0f)
-                state = State.Ready(r, withContext(Dispatchers.IO) { download(r) })
+                state = State.Available(r); asking = true
             } catch (e: Exception) { state = if (quiet) State.Idle else State.Failed(whyNot(e)) }
+        }
+    }
+
+    /** Downloads the update that was asked about, then hands it to Android's installer. */
+    fun get(r: Release, ctx: Context) {
+        state = State.Loading(r, 0f)
+        Store.scope.launch {
+            try {
+                val f = withContext(Dispatchers.IO) { download(r) }
+                state = State.Ready(r, f)
+                if (asking) runCatching { install(ctx, f) }
+            } catch (e: Exception) { state = State.Failed(whyNot(e)) }
         }
     }
 

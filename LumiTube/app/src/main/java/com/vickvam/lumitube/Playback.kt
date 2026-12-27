@@ -194,6 +194,7 @@ object Now {
         exo.addListener(object : Player.Listener {
             override fun onEvents(player: Player, events: Player.Events) {
                 playing = player.isPlaying
+                if (playing && Previews.id != null) Previews.stop()
                 loading = looking || player.playbackState == Player.STATE_BUFFERING
                 if (player.duration != C.TIME_UNSET) length = player.duration / 1000.0
                 tick()

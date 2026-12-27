@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -113,7 +114,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 /** Where the app can go, handed to every page. */
-class Nav(val go: (Place) -> Unit, val back: () -> Unit, val menu: (Clip) -> Unit, val download: (Clip) -> Unit, val reels: (List<Clip>, Int) -> Unit, val save: (Clip) -> Unit)
+class Nav(val go: (Place) -> Unit, val back: () -> Unit, val menu: (Clip) -> Unit, val download: (Clip) -> Unit, val reels: (List<Clip>, Int) -> Unit, val save: (Clip) -> Unit,
+    /** The menu of a video in one of your own lists, which it can be taken out of */
+    val menuIn: (Clip, String) -> Unit)
 
 sealed interface Place {
     data class Search(val words: String = "") : Place
@@ -260,8 +263,8 @@ fun ListPage(kind: String, nav: Nav) {
                         if (some.isEmpty()) Text("Centang video yang ingin diatur", Modifier.padding(vertical = 9.dp), water.soft, style = Type.small)
                     } }
                     else item("tools") { ListTools(clips) { pick.start() } }
-                    if (sorted && !pick.on) items(order.clips, key = { it.id }, contentType = { "clip" }) { c -> ArrangeCard(c, order, nav.menu, { Store.arrange(kind, it) }) { Now.play(c, clips.dropWhile { it.id != c.id }.drop(1)) } }
-                    else items(clips, key = { it.id }, contentType = { "clip" }) { c -> PickCard(c, pick, nav.menu) { Now.play(c, clips.dropWhile { it.id != c.id }.drop(1)) } }
+                    if (sorted && !pick.on) items(order.clips, key = { it.id }, contentType = { "clip" }) { c -> ArrangeCard(c, order, { nav.menuIn(it, kind) }, { Store.arrange(kind, it) }) { Now.play(c, clips.dropWhile { it.id != c.id }.drop(1)) } }
+                    else items(clips, key = { it.id }, contentType = { "clip" }) { c -> PickCard(c, pick, { nav.menuIn(it, kind) }) { Now.play(c, clips.dropWhile { it.id != c.id }.drop(1)) } }
                     if (beside != null && !pick.on) beside(beside, clips, nav) { c -> Store.togglePlaylist(playlist!!.id, c) }
                 }
                 asking?.let { l -> QualitySheet(l) { asking = null; pick.stop() } }
@@ -270,8 +273,8 @@ fun ListPage(kind: String, nav: Nav) {
             }
         }
     }
-    if (clearing) AlertDialog({ clearing = false }, title = { Text("Hapus semua riwayat?") }, text = { Text("Riwayat di HP ini terhapus dan tidak bisa dikembalikan. Riwayat di YouTube tidak berubah, dan bisa masuk lagi saat sinkronisasi berikutnya.") },
-        confirmButton = { TextButton({ clearing = false; Store.update { it.copy(history = emptyList()) } }) { Text("Hapus") } }, dismissButton = { TextButton({ clearing = false }) { Text("Batal") } }, containerColor = water.panel)
+    if (clearing) AlertDialog({ clearing = false }, title = { Text("Hapus semua riwayat?") }, text = { Text("Riwayat di HP ini terhapus dan tidak bisa dikembalikan. Riwayat di YouTube tidak berubah.") },
+        confirmButton = { TextButton({ clearing = false; Store.edit { it.copy(history = emptyList()) } }) { Text("Hapus") } }, dismissButton = { TextButton({ clearing = false }) { Text("Batal") } }, containerColor = water.panel)
 }
 
 @Composable
@@ -346,7 +349,7 @@ fun SettingsPage(nav: Nav) {
                     Text(if (Store.fast) "Paling ringan untuk HP low-end: animasi mati, gambar lebih kecil, video streaming maksimal 480p dengan codec yang ramah chip lama, dan buffer hemat memori." else "Animasi air aktif, gambar lebih tajam, dan kualitas video mengikuti pilihan Anda.", Modifier.padding(top = 10.dp), water.soft, style = Type.small)
                 }
             }
-            Group("Pembaruan") { UpdateRow() ; Toggle("Cek otomatis saat dibuka", "Pembaruan langsung diunduh, lalu Anda tinggal memasangnya", s.updateOnStart) { v -> Store.set { it.copy(updateOnStart = v) } } }
+            Group("Pembaruan") { UpdateRow() ; Toggle("Cek otomatis saat dibuka", "Anda ditanya dulu kalau ada versi baru: pasang sekarang atau lain kali", s.updateOnStart) { v -> Store.set { it.copy(updateOnStart = v) } } }
             Group("Tampilan") { Pick("Tema", when (s.look) { Look.Dark -> "Laut dalam (gelap)"; Look.Light -> "Permukaan (terang)"; Look.System -> "Ikuti sistem" }) { pick = Triple("Tema", listOf("Laut dalam (gelap)" to s.copy(look = Look.Dark), "Permukaan (terang)" to s.copy(look = Look.Light), "Ikuti sistem" to s.copy(look = Look.System)), s) } }
             Group("Pemutaran") {
                 Pick("Kualitas di Wi-Fi", "${s.wifiQuality}p") { pick = Triple("Kualitas di Wi-Fi", heights.map { "${it}p" to s.copy(wifiQuality = it) }, s) }
@@ -400,6 +403,31 @@ private fun opensLinks(ctx: android.content.Context): Boolean = if (android.os.B
     s?.isLinkHandlingAllowed == true && s.hostToStateMap["www.youtube.com"].let { it == android.content.pm.verify.domain.DomainVerificationUserState.DOMAIN_STATE_SELECTED || it == android.content.pm.verify.domain.DomainVerificationUserState.DOMAIN_STATE_VERIFIED }
 }.getOrDefault(false) else ctx.packageManager.resolveActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://www.youtube.com/watch?v=aqz-KE-bpKQ")), 0)?.activityInfo?.packageName == ctx.packageName
 
+/** Asks about a new version, and shows how far its download is. */
+@Composable
+fun UpdateDialog() {
+    val ctx = LocalContext.current
+    val u = Updater.state
+    val r = when (u) { is Updater.State.Available -> u.release; is Updater.State.Loading -> u.release; is Updater.State.Ready -> u.release; else -> null }
+    if (!Updater.asking || r == null && u !is Updater.State.Failed) return
+    val later = { Updater.asking = false }
+    AlertDialog(later, title = { Text(if (r == null) "Pembaruan belum terpasang" else "LumiTube ${r.version} tersedia") }, text = {
+        Column(Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState())) {
+            when (u) {
+                is Updater.State.Loading -> { Text("Mengunduh ${(u.progress * 100).toInt()}%", color = water.text, style = Type.body); Fill(u.progress, Modifier.padding(top = 10.dp)) }
+                is Updater.State.Ready -> Text("Sudah terunduh. Kalau Android meminta izin memasang aplikasi, izinkan LumiTube, lalu tekan Pasang lagi.", color = water.text, style = Type.body)
+                is Updater.State.Failed -> Text(u.why, color = water.text, style = Type.body)
+                else -> { Text("Data dan unduhan Anda tetap ada." + (if ((r?.size ?: 0) > 0) "  Ukuran ${bytes(r!!.size)}." else ""), color = water.text, style = Type.body); if (!r?.notes.isNullOrEmpty()) Text(r!!.notes.replace("**", ""), Modifier.padding(top = 12.dp), water.soft, style = Type.small) }
+            }
+        }
+    }, confirmButton = { when (u) {
+        is Updater.State.Available -> TextButton({ Updater.get(u.release, ctx) }) { Text("Unduh dan pasang") }
+        is Updater.State.Ready -> TextButton({ Updater.install(ctx, u.file) }) { Text("Pasang") }
+        is Updater.State.Failed -> TextButton({ Updater.check() }) { Text("Coba lagi") }
+        else -> {}
+    } }, dismissButton = { TextButton(later) { Text(if (u is Updater.State.Loading) "Sembunyikan" else "Lain kali") } }, containerColor = water.panel)
+}
+
 @Composable
 private fun UpdateRow() {
     val ctx = LocalContext.current
@@ -409,13 +437,14 @@ private fun UpdateRow() {
             is Updater.State.Idle -> "Versi terpasang ${BuildConfig.VERSION_NAME}"
             is Updater.State.Checking -> "Memeriksa rilis di GitHub…"
             is Updater.State.Latest -> "LumiTube ${BuildConfig.VERSION_NAME} sudah versi terbaru"
+            is Updater.State.Available -> "LumiTube ${u.release.version} tersedia"
             is Updater.State.Loading -> "Mengunduh LumiTube ${u.release.version}  ·  ${(u.progress * 100).toInt()}%"
             is Updater.State.Ready -> "LumiTube ${u.release.version} siap dipasang"
             is Updater.State.Failed -> u.why
         }, color = water.text, style = Type.head)
         if (u is Updater.State.Loading) Fill(u.progress, Modifier.padding(top = 10.dp))
         if (u is Updater.State.Ready && u.release.notes.isNotEmpty()) Text(u.release.notes, Modifier.padding(top = 6.dp), water.soft, style = Type.small, maxLines = 8, overflow = TextOverflow.Ellipsis)
-        Row(Modifier.padding(top = 12.dp)) { if (u is Updater.State.Ready) Pill("Pasang sekarang", Icons.Rounded.SystemUpdate, true) { Updater.install(ctx, u.file) } else Pill("Cek update", Icons.Rounded.SystemUpdate, true) { Updater.check() } }
+        Row(Modifier.padding(top = 12.dp)) { if (u is Updater.State.Ready) Pill("Pasang sekarang", Icons.Rounded.SystemUpdate, true) { Updater.install(ctx, u.file) } else if (u is Updater.State.Available) Pill("Unduh dan pasang", Icons.Rounded.SystemUpdate, true) { Updater.asking = true; Updater.get(u.release, ctx) } else Pill("Cek update", Icons.Rounded.SystemUpdate, true) { Updater.check() } }
     }
 }
 

@@ -115,6 +115,9 @@ object Feeds {
         if (topic == FOR_YOU) Pager(::forYou) else Pager { more, _ -> if (more != null) Videos.searchMore(more) else Videos.topic(topic).let { f -> Found(f.clips, f.more, shorts = someShorts(topic)) } }
     }
 
+    /** The first page has something to show, or can't. */
+    val ready get() = all[FOR_YOU]?.let { it.clips.isNotEmpty() || it.problem != null } == true
+    fun start() = of(FOR_YOU).first()
     fun top() = all.values.forEach { it.scroll.requestScrollToItem(0) }
 
     private val WORDS = listOf("viral indonesia", "lucu", "musik", "fakta unik", "masak", "teknologi", "olahraga", "alam")
@@ -135,9 +138,9 @@ object Feeds {
 @Composable
 fun PlayWhereItStops(state: LazyListState, active: Boolean = true, of: (Any) -> Clip?) {
     val now by rememberUpdatedState(of)
-    LaunchedEffect(state, active, Now.expanded, Store.previews) {
+    LaunchedEffect(state, active, Now.expanded, Store.previews, Previews.front) {
         if (!active) return@LaunchedEffect
-        if (Now.expanded) { Previews.show(null); return@LaunchedEffect }
+        if (Now.expanded || !Previews.front) { Previews.show(null); return@LaunchedEffect }
         snapshotFlow {
             val i = state.layoutInfo
             // the first one that stands there nearly whole

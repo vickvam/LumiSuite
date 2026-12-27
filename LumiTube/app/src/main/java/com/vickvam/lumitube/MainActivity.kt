@@ -85,6 +85,7 @@ import com.vickvam.lumitube.ui.Following
 import com.vickvam.lumitube.ui.Header
 import com.vickvam.lumitube.ui.Home
 import com.vickvam.lumitube.ui.ListPage
+import com.vickvam.lumitube.ui.Intro
 import com.vickvam.lumitube.ui.LumiTheme
 import com.vickvam.lumitube.ui.Nav
 import com.vickvam.lumitube.ui.Place
@@ -98,6 +99,7 @@ import com.vickvam.lumitube.ui.SearchPage
 import com.vickvam.lumitube.ui.SettingsPage
 import com.vickvam.lumitube.ui.Sym
 import com.vickvam.lumitube.ui.Type
+import com.vickvam.lumitube.ui.UpdateDialog
 import com.vickvam.lumitube.ui.WatchLayer
 import com.vickvam.lumitube.ui.backdrop
 import com.vickvam.lumitube.ui.isDark
@@ -128,6 +130,9 @@ class App : Application(), SingletonImageLoader.Factory {
 
 class MainActivity : ComponentActivity() {
     private var full by mutableStateOf(false)
+    /** The opening animation; a link goes straight to its video */
+    private var intro by mutableStateOf(false)
+    private var built by mutableStateOf(false)
     private var inPip by mutableStateOf(false)
     private var tab by mutableIntStateOf(0)
     /** Counts the taps on the tabs: each opens its page at the top. Going back from a video or channel doesn't. */
@@ -143,14 +148,15 @@ class MainActivity : ComponentActivity() {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(SystemBarStyle.dark(0), SystemBarStyle.dark(0))
-        if (savedInstanceState == null) { handle(intent); if (Store.settings.updateOnStart) Updater.check(quiet = true) }
+        if (savedInstanceState == null) { handle(intent); intro = wanted == null }
         Downloads.go()
         Gallery.go()
         setContent {
             LumiTheme {
                 val dark = isDark()
                 LaunchedEffect(dark, tab, places.size, full, deck) { WindowCompat.getInsetsController(window, window.decorView).run { val light = !dark && !(tab == 1 && places.isEmpty()) && deck == null && !full; isAppearanceLightStatusBars = light; isAppearanceLightNavigationBars = light } }
-                Shell()
+                if (built || !intro) Shell()
+                if (intro) Intro({ built = true }) { intro = false }
             }
             LaunchedEffect(full, Now.ratio, Now.open) { applyFull() }
             LaunchedEffect(Unit) { snapshotFlow { Triple(Now.playing, Now.ratio, Now.expanded) }.collect { pipParams() } }
@@ -187,7 +193,9 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); handle(intent) }
-    override fun onStart() { super.onStart(); Sync.check(); turner?.enable() }
+    override fun onStart() { super.onStart(); Sync.check(); Updater.opened(); turner?.enable() }
+    override fun onResume() { super.onResume(); Previews.resumed(true) }
+    override fun onPause() { super.onPause(); Previews.resumed(false) }
 
     override fun onStop() {
         super.onStop()
@@ -222,6 +230,7 @@ class MainActivity : ComponentActivity() {
     @Composable
     private fun Shell() {
         var menu by remember { mutableStateOf<Clip?>(null) }
+        var within by remember { mutableStateOf<String?>(null) }
         var saving by remember { mutableStateOf<Clip?>(null) }
         var keeping by remember { mutableStateOf<Clip?>(null) }
         val keep = rememberSaveableStateHolder()
@@ -229,10 +238,10 @@ class MainActivity : ComponentActivity() {
         val kept = remember { HashSet<String>() }
         LaunchedEffect(places.toList()) { val now = places.map { it.toString() }.toSet(); (kept - now).forEach(keep::removeState); kept.clear(); kept += now }
         val download = { c: Clip -> if (Build.VERSION.SDK_INT >= 33) ask.launch(Manifest.permission.POST_NOTIFICATIONS) else if (!Gallery.allowed) ask.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE); saving = c }
-        val nav = remember { Nav({ if (it is Place.Of) freshChannel(it.channel); if (places.lastOrNull() != it) places += it; Now.expanded = false; full = false; deck = null }, { places.removeLastOrNull() }, { menu = it }, download, { l, i -> deck = Deck(l, i); Now.expanded = false; full = false }, { keeping = it }) }
+        val nav = remember { Nav({ if (it is Place.Of) freshChannel(it.channel); if (places.lastOrNull() != it) places += it; Now.expanded = false; full = false; deck = null }, { places.removeLastOrNull() }, { within = null; menu = it }, download, { l, i -> deck = Deck(l, i); Now.expanded = false; full = false }, { keeping = it }, { c, l -> within = l; menu = c }) }
         // the first Shorts are there before their tab is opened
         LaunchedEffect(Unit) { delay(3000); if (stream.clips.isEmpty()) stream.further(); snapshotFlow { stream.clips.size }.first { it > 0 }; if (tab != 1 && !Now.playing) withContext(Dispatchers.IO) { stream.clips.take(2).forEach { c -> runCatching { com.vickvam.lumitube.yt.YouTube.peek(c.id) } } } }
-        LaunchedEffect(deck, tab) { if (deck != null || tab == 1) Previews.release() }
+        LaunchedEffect(deck != null, tab, full, inPip, Now.expanded) { Previews.covered(deck != null || tab == 1 && places.isEmpty() || full || inPip || Now.expanded) }
         LaunchedEffect(wanted) { wanted?.let { wanted = null; openTarget(it, nav) } }
         BackHandler(deck != null) { deck = null }
         BackHandler(deck == null && (places.isNotEmpty() || tab != 0)) { if (places.isNotEmpty()) places.removeAt(places.lastIndex) else tab = 0 }
@@ -265,7 +274,8 @@ class MainActivity : ComponentActivity() {
                     Sym(if (on) Icons.Rounded.CloudDone else Icons.Rounded.CloudOff, null, 14.dp, Color.White); Text(if (on) "Kembali online" else "Anda sedang offline", color = Color.White, style = Type.tiny)
                 }
             }
-            menu?.let { c -> ClipMenu(c, { menu = null }, download, { keeping = it }) }
+            menu?.let { c -> ClipMenu(c, { menu = null }, download, { keeping = it }, within) }
+            if (!full && !inPip && !intro) UpdateDialog()
             keeping?.let { c -> SaveSheet(c) { keeping = null } }
             saving?.let { c -> DownloadSheet(c) { saving = null } }
         }

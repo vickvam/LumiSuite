@@ -3,6 +3,7 @@ package com.vickvam.lumitube.ui
 import android.view.HapticFeedbackConstants
 import android.view.TextureView
 import androidx.activity.compose.BackHandler
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -121,6 +122,13 @@ fun Ripples(deck: Deck, active: Boolean, nav: Nav, bar: Boolean, back: (() -> Un
             views = c.views.ifEmpty { k?.views.orEmpty() }.ifEmpty { p?.views.orEmpty() }, length = k?.length ?: c.length, avatar = c.avatar ?: p?.avatar ?: more.avatar, short = true)
     }
     DisposableEffect(Unit) { onDispose { reels.release() } }
+    // another app in front: silent, and on again when you're back
+    val shown by rememberUpdatedState(index to active)
+    LifecycleResumeEffect(Unit) {
+        if (reels.halted && shown.second) reels.slot(shown.first).exo.playWhenReady = true
+        reels.halted = false
+        onPauseOrDispose { reels.halted = reels.slot(shown.first).exo.playWhenReady; reels.pause() }
+    }
     LaunchedEffect(index, deck.clips.size) { if (index >= deck.clips.size - 5) deck.further() }
     LaunchedEffect(base?.id, active) {
         if (base == null) return@LaunchedEffect

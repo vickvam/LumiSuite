@@ -158,6 +158,8 @@ class Reels(private val ctx: Context) {
     }
 
     private var guard: Job? = null
+    /** It played when the app left the screen. */
+    var halted = false
     /** One that doesn't get on for some seconds is started over by itself. */
     private fun watch(index: Int, id: String) {
         guard?.cancel()
@@ -186,6 +188,14 @@ class Reels(private val ctx: Context) {
 @OptIn(UnstableApi::class)
 object Previews {
     private var exo: ExoPlayer? = null
+    /** The app is in front, and nothing lies over the lists. Else nothing may start here, however late it was asked for. */
+    var front by mutableStateOf(false); private set
+    private var resumed = false
+    private var covered = false
+    fun resumed(on: Boolean) { resumed = on; weigh() }
+    fun covered(on: Boolean) { covered = on; weigh() }
+    private fun weigh() { front = resumed && !covered; if (!front) { release(); sound = false } }
+
     var id by mutableStateOf<String?>(null); private set
     var drawn by mutableStateOf(false); private set
     var ratio by mutableStateOf(16f / 9); private set
@@ -203,7 +213,7 @@ object Previews {
         job?.cancel()
         exo?.stop(); exo?.clearMediaItems()
         id = null; drawn = false
-        if (c == null || c.members || !Store.previews || Now.playing) return
+        if (c == null || c.members || !front || !Store.previews || Now.open && Now.exo.playWhenReady) return
         val p = exo ?: Sources.small(Store.ctx, false).also { e ->
             exo = e
             e.addListener(object : Player.Listener {
@@ -219,6 +229,7 @@ object Previews {
                 val item = MediaItem.Builder().setMediaId(c.id).build()
                 val d = Downloads.find(c.id)?.takeIf { it.done && it.height > 0 }
                 p.setMediaSource(if (d != null) Sources.offline(Store.ctx, d.video(), d.sound(), item) else Sources.online(withContext(Dispatchers.IO) { YouTube.peek(c.id) } ?: error("Belum tersedia"), 360, item))
+                if (!front || exo !== p) return@launch
                 p.prepare(); p.play()
             } catch (e: CancellationException) { throw e } catch (e: Throwable) { id = null }
         }

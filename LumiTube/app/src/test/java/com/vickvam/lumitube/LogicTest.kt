@@ -116,6 +116,18 @@ class LogicTest {
         assertEquals(listOf("1", "3"), joined(Playlist("p", "a", listOf(Clip("1"), Clip("2"), Clip("3")), true), out).clips.map { it.id })
     }
 
+    @Test fun whatYouTookOutStaysOut() {
+        val old = Library(later = listOf(Clip("a"), Clip("b")), history = listOf(Clip("h", seen = 100), Clip("i", seen = 100)))
+        val new = noted(old, old.copy(later = listOf(Clip("a")), history = listOf(Clip("i", seen = 100))), 500_000)
+        assertEquals(listOf("c", "a"), new.withNew("later", new.later, listOf(Clip("b"), Clip("c"), Clip("a"))).map { it.id })
+        assertEquals(listOf("i"), new.unseen(listOf(Clip("h", seen = 100), Clip("i", seen = 100))).map { it.id })
+        // watched again since then
+        assertEquals(1, new.unseen(listOf(Clip("h", seen = 600))).size)
+        // put in again by you
+        assertEquals(false, "later:b" in noted(new, new.copy(later = listOf(Clip("b"), Clip("a"))), 600_000).dropped)
+        assertEquals(0, noted(old, old.copy(history = emptyList()), 500_000).unseen(old.history).size)
+    }
+
     @Test fun yourOrderStays() {
         val old = Playlist("p", "a", listOf(Clip("3"), Clip("1")), true, order = listOf("3", "1"))
         assertEquals(listOf("3", "1", "2"), joined(Playlist("p", "a", listOf(Clip("1"), Clip("2"), Clip("3")), true), old).clips.map { it.id })
