@@ -29,7 +29,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -47,6 +49,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Chat
 import androidx.compose.material.icons.automirrored.rounded.Comment
 import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
@@ -162,6 +165,14 @@ fun WatchLayer(full: Boolean, pip: Boolean, barBelow: androidx.compose.ui.unit.D
     val w = water
     BackHandler(Now.expanded && !full) { Now.expanded = false }
     BackHandler(full) { setFull(false) }
+    val talk = remember(clip.id, Now.page?.chat) { Now.page?.chat?.let(::LiveTalk) }
+    /** The live chat next to the picture on the full screen. */
+    var chatting by remember(clip.id) { mutableStateOf(false) }
+    val beside = full && !pip && chatting && talk != null
+    val slid = remember { Animatable(0f) }
+    LaunchedEffect(beside) { val to = if (beside) 1f else 0f; if (Store.fast || !full) slid.snapTo(to) else slid.animateTo(to, tween(240, easing = FastOutSlowInEasing)) }
+    val chatSeen by remember { derivedStateOf { slid.value > 0f } }
+    BackHandler(beside) { chatting = false }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val d = LocalDensity.current
@@ -175,6 +186,12 @@ fun WatchLayer(full: Boolean, pip: Boolean, barBelow: androidx.compose.ui.unit.D
         val videoWide = if (isWide) (wide * 0.62f).toInt() else wide
         val videoTall = if (full || pip) tall else (videoWide / Now.ratio.coerceAtLeast(0.8f)).toInt().coerceIn((videoWide * 9f / 16).toInt(), (tall * 0.6f).toInt().coerceAtLeast((videoWide * 9f / 16).toInt()))
         val o = { if (full || pip) 1f else open.value }
+        // on its side the chat stands to the right, upright it lies below; the picture gives way
+        val lying = wide > tall
+        val notch = WindowInsets.displayCutout.asPaddingValues().calculateRightPadding(androidx.compose.ui.unit.LayoutDirection.Ltr)
+        val chatWide = if (lying) with(d) { (320.dp + notch).roundToPx() }.coerceAtMost(wide / 2) else wide
+        val chatTall = if (lying) tall else tall / 2
+        val s = { if (full && !pip) slid.value else 0f }
 
         /** Follows a finger pulling the player down or up. */
         fun pull(by: Float) { scope.launch { open.snapTo((open.value - by / (tall - mini - below)).coerceIn(0f, 1f)) } }
@@ -219,13 +236,18 @@ fun WatchLayer(full: Boolean, pip: Boolean, barBelow: androidx.compose.ui.unit.D
             // the video
             Box(Modifier.layout { m, _ ->
                 val p = o()
-                val pw = lerp((mini * 16 / 9 * 0.9f), videoWide.toFloat(), p).toInt()
-                val ph = lerp(mini * 0.9f, videoTall.toFloat(), p).toInt()
+                val pw = lerp((mini * 16 / 9 * 0.9f), videoWide.toFloat() - if (lying) chatWide * s() else 0f, p).toInt()
+                val ph = lerp(mini * 0.9f, videoTall.toFloat() - if (lying) 0f else chatTall * s(), p).toInt()
                 val item = m.measure(Constraints.fixed(pw, ph))
                 layout(pw, ph) { item.place(lerp(side + mini * 0.05f, 0f, p).toInt(), lerp(mini * 0.05f, top.toFloat(), p).toInt()) }
             }.graphicsLayer { shape = RoundedCornerShape(lerp(13f, 0f, o()).dp); this.clip = o() < 1f }.background(Color.Black)) {
-                Screen(Now.expanded || full || pip, full, pip, setFull, ::pull, ::settle, onDownload)
+                Screen(Now.expanded || full || pip, full, pip, setFull, ::pull, ::settle, onDownload, if (talk == null) null else beside) { chatting = !chatting }
             }
+            if (talk != null && full && !pip && (beside || chatSeen)) TalkBeside(
+                talk, if (clip.views.isEmpty() || !Now.onAir) "" else countWords(clip.views) + " menonton",
+                Modifier.layout { m, c -> val p = m.measure(Constraints.fixed(chatWide, chatTall)); layout(c.maxWidth, c.maxHeight) { if (lying) p.place((wide - chatWide * s()).toInt(), 0) else p.place(0, (tall - chatTall * s()).toInt()) } }
+                    .clip(if (lying) RoundedCornerShape(topStart = 20.dp, bottomStart = 20.dp) else RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)).backdrop().padding(end = if (lying) notch else 0.dp),
+            ) { chatting = false }
             if (!large && !full && !pip && Now.length > 0) Box(Modifier.padding(horizontal = 24.dp).offset(y = MINI - 3.dp).fillMaxWidth().height(3.dp).clip(CircleShape).drawBehind { drawRect(w.flow, size = size.copy(width = size.width * (Now.at / Now.length).toFloat().coerceIn(0f, 1f))) })
         }
         if (large && !full && !pip) Box(Modifier.graphicsLayer {
@@ -236,16 +258,16 @@ fun WatchLayer(full: Boolean, pip: Boolean, barBelow: androidx.compose.ui.unit.D
         }) {
             val under = with(d) { (top + videoTall).toDp() }
             if (isWide) {
-                Box(Modifier.padding(top = under).width(with(d) { videoWide.toDp() })) { Details(nav, false) }
+                Box(Modifier.padding(top = under).width(with(d) { videoWide.toDp() })) { Details(nav, false, talk) }
                 Box(Modifier.padding(start = with(d) { videoWide.toDp() }, top = insetTop).fillMaxSize()) { LazyColumn { items(Now.page?.related.orEmpty(), key = { it.id }) { c -> SmallCard(c, onMenu) { Now.play(c) } } } }
-            } else Box(Modifier.padding(top = under).fillMaxSize()) { Details(nav, true) }
+            } else Box(Modifier.padding(top = under).fillMaxSize()) { Details(nav, true, talk) }
         }
     }
 }
 
 /** The picture itself with everything drawn over it, and every gesture on it. */
 @Composable
-private fun Screen(large: Boolean, full: Boolean, pip: Boolean, setFull: (Boolean) -> Unit, pull: (Float) -> Unit, settle: (Float) -> Unit, onDownload: (Clip) -> Unit) {
+private fun Screen(large: Boolean, full: Boolean, pip: Boolean, setFull: (Boolean) -> Unit, pull: (Float) -> Unit, settle: (Float) -> Unit, onDownload: (Clip) -> Unit, chat: Boolean?, onChat: () -> Unit) {
     val scope = rememberCoroutineScope()
     val view = LocalView.current
     var shown by remember { mutableStateOf(true) }
@@ -375,7 +397,7 @@ private fun Screen(large: Boolean, full: Boolean, pip: Boolean, setFull: (Boolea
             Captions(Modifier.align(Alignment.BottomCenter).padding(bottom = if (shown) 62.dp else 18.dp))
             if (skipped != 0) Skip(skipped, bloom.value, Modifier.align(if (skipped > 0) Alignment.CenterEnd else Alignment.CenterStart))
             AnimatedVisibility(shown && Now.problem == null && !Now.hurried, enter = fadeIn(tween(if (Store.fast) 0 else 160)), exit = fadeOut(tween(if (Store.fast) 0 else 220))) {
-                Controls(full, setFull, scrubbing, { scrubbing = it; touched++ }, { menu = it }, { shown = false })
+                Controls(full, setFull, scrubbing, { scrubbing = it; touched++ }, { menu = it }, { shown = false }, chat, onChat)
             }
             if (Now.loading && Now.problem == null) Late { CircularProgressIndicator(Modifier.size(54.dp), Color(0xFF6BD6FF), 3.dp) }
             if (Now.eased) { var tell by remember { mutableStateOf(true) }; LaunchedEffect(Unit) { delay(3500); tell = false }; if (tell && note == null) Text("Kualitas diturunkan ke ${Now.height}p supaya lancar", Modifier.align(Alignment.TopCenter).padding(top = 14.dp).clip(CircleShape).background(Color(0xB3041A45)).padding(horizontal = 14.dp, vertical = 7.dp), Color.White, style = Type.action) }
@@ -416,9 +438,9 @@ private fun Skip(seconds: Int, t: Float, modifier: Modifier) = Box(modifier.widt
 }
 
 @Composable
-private fun Controls(full: Boolean, setFull: (Boolean) -> Unit, scrubbing: Boolean, onScrub: (Boolean) -> Unit, menu: (String) -> Unit, hide: () -> Unit) {
+private fun Controls(full: Boolean, setFull: (Boolean) -> Unit, scrubbing: Boolean, onScrub: (Boolean) -> Unit, menu: (String) -> Unit, hide: () -> Unit, chat: Boolean?, onChat: () -> Unit) {
     val white = Color.White
-    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x99020C24), Color(0x33020C24), Color(0xB3020C24)))).then(if (full) Modifier.windowInsetsPadding(WindowInsets.displayCutout) else Modifier)) {
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x99020C24), Color(0x33020C24), Color(0xB3020C24)))).then(if (full) Modifier.windowInsetsPadding(if (chat == true) WindowInsets.displayCutout.only(WindowInsetsSides.Left + WindowInsetsSides.Top) else WindowInsets.displayCutout) else Modifier)) {
         if (!scrubbing) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                 Tap(Icons.Rounded.KeyboardArrowDown, "Perkecil", white, 30.dp) { if (full) setFull(false) else Now.expanded = false }
@@ -443,6 +465,7 @@ private fun Controls(full: Boolean, setFull: (Boolean) -> Unit, scrubbing: Boole
                     Row(Modifier.clip(CircleShape).clickable(enabled = !edge) { Now.toLive() }.background(if (edge) LIVE else Color(0x59FFFFFF)).padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(7.dp).clip(CircleShape).background(Color.White)); Text(if (edge) "LIVE" else "Ke siaran langsung", Modifier.padding(start = 6.dp), Color.White, style = Type.tiny) }
                     Text(if (edge) "" else "  −${clock(Now.behind)}", Modifier.weight(1f), white, style = Type.tiny)
                 } else Text("${clock(Now.at)} / ${clock(Now.length)}" + (chapter?.let { "  ·  $it" } ?: ""), Modifier.weight(1f), white, style = Type.tiny, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (full && chat != null) Tap(Icons.AutoMirrored.Rounded.Chat, if (chat) "Sembunyikan obrolan" else "Obrolan live", if (chat) Color(0xFF6BD6FF) else white) { onChat(); hide() }
                 Tap(if (full) Icons.Rounded.FullscreenExit else Icons.Rounded.Fullscreen, "Layar penuh", white) { setFull(!full) }
             }
             Seek(onScrub)
@@ -570,7 +593,7 @@ private fun PlayerMenu(which: String, close: () -> Unit, go: (String) -> Unit, o
 
 /** What stands under the video. */
 @Composable
-private fun Details(nav: Nav, related: Boolean) {
+private fun Details(nav: Nav, related: Boolean, talk: LiveTalk?) {
     val c = Now.clip ?: return
     val page = Now.page
     val ctx = LocalContext.current
@@ -579,7 +602,6 @@ private fun Details(nav: Nav, related: Boolean) {
     var count by remember(c.id) { mutableStateOf("") }
     val scroll = rememberLazyListState()
     LaunchedEffect(c.id) { scroll.scrollToItem(0); com.vickvam.lumitube.Frames.fresh() }
-    val talk = remember(c.id, page?.chat) { page?.chat?.let(::LiveTalk) }
     // a broadcast opens with its chat, like on YouTube
     LaunchedEffect(talk, Now.onAir) { if (talk != null && Now.onAir && panel == null) panel = "talk" }
     Box(Modifier.fillMaxSize()) {

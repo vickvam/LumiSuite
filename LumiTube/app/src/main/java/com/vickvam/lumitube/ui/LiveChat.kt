@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -61,8 +62,12 @@ class LiveTalk(private val token: String) {
     /** 0: the top messages, 1: all of them */
     var kind by mutableIntStateOf(0)
 
+    private var followed = -1
+
     suspend fun follow() {
-        list = emptyList(); why = null
+        // from the page to the full screen and back: what was read stays
+        if (followed != kind) list = emptyList()
+        followed = kind; why = null
         var more = orders.getOrNull(kind) ?: token
         var first = true
         var bad = 0
@@ -82,7 +87,7 @@ class LiveTalk(private val token: String) {
 }
 
 @Composable
-fun TalkPanel(talk: LiveTalk) {
+fun TalkPanel(talk: LiveTalk, small: Boolean = false) {
     LaunchedEffect(talk, talk.kind) { talk.follow() }
     val scroll = rememberLazyListState()
     val scope = rememberCoroutineScope()
@@ -96,8 +101,19 @@ fun TalkPanel(talk: LiveTalk) {
             LazyColumn(Modifier.fillMaxSize(), scroll, PaddingValues(vertical = 8.dp), reverseLayout = true) { items(list.asReversed(), key = { it.id }) { TalkLine(it) } }
             if (!down) Box(Modifier.align(Alignment.BottomCenter).padding(10.dp)) { Pill("Ke pesan terbaru", Icons.Rounded.KeyboardArrowDown, true) { scope.launch { scroll.animateScrollToItem(0) } } }
         }
-        Text("Obrolan hanya bisa dibaca. LumiTube tidak mengirim apa pun atas nama akun Anda.", Modifier.fillMaxWidth().background(water.glass).navigationBarsPadding().padding(horizontal = 20.dp, vertical = 10.dp), water.soft, style = Type.small)
+        if (!small) Text("Obrolan hanya bisa dibaca. LumiTube tidak mengirim apa pun atas nama akun Anda.", Modifier.fillMaxWidth().background(water.glass).navigationBarsPadding().padding(horizontal = 20.dp, vertical = 10.dp), water.soft, style = Type.small)
     }
+}
+
+/** The chat beside a broadcast that fills the screen. */
+@Composable
+fun TalkBeside(talk: LiveTalk, watching: String, modifier: Modifier, close: () -> Unit) = Column(modifier) {
+    Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text("Obrolan live", color = water.text, style = Type.head)
+        Text(watching, Modifier.weight(1f).padding(start = 10.dp), water.soft, style = Type.small, maxLines = 1)
+        Tap(Icons.Rounded.Close, "Tutup obrolan", onClick = close)
+    }
+    Box(Modifier.weight(1f)) { TalkPanel(talk, true) }
 }
 
 @Composable

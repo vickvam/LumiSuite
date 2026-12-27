@@ -1,5 +1,10 @@
 # Perubahan
 
+## 1.2.2
+
+- Layar penuh pada siaran langsung punya tombol untuk membuka obrolan live di samping video
+- Animasi pembuka: garis abu-abu tidak lagi tampak di belakang ombak
+
 ## 1.2.1
 
 - Animasi pembuka: tetes air yang mengalir menjadi ombak

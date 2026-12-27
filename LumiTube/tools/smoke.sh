@@ -17,14 +17,17 @@ adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
 adb shell am start -W -n $P/.MainActivity
 shot beranda 14
-adb shell am force-stop $P; U=$(adb shell stat -c %u /data/data/$P); echo '{"mode":"Balance"}' > s.json; adb push s.json /data/data/$P/files/settings.json; adb shell chown $U:$U /data/data/$P/files/settings.json; (adb shell screenrecord --time-limit 7 --bit-rate 6000000 /sdcard/buka.mp4 &) ; sleep 1.5; adb shell am start -n $P/.MainActivity; sleep 8; adb pull /sdcard/buka.mp4 shots/buka.mp4
+adb shell am force-stop $P; U=$(adb shell stat -c %u /data/data/$P); echo '{"mode":"Balance"}' > s.json; adb push s.json /data/data/$P/files/settings.json; adb shell chown $U:$U /data/data/$P/files/settings.json; (adb shell screenrecord --time-limit 22 --bit-rate 6000000 /sdcard/buka.mp4 &) ; sleep 1.5; adb shell am start -n $P/.MainActivity; sleep 24; adb pull /sdcard/buka.mp4 shots/buka.mp4
 # a finished download, to test offline playback without YouTube
 D=/sdcard/Android/data/$P/files/unduhan
 adb shell am force-stop $P
 adb shell mkdir -p $D; adb push tools/sample.video $D/aqz-KE-bpKQ.video; adb push tools/sample.audio $D/aqz-KE-bpKQ.audio; adb push tools/sample.jpg $D/aqz-KE-bpKQ.jpg
 for i in tPEE9ZwTmy0 dQw4w9WgXcQ; do adb push tools/tall.video $D/$i.video; adb push tools/tall.audio $D/$i.audio; done
 U=$(adb shell stat -c %u /data/data/$P); adb shell chown -R $U:ext_data_rw $D
-echo '[{"clip":{"id":"aqz-KE-bpKQ","title":"Uji pemutaran offline LumiTube","channel":"LumiTube","length":60.0,"views":"1.2M views","age":"3 days ago"},"height":720,"done":true,"bytes":6400000},{"clip":{"id":"tPEE9ZwTmy0","title":"Shorts satu","channel":"A","length":20.0,"short":true},"height":720,"done":true,"bytes":6400000},{"clip":{"id":"dQw4w9WgXcQ","title":"Shorts dua","channel":"B","length":20.0,"short":true},"height":720,"done":true,"bytes":6400000}]' > d.json
+# plays from the phone, but its page is that of a broadcast going on now: the chat without YouTube's player
+LV=$(curl -s -X POST 'https://www.youtube.com/youtubei/v1/search?prettyPrint=false' -H 'Content-Type: application/json' -d '{"context":{"client":{"clientName":"WEB","clientVersion":"2.20261201.00.00","hl":"en","gl":"ID"}},"query":"live cricket","params":"EgJAAQ=="}' | grep -oE '"videoRenderer":\{"videoId":"[^"]{11}' | head -1 | tail -c 12); echo "SIARAN $LV"
+adb push tools/sample.video $D/$LV.video; adb push tools/sample.audio $D/$LV.audio; adb shell chown -R $U:ext_data_rw $D
+echo '[{"clip":{"id":"'$LV'","title":"Siaran uji","channel":"LumiTube","length":60.0},"height":720,"done":true,"bytes":6400000},{"clip":{"id":"aqz-KE-bpKQ","title":"Uji pemutaran offline LumiTube","channel":"LumiTube","length":60.0,"views":"1.2M views","age":"3 days ago"},"height":720,"done":true,"bytes":6400000},{"clip":{"id":"tPEE9ZwTmy0","title":"Shorts satu","channel":"A","length":20.0,"short":true},"height":720,"done":true,"bytes":6400000},{"clip":{"id":"dQw4w9WgXcQ","title":"Shorts dua","channel":"B","length":20.0,"short":true},"height":720,"done":true,"bytes":6400000}]' > d.json
 adb push d.json /data/data/$P/files/downloads.json; adb shell chown $U:$U /data/data/$P/files/downloads.json
 NOW=$(date +%s)
 cat > l.json <<J
@@ -92,6 +95,11 @@ tap Simpan; shot simpan 1; tap "Buat playlist baru"; sleep 1; adb shell input te
 tap Koleksi; shot koleksi2 1
 V=$(curl -s -X POST 'https://www.youtube.com/youtubei/v1/search?prettyPrint=false' -H 'Content-Type: application/json' -d '{"context":{"client":{"clientName":"WEB","clientVersion":"2.20261201.00.00","hl":"en","gl":"ID"}},"query":"berita live streaming","params":"EgJAAQ=="}' | grep -oE '"videoRenderer":\{"videoId":"[^"]{11}' | head -1 | tail -c 12)
 adb shell am start -W -n $P/.MainActivity -a android.intent.action.VIEW -d "https://www.youtube.com/watch?v=$V"; shot live 12; tap Tutup; sleep 1; tap Unduh; shot live_unduh 3; adb shell input keyevent BACK; sleep 1; adb shell input keyevent BACK; sleep 1; tap "Tutup player"
+tap Koleksi; sleep 1; tap Unduhan; sleep 1; tap "Siaran uji"; sleep 6; Y=$((W*9/32+80)); adb shell input tap $((W/2)) $Y; sleep 1; adb shell input tap $((W/2)) $Y; shot obrolan_biasa 2
+tap "Layar penuh"; shot obrolan_penuh 3; tap "Obrolan live"; shot obrolan_samping 0; shot obrolan_samping2 8
+adb shell input tap $((H/4)) $((W/3)); shot obrolan_kendali 1; tap "Tutup obrolan"; shot obrolan_tutup 2
+adb shell input tap $((H/4)) $((W/3)); sleep 1; tap "Obrolan live"; sleep 2; adb shell input keyevent BACK; shot obrolan_back 2; adb shell input keyevent BACK; shot obrolan_keluar 3
+adb shell input keyevent BACK; sleep 1; tap "Tutup player"; adb shell input keyevent BACK; sleep 1
 tap Koleksi; sleep 1; tap Pengaturan; shot pengaturan 2
 shot seimbang 1
 tap "Cek update"; shot update 5

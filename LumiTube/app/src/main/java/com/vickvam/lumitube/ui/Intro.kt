@@ -65,7 +65,8 @@ fun Intro(halfway: () -> Unit, done: () -> Unit) {
             val to = from + (size.width - from) * flow
             val y = size.height / 2
             if (flow > 0f) {
-                drawLine(w.line, Offset(from, y), Offset(size.width, y), 4.dp.toPx(), StrokeCap.Round, alpha = flow.coerceAtMost(0.4f) * 2)
+                // only what the water has yet to reach, as on the time line
+                if (to < size.width) drawLine(w.line, Offset(to, y), Offset(size.width, y), 4.dp.toPx(), StrokeCap.Round, alpha = flow.coerceAtMost(0.4f) * 2)
                 if (to - from > 4) { if (Store.fast) path.apply { rewind(); moveTo(from, y); lineTo(to, y) } else wave(path, from, to, y, 5.dp.toPx(), 42.dp.toPx(), turn.value); drawPath(path, w.flow, style = Stroke(5.dp.toPx(), cap = StrokeCap.Round)) }
             }
         }
