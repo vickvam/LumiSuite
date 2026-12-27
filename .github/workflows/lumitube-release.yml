@@ -1,0 +1,42 @@
+name: LumiTube release
+# Runs by hand to build and sign a new version (needs the two secrets named in LumiTube/README.md),
+# or by itself when a signed APK is pushed to LumiTube/release.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["LumiTube/release/LumiTube.apk"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults: { run: { working-directory: LumiTube } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        if: github.event_name == 'workflow_dispatch'
+        with: { distribution: temurin, java-version: "21" }
+      - name: Build and sign
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          KEY: ${{ secrets.LUMITUBE_KEYSTORE_BASE64 }}
+          LUMITUBE_KEYSTORE_PASSWORD: ${{ secrets.LUMITUBE_KEYSTORE_PASSWORD }}
+        run: |
+          [ -n "$KEY" ] || { echo "::error::Secret LUMITUBE_KEYSTORE_BASE64 belum diisi"; exit 1; }
+          echo "$KEY" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          export LUMITUBE_KEYSTORE="$RUNNER_TEMP/release.keystore"
+          chmod +x gradlew
+          ./gradlew --console=plain :app:testDebugUnitTest :app:assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk release/LumiTube.apk
+          rm -f "$RUNNER_TEMP/release.keystore"
+      - name: Publish
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --print-certs release/LumiTube.apk
+          V=$("$BT/aapt2" dump badging release/LumiTube.apk | sed -n "s/.*versionName='\([^']*\)'.*/\1/p" | head -1)
+          cp release/LumiTube.apk "LumiTube-$V.apk"
+          awk -v v="$V" '/^## /{on=($2==v)} on&&!/^## /' CHANGELOG.md > notes.md
+          gh release create "lumitube-v$V" "LumiTube-$V.apk" --title "LumiTube $V" --notes-file notes.md --target "$GITHUB_SHA"

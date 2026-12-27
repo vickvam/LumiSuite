@@ -1,0 +1,268 @@
+package com.vickvam.lumitube
+
+import android.app.ActivityManager
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.vickvam.lumitube.yt.Account
+import com.vickvam.lumitube.yt.Channel
+import com.vickvam.lumitube.yt.Clip
+import com.vickvam.lumitube.yt.Videos
+import com.vickvam.lumitube.yt.whyNot
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import java.io.File
+
+enum class Mode { Performance, Balance }
+enum class Look { System, Dark, Light }
+
+@Serializable
+data class Settings(
+    /** Null until chosen: then the phone's memory decides. */
+    val mode: Mode? = null,
+    val look: Look = Look.Dark,
+    val wifiQuality: Int = 720,
+    val mobileQuality: Int = 480,
+    val skip: Int = 10,
+    val autoplay: Boolean = true,
+    val background: Boolean = true,
+    val pip: Boolean = true,
+    val captions: String = "",
+    val downloadQuality: Int = 720,
+    val downloadWifiOnly: Boolean = false,
+    val keepHistory: Boolean = true,
+    val updateOnStart: Boolean = true,
+    val region: String = "ID",
+)
+
+@Serializable
+data class Playlist(val id: String, val name: String, val clips: List<Clip> = emptyList(), val fromYouTube: Boolean = false)
+
+@Serializable
+data class Me(val name: String = "", val picture: String? = null, val syncedAt: Long = 0)
+
+/** Everything kept about you, on this phone only. */
+@Serializable
+data class Library(
+    val channels: List<Channel> = emptyList(),
+    val history: List<Clip> = emptyList(),
+    val liked: List<Clip> = emptyList(),
+    val later: List<Clip> = emptyList(),
+    val playlists: List<Playlist> = emptyList(),
+    val searches: List<String> = emptyList(),
+    val me: Me? = null,
+)
+
+/** Adds what YouTube has to what's here. What you did in LumiTube stays, and nothing comes twice. */
+fun merged(own: List<Clip>, theirs: List<Clip>, most: Int = 3000): List<Clip> = (own + theirs).distinctBy { it.id }.take(most)
+
+object Store {
+    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
+    lateinit var ctx: Context; private set
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    var lib by mutableStateOf(Library()); private set
+    var settings by mutableStateOf(Settings()); private set
+    private var weak = false
+    private var saving: Job? = null
+
+    /** Performance: no moving backgrounds, light pictures, H.264 and smaller buffers. */
+    val fast get() = (settings.mode ?: if (weak) Mode.Performance else Mode.Balance) == Mode.Performance
+
+    fun start(context: Context) {
+        ctx = context.applicationContext
+        val am = ctx.getSystemService(ActivityManager::class.java)
+        weak = am.isLowRamDevice || ActivityManager.MemoryInfo().also(am::getMemoryInfo).totalMem < 3_600_000_000L
+        settings = read("settings.json", Settings())
+        lib = read("library.json", Library())
+        Videos.region = settings.region
+    }
+
+    private inline fun <reified T> read(name: String, none: T): T {
+        val f = File(ctx.filesDir, name)
+        if (!f.exists()) return none
+        return runCatching { json.decodeFromString<T>(f.readText()) }.getOrElse { f.renameTo(File(ctx.filesDir, "$name.rusak")); none }
+    }
+
+    private fun write(name: String, text: String) {
+        val new = File(ctx.filesDir, "$name.new")
+        new.writeText(text)
+        new.renameTo(File(ctx.filesDir, name))
+    }
+
+    fun set(change: (Settings) -> Settings) {
+        settings = change(settings)
+        Videos.region = settings.region
+        val now = settings
+        scope.launch(Dispatchers.IO) { synchronized(this@Store) { write("settings.json", json.encodeToString(now)) } }
+    }
+
+    fun update(change: (Library) -> Library) {
+        lib = change(lib)
+        saving?.cancel()
+        saving = scope.launch { delay(600); save() }
+    }
+
+    suspend fun save() { val now = lib; withContext(Dispatchers.IO) { synchronized(this@Store) { write("library.json", json.encodeToString(now)) } } }
+
+    // ---------- what you do ----------
+
+    fun watched(c: Clip, at: Double) {
+        if (!settings.keepHistory) return
+        val now = System.currentTimeMillis() / 1000
+        update { l -> l.copy(history = (listOf(c.copy(stopped = at, seen = now)) + l.history.filter { it.id != c.id }).take(3000)) }
+    }
+    fun stoppedAt(id: String): Double = lib.history.firstOrNull { it.id == id }?.let { if (it.stopped < 10 || it.length > 0 && it.stopped > it.length - 15) 0.0 else it.stopped } ?: 0.0
+    fun isLiked(id: String) = lib.liked.any { it.id == id }
+    fun isLater(id: String) = lib.later.any { it.id == id }
+    fun follows(id: String) = lib.channels.any { it.id == id }
+    fun toggleLike(c: Clip) = update { l -> l.copy(liked = if (l.liked.any { it.id == c.id }) l.liked.filter { it.id != c.id } else listOf(c) + l.liked) }
+    fun toggleLater(c: Clip) = update { l -> l.copy(later = if (l.later.any { it.id == c.id }) l.later.filter { it.id != c.id } else listOf(c) + l.later) }
+    fun toggleFollow(c: Channel) = update { l -> l.copy(channels = if (l.channels.any { it.id == c.id }) l.channels.filter { it.id != c.id } else listOf(c) + l.channels) }
+    fun searched(q: String) = update { l -> l.copy(searches = (listOf(q) + l.searches.filter { !it.equals(q, true) }).take(30)) }
+
+    val onWifi: Boolean get() = ctx.getSystemService(ConnectivityManager::class.java).let { cm ->
+        cm.getNetworkCapabilities(cm.activeNetwork)?.let { it.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) || it.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) } == true
+    }
+    val online: Boolean get() = ctx.getSystemService(ConnectivityManager::class.java).let { cm -> cm.getNetworkCapabilities(cm.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true }
+
+    /** The tallest picture to stream now. */
+    val quality: Int get() = (if (onWifi) settings.wifiQuality else settings.mobileQuality).let { if (fast) minOf(it, 480) else it }
+}
+
+/** Reads your YouTube library after the sign-in, and again now and then. Nothing is ever changed on YouTube. */
+object Sync {
+    var step by mutableStateOf<String?>(null); private set
+    var problem by mutableStateOf<String?>(null); private set
+    var signedIn by mutableStateOf(false); private set
+
+    fun check() {
+        signedIn = Account.signedIn
+        if (signedIn && System.currentTimeMillis() - (Store.lib.me?.syncedAt ?: 0) > 6 * 3600_000L) run()
+    }
+
+    fun run() {
+        signedIn = Account.signedIn
+        if (step != null || !signedIn) return
+        step = "Menyambung…"
+        problem = null
+        Store.scope.launch {
+            val failed = mutableListOf<String>()
+            var why: Throwable? = null
+            suspend fun <T> part(name: String, read: () -> T, keep: (T) -> Unit) {
+                step = "Mengambil $name…"
+                runCatching { withContext(Dispatchers.IO) { read() } }.onSuccess(keep).onFailure { failed += name; why = it }
+            }
+            part("profil", { Videos.me() }) { (name, pic) -> Store.update { it.copy(me = Me(name, pic, it.me?.syncedAt ?: 0)) } }
+            part("subscription", { Videos.ownChannels() }) { all -> Store.update { l -> l.copy(channels = (all + l.channels).distinctBy { it.id }) } }
+            part("riwayat", { Videos.ownHistory(1000) }) { all -> Store.update { l -> l.copy(history = merged(l.history, all)) } }
+            part("video disukai", { Videos.playlist("LL", true, 1000).second }) { all -> Store.update { l -> l.copy(liked = merged(l.liked, all)) } }
+            part("Tonton Nanti", { Videos.playlist("WL", true, 1000).second }) { all -> Store.update { l -> l.copy(later = merged(l.later, all)) } }
+            part("playlist", {
+                Videos.ownPlaylists().mapNotNull { (id, name) -> runCatching { Playlist(id, name, Videos.playlist(id, true, 1000).second, true) }.getOrNull() }
+            }) { all -> Store.update { l -> l.copy(playlists = l.playlists.filter { !it.fromYouTube } + all) } }
+            // without any answer it isn't done, and is tried again at the next start
+            if (failed.size < 6) Store.update { l -> l.copy(me = (l.me ?: Me()).copy(syncedAt = System.currentTimeMillis())) }
+            problem = if (failed.isEmpty()) null else "Belum terambil: ${failed.joinToString()}. ${whyNot(why)}"
+            step = null
+        }
+    }
+
+    fun signOut(alsoData: Boolean) {
+        Account.signOut()
+        signedIn = false
+        Store.update { if (alsoData) Library(searches = it.searches) else it.copy(me = null) }
+    }
+}
+
+/** New videos of the channels you follow, read a few channels at a time. */
+object News {
+    var clips by mutableStateOf<List<Clip>>(emptyList()); private set
+    var busy by mutableStateOf(false); private set
+    private var at = 0L
+    private var of = 0
+
+    fun load(force: Boolean = false) {
+        val all = Store.lib.channels.take(150)
+        if (busy || !force && of == all.size && System.currentTimeMillis() - at < 20 * 60_000) return
+        busy = true
+        Store.scope.launch {
+            val gate = Semaphore(if (Store.fast) 4 else 8)
+            val now = System.currentTimeMillis() / 1000
+            val found = withContext(Dispatchers.IO) {
+                all.map { ch -> async { gate.withPermit {
+                    val list = runCatching { Videos.newest(ch.id) }.getOrNull()?.takeIf { it.isNotEmpty() } ?: runCatching { Videos.latest(ch.id, now) }.getOrDefault(emptyList())
+                    list.take(8).map { it.copy(avatar = ch.avatar) }
+                } } }.awaitAll().flatten()
+            }
+            if (found.isNotEmpty() || all.isEmpty()) { clips = found.distinctBy { it.id }.sortedByDescending { it.published }.take(300); at = System.currentTimeMillis(); of = all.size }
+            busy = false
+        }
+    }
+}
+
+// ---------- words in Indonesian ----------
+
+private val UNITS = mapOf("second" to "detik", "minute" to "menit", "hour" to "jam", "day" to "hari", "week" to "minggu", "month" to "bulan", "year" to "tahun")
+
+/** "3 hours ago" as "3 jam lalu". */
+fun ageWords(age: String): String {
+    if (age == "just now") return "baru saja"
+    val w = age.split(' ').dropWhile { it.toLongOrNull() == null }
+    val unit = UNITS[w.getOrNull(1)?.removeSuffix("s")] ?: return age
+    return (if (age.startsWith("Streamed")) "Live " else "") + "${w[0]} $unit lalu"
+}
+
+private val MONTHS = mapOf("May" to "Mei", "Aug" to "Agu", "Oct" to "Okt", "Dec" to "Des")
+
+/** "Nov 10, 2014" as "10 Nov 2014". */
+fun dateWords(date: String): String {
+    val m = Regex("([A-Z][a-z]{2}) (\\d{1,2}), (\\d{4})").find(date) ?: return Regex("\\d+ \\w+ ago").find(date)?.let { ageWords(it.value) } ?: date
+    val (month, day, year) = m.destructured
+    val before = when { date.startsWith("Streamed") -> "Live "; date.startsWith("Premiere") -> "Tayang perdana "; else -> "" }
+    return "$before$day ${MONTHS[month] ?: month} $year"
+}
+
+/** "1.2M views" as "1,2 jt". */
+fun countWords(count: String): String {
+    val first = count.trim().substringBefore(' ')
+    if (first.equals("No", true)) return "0"
+    val n = first.replace(",", "")
+    return when (n.lastOrNull()) {
+        'K' -> n.dropLast(1).replace('.', ',') + " rb"
+        'M' -> n.dropLast(1).replace('.', ',') + " jt"
+        'B' -> n.dropLast(1).replace('.', ',') + " M"
+        else -> n.toLongOrNull()?.let { shortNumber(it) } ?: count
+    }
+}
+
+fun shortNumber(n: Long): String {
+    fun one(unit: Long, name: String) = (if (n / unit < 10 && n % unit / (unit / 10) > 0) "${n / unit},${n % unit / (unit / 10)}" else "${n / unit}") + " $name"
+    return when { n < 1000 -> "$n"; n < 1_000_000 -> one(1000, "rb"); n < 1_000_000_000 -> one(1_000_000, "jt"); else -> one(1_000_000_000, "M") }
+}
+
+fun about(c: Clip, withChannel: Boolean = true): String = listOf(
+    if (withChannel) c.channel else "",
+    if (c.views.isEmpty()) "" else countWords(c.views) + " ditonton",
+    c.aged(System.currentTimeMillis() / 1000).let(::ageWords),
+).filter { it.isNotEmpty() }.joinToString(" · ")
+
+fun clock(seconds: Double): String {
+    val s = seconds.toLong().coerceAtLeast(0)
+    return if (s >= 3600) "%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60) else "%d:%02d".format(s / 60, s % 60)
+}
+
+fun bytes(n: Long): String = when { n <= 0 -> ""; n < 1_000_000 -> "<1 MB"; n < 1_000_000_000 -> "${n / 1_000_000} MB"; else -> "%.1f GB".format(n / 1e9) }
