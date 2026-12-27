@@ -86,7 +86,10 @@ import com.vickvam.lumitube.yt.Clip
 import com.vickvam.lumitube.yt.Target
 import com.vickvam.lumitube.yt.target
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** LumiTube on a television: everything is reached with the arrows, OK and back. */
 class MainActivity : ComponentActivity() {
@@ -95,7 +98,14 @@ class MainActivity : ComponentActivity() {
     private var deck by mutableStateOf<Deck?>(null)
     private var intro by mutableStateOf(false)
     private var built by mutableStateOf(false)
-    private val stream by lazy { Deck(emptyList()) }
+    private val stream by lazy { Deck(Store.keptList("shorts")) }
+    /** Players that already hold the first Short, from the moment the remote stands on its tab */
+    private var warm: Reels? = null
+    /** Counts the searches begun from the rail: each starts empty */
+    private var asks by mutableIntStateOf(0)
+
+    private fun warmShorts() { if (warm != null || deck != null || stream.clips.isEmpty()) return; warm = Reels(applicationContext).also { it.settle(stream.clips, stream.at.coerceIn(0, stream.clips.lastIndex), false) } }
+    private fun coolShorts() { if (deck == null) { warm?.release(); warm = null } }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
@@ -125,7 +135,7 @@ class MainActivity : ComponentActivity() {
 
     private fun open(p: Page) { deck = null; Now.expanded = false; if (pages.lastOrNull() != p) { Focus.forget(p.toString()); pages += p; Focus.wanted = FIRST } }
     private fun back() { if (pages.removeLastOrNull() == null) tab = HOME; Focus.enter(here()) }
-    private fun here() = pages.lastOrNull()?.toString() ?: "tab$tab"
+    private fun here() = pages.lastOrNull()?.toString() ?: if (tab == SEARCH) "tab$tab-$asks" else "tab$tab"
 
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); handle(intent) }
     /** Compose takes "back" for a step out of what has the focus; here it always means back. */
@@ -148,7 +158,16 @@ class MainActivity : ComponentActivity() {
         val keep = rememberSaveableStateHolder()
         val kept = remember { HashSet<String>() }
         LaunchedEffect(pages.toList()) { val now = pages.map { it.toString() }.toSet(); (kept - now).forEach(keep::removeState); kept.clear(); kept += now }
-        val go = remember { Go({ open(it) }, { back() }, { c, l -> menu = c to l }, { l, i -> deck = Deck(l, i) }, { c, then -> Now.play(c, then, from = if (Previews.id == c.id && Previews.at > 3 && !c.live) Previews.at else null) }) }
+        val go = remember { Go({ open(it) }, { back() }, { c, l -> menu = c to l }, { l, i -> deck = Deck(l, i) }, { c, then -> Now.play(c, then) }) }
+        // the other tabs are there before they are opened
+        LaunchedEffect(Unit) {
+            News.start(); withContext(Dispatchers.IO) { stream.clips }
+            withTimeoutOrNull(8000) { while (!com.vickvam.lumitube.ui.Feeds.ready) delay(200) }
+            if (Sync.signedIn) News.load()
+            if (stream.clips.size < 5) stream.further()
+            withTimeoutOrNull(15_000) { while (stream.clips.isEmpty()) delay(300) }
+            if (!Now.playing) withContext(Dispatchers.IO) { stream.clips.drop(stream.at).take(2).forEach { c -> runCatching { com.vickvam.lumitube.yt.YouTube.peek(c.id) } } }
+        }
         val over = Now.expanded && Now.open || deck != null
         LaunchedEffect(over, menu) { Previews.covered(over || menu != null) }
         var leaving by remember { mutableStateOf(0L) }
@@ -171,7 +190,7 @@ class MainActivity : ComponentActivity() {
                 Box(Modifier.padding(start = 66.dp).fillMaxSize().focusGroup()) {
                     CompositionLocalProvider(LocalPage provides here) { keep.SaveableStateProvider(here) {
                         when (val p = pages.lastOrNull()) {
-                            null -> when (tab) { SEARCH -> SearchPage("", go); NEWS -> NewsPage(go); MINE -> MinePage(go); PARTY -> PartyPage(go); SETUP -> SettingsPage(go); else -> HomePage(go) }
+                            null -> when (tab) { SEARCH -> SearchPage("", go, true); NEWS -> NewsPage(go); MINE -> MinePage(go); PARTY -> PartyPage(go); SETUP -> SettingsPage(go); else -> HomePage(go) }
                             is Page.Of -> ChannelView(p.channel, go)
                             is Page.Set -> SetPage(p.id, p.name, go)
                             is Page.Mine -> ListPage(p.kind, go)
@@ -181,7 +200,7 @@ class MainActivity : ComponentActivity() {
                         }
                     } }
                 }
-                if (railOn) Box(Modifier.fillMaxHeight().width(400.dp).background(Brush.horizontalGradient(0f to water.deep, 0.5f to water.deep.copy(alpha = 0.97f), 1f to Color.Transparent)))
+                if (railOn) Box(Modifier.fillMaxHeight().width(500.dp).background(Brush.horizontalGradient(0f to water.deep, 0.62f to water.deep.copy(alpha = 0.985f), 1f to Color.Transparent)))
                 CompositionLocalProvider(LocalPage provides "rail") { Rail(railOn, { on ->
                     // what was pressed is gone, and the focus fell to the rail by itself
                     if (on && !railOn && isOk(Focus.key) && Focus.wanted == null) Focus.wanted = FIRST
@@ -191,7 +210,7 @@ class MainActivity : ComponentActivity() {
             for (o in Overs.all) o.value()
             menu?.let { (c, l) -> ClipPanel(c, l, go, { menu = null; saving = c }) { menu = null } }
             saving?.let { c -> SavePanel(c) { saving = null } }
-            deck?.let { d -> ShortsView(d, go) { deck = null } }
+            deck?.let { d -> ShortsView(d, go, if (d === stream) warm else null, d === stream) { deck = null; warm = null } }
             if (Now.expanded && Now.open) CompositionLocalProvider(LocalPage provides "player") { Player(go) }
             if (!over && !intro) UpdateAsk()
         }
@@ -212,8 +231,8 @@ class MainActivity : ComponentActivity() {
             listOf(SEARCH to (Icons.Rounded.Search to "Cari"), HOME to (Icons.Rounded.Home to "Beranda"), SHORTS to (Icons.Rounded.WaterDrop to "Shorts"), NEWS to (Icons.Rounded.Subscriptions to "Langganan"), MINE to (Icons.Rounded.VideoLibrary to "Koleksi"), PARTY to (Icons.Rounded.Groups to "Nonton bersama"), SETUP to (Icons.Rounded.Settings to "Pengaturan")).forEach { (n, what) ->
                 val on = tab == n && deck == null
                 Spot("rail:$n", {
-                    if (n == SHORTS) deck = stream else { pages.clear(); if (tab == n) com.vickvam.lumitube.ui.Feeds.top(); tab = n; Focus.forget("tab$n"); Focus.wanted = FIRST }
-                }, Modifier.fillMaxWidth(), zoom = 1f, rim = 0.dp, shape = RoundedCornerShape(16.dp), say = what.second) { f ->
+                    if (n == SHORTS) deck = stream else { if (n == HOME && tab == HOME && pages.isEmpty()) com.vickvam.lumitube.ui.Feeds.of(com.vickvam.lumitube.ui.Feeds.shown).refresh(); pages.clear(); if (tab == n) com.vickvam.lumitube.ui.Feeds.top(); tab = n; if (n == SEARCH) asks++; Focus.forget(here()); Focus.wanted = FIRST }
+                }, Modifier.fillMaxWidth(), zoom = 1f, rim = 0.dp, shape = RoundedCornerShape(16.dp), say = what.second, onFocus = { if (n == SHORTS) { if (it) warmShorts() else coolShorts() } }) { f ->
                     val ink = if (f) onLit else if (on) Color.White else w.soft
                     Row(Modifier.fillMaxWidth().height(46.dp).then(if (f) Modifier.background(lit) else if (on) Modifier.background(w.flow) else Modifier).padding(horizontal = 12.dp), Arrangement.spacedBy(15.dp), Alignment.CenterVertically) { Sym(what.first, null, 24.dp, ink); if (open) Text(what.second, color = ink, style = Type.head, maxLines = 1, softWrap = false) }
                 }

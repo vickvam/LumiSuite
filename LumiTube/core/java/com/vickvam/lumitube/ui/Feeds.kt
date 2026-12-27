@@ -33,6 +33,8 @@ object Feeds {
     /** The first page has something to show, or can't. */
     val ready get() = all[FOR_YOU]?.let { it.clips.isNotEmpty() || it.problem != null } == true
     fun start() = of(FOR_YOU).first()
+    /** The topic on screen */
+    var shown = FOR_YOU
     fun top() = all.values.forEach { it.scroll.requestScrollToItem(0) }
 
     private val MOODS = listOf("", "terbaru", "viral", "keren", "hari ini", "2026")

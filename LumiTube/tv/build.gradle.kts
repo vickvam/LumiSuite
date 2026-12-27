@@ -15,6 +15,7 @@ android {
         applicationId = "com.vickvam.lumitube.tv"
         minSdk = 26
         targetSdk = 36
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         versionCode = version.getProperty("versionCode").toInt()
         versionName = version.getProperty("versionName")
         buildConfigField("boolean", "TV", "true")
@@ -80,6 +81,8 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:5.4.0")
     implementation("com.github.TeamNewPipe:NewPipeExtractor:v0.27.1")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
+    androidTestImplementation("androidx.test:runner:1.7.0")
+    androidTestImplementation("androidx.test.ext:junit:1.3.0")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.1.5")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.0")
 }

@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import com.vickvam.lumitube.Ahead
 import com.vickvam.lumitube.OnAir
 import com.vickvam.lumitube.Previews
+import com.vickvam.lumitube.Ready
 import com.vickvam.lumitube.Store
 import com.vickvam.lumitube.about
 import com.vickvam.lumitube.countWords
@@ -68,8 +69,9 @@ val EDGE = 30.dp
 @Composable
 private fun Resting(c: Clip, on: Boolean) = LaunchedEffect(on, c.id) {
     if (!on) { if (Previews.id == c.id) Previews.stop(); return@LaunchedEffect }
-    delay(700); Previews.show(c); if (!Store.previews) Ahead.look(listOf(c.id))
-    delay(800); OnAir.look(listOf(c))
+    delay(400); if (c.isShort) Ahead.look(listOf(c.id)) else Ready.look(c)
+    delay(700); Previews.show(c)
+    delay(700); OnAir.look(listOf(c))
 }
 
 @Composable

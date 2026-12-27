@@ -39,6 +39,8 @@ class Deck(start: List<Clip>, val first: Int = 0) {
     private val seen = start.mapTo(LinkedHashSet()) { it.id }
     /** Counts the renewals: each starts at the top. */
     var turn by mutableStateOf(0); private set
+    /** Where a television stopped in it */
+    var at = first
 
     fun further() = ask(false)
     /** Another pile, once its first ones are here. */
@@ -128,7 +130,7 @@ class Reels(private val ctx: Context) {
         load(this, c, on, from)
     }
 
-    private val slots = List(if (Store.fast) 2 else 3) { Slot(Sources.small(ctx, true)) }
+    private val slots = List(if (Store.fast && !BuildConfig.TV) 2 else 3) { Slot(Sources.small(ctx, true)) }
     /** What's known of each: title, channel, and where it is. */
     val known = mutableStateMapOf<String, Addresses>()
     var chosen by mutableStateOf(0); private set
@@ -169,7 +171,7 @@ class Reels(private val ctx: Context) {
         if (slots.size > 2) clips.getOrNull(index - 1)?.let { load(slot(index - 1), it.id, false) }
         // the addresses of a few more, so none is waited for even when you swipe fast
         ahead?.cancel()
-        ahead = Store.scope.launch { for (n in clips.drop(index + 2).take(if (Store.fast) 1 else 4)) if (known[n.id]?.fresh != true) withContext(Dispatchers.IO) { YouTube.peek(n.id) }?.let { known[n.id] = it } }
+        ahead = Store.scope.launch { for (n in clips.drop(index + 2).take(if (Store.fast && !BuildConfig.TV) 1 else 4)) if (known[n.id]?.fresh != true) withContext(Dispatchers.IO) { YouTube.peek(n.id) }?.let { known[n.id] = it } }
     }
 
     private var guard: Job? = null

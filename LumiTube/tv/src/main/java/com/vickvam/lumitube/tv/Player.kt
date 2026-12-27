@@ -190,7 +190,7 @@ fun Player(go: Go) {
                 }
                 val said = Now.saying
                 if (said.isNotEmpty()) Text(said, Modifier.align(Alignment.BottomCenter).padding(bottom = if (shown || aim != null) 190.dp else 34.dp).widthIn(max = 720.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xB3000A20)).padding(horizontal = 14.dp, vertical = 6.dp), Color.White, style = Type.title.copy(fontSize = 21.sp, lineHeight = 28.sp), textAlign = TextAlign.Center)
-                if (Now.loading && Now.problem == null) Late { CircularProgressIndicator(Modifier.size(58.dp), Color(0xFF6BD6FF), 3.dp) }
+                if (Now.loading && Now.problem == null) Late(900) { CircularProgressIndicator(Modifier.size(58.dp), Color(0xFF6BD6FF), 3.dp) }
                 if (!Store.online && !Now.offline) Late(1200) { Row(Modifier.align(Alignment.TopEnd).padding(24.dp).clip(CircleShape).background(Color(0xD926364F)).padding(horizontal = 12.dp, vertical = 5.dp), Arrangement.spacedBy(7.dp), Alignment.CenterVertically) { Sym(Icons.Rounded.CloudOff, null, 15.dp, Color.White); Text("Offline", color = Color.White, style = Type.action) } }
                 Party.note?.let { n -> LaunchedEffect(n) { delay(3500); Party.note = null }; Text(n, Modifier.align(Alignment.TopCenter).padding(top = 24.dp).clip(CircleShape).background(Color(0xCC041A45)).padding(horizontal = 18.dp, vertical = 8.dp), Color.White, style = Type.head) }
                 if (Now.problem != null) Column(Modifier.fillMaxSize().background(Color(0xF5020C24)).padding(60.dp), Arrangement.spacedBy(16.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
@@ -332,6 +332,8 @@ private fun PlayerPanel(which: String, clip: Clip, go: Go, close: () -> Unit, op
 /** A video as a line of a panel. */
 @Composable
 private fun Small(c: Clip, first: Boolean, onClick: () -> Unit) = Spot("small:" + c.id, onClick, Modifier.fillMaxWidth(), first = first, zoom = 1f, rim = 0.dp, shape = RoundedCornerShape(16.dp), say = c.title) { f ->
+    // not at the cost of what is playing
+    if (f) LaunchedEffect(c.id) { delay(450); if (Now.offline || Now.buffered - Now.at > 8) com.vickvam.lumitube.Ready.look(c) }
     Row(Modifier.fillMaxWidth().background(if (f) lit else Color.Transparent).padding(8.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
         Still(c, Modifier.width(140.dp), 11.dp)
         Column(Modifier.weight(1f)) { Text(c.title, color = if (f) onLit else water.text, style = Type.action, maxLines = 2, overflow = TextOverflow.Ellipsis); Text(about(c), Modifier.padding(top = 3.dp), if (f) onLitSoft else water.soft, style = Type.tiny, maxLines = 2, overflow = TextOverflow.Ellipsis) }

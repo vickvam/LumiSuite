@@ -123,12 +123,12 @@ object Sources {
     fun player(ctx: Context): ExoPlayer {
         // enough before it starts, and more after a stall: better one short wait than many
         val (least, most) = if (Store.fast) 15_000 to 30_000 else 30_000 to 70_000
-        return ExoPlayer.Builder(ctx, parts(ctx))
-            .setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(least, most, 400, 2_000).setPrioritizeTimeOverSizeThresholds(true).build())
+        val load = DefaultLoadControl.Builder().setBufferDurationsMs(least, most, 400, 2_000).setPrioritizeTimeOverSizeThresholds(true).build()
+        val how = ExoPlayer.Builder(ctx, parts(ctx)).setLoadControl(load)
             .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_NETWORK)
-            .build()
+        return if (BuildConfig.TV) Ready.player(ctx, how, load, parts(ctx)) else how.build()
     }
 }
 
@@ -221,6 +221,8 @@ object Now {
                 if (exo.isPlaying) {
                     tick()
                     if (kotlin.math.abs(at - saved) > 15) { saved = at; clip?.let { c -> if (shownPlace == 0L && at > 3) { shownPlace = 1; Store.watched(c, at) } else Store.place(c, at) } }
+                    // the next one is ready when this one ends
+                    if (BuildConfig.TV && !offline && !onAir && length > 0 && length - at < 25 && Store.settings.autoplay) upNext?.let(Ready::look)
                     if (sleepAt > 0 && System.currentTimeMillis() > sleepAt) { sleepAt = 0; exo.pause() }
                 }
                 delay(if (Store.fast) 500 else 200)
@@ -276,7 +278,7 @@ object Now {
         onAir = c.live; behind = 0.0; eased = false; most = 0; plain = Store.fast; stalls.clear(); shownPlace = 0
         exo.stop(); exo.clearMediaItems()
         PlaybackService.wake(Store.ctx)
-        val start = from ?: if (seen && !c.live && Previews.at > 1) Previews.at else if (c.live) -1.0 else Store.stoppedAt(c.id)
+        val start = from ?: if (seen && !c.live && Previews.at > 1 && !BuildConfig.TV) Previews.at else if (c.live) -1.0 else Store.stoppedAt(c.id)
         midway = start > 2
         Previews.stop()
         load(start)
@@ -299,7 +301,7 @@ object Now {
         }
     }
 
-    private fun item(c: Clip) = MediaItem.Builder().setMediaId(c.id).setMediaMetadata(
+    fun item(c: Clip) = MediaItem.Builder().setMediaId(c.id).setMediaMetadata(
         MediaMetadata.Builder().setTitle(c.title).setArtist(c.channel).setArtworkUri(Uri.parse(thumb(c.id, true))).apply {
             // offline the still comes from the download
             Downloads.find(c.id)?.takeIf { it.done && it.art().exists() }?.let { d -> runCatching { setArtworkData(d.art().readBytes(), MediaMetadata.PICTURE_TYPE_FRONT_COVER) } }
@@ -312,6 +314,7 @@ object Now {
         job = Store.scope.launch {
             val d = Downloads.find(c.id)?.takeIf { it.done && chosen == 0 }
             offline = d != null
+            var start = (from.coerceAtLeast(0.0) * 1000).toLong()
             val source = try {
                 if (d != null) { height = d.height; onAir = false; Sources.offline(Store.ctx, d.video(), d.sound(), item(c)) }
                 else {
@@ -319,7 +322,9 @@ object Now {
                     addresses = a
                     onAir = a.hls != null
                     if (!onAir) height = a.pick(if (chosen > 0) chosen else if (most > 0) minOf(most, Store.quality) else Store.quality, plain).height
-                    Sources.online(a, height, item(c), plain)
+                    val ready = if (BuildConfig.TV && !onAir) Ready.take(c.id, height, plain, start) else null
+                    if (ready != null) start = ready.second else if (BuildConfig.TV && !onAir && start > 2000) start = withContext(Dispatchers.IO) { com.vickvam.lumitube.yt.Cuts.before(a.pick(height, plain), start) }
+                    ready?.first ?: Sources.online(a, height, item(c), plain)
                 }
             } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) {
                 loading = false; looking = false
@@ -328,7 +333,7 @@ object Now {
             }
             looking = false
             seekedAt = System.currentTimeMillis()
-            if (onAir && (from < 0 || c.live && from == 0.0)) exo.setMediaSource(source) else exo.setMediaSource(source, (from.coerceAtLeast(0.0) * 1000).toLong())
+            if (onAir && (from < 0 || c.live && from == 0.0)) exo.setMediaSource(source) else exo.setMediaSource(source, start)
             exo.setPlaybackSpeed(speed)
             exo.repeatMode = if (loop) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
             exo.prepare()

@@ -1,5 +1,10 @@
 package com.vickvam.lumitube.tv
 
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.focus.FocusDirection
+import android.view.KeyEvent
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import android.app.Activity
 import android.content.Intent
 import android.speech.RecognizerIntent
@@ -131,8 +136,10 @@ private fun Chips(names: List<String>, on: Int, name: String, modifier: Modifier
 fun HomePage(go: Go) {
     val topics = remember { listOf(FOR_YOU) + TOPICS }
     var at by rememberSaveable { mutableIntStateOf(0) }
+    /** Another topic starts at its top left, whatever was scrolled before */
+    var turn by rememberSaveable { mutableIntStateOf(0) }
     val feed = Feeds.of(topics[at])
-    LaunchedEffect(at) { feed.first() }
+    LaunchedEffect(at) { Feeds.shown = topics[at]; feed.first() }
     LoadMore(feed.scroll) { feed.further() }
     val shown = feed.clips.filter { !Store.isHidden(it) && !it.isShort }
     val shorts = feed.shorts.filter { !Store.isHidden(it) }.chunked(12).filter { it.size >= 4 }
@@ -141,14 +148,14 @@ fun HomePage(go: Go) {
         LazyColumn(Modifier.fillMaxSize(), feed.scroll, PaddingValues(top = 22.dp, bottom = 60.dp)) {
             item("top") {
                 Row(Modifier.fillMaxWidth().padding(start = EDGE, end = EDGE, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) { Logo(32.dp); Text("LumiTube", Modifier.weight(1f).padding(start = 9.dp), water.text, style = Type.big); if (!Store.online) Offline() }
-                Chips(topics, at, "topic", Modifier.padding(bottom = 8.dp)) { at = it }
+                Chips(topics, at, "topic", Modifier.padding(bottom = 8.dp)) { if (it != at) turn++; at = it; Feeds.of(topics[it]).scroll.requestScrollToItem(0) }
             }
             if (shown.isEmpty()) { if (feed.busy || feed.found == null && feed.problem == null) item { Shapes() } else if (feed.problem != null) trouble(feed) else item { Nothing("Belum ada video", "Coba topik lain.", "Muat ulang") { feed.refresh() } } }
             else {
-                wall(shown.take(4), go, "home", first = true)
-                if (going.isNotEmpty()) item("going") { ClipsLane("Lanjutkan menonton", going, go, "going") }
-                shorts.firstOrNull()?.let { item("shorts") { ShortsLane(it, go, "hs") } }
-                wall(shown.drop(4), go, "home") { r -> if (r % 4 == 3) shorts.getOrNull(r / 4 + 1)?.let { ShortsLane(it, go, "hs${r / 4}") } }
+                wall(shown.take(4), go, "home$turn", first = true)
+                if (going.isNotEmpty()) item("going$turn") { ClipsLane("Lanjutkan menonton", going, go, "going") }
+                shorts.firstOrNull()?.let { item("shorts$turn") { ShortsLane(it, go, "hs") } }
+                wall(shown.drop(4), go, "home$turn") { r -> if (r % 4 == 3) shorts.getOrNull(r / 4 + 1)?.let { ShortsLane(it, go, "hs${r / 4}") } }
                 if (feed.busy) item("wait") { Wait() }
             }
         }
@@ -305,6 +312,7 @@ fun ChannelView(given: String, go: Go) {
     var tries by remember { mutableIntStateOf(0) }
     var more by remember { mutableStateOf(false) }
     var tab by rememberSaveable { mutableStateOf(ChannelTab.Home) }
+    var turn by rememberSaveable { mutableIntStateOf(0) }
     LaunchedEffect(given, tries) { if (page?.isSuccess != true) { page = null; page = withContext(Dispatchers.IO) { runCatching { Videos.channel(if (given.startsWith("http")) Videos.channelAt(given) else given) } }.also { pages[given] = it } } }
     val scroll = rememberLazyListState()
     val ch = page?.getOrNull()
@@ -330,11 +338,11 @@ fun ChannelView(given: String, go: Go) {
                         Button(if (on) "Diikuti" else "Ikuti", if (on) Icons.Rounded.Subscriptions else null, !on, true, "follow") { Store.toggleFollow(ch.channel) }
                         if (ch.about.isNotEmpty()) Button("Tentang", Icons.Rounded.Info) { more = true }
                     }
-                    Chips(all.map(::words), all.indexOf(tab), "tab", Modifier.padding(bottom = 6.dp)) { tab = all[it] }
+                    Chips(all.map(::words), all.indexOf(tab), "tab", Modifier.padding(bottom = 6.dp)) { if (tab != all[it]) turn++; tab = all[it] }
                 }
                 if (tab == ChannelTab.Home) {
                     if (ch.shelves.isEmpty()) item { Nothing("Beranda channel kosong", "Lihat bagian Video atau Shorts.") }
-                    ch.shelves.forEachIndexed { i, s -> item("s$i") {
+                    ch.shelves.forEachIndexed { i, s -> item("s$turn-$i") {
                         val t = shelfWords(s.title)
                         if (s.clips.isNotEmpty()) ClipsLane(t, s.clips, go, "sh$i", plain = true)
                         if (s.shorts.isNotEmpty()) ShortsLane(s.shorts, go, "sh$i", t.ifEmpty { "Shorts" })
@@ -382,14 +390,16 @@ private fun Written(p: com.vickvam.lumitube.yt.Post, go: Go) = Spot("post:" + p.
 @Composable
 fun Field(value: String, hint: String, modifier: Modifier = Modifier, first: Boolean = false, open: Boolean = false, action: ImeAction = ImeAction.Done, caps: Boolean = false, onDone: () -> Unit, change: (String) -> Unit) {
     var writing by remember { mutableStateOf(open) }
+    val keys = LocalSoftwareKeyboardController.current
+    val focus = LocalFocusManager.current
     if (!writing) Spot("field:$hint", { writing = true }, modifier, first = first, zoom = 1.01f, shape = RoundedCornerShape(24.dp)) {
         Row(Modifier.fillMaxWidth().background(water.glass).height(48.dp).padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) { Text(value.ifEmpty { hint }, color = if (value.isEmpty()) water.soft else water.text, style = Type.head, maxLines = 1, overflow = TextOverflow.Ellipsis) }
     } else {
         val me = remember { FocusRequester() }
         var had by remember { mutableStateOf(false) }
         BackHandler { Focus.wanted = "field:$hint"; writing = false }
-        LaunchedEffect(Unit) { delay(80); runCatching { me.requestFocus() } }
-        BasicTextField(value, change, modifier.focusRequester(me).onFocusChanged { if (it.isFocused) { had = true; Focus.wanted = null } else if (had) writing = false }.clip(RoundedCornerShape(24.dp)).background(water.glass).border(2.5.dp, Color(0xFFDDF6FF), RoundedCornerShape(24.dp)).height(48.dp).padding(horizontal = 20.dp),
+        LaunchedEffect(Unit) { for (n in 0..5) { delay(90); if (had) break; runCatching { me.requestFocus() } }; keys?.show() }
+        BasicTextField(value, change, modifier.onPreviewKeyEvent { val e = it.nativeKeyEvent; if (e.keyCode == KeyEvent.KEYCODE_DPAD_DOWN && e.action == KeyEvent.ACTION_DOWN) focus.moveFocus(FocusDirection.Down) else false }.focusRequester(me).onFocusChanged { if (it.isFocused) { had = true; Focus.wanted = null } else if (had) writing = false }.clip(RoundedCornerShape(24.dp)).background(water.glass).border(2.5.dp, Color(0xFFDDF6FF), RoundedCornerShape(24.dp)).height(48.dp).padding(horizontal = 20.dp),
             textStyle = Type.head.copy(color = water.text), cursorBrush = SolidColor(water.accent), singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = action, capitalization = if (caps) KeyboardCapitalization.Characters else KeyboardCapitalization.None), keyboardActions = KeyboardActions { Focus.wanted = "field:$hint"; writing = false; onDone() },
             decorationBox = { inner -> Box(Modifier.fillMaxWidth(), Alignment.CenterStart) { if (value.isEmpty()) Text(hint, color = water.soft, style = Type.head); inner() } })
@@ -397,7 +407,7 @@ fun Field(value: String, hint: String, modifier: Modifier = Modifier, first: Boo
 }
 
 @Composable
-fun SearchPage(start: String, go: Go) {
+fun SearchPage(start: String, go: Go, write: Boolean = false) {
     var typed by rememberSaveable { mutableStateOf(start) }
     var asked by rememberSaveable { mutableStateOf(start) }
     var at by rememberSaveable { mutableIntStateOf(0) }
@@ -415,7 +425,7 @@ fun SearchPage(start: String, go: Go) {
     if (p != null) LoadMore(p.scroll) { p.further() }
     Column(Modifier.fillMaxSize().padding(top = 22.dp)) {
         Row(Modifier.fillMaxWidth().padding(start = EDGE, end = EDGE, bottom = 10.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-            Field(typed, "Cari video, channel, atau playlist", Modifier.weight(1f), p == null, action = ImeAction.Search, onDone = { ask(typed) }) { typed = it }
+            Field(typed, "Cari video, channel, atau playlist", Modifier.weight(1f), p == null, write && asked.isEmpty(), ImeAction.Search, onDone = { ask(typed) }) { typed = it }
             if (hears) Button("Suara", Icons.Rounded.Mic) { runCatching { listen.launch(speak) } }
         }
         val showIdeas = p == null || typed != asked
@@ -436,8 +446,8 @@ fun SearchPage(start: String, go: Go) {
                     if (kind == Kind.Shorts) shortsWall((p.shorts + p.clips.filter { it.isShort }).distinctBy { it.id }, go, "fs", channels.isEmpty())
                     else {
                         wall(clips.take(4), go, "found", first = channels.isEmpty())
-                        if (p.shorts.size >= 3 && kind == Kind.All) item("shorts") { ShortsLane(p.shorts, go, "fs") }
-                        if (f.sets.isNotEmpty() && kind != Kind.Set) item("sets") { SetsLane("Playlist", f.sets, go, "fp") }
+                        if (p.shorts.size >= 3 && kind == Kind.All) item("shorts$asked") { ShortsLane(p.shorts, go, "fs") }
+                        if (f.sets.isNotEmpty() && kind != Kind.Set) item("sets$asked") { SetsLane("Playlist", f.sets, go, "fp") }
                         if (kind == Kind.Set) f.sets.chunked(4).forEachIndexed { r, four -> item("set" + four[0].id) { Row(Modifier.padding(horizontal = EDGE, vertical = 8.dp), Arrangement.spacedBy(16.dp)) { four.forEachIndexed { i, s -> SetTile(s, go, "fp", Modifier.weight(1f), r == 0 && i == 0) }; repeat(4 - four.size) { Box(Modifier.weight(1f)) } } } }
                         wall(clips.drop(4), go, "found")
                     }

@@ -22,7 +22,7 @@ adb shell getprop ro.build.version.release
 (adb shell screenrecord --time-limit 25 --bit-rate 6000000 /sdcard/buka.mp4 &); sleep 1.5
 adb shell am start -n $P/com.vickvam.lumitube.MainActivity; sleep 27; adb pull /sdcard/buka.mp4 shots/buka.mp4
 shot beranda 1
-k $R; shot kanan 1; k $D; shot bawah 1; k $D $D; shot bawah2 2; k $D $D $D; shot bawah3 3
+k $R; shot kanan 1; k $U_ $R $R $OK; shot topik 8; k $D $D $R $R $R $R $R $R $R; shot topik_geser 1; k $U_ $U_ $R $OK; shot topik_ganti 8; k $L $L $L $L $L $OK; sleep 2; k $D; shot bawah 1; k $D $D; shot bawah2 2; k $D $D $D; shot bawah3 3
 hold $OK; shot menu 1; k $D $D; shot menu2 1; k $B; shot menu_tutup 1
 k $B; shot rel 1; k $U_; shot rel_atas 1; k $D $D; shot rel_shorts 1; k $OK; shot shorts 8
 k $D; shot shorts2 5; k $R; shot shorts_panel 1; k $D $D $OK; shot shorts_komentar 5; k $B; shot shorts_kembali 1; k $B; shot shorts_keluar 1
@@ -34,12 +34,14 @@ adb shell am start -n $P/com.vickvam.lumitube.MainActivity -a android.intent.act
 k $OK; shot siaran_obrolan 8; k $D; shot siaran_kontrol 1; k $B $B $B $B; sleep 1
 adb shell am start -n $P/com.vickvam.lumitube.MainActivity -a android.intent.action.VIEW -d "https://www.youtube.com/@GadgetIn"; shot channel 9; k $D; shot channel_tab 1; k $R $OK; shot channel_video 6; k $D; shot channel_video2 2; k $D $D; shot channel_video3 3; k $B; shot channel_keluar 2
 adb shell am start -n $P/com.vickvam.lumitube.MainActivity -a android.intent.action.VIEW -d "https://www.youtube.com/playlist?list=PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf"; shot playlist 8; k $D; shot playlist2 1; k $B; sleep 1
-k $B; shot rel2 1; k $U_ $U_ $U_ $U_ $U_ $U_; shot rel3 1; k $OK; shot cari 2; k $OK; shot cari_ketik 3; adb shell input text gadgetin; shot cari_saran 4; adb shell input keyevent 66; shot hasil 9; k $D; shot hasil2 2; k $D $D; shot hasil3 3
+k $B; shot rel2 1; k $U_ $U_ $U_ $U_ $U_ $U_; shot rel3 1; k $OK; shot cari 4; adb shell input text gadgetin; shot cari_saran 4; adb shell input keyevent 66; shot hasil 9; k $D; shot hasil2 2; k $D $D; shot hasil3 3
+k $B; k $D $OK; sleep 2; k $B; k $U_ $OK; shot cari_ulang 4; k $B; sleep 1; k $B; sleep 1
 k $B; k $D $D $D $D $D $OK; shot bersama 3; k $OK; shot ruang 8; k $OK; shot pilih_video 3; k $B; k $D $D $D $D $OK; shot ruang_lagi 2; k $R $R $OK; shot ruang_keluar 2
 k $B; k $D $OK; shot pengaturan 2; k $D; shot pengaturan2 1; k $OK; shot pilih_mode 1; k $B; k $D $D $D $D $D $D $D; shot pengaturan3 1
 k $U_ $U_ $U_ $U_ $U_ $U_ $U_ $U_ $OK; shot masuk 4; k $OK; shot masuk_web 14; k $R $D $D; shot masuk_web2 1; k $OK; shot masuk_web3 4; k $B $B $B $B; sleep 1
 echo 0.9.0 > v.txt; adb push v.txt /data/data/$P/files/version.txt; adb shell chown $U:$U /data/data/$P/files/version.txt
 adb shell am force-stop $P; echo '{"mode":"Performance","look":"Light"}' > s.json; adb push s.json /data/data/$P/files/settings.json; adb shell chown $U:$U /data/data/$P/files/settings.json; adb shell am start -W -n $P/com.vickvam.lumitube.MainActivity; shot terang 14
 adb shell input keyevent 3; shot layar_utama 4
+adb uninstall $P; chmod +x gradlew; timeout 900 ./gradlew --console=plain :tv:connectedDebugAndroidTest 2>&1 | grep -vE "^> Task" | tail -40 > shots/uji.txt; find tv/build -name "logcat*Test*" -exec grep -h LUMI {} + >> shots/uji.txt; cat shots/uji.txt
 adb logcat -d -b crash > shots/crash.txt; adb logcat -d | grep -E "lumitube|LumiTube|AndroidRuntime|ExoPlayer|MediaCodec" | tail -400 > shots/log.txt; adb shell dumpsys meminfo $P | head -40 > shots/mem.txt
 true

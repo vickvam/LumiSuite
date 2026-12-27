@@ -200,4 +200,12 @@ class LogicTest {
         val shown = java.net.Socket("127.0.0.1", b.localPort).use { Handshake.ask(it.getInputStream(), it.getOutputStream()).digits }
         assertEquals(seen, phone.get()); assertEquals(shown, tv.get()); assertNotEquals(phone.get(), tv.get())
     }
+
+    @Test fun wholePictures() {
+        fun b(vararg n: Int) = ByteArray(n.size) { n[it].toByte() }
+        val sidx = b(0, 0, 0, 56) + "sidx".toByteArray() + b(0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 3, 232, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2) + b(0, 0, 1, 0, 0, 0, 20, 0, 0x90, 0, 0, 0) + b(0, 0, 1, 0, 0, 0, 20, 0, 0x90, 0, 0, 0)
+        assertEquals(listOf(0L, 5120L), com.vickvam.lumitube.yt.Cuts.read(sidx))
+        val point = { t: Int -> b(0xBB, 0x89, 0xB3, 0x82, t shr 8, t and 255, 0xB7, 0x83, 0xF7, 0x81, 1) }
+        assertEquals(listOf(0L, 5338L), com.vickvam.lumitube.yt.Cuts.read(b(0x1C, 0x53, 0xBB, 0x6B, 0x96) + point(0) + point(5338)))
+    }
 }

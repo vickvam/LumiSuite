@@ -64,7 +64,9 @@ fun plainText(s: String): String {
 }
 
 /** One picture stream. `size` in bytes, 0 when unknown. */
-data class Picture(val url: String, val height: Int, val vp9: Boolean, val size: Long, val fps: Int = 0) { val label get() = "${height}p" + if (fps > 30) "$fps" else "" }
+data class Picture(val url: String, val height: Int, val vp9: Boolean, val size: Long, val fps: Int = 0,
+    /** Where in the file its list of whole pictures is */
+    val index: Pair<Long, Long>? = null) { val label get() = "${height}p" + if (fps > 30) "$fps" else "" }
 
 /** Small stills of the whole video on sheets, for the preview while scrubbing. */
 data class Board(val url: String, val w: Int, val h: Int, val count: Int, val cols: Int, val rows: Int, val everyMs: Int)
@@ -103,6 +105,8 @@ object YouTube {
     @Volatile private var quickRefusedAt = 0L
 
     fun forget(id: String) { resolved.remove(id) }
+    /** Where a video is, when that is known from elsewhere. */
+    fun keep(id: String, a: Addresses) { resolved[id] = a }
     /** A fresh address was refused: use the other way for an hour. */
     fun refusedQuickWay() { quickRefusedAt = System.currentTimeMillis() }
 
@@ -270,7 +274,7 @@ object YouTube {
             val side = minOf(f.optInt("width"), f.optInt("height")) // upright videos count by their width
             val vp9 = "\"vp9\"" in mime || "\"vp09.00" in mime
             if (!mime.startsWith("video/") || side !in 1..1440 || !vp9 && "\"avc1" !in mime) null
-            else Picture(f.getString("url"), side, vp9, f.optString("contentLength").toLongOrNull() ?: 0, f.optInt("fps"))
+            else Picture(f.getString("url"), side, vp9, f.optString("contentLength").toLongOrNull() ?: 0, f.optInt("fps"), f.optJSONObject("indexRange")?.let { r -> (r.optString("start").toLongOrNull() ?: return@let null) to (r.optString("end").toLongOrNull() ?: return@let null) })
         }
         if (pictures.isEmpty()) return null
         val plain = original(all.filter { it.optString("mimeType").startsWith("audio/mp4") && "mp4a" in it.optString("mimeType") && !it.optBoolean("isDrc") }).maxByOrNull { it.optInt("averageBitrate", it.optInt("bitrate")) } ?: sound

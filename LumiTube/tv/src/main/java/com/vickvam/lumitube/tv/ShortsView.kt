@@ -69,10 +69,10 @@ import kotlinx.coroutines.launch
 
 /** Shorts over the whole screen: up and down go from one to the next. */
 @Composable
-fun ShortsView(deck: Deck, go: Go, close: () -> Unit) {
+fun ShortsView(deck: Deck, go: Go, warm: Reels? = null, stream: Boolean = false, close: () -> Unit) {
     val ctx = LocalContext.current
-    val reels = remember { Reels(ctx.applicationContext) }
-    var at by remember(deck) { mutableIntStateOf(deck.first) }
+    val reels = remember { warm ?: Reels(ctx.applicationContext) }
+    var at by remember(deck) { mutableIntStateOf(deck.at.coerceIn(0, (deck.clips.size - 1).coerceAtLeast(0))) }
     var panel by remember { mutableStateOf<String?>(null) }
     val root = remember { FocusRequester() }
     val before = remember { Focus.holder }
@@ -81,7 +81,7 @@ fun ShortsView(deck: Deck, go: Go, close: () -> Unit) {
     BackHandler { close() }
     DisposableEffect(Unit) { onDispose { reels.release(); Store.scope.launch { delay(60); if (Focus.wanted == null && runCatching { before?.requestFocus() }.isFailure) Focus.wanted = FIRST } } }
     LaunchedEffect(Unit) { Now.exo.pause(); if (clips.isEmpty()) deck.further() }
-    LaunchedEffect(at, c?.id) { if (c != null) { reels.settle(clips, at, true); ReelSide.of(c.id).load(); Store.watched(c.copy(short = true), 0.0) }; if (at >= clips.size - 4) deck.further() }
+    LaunchedEffect(at, c?.id) { deck.at = at; if (stream) deck.keep(at + 1); if (c != null) { reels.settle(clips, at, true); ReelSide.of(c.id).load(); Store.watched(c.copy(short = true), 0.0) }; if (at >= clips.size - 4) deck.further() }
     LaunchedEffect(panel) { if (panel == null) { delay(50); runCatching { root.requestFocus() } } }
     androidx.lifecycle.compose.LifecycleResumeEffect(Unit) { if (reels.halted) { reels.halted = false; reels.slot(at).exo.playWhenReady = true }; onPauseOrDispose { reels.halted = reels.slot(at).exo.playWhenReady; reels.pause() } }
     val side = c?.let { ReelSide.of(it.id) }
@@ -105,7 +105,7 @@ fun ShortsView(deck: Deck, go: Go, close: () -> Unit) {
                 key(slot) { Box(Modifier.shaped { slot.ratio }) { AndroidView({ TextureView(it).also(slot.exo::setVideoTextureView) }, Modifier.fillMaxSize(), onRelease = { slot.exo.clearVideoTextureView(it) }) } }
                 if (!slot.begun || slot.id != c.id) Thumb(c.id, Modifier.fillMaxSize(), true)
                 if (slot.why != null) Text(slot.why.orEmpty() + "\nTekan OK untuk mencoba lagi", Modifier.padding(20.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xD9020C24)).padding(14.dp), Color.White, style = Type.action, textAlign = TextAlign.Center)
-                else if (!slot.playing && slot.exo.playWhenReady) Late(600) { CircularProgressIndicator(Modifier.size(44.dp), Color(0xFF6BD6FF), 3.dp) }
+                else if (!slot.playing && slot.exo.playWhenReady) Late(900) { CircularProgressIndicator(Modifier.size(44.dp), Color(0xFF6BD6FF), 3.dp) }
                 else if (!slot.playing && slot.begun) Box(Modifier.size(70.dp).clip(CircleShape).background(Color(0x80020C24)), Alignment.Center) { Sym(Icons.Rounded.PlayArrow, "Dijeda", 42.dp, Color.White) }
             }
             Column(Modifier.align(Alignment.BottomStart).padding(start = 40.dp, bottom = 34.dp).width(270.dp), Arrangement.spacedBy(10.dp)) {
