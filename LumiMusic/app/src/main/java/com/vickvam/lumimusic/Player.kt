@@ -250,6 +250,9 @@ object Now {
     var at by mutableDoubleStateOf(0.0); private set
     var length by mutableDoubleStateOf(0.0); private set
     var repeat by mutableIntStateOf(Player.REPEAT_MODE_OFF); private set
+    /** One song was chosen, not a list: what follows it is only like it, and there's no "all" to repeat */
+    private var lone = false
+    private fun alone(yes: Boolean) { lone = yes; if (yes && repeat == Player.REPEAT_MODE_ALL) { repeat = Player.REPEAT_MODE_OFF; exo.repeatMode = repeat } }
     var shuffled by mutableStateOf(false); private set
     var speed by mutableFloatStateOf(1f); private set
     var pitch by mutableFloatStateOf(1f); private set
@@ -312,8 +315,7 @@ object Now {
             override fun onPlaybackStateChanged(s: Int) { if (s == Player.STATE_ENDED && queue.isNotEmpty() && Store.settings.radio) grow(true) }
         })
         equalize()
-        val l = Store.left()
-        if (l.songs.isNotEmpty()) { put(l.songs, l.index.coerceIn(l.songs.indices), l.at); from = l.from; exo.playWhenReady = false }
+        restore()
         Store.scope.launch {
             var n = 0
             while (isActive) {
@@ -357,7 +359,16 @@ object Now {
     /** Where the player is now, for what moves with the song. */
     fun here() = exo.currentPosition / 1000.0
 
-    fun keep() { Store.leave(Left(queue.map { it.song }.let { q -> val a = (index - 20).coerceAtLeast(0); q.subList(a, minOf(q.size, a + 200)) }, minOf(index, 20), at, from)) }
+    /** What was left is there again, paused. */
+    fun restore() {
+        if (queue.isNotEmpty()) return
+        val l = Store.left()
+        if (l.songs.isNotEmpty()) { put(l.songs, l.index.coerceIn(l.songs.indices), l.at); from = l.from; alone(l.lone); exo.playWhenReady = false }
+    }
+    /** The app goes away altogether; the queue is there the next time. */
+    fun shut() { if (Party.guest || queue.isEmpty()) return close(); keep(); clear() }
+
+    fun keep() { if (queue.isNotEmpty()) Store.leave(Left(queue.map { it.song }.let { q -> val a = (index - 20).coerceAtLeast(0); q.subList(a, minOf(q.size, a + 200)) }, minOf(index, 20), at, from, lone)) }
 
     private fun item(s: Song, watch: Boolean = false): MediaItem = MediaItem.Builder().setMediaId(s.id).setUri(if (watch) "lumi://video/${videos[s.id] ?: s.id}" else "lumi://song/${Uri.encode(s.id)}")
         .setMediaMetadata(MediaMetadata.Builder().setTitle(s.title).setArtist(s.by).setAlbumTitle(s.album?.name).setIsPlayable(true).setIsBrowsable(false)
@@ -379,13 +390,13 @@ object Now {
         growing?.cancel(); more = null; list = null
         from = name
         val all = if (shuffle) songs.shuffled() else songs
-        put(all, if (shuffle) 0 else start.coerceIn(all.indices))
+        put(all, if (shuffle) 0 else start.coerceIn(all.indices)); alone(all.size == 1)
         shuffled = false
         exo.play()
     }
 
     /** What the host of a room plays. */
-    fun follow(s: Song, at: Double, on: Boolean) { growing?.cancel(); more = null; list = null; from = "Dengar bersama"; put(listOf(s), 0, at); exo.playWhenReady = on }
+    fun follow(s: Song, at: Double, on: Boolean) { growing?.cancel(); more = null; list = null; from = "Dengar bersama"; put(listOf(s), 0, at); alone(true); exo.playWhenReady = on }
 
     /** One song, and after it what goes with it. */
     fun radio(s: Song) {
@@ -394,7 +405,7 @@ object Now {
         growing?.cancel(); more = null; list = "RDAMVM${s.id}"
         from = "Radio ${s.title}"
         if (song?.id == s.id && problem == null) { if (index + 1 < queue.size) cut(index + 1); if (exo.playbackState == Player.STATE_ENDED) exo.seekTo(index, 0) } else put(listOf(s), 0)
-        exo.play()
+        alone(true); exo.play()
         growing = Store.scope.launch {
             runCatching { withContext(Dispatchers.IO) { Music.radio(s.id) } }.onSuccess { f -> more = f.more; append(f.songs.filter { it.id != s.id }); if (s.length <= 0) f.songs.firstOrNull { it.id == s.id }?.let { known -> refresh(known) } }
         }
@@ -409,7 +420,7 @@ object Now {
             runCatching { withContext(Dispatchers.IO) { Music.follow(song, id, if (id.startsWith("RDAO")) "wAEB8gECGAE%3D" else "wAEB") } }.onSuccess { f ->
                 if (f.songs.isEmpty()) { loading = false; say("Daftar ini belum bisa diputar"); return@onSuccess }
                 more = f.more; from = name
-                put(if (shuffle) f.songs.shuffled() else f.songs, 0); exo.play()
+                put(if (shuffle) f.songs.shuffled() else f.songs, 0); alone(f.songs.size == 1); exo.play()
             }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it; loading = false; say(whyNot(it)) }
         }
     }
@@ -433,6 +444,8 @@ object Now {
             runCatching { withContext(Dispatchers.IO) { if (token != null) Music.followMore(token, list) else { list = "RDAMVM${last.id}"; Music.radio(last.id) } } }.onSuccess { f ->
                 val there = queue.takeLast(120).mapTo(HashSet()) { it.song.id }
                 more = f.more?.takeIf { it != token }
+                // a link's song whose name couldn't be asked before
+                queue.firstOrNull { it.song.length <= 0 && it.song.artists.isEmpty() }?.let { q -> f.songs.firstOrNull { it.id == q.song.id }?.let(::refresh) }
                 val was = queue.size
                 append(f.songs.filter { it.id !in there })
                 if (ended && queue.size > was) { exo.seekTo(was, 0); exo.prepare(); exo.play() }
@@ -440,8 +453,8 @@ object Now {
         }
     }
 
-    fun next(songs: List<Song>) { if (!Party.mayPick(songs, "next")) return; if (queue.isEmpty()) return play(songs); val i = index + 1; queue = queue.take(i) + songs.map { Queued(counter++, it) } + queue.drop(i); exo.addMediaItems(i, songs.map { item(it) }); say(if (songs.size == 1) "Diputar setelah ini" else "${songs.size} lagu diputar setelah ini") }
-    fun later(songs: List<Song>) { if (!Party.mayPick(songs, "later")) return; if (queue.isEmpty()) return play(songs); append(songs); say(if (songs.size == 1) "Ditambahkan ke antrean" else "${songs.size} lagu ditambahkan ke antrean") }
+    fun next(songs: List<Song>) { if (!Party.mayPick(songs, "next")) return; alone(false); if (queue.isEmpty()) return play(songs); val i = index + 1; queue = queue.take(i) + songs.map { Queued(counter++, it) } + queue.drop(i); exo.addMediaItems(i, songs.map { item(it) }); say(if (songs.size == 1) "Diputar setelah ini" else "${songs.size} lagu diputar setelah ini") }
+    fun later(songs: List<Song>) { if (!Party.mayPick(songs, "later")) return; alone(false); if (queue.isEmpty()) return play(songs); append(songs); say(if (songs.size == 1) "Ditambahkan ke antrean" else "${songs.size} lagu ditambahkan ke antrean") }
     private fun cut(at: Int) { queue = queue.take(at); exo.removeMediaItems(at, exo.mediaItemCount) }
     fun remove(key: Long) { val i = queue.indexOfFirst { it.key == key }; if (i < 0) return; if (queue.size == 1) return close(); queue = queue.filter { it.key != key }; exo.removeMediaItem(i); index = exo.currentMediaItemIndex }
     fun move(from: Int, to: Int) { if (from == to || from !in queue.indices || to !in queue.indices) return; queue = queue.toMutableList().apply { add(to, removeAt(from)) }; exo.moveMediaItem(from, to); index = exo.currentMediaItemIndex }
@@ -456,7 +469,7 @@ object Now {
         queue = head + new
         exo.replaceMediaItems(index + 1, exo.mediaItemCount, new.map { item(it.song) })
     }
-    fun turnRepeat() { repeat = when (repeat) { Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL; Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE; else -> Player.REPEAT_MODE_OFF }; exo.repeatMode = repeat }
+    fun turnRepeat() { repeat = if (lone) { if (repeat == Player.REPEAT_MODE_OFF) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF } else when (repeat) { Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL; Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE; else -> Player.REPEAT_MODE_OFF }; exo.repeatMode = repeat }
 
     // ---------- what the buttons do ----------
 
@@ -537,7 +550,8 @@ object Now {
     }
 
     /** Gone from the notification too. */
-    fun close() { Party.leave(); growing?.cancel(); exo.stop(); exo.clearMediaItems(); queue = emptyList(); index = 0; shown = -1; expanded = false; watching = false; problem = null; more = null; Store.leave(Left()) }
+    fun close() { clear(); Store.leave(Left()) }
+    private fun clear() { Party.leave(); growing?.cancel(); queue = emptyList(); index = 0; shown = -1; exo.stop(); exo.clearMediaItems(); expanded = false; watching = false; problem = null; more = null }
 
     // ---------- words and relatives ----------
 

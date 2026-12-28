@@ -178,6 +178,9 @@ fun sized(url: String?, px: Int): String? = when {
     else -> url
 }
 
+/** The sharpest there is, for a cover that fills the screen: videos have one that isn't offered in lists, and not all of them. */
+fun sharp(url: String, px: Int): String = Regex("^https://i\\d?\\.ytimg\\.com/vi(?:_webp)?/([\\w-]{11})/").find(url)?.let { "https://i.ytimg.com/vi/${it.groupValues[1]}/maxresdefault.jpg" } ?: sized(url, px)!!
+
 private fun next(v: Any?): String? = under(v, "nextContinuationData").firstNotNullOfOrNull { it["continuation"] as? String }
     ?: under(v, "continuationItemRenderer").firstNotNullOfOrNull { it["continuationEndpoint"]["continuationCommand"]["token"] as? String }
 

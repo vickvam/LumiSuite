@@ -232,8 +232,14 @@ fun Modifier.pull(axis: Orientation?, key: Any? = Unit, enabled: Boolean = true,
 @Composable
 fun Cover(url: String?, modifier: Modifier, shape: Shape = RoundedCornerShape(12.dp), px: Int = 226) = Box(modifier.clip(shape).background(water.flow), Alignment.Center) {
     var broken by remember(url) { mutableStateOf(url == null) }
+    val big = px > 544
     if (broken) Image(painterResource(R.drawable.ic_stat), null, Modifier.fillMaxSize(0.46f), alpha = 0.85f)
-    if (url != null && !broken) AsyncImage(remember(url, px) { sized(url, if (Store.fast) minOf(px, 544) else px) }, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, onError = { broken = true })
+    if (url != null && !broken) AsyncImage(remember(url, px) { sized(url, if (big) 226 else px) }, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, onError = { broken = true })
+    if (url != null && big) {
+        // over the small one, which is there at once. Its size is told, since the place for it may still be small and grow
+        val ctx = coil3.compose.LocalPlatformContext.current
+        AsyncImage(remember(url, px) { (if (Store.fast) 720 else px).let { n -> coil3.request.ImageRequest.Builder(ctx).data(sharp(url, n)).size(n).build() } }, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+    }
 }
 
 /** Three little waves beside the song that plays. */

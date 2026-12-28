@@ -38,6 +38,11 @@ class LogicTest {
 
     @Test fun sealed() { val k = RoomKey("ABCDEFGH"); assertEquals("halo", k.open(k.seal("halo"))); assertNull(RoomKey("BBCDEFGH").open(k.seal("halo"))); assertTrue(k.topic.startsWith("lumimusic/")) }
 
+    @Test fun sharpCovers() {
+        assertEquals("https://i.ytimg.com/vi/aqz-KE-bpKQ/maxresdefault.jpg", sharp("https://i.ytimg.com/vi/aqz-KE-bpKQ/hq720.jpg?sqp=x&rs=y", 1080))
+        assertEquals("https://yt3.googleusercontent.com/ab=w1080-h1080-l90-rj", sharp("https://yt3.googleusercontent.com/ab=w120-h120-l90-rj", 1080))
+    }
+
     @Test fun kinds() { assertEquals("251-17", fileOf("https://x.googlevideo.com/videoplayback?itag=251&lmt=17&n=1")); assertNotEquals(fileOf("https://x/?itag=140&lmt=1"), fileOf("https://x/?itag=140&lmt=2")) }
 
     @Test fun refusalsInWords() { assertEquals(DENIED, whyNot(java.io.IOException("Response code: 403"))) }

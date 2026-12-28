@@ -1,5 +1,12 @@
 # Perubahan
 
+## 1.1.1
+
+- Animasi lirik baru: cahaya mengalir halus dari huruf ke huruf, tanpa lingkaran di belakang kata
+- Menutup jendela kecil (PiP) menghentikan musik dan menutup aplikasi; bisa dimatikan di Pengaturan
+- Sampul di pemutar selalu tajam
+- Saat memutar satu lagu, tombol ulangi hanya punya dua pilihan: mati dan ulangi lagu ini
+
 ## 1.1.0
 
 - Lagu yang ditolak YouTube (403) atau memuat terus dicarikan jalur lain dengan sendirinya, juga di tengah lagu

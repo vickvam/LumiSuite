@@ -74,6 +74,7 @@ fun SetupPage(nav: Nav) {
                     Store.set { it.copy(floating = v) }
                     if (v && !mayFloat(ctx)) { Now.say("Izinkan jendela kecil untuk LumiMusic"); runCatching { ctx.startActivity(Intent("android.settings.PICTURE_IN_PICTURE_SETTINGS", android.net.Uri.parse("package:" + ctx.packageName))) } }
                 }
+                if (s.floating) Toggle("Tutup aplikasi saat PiP ditutup", "Tanda silang di jendela kecil menghentikan musik dan menutup LumiMusic", s.closeWithPip) { v -> Store.set { it.copy(closeWithPip = v) } }
                 Toggle("Tetap memutar saat aplikasi ditutup", "Musik berlanjut walau LumiMusic digeser dari aplikasi terbaru", s.afterClose) { v -> Store.set { it.copy(afterClose = v) } }
                 Toggle("Simpan histori", "Hanya di HP ini, untuk Sering diputar dan beranda", s.keepHistory) { v -> Store.set { it.copy(keepHistory = v) } }
                 LinksRow()

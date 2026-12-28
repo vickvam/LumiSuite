@@ -47,6 +47,8 @@ data class Settings(
     val radio: Boolean = true,
     /** The words go on in a small window over other apps */
     val floating: Boolean = false,
+    /** The cross of that window closes the whole app */
+    val closeWithPip: Boolean = true,
     /** Goes on when the app is swiped away from the recent ones */
     val afterClose: Boolean = true,
     val keepHistory: Boolean = true,
@@ -82,7 +84,7 @@ data class Library(
 )
 
 /** What was playing when the app was closed. */
-@Serializable data class Left(val songs: List<Song> = emptyList(), val index: Int = 0, val at: Double = 0.0, val from: String = "")
+@Serializable data class Left(val songs: List<Song> = emptyList(), val index: Int = 0, val at: Double = 0.0, val from: String = "", val lone: Boolean = false)
 
 object Store {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }

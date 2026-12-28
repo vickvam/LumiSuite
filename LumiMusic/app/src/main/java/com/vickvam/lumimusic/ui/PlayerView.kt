@@ -64,6 +64,9 @@ fun PlayerLayer(below: Dp, nav: Nav) {
     /** What's drawn up over it: the queue, the words or what's like it */
     var tab by remember { mutableStateOf<Int?>(null) }
     LaunchedEffect(Now.expanded) { if (!Now.expanded) tab = null }
+    // nobody sees the water under it, so it needn't be drawn
+    var covered by remember { mutableStateOf(false) }
+    LaunchedEffect(tab != null) { if (tab != null) { kotlinx.coroutines.delay(500); covered = true } else covered = false }
     val scope = rememberCoroutineScope()
     val d = LocalDensity.current
     val status = with(d) { WindowInsets.statusBars.getTop(d).toDp() }
@@ -97,7 +100,7 @@ fun PlayerLayer(below: Dp, nav: Nav) {
             } })
             .pull(Orientation.Horizontal, onPull = { by -> scope.launch { side.snapTo(side.value + by.x * if (side.value + by.x < 0 && Now.upNext == null || side.value + by.x > 0 && Now.index == 0) 0.3f else 1f) } }, onStop = { v -> aside(v.x) })
             .clickable(remember { MutableInteractionSource() }, null, enabled = !Now.expanded, onClickLabel = "Buka pemutar") { Now.expanded = true }) {
-            if (up) { Tide(Modifier.matchParentSize().graphicsLayer { alpha = ((open.value - 0.3f) / 0.7f).coerceIn(0f, 1f) }); Full(nav, w, h, status, open, side, full) { tab = it } }
+            if (up) { if (!covered) Tide(Modifier.matchParentSize().graphicsLayer { alpha = ((open.value - 0.3f) / 0.7f).coerceIn(0f, 1f) }); Full(nav, w, h, status, open, side, full) { tab = it } }
             if (!full) Mini(song, side, Modifier.graphicsLayer { alpha = (1 - open.value * 4).coerceIn(0f, 1f) })
             // the cover goes from the small player's place to the large one's
             val large = coverSize(w, h)
@@ -110,8 +113,8 @@ fun PlayerLayer(below: Dp, nav: Nav) {
             }) {
                 fun Modifier.at(n: Int) = graphicsLayer { translationX = if (open.value < 0.02f) 0f else side.value + n * wp }
                 val shape = RoundedCornerShape(if (up) 24.dp else 12.dp)
-                if (up) { Now.queue.getOrNull(Now.index - 1)?.let { Cover(it.song.cover, Modifier.matchParentSize().at(-1), shape, 544) }; Now.upNext?.let { Cover(it.cover, Modifier.matchParentSize().at(1), shape, 544) } }
-                Cover(song.cover, Modifier.matchParentSize().at(0), shape, 544)
+                if (up) { Now.queue.getOrNull(Now.index - 1)?.let { Cover(it.song.cover, Modifier.matchParentSize().at(-1), shape, 1080) }; Now.upNext?.let { Cover(it.cover, Modifier.matchParentSize().at(1), shape, 1080) } }
+                Cover(song.cover, Modifier.matchParentSize().at(0), shape, 1080)
             }
             // over the cover too
             if (up) Box(Modifier.requiredSize(w, h).graphicsLayer { alpha = ((open.value - 0.35f) / 0.65f).coerceIn(0f, 1f) }) { Below(tab, nav, song) { tab = it } }
@@ -356,7 +359,7 @@ private fun Sung() {
             var touched by remember { mutableLongStateOf(0L) }
             val timed = l.timed
             val all = l.sung
-            val at by remember(l) { derivedStateOf { if (timed) Words.lineAt(all, Now.at) else -1 } }
+            val at = if (timed) lineNow(all) else -1
             LaunchedEffect(list) { list.interactionSource.interactions.collect { touched = System.currentTimeMillis() } }
             BoxWithConstraints(Modifier.fillMaxSize()) {
                 val mid = constraints.maxHeight * 0.32f
@@ -365,19 +368,18 @@ private fun Sung() {
                     // the lines glide up together
                     if (Store.fast) list.scrollToItem(at + 1, -mid.toInt()) else if (there == null) list.animateScrollToItem(at + 1, -mid.toInt()) else list.animateScrollBy(there.offset - mid, tween(620, easing = CubicBezierEasing(0.2f, 0.8f, 0.2f, 1f)))
                 } }
-                LazyColumn(Modifier.fillMaxSize(), list, contentPadding = PaddingValues(horizontal = 24.dp, vertical = 20.dp)) {
-                    item { if (timed && all[0].at > 4 && at < 0) Drops(0.0, all[0].at, Modifier.padding(vertical = 6.dp)) else Spacer(Modifier.height(1.dp)) }
+                LazyColumn(Modifier.fillMaxSize(), list, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 20.dp)) {
+                    item { if (timed && all[0].at > 4 && at < 0) Drops(0.0, all[0].at, Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) else Spacer(Modifier.height(1.dp)) }
                     itemsIndexed(all) { i, v ->
                         val on = i == at
-                        val a by animateFloatAsState(if (!timed || on) 1f else if (i < at) 0.3f else (0.62f - 0.09f * (i - at - 1)).coerceAtLeast(0.32f), tween(if (Store.fast) 0 else 380), label = "light")
-                        val z by animateFloatAsState(if (!timed || on) 1f else 0.94f, if (Store.fast) snap() else spring(0.7f, 260f), label = "size")
+                        val a by animateFloatAsState(if (!timed || on) 1f else if (i < at) 0.3f else (0.62f - 0.09f * (i - at - 1)).coerceAtLeast(0.32f), tween(if (Store.fast) 0 else 420, easing = FastOutSlowInEasing), label = "light")
                         val style = if (timed) Type.big.copy(fontSize = 24.sp, lineHeight = 33.sp) else Type.title.copy(lineHeight = 28.sp)
-                        val m = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).then(if (timed) Modifier.clickable { touched = 0; Now.seek(v.at) } else Modifier).graphicsLayer { alpha = a; scaleX = z; scaleY = z; transformOrigin = TransformOrigin(0f, 0.5f) }.padding(vertical = if (timed) 9.dp else 3.dp)
+                        val m = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).then(if (timed) Modifier.clickable { touched = 0; Now.seek(v.at) } else Modifier).graphicsLayer { alpha = a }.padding(horizontal = 12.dp, vertical = if (timed) 9.dp else 3.dp)
                         if (on && v.text.isEmpty()) Box(m) { Drops(v.at, all.getOrNull(i + 1)?.at ?: Now.length) }
-                        else if (on) SungLine(v, style, m)
+                        else if (timed && v.text.isNotEmpty()) SungLine(v, style, m, on)
                         else Text(v.text.ifEmpty { if (timed) "♪" else " " }, m, water.text, style = style)
                     }
-                    item { Text("Sumber: ${l.from}" + if (!timed) "  ·  tanpa waktu" else if (!l.exact) "  ·  waktu tiap kata diperkirakan" else "", Modifier.padding(top = 24.dp, bottom = 40.dp), water.soft, style = Type.small) }
+                    item { Text("Sumber: ${l.from}" + if (!timed) "  ·  tanpa waktu" else if (!l.exact) "  ·  waktu tiap kata diperkirakan" else "", Modifier.padding(start = 12.dp, top = 24.dp, bottom = 40.dp), water.soft, style = Type.small) }
                 }
             }
         }

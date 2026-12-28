@@ -155,7 +155,7 @@ fun openLink(link: String, nav: Nav): Boolean {
     val list = u.getQueryParameter("list")
     val song = u.getQueryParameter("v") ?: seg.firstOrNull()?.takeIf { host == "youtu.be" } ?: seg.getOrNull(1)?.takeIf { seg[0] == "shorts" || seg[0] == "live" }
     when {
-        song != null && Regex("[\\w-]{11}").matches(song) -> { if (list != null) Now.list(list, "Tautan", song) else Now.radio(Song(song, "Memuat…")); Now.expanded = true }
+        song != null && Regex("[\\w-]{11}").matches(song) -> { if (list != null) Now.list(list, "Tautan", song) else Now.radio(com.vickvam.lumimusic.Downloads.find(song)?.song ?: com.vickvam.lumimusic.Store.lib.history.firstOrNull { it.id == song } ?: Song(song, "Memuat…")); Now.expanded = true }
         list != null -> nav.go(Place.Of(if (list.startsWith("VL")) list else "VL$list"))
         seg.firstOrNull() == "channel" && seg.size > 1 -> nav.go(Place.Who(seg[1]))
         seg.firstOrNull() == "browse" && seg.size > 1 -> nav.go(if (seg[1].startsWith("UC")) Place.Who(seg[1]) else Place.Of(seg[1]))

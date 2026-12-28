@@ -69,7 +69,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(SystemBarStyle.dark(0), SystemBarStyle.dark(0))
         if (savedInstanceState == null) { handle(intent); intro = wanted == null && places.isEmpty() }
         requestedOrientation = if (resources.configuration.smallestScreenWidthDp >= 600) ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-        Downloads.go()
+        Downloads.go(); Now.restore()
         setContent {
             LumiTheme {
                 val dark = isDark()
@@ -96,7 +96,14 @@ class MainActivity : ComponentActivity() {
         super.onUserLeaveHint()
         if (Build.VERSION.SDK_INT < 31 && floats && !opening) runCatching { enterPictureInPictureMode(window().build()) }
     }
-    override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) { super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig); small = isInPictureInPictureMode }
+    override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) { super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+        val was = small
+        small = isInPictureInPictureMode
+        // closed with its cross, the activity is already stopped; opened large again, it's started
+        if (was && !small && lifecycle.currentState == androidx.lifecycle.Lifecycle.State.CREATED && Store.settings.closeWithPip) {
+            Now.shut(); stopService(Intent(this, PlaybackService::class.java)); finishAndRemoveTask()
+        }
+    }
 
     private fun handle(i: Intent?) {
         val link = i?.dataString ?: i?.getStringExtra(Intent.EXTRA_TEXT)?.let { t -> Regex("https?://\\S+").find(t)?.value }
