@@ -1,0 +1,76 @@
+name: LumiMusic
+on:
+  push:
+    branches: [main, "lumimusic-*"]
+    paths: ["LumiMusic/**", ".github/workflows/lumimusic.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lumimusic-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    defaults: { run: { working-directory: LumiMusic } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-music-${{ hashFiles('LumiMusic/**/*.gradle.kts', 'LumiMusic/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-music-
+      - name: Compile
+        run: |
+          chmod +x gradlew && ./gradlew --console=plain :app:compileReleaseKotlin 2>&1 | grep -vE '^(> Task|w: )' ; exit ${PIPESTATUS[0]}
+      - name: Test
+        env: { LIVE: "1" }
+        run: |
+          ./gradlew --console=plain :app:testDebugUnitTest -i 2>&1 | grep -E 'LIVE|FAILED|rror|Exception|BUILD|at com.vickvam|went wrong|^> [A-Z]|^e: |not found' ; exit ${PIPESTATUS[0]}
+      - name: Build the APKs
+        run: |
+          ./gradlew --console=plain :app:assembleRelease :app:assembleSmoke 2>&1 | grep -vE '^(> Task|w: )' ; exit ${PIPESTATUS[0]}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: |
+            LumiMusic/app/build/outputs/apk/**/*.apk
+  phone:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    defaults: { run: { working-directory: LumiMusic } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: apk, path: LumiMusic/apk }
+      - name: Let the emulator use the hardware
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-music-${{ hashFiles('LumiMusic/**/*.gradle.kts', 'LumiMusic/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-music-
+      - uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 25
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          working-directory: LumiMusic
+          script: bash tools/smoke.sh $(find apk -name "app-smoke*.apk" | head -1)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots, path: LumiMusic/shots }
