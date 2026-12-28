@@ -1,0 +1,9 @@
+on: { push: { branches: ["lumimusic-probe"] } }
+permissions: { contents: write }
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 probe.py 2>&1 | tee log.txt; mkdir o; mv d log.txt o/; cd o; git init -q -b lumimusic-data; git config user.name ci; git config user.email ci@users.noreply.github.com; git add -A; git commit -qm data; git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" lumimusic-data
