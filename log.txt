@@ -1,0 +1,42 @@
+home 426557
+home2 371739
+homechip 411932
+explore 865886
+moods 16786
+mood 3142155
+charts 1139792
+newalbums 1391443
+search 253037
+chip Artis EgWKAQIgAWoSEAUQChADEAQQCRAOEBUQEBAR
+chip Playlist komunitas EgeKAQQoAEABahIQBRAKEAMQBBAJEA4QFRAQEBE%3D
+chip Lagu EgWKAQIIAWoSEAUQChADEAQQCRAOEBUQEBAR
+chip Video EgWKAQIQAWoSEAUQChADEAQQCRAOEBUQEBAR
+chip Album EgWKAQIYAWoSEAUQChADEAQQCRAOEBUQEBAR
+chip Playlist unggulan EgeKAQQoADgBahIQBRAKEAMQBBAJEA4QFRAQEBE%3D
+chip Profil EgWKAQJYAWoSEAUQChADEAQQCRAOEBUQEBAR
+chip Episode EgWKAQJIAWoSEAUQChADEAQQCRAOEBUQEBAR
+chip Podcast EgWKAQJQAWoSEAUQChADEAQQCRAOEBUQEBAR
+search_songs 207745
+search_songs2 206348
+search_videos 174523
+search_albums 182511
+search_artists 46020
+search_playlists 173751
+suggest 22113
+song 5F28ye50-Kc
+next 586991
+next2 557009
+tab Lirik MPLYt_RVAbNZdUasD-1
+tab_lyrics 3155
+tab Terkait MPTRt_RVAbNZdUasD-1
+tab_related 489795
+artist 485397
+more [{'browseId': 'VLOLAK5uy_mHgw7gB4UOePEByyIUPoXcCIWTbVade7w', 'params': 'ggMCCAI%3D', 'browseEndpointContextSupportedConfigs': {'browseEndpointContextMusicConfig': {'pageType': 'MUSIC_PAGE_TYPE_PLAYLIST'}}}, {'browseId': 'VLOLAK5uy_mHgw7gB4UOePEByyIUPoXcCIWTbVade7w', 'params': 'ggMCCAI%3D', 'browseEndpointContextSupportedConfigs': {'browseEndpointContextMusicConfig': {'pageType': 'MUSIC_PAGE_TYPE_PLAYLIST'}}}, {'browseId': 'MPREb_7FNmIeIV9kf', 'params': 'ggMrGilPTEFLNXV5X2tadi1xenBYQjNNVS1CRzcyQTJvXzVZVjNNNzZ2VHRVUQ%3D%3D', 'browseEndpointContextSupportedConfigs': {'browseEndpointContextMusicConfig': {'pageType': 'MUSIC_PAGE_TYPE_ALBUM'}}}, {'browseId': 'MPREb_7FNmIeIV9kf', 'params': 'ggMrGilPTEFLNXV5X2tadi1xenBYQjNNVS1CRzcyQTJvXzVZVjNNNzZ2VHRVUQ%3D%3D', 'browseEndpointContextSupportedConfigs': {'browseEndpointContextMusicConfig': {'pageType': 'MUSIC_PAGE_TYPE_ALBUM'}}}, {'browseId': 'MPREb_4TEBtGA3cZb', 'params': 'ggMrGilPTEFLNXV5X25SR0FoUjNxbk1ZWmFkakdKdE54bWR6NFFQaWp3M3hiQQ%3D%3D', 'browseEndpointContextSupportedConfigs': {'browseEndpointContextMusicConfig': {'pageType': 'MUSIC_PAGE_TYPE_ALBUM'}}}]
+artistmore0 119529
+artistmore1 419838
+album 23768
+playlist 220523
+plcont {'continuation': '4qmFsgI0EiRWTFBMejFHUDN5WW02OFVFM3ZoeWdJdFBIWDQtOFRwVnhFRnYaDGtnRURDTTBHOEFFQQ%3D%3D', 'clickTrackingParams': 'CBwQybcCIhMI6Lyjy4r1mAMVlBZ2Bh27CSA4ygEEo8WRmg=='}
+playlist2 757
+nextvideo 19788
+lrclib b'[{"id":2998875,"name":"Hati-Hati di Jalan","trackName":"Hati-Hati di Jalan","artistName":"Tulus","albumName":"Manusia","duration":242.0,"instrumental":false,"hasWordSync":true,"plainLyrics":"Perjalanan membawamu\\nBertemu denganku, ku bertemu kamu\\nSepertimu yang kucari\\nKonon aku juga s\'perti yang kaucari\\n\\nKukira kita Asam dan Garam\\nDan kita bertemu di Belanga\\nKisah yang ternyata tak seindah itu\\n\\nKukira kita akan bersama\\nBegitu banyak yang sama\\nLatarmu dan latarku\\n\\nKukira takkan ada kendala\\nKukira ini \'kan mudah\\nKau-aku jadi kita\\n\\nKasih sayangmu membekas\\nRedam kini sudah pijar istimewa\\nEntah apa maksud dunia\\nTentang ujung cerita, kita tak bersama\\n\\nSemoga rindu ini menghila'
