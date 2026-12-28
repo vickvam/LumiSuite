@@ -56,6 +56,12 @@ class LogicTest {
 
     @Test fun copyNames() { assertEquals("AC_DC - Back _ Black_", Copies.named(Song("x", "Back / Black?", listOf(Link("AC/DC"))))) }
 
+    @Test fun goesRound() {
+        val q = listOf("a", "b", "x", "c", "y").mapIndexed { i, t -> Queued(i.toLong(), Song(t, t), t in "xy") }
+        assertEquals(listOf("a", "b", "c"), rounds(q, 1).map { it.song.id })
+        assertEquals(listOf("a", "b", "c", "y"), rounds(q, 4).map { it.song.id })
+    }
+
     @Test fun kinds() { assertEquals("251-17", fileOf("https://x.googlevideo.com/videoplayback?itag=251&lmt=17&n=1")); assertNotEquals(fileOf("https://x/?itag=140&lmt=1"), fileOf("https://x/?itag=140&lmt=2")) }
 
     @Test fun refusalsInWords() { assertEquals(DENIED, whyNot(java.io.IOException("Response code: 403"))) }

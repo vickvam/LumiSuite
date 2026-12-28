@@ -88,9 +88,9 @@ fun TracksPage(at: Place.Of, nav: Nav) {
                         if (s.songs.isNotEmpty()) Deed(Icons.Rounded.Checklist, "Pilih", pick.on) { if (pick.on) pick.stop() else pick.start() }
                         Deed(Icons.AutoMirrored.Rounded.QueueMusic, "Antrean") { Now.later(s.songs) }
                         Deed(Icons.Rounded.Share, "Bagikan") { share(ctx, "${c.title}\nhttps://music.youtube.com/" + if (album) "browse/${c.id}" else "playlist?list=${c.id.removePrefix("VL")}") }
-                    }) { Now.play(s.songs, 0, c.title) }
+                    }, { Now.play(s.songs, 0, c.title, true, s.more) }) { Now.play(s.songs, 0, c.title, rest = s.more) }
                 }
-                itemsIndexed(s.songs, key = { _, x -> x.id }) { i, x -> SongRow(x, nav, number = if (album) i + 1 else null, sub = if (album) listOf(x.by, x.plays).filter { it.isNotEmpty() }.joinToString("  ·  ") else about(x), pick = pick) { Now.play(s.songs, i, c.title) } }
+                itemsIndexed(s.songs, key = { _, x -> x.id }) { i, x -> SongRow(x, nav, number = if (album) i + 1 else null, sub = if (album) listOf(x.by, x.plays).filter { it.isNotEmpty() }.joinToString("  ·  ") else about(x), pick = pick) { Now.play(s.songs, i, c.title, rest = s.more) } }
                 if (busy) item { Wait() } else if (s.songs.isEmpty()) item { Empty("Masih kosong", "Daftar ini belum punya lagu.") }
                 items(s.others) { ShelfView(it, nav) }
             }

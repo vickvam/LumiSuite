@@ -338,7 +338,7 @@ private fun Upcoming(nav: Nav) {
                     }, Alignment.Center) { Sym(Icons.Rounded.DragHandle, "Geser untuk mengubah urutan", 22.dp, water.soft) }
                 }
             }
-            if (Store.settings.radio) item { Text("Lagu serupa menyusul saat antrean hampir habis", Modifier.fillMaxWidth().padding(18.dp), water.soft, style = Type.small, textAlign = TextAlign.Center) }
+            if (Store.settings.radio) item { Text((if (Now.repeat == androidx.media3.common.Player.REPEAT_MODE_ALL) "Setelah lagu terakhir, kembali ke lagu pertama" else "Lagu serupa menyusul saat antrean hampir habis"), Modifier.fillMaxWidth().padding(18.dp), water.soft, style = Type.small, textAlign = TextAlign.Center) }
         }
     }
 }

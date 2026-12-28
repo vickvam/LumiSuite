@@ -230,7 +230,11 @@ object Sources {
 }
 
 /** A song in the queue; the same one can stand there twice, so each place has a number. */
-class Queued(val key: Long, val song: Song)
+/** `extra`: not chosen by anybody, but put behind the others because it's like them */
+class Queued(val key: Long, val song: Song, val extra: Boolean = false)
+
+/** What a list goes round with: all that was chosen for it, and what's playing. */
+fun rounds(queue: List<Queued>, index: Int) = queue.filterIndexed { i, q -> !q.extra || i == index }
 
 /** The one player of the app and what the screens show of it. Use on the main thread. */
 @OptIn(UnstableApi::class)
@@ -265,7 +269,9 @@ object Now {
     var ratio by mutableFloatStateOf(16f / 9); private set
     var lookingForVideo by mutableStateOf(false); private set
     val song: Song? get() = queue.getOrNull(index)?.song
-    val upNext: Song? get() = queue.getOrNull(index + 1)?.song
+    /** After the last one the first, when it all repeats */
+    private val after get() = if (index + 1 < queue.size) index + 1 else if (repeat == Player.REPEAT_MODE_ALL && queue.size > 1) 0 else -1
+    val upNext: Song? get() = queue.getOrNull(after)?.song
 
     /** What the song's page says, looked up when it's shown. */
     var lyrics by mutableStateOf<Result<Lyrics?>?>(null); private set
@@ -363,12 +369,17 @@ object Now {
     fun restore() {
         if (queue.isNotEmpty()) return
         val l = Store.left()
-        if (l.songs.isNotEmpty()) { put(l.songs, l.index.coerceIn(l.songs.indices), l.at); from = l.from; alone(l.lone); exo.playWhenReady = false }
+        if (l.songs.isNotEmpty()) { val extra = l.extra.toSet(); put(l.songs, l.index.coerceIn(l.songs.indices), l.at); queue = queue.mapIndexed { i, q -> Queued(q.key, q.song, i in extra) }; repeat = l.repeat; exo.repeatMode = l.repeat; from = l.from; alone(l.lone); exo.playWhenReady = false }
     }
     /** The app goes away altogether; the queue is there the next time. */
     fun shut() { if (Party.guest || queue.isEmpty()) return close(); keep(); clear() }
 
-    fun keep() { if (queue.isNotEmpty()) Store.leave(Left(queue.map { it.song }.let { q -> val a = (index - 20).coerceAtLeast(0); q.subList(a, minOf(q.size, a + 200)) }, minOf(index, 20), at, from, lone)) }
+    fun keep() { if (queue.isNotEmpty()) {
+        // whole, as long as that's reasonable: it may be going round
+        val a = if (queue.size <= 600) 0 else (index - 20).coerceAtLeast(0)
+        val q = queue.subList(a, minOf(queue.size, a + 600))
+        Store.leave(Left(q.map { it.song }, index - a, at, from, lone, q.indices.filter { q[it].extra }, repeat))
+    } }
 
     private fun item(s: Song, watch: Boolean = false): MediaItem = MediaItem.Builder().setMediaId(s.id).setUri(if (watch) "lumi://video/${videos[s.id] ?: s.id}" else "lumi://song/${Uri.encode(s.id)}")
         .setMediaMetadata(MediaMetadata.Builder().setTitle(s.title).setArtist(s.by).setAlbumTitle(s.album?.name).setIsPlayable(true).setIsBrowsable(false)
@@ -385,7 +396,7 @@ object Now {
     // ---------- what to play ----------
 
     /** These songs from one of them on. `radio`: like ones follow when they end. */
-    fun play(songs: List<Song>, start: Int = 0, name: String = "", shuffle: Boolean = false) {
+    fun play(songs: List<Song>, start: Int = 0, name: String = "", shuffle: Boolean = false, rest: String? = null) {
         if (songs.isEmpty() || !Party.mayPick(listOf(songs[start.coerceIn(songs.indices)]))) return
         growing?.cancel(); more = null; list = null
         from = name
@@ -393,6 +404,7 @@ object Now {
         put(all, if (shuffle) 0 else start.coerceIn(all.indices)); alone(all.size == 1)
         shuffled = false
         exo.play()
+        if (rest != null) { growing?.cancel(); shuffleRest = shuffle; fill(rest) }
     }
 
     /** What the host of a room plays. */
@@ -407,7 +419,7 @@ object Now {
         if (song?.id == s.id && problem == null) { if (index + 1 < queue.size) cut(index + 1); if (exo.playbackState == Player.STATE_ENDED) exo.seekTo(index, 0) } else put(listOf(s), 0)
         alone(true); exo.play()
         growing = Store.scope.launch {
-            runCatching { withContext(Dispatchers.IO) { Music.radio(s.id) } }.onSuccess { f -> more = f.more; append(f.songs.filter { it.id != s.id }); if (s.length <= 0) f.songs.firstOrNull { it.id == s.id }?.let { known -> refresh(known) } }
+            runCatching { withContext(Dispatchers.IO) { Music.radio(s.id) } }.onSuccess { f -> more = f.more; append(f.songs.filter { it.id != s.id }, true); if (s.length <= 0) f.songs.firstOrNull { it.id == s.id }?.let { known -> refresh(known) } }
         }
     }
 
@@ -430,13 +442,38 @@ object Now {
     fun say(text: String) { notice = text }
 
     /** The song's own details from its queue, where a link gave only its id. */
-    private fun refresh(s: Song) { val i = queue.indexOfFirst { it.song.id == s.id }; if (i >= 0) { queue = queue.mapIndexed { n, q -> if (n == i) Queued(q.key, s) else q }; exo.replaceMediaItem(i, item(s, watching && i == index)) } }
+    private fun refresh(s: Song) { val i = queue.indexOfFirst { it.song.id == s.id }; if (i >= 0) { queue = queue.mapIndexed { n, q -> if (n == i) Queued(q.key, s, q.extra) else q }; exo.replaceMediaItem(i, item(s, watching && i == index)) } }
 
-    private fun append(songs: List<Song>) { if (songs.isEmpty()) return; queue = queue + songs.map { Queued(counter++, it) }; exo.addMediaItems(songs.map { item(it) }) }
+    private fun append(songs: List<Song>, extra: Boolean = false) { if (songs.isEmpty()) return; queue = queue + songs.map { Queued(counter++, it, extra) }; exo.addMediaItems(songs.map { item(it) }) }
+
+    /** "Repeat all" is about what was chosen: what the radio put behind it goes, or the end would never come. */
+    private fun trim() {
+        val keep = rounds(queue, index)
+        if (keep.size == queue.size) return
+        val out = queue.indices.filter { queue[it].extra && it != index }
+        val now = queue.getOrNull(index)?.key
+        queue = keep
+        index = keep.indexOfFirst { it.key == now }.coerceAtLeast(0)
+        out.asReversed().forEach(exo::removeMediaItem)
+    }
+
+    /** The rest of a long list, which comes in parts, so that it's played and repeated whole. */
+    private fun fill(first: String) {
+        growing = Store.scope.launch {
+            var token: String? = first; var n = 0
+            while (token != null && n++ < 30) {
+                val (songs, next) = withContext(Dispatchers.IO) { runCatching { Music.songsMore(token!!) } }.getOrNull() ?: break
+                val there = queue.mapTo(HashSet()) { it.song.id }
+                append(songs.filter { it.id !in there }.let { if (shuffleRest) it.shuffled() else it })
+                token = next?.takeIf { it != token }
+            }
+        }
+    }
+    private var shuffleRest = false
 
     /** More songs like these when the end is near. */
     private fun grow(ended: Boolean = false) {
-        if (growing?.isActive == true || !Store.online || Party.guest) return
+        if (growing?.isActive == true || !Store.online || Party.guest || repeat != Player.REPEAT_MODE_OFF) return
         val token = more
         val last = queue.lastOrNull()?.song ?: return
         if (token == null && (!Store.settings.radio || last.local)) return
@@ -447,7 +484,9 @@ object Now {
                 // a link's song whose name couldn't be asked before
                 queue.firstOrNull { it.song.length <= 0 && it.song.artists.isEmpty() }?.let { q -> f.songs.firstOrNull { it.id == q.song.id }?.let(::refresh) }
                 val was = queue.size
-                append(f.songs.filter { it.id !in there })
+                // turned on while it was asked for
+                if (repeat != Player.REPEAT_MODE_OFF) return@onSuccess
+                append(f.songs.filter { it.id !in there }, true)
                 if (ended && queue.size > was) { exo.seekTo(was, 0); exo.prepare(); exo.play() }
             }
         }
@@ -469,7 +508,7 @@ object Now {
         queue = head + new
         exo.replaceMediaItems(index + 1, exo.mediaItemCount, new.map { item(it.song) })
     }
-    fun turnRepeat() { repeat = if (lone) { if (repeat == Player.REPEAT_MODE_OFF) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF } else when (repeat) { Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL; Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE; else -> Player.REPEAT_MODE_OFF }; exo.repeatMode = repeat }
+    fun turnRepeat() { repeat = if (lone) { if (repeat == Player.REPEAT_MODE_OFF) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF } else when (repeat) { Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL; Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE; else -> Player.REPEAT_MODE_OFF }; exo.repeatMode = repeat; if (repeat == Player.REPEAT_MODE_ALL) trim() }
 
     // ---------- what the buttons do ----------
 
@@ -495,7 +534,7 @@ object Now {
             // left behind, it's a mere song again
             queue.indexOfFirst { it.key == watched }.let { i -> if (i >= 0 && i != index) exo.replaceMediaItem(i, item(queue[i].song)) }
         }
-        if (queue.size - index < 6 && exo.playWhenReady) grow()
+        if (repeat == Player.REPEAT_MODE_ALL) trim() else if (queue.size - index < 6 && exo.playWhenReady) grow()
         tick(); keep()
         if (s.local) return
         Store.scope.launch {
@@ -509,7 +548,7 @@ object Now {
         // the picture isn't worth the song
         if (watching) { say("Videonya belum bisa diputar"); return watch(false) }
         // at its end it's the next one that failed, while it was got ready
-        if (length > 0 && length - exo.currentPosition / 1000.0 < 8 && upNext != null && exo.repeatMode != Player.REPEAT_MODE_ONE) { exo.seekTo(index + 1, 0); exo.prepare(); return }
+        if (length > 0 && length - exo.currentPosition / 1000.0 < 8 && upNext != null && exo.repeatMode != Player.REPEAT_MODE_ONE) { exo.seekTo(after, 0); exo.prepare(); return }
         val why = generateSequence<Throwable>(e) { it.cause }.firstOrNull { it is IOException && it.message != null && it.cause == null } ?: e
         val said = whyNot(why).ifEmpty { "Lagu ini belum bisa diputar" }
         android.util.Log.w("LumiMusic", "failed ${song?.id} ${e.errorCodeName}: $why")
@@ -520,7 +559,7 @@ object Now {
         val s = song ?: return
         if (tries < 1 && Store.online) { tries++; YouTube.forget(s.id); val p = exo.currentPosition; exo.stop(); exo.seekTo(index, p); exo.prepare(); return }
         // one song that can't be had doesn't stop the music; several in a row mean something else is wrong
-        if (Store.online && exo.playWhenReady && skipped < 2 && upNext != null) { skipped++; say("${s.title} dilewati: $said"); tries = 0; exo.seekTo(index + 1, 0); exo.prepare(); return }
+        if (Store.online && exo.playWhenReady && skipped < 2 && upNext != null) { skipped++; say("${s.title} dilewati: $said"); tries = 0; exo.seekTo(after, 0); exo.prepare(); return }
         skipped = 0; exo.stop()
         problem = if (!Store.online) "Tidak ada koneksi internet" else said
     }

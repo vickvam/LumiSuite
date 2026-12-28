@@ -86,7 +86,7 @@ data class Library(
 )
 
 /** What was playing when the app was closed. */
-@Serializable data class Left(val songs: List<Song> = emptyList(), val index: Int = 0, val at: Double = 0.0, val from: String = "", val lone: Boolean = false)
+@Serializable data class Left(val songs: List<Song> = emptyList(), val index: Int = 0, val at: Double = 0.0, val from: String = "", val lone: Boolean = false, val extra: List<Int> = emptyList(), val repeat: Int = 0)
 
 object Store {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }

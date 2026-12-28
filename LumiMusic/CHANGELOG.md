@@ -1,5 +1,10 @@
 # Perubahan
 
+## 1.1.3
+
+- Ulangi semua: setelah lagu terakhir, playlist atau album kembali ke lagu pertama. Radio tidak lagi menambah lagu selama pengulangan menyala, dan lagu tambahannya dikeluarkan dari antrean
+- Playlist panjang diputar dan diulang seluruhnya, bukan hanya bagian yang sudah termuat
+
 ## 1.1.2
 
 - Lagu unduhan juga disimpan di folder Music/LumiMusic: muncul di manajer file dan bisa diputar aplikasi lain, lengkap dengan judul, artis, sampul, dan lirik. Bisa dimatikan di Pengaturan
