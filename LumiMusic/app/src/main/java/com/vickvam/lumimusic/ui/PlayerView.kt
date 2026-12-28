@@ -120,20 +120,22 @@ fun PlayerLayer(below: Dp, nav: Nav) {
 }
 
 private fun coverRoom(h: Dp) = h * 0.44f
-private fun coverSize(w: Dp, h: Dp) = minOf(w - 48.dp, coverRoom(h))
+private fun coverSize(w: Dp, h: Dp) = minOf(w - 48.dp, coverRoom(h)).coerceAtLeast(1.dp)
+private const val SLOW = "Mencari sumber lagu yang bisa diputar…"
 
 @Composable
 private fun Mini(s: Song, side: Animatable<Float, AnimationVector1D>, modifier: Modifier) = Box(modifier.fillMaxWidth().height(MINI)) {
-    Row(Modifier.fillMaxSize().padding(start = 66.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxSize().padding(start = 66.dp, end = 2.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).graphicsLayer { translationX = side.value * 0.5f; alpha = 1 - (abs(side.value) / (size.width * 0.8f)).coerceIn(0f, 1f) }) {
             Text(s.title, color = water.text, style = Type.action, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(Now.problem ?: s.by, color = if (Now.problem != null) alarm else water.soft, style = Type.small, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(Now.problem ?: if (Now.slow) SLOW else s.by, color = if (Now.problem != null) alarm else water.soft, style = Type.small, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         val on = Store.isLiked(s.id)
-        Tap(if (on) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, if (on) "Batal suka" else "Suka", if (on) water.accent else water.text, 22.dp) { Store.toggleLike(s) }
-        if (Now.loading) Box(Modifier.size(48.dp), Alignment.Center) { CircularProgressIndicator(Modifier.size(22.dp), water.accent, 2.5.dp) }
-        else Tap(if (Now.problem != null) Icons.Rounded.Refresh else if (Now.going) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (Now.going) "Jeda" else "Putar", size = 30.dp) { Now.toggle() }
-        Tap(Icons.Rounded.SkipNext, "Berikutnya", if (Now.upNext != null) water.text else water.line, 26.dp) { Now.forward() }
+        Tap(if (on) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, if (on) "Batal suka" else "Suka", if (on) water.accent else water.text, 21.dp, Modifier.size(40.dp)) { Store.toggleLike(s) }
+        if (Now.loading) Box(Modifier.size(40.dp), Alignment.Center) { CircularProgressIndicator(Modifier.size(22.dp), water.accent, 2.5.dp) }
+        else Tap(if (Now.problem != null) Icons.Rounded.Refresh else if (Now.going) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (Now.going) "Jeda" else "Putar", size = 29.dp, modifier = Modifier.size(40.dp)) { Now.toggle() }
+        Tap(Icons.Rounded.SkipNext, "Berikutnya", if (Now.upNext != null) water.text else water.line, 25.dp, Modifier.size(40.dp)) { Now.forward() }
+        Tap(Icons.Rounded.Close, "Tutup pemutar", water.soft, 21.dp, Modifier.size(40.dp)) { Now.close() }
     }
     val w = water
     Canvas(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(3.dp)) { drawRect(w.line); if (Now.length > 0) drawRect(w.flow, size = size.copy(width = size.width * (Now.at / Now.length).toFloat().coerceIn(0f, 1f))) }
@@ -194,14 +196,16 @@ private fun Full(nav: Nav, w: Dp, h: Dp, status: Dp, open: Animatable<Float, Ani
                 if (!s.local) {
                     item { Pill("Simpan", Icons.AutoMirrored.Rounded.PlaylistAdd, tall = 34.dp) { nav.save(listOf(s)) } }
                     item { val x = Downloads.find(s.id); Pill(if (x?.done == true) "Terunduh" else if (x != null && x.problem == null) "${((Downloads.progress[s.id] ?: 0f) * 100).toInt()}%" else "Unduh", if (x?.done == true) Icons.Rounded.DownloadDone else Icons.Rounded.Download, tall = 34.dp) { if (x?.done == true) sheet = "menu" else nav.download(listOf(s)) } }
-                    item { Pill("Radio", Icons.Rounded.Sensors, tall = 34.dp) { Now.radio(s); Now.say("Radio ${s.title}") } }
+                    item { Pill("Radio", Icons.Rounded.Sensors, tall = 34.dp) { Now.radio(s); Now.say("Radio dimulai: lagu yang mirip menyusul") } }
                     item { Pill("Bagikan", Icons.Rounded.Share, tall = 34.dp) { share(ctx, "${s.title} – ${s.by}\nhttps://music.youtube.com/watch?v=${s.id}") } }
                 }
+                item { Pill(if (Party.code != null) "Bersama ${Party.members.size + 1} orang" else "Dengar bersama", Icons.Rounded.Groups, Party.code != null, tall = 34.dp) { nav.go(Place.Party) } }
                 item { Pill(if (Now.sleepAt != 0L) "Timer aktif" else "Timer", Icons.Rounded.Bedtime, tall = 34.dp) { sheet = "sleep" } }
                 item { Pill("Equalizer", Icons.Rounded.GraphicEq, tall = 34.dp) { nav.go(Place.Tone) } }
             }
             Spacer(Modifier.weight(0.7f))
             Now.problem?.let { Text(it, Modifier.fillMaxWidth().padding(horizontal = 24.dp), alarm, style = Type.small, textAlign = TextAlign.Center, maxLines = 2) }
+            if (Now.problem == null && Now.slow) Text(SLOW, Modifier.fillMaxWidth().padding(horizontal = 24.dp), water.soft, style = Type.small, textAlign = TextAlign.Center, maxLines = 1)
             Stream(Modifier.padding(horizontal = 24.dp))
             Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                 Tap(Icons.Rounded.Shuffle, if (Now.shuffled) "Acak aktif" else "Acak", if (Now.shuffled) water.accent else water.text) { Now.shuffle() }
@@ -351,21 +355,29 @@ private fun Sung() {
             val list = rememberLazyListState()
             var touched by remember { mutableLongStateOf(0L) }
             val timed = l.timed
-            val at by remember(l) { derivedStateOf { if (timed) Words.lineAt(l.verses, Now.at) else -1 } }
-            LaunchedEffect(list.isScrollInProgress) { if (list.isScrollInProgress && list.interactionSource.let { true }) { } }
+            val all = l.sung
+            val at by remember(l) { derivedStateOf { if (timed) Words.lineAt(all, Now.at) else -1 } }
             LaunchedEffect(list) { list.interactionSource.interactions.collect { touched = System.currentTimeMillis() } }
             BoxWithConstraints(Modifier.fillMaxSize()) {
                 val mid = constraints.maxHeight * 0.32f
-                LaunchedEffect(at) { if (timed && at >= 0 && System.currentTimeMillis() - touched > 3500) { if (Store.fast) list.scrollToItem(at + 1, -mid.toInt()) else list.animateScrollToItem(at + 1, -mid.toInt()) } }
+                LaunchedEffect(at) { if (timed && at >= 0 && System.currentTimeMillis() - touched > 3500) {
+                    val there = list.layoutInfo.visibleItemsInfo.firstOrNull { it.index == at + 1 }
+                    // the lines glide up together
+                    if (Store.fast) list.scrollToItem(at + 1, -mid.toInt()) else if (there == null) list.animateScrollToItem(at + 1, -mid.toInt()) else list.animateScrollBy(there.offset - mid, tween(620, easing = CubicBezierEasing(0.2f, 0.8f, 0.2f, 1f)))
+                } }
                 LazyColumn(Modifier.fillMaxSize(), list, contentPadding = PaddingValues(horizontal = 24.dp, vertical = 20.dp)) {
-                    item { Spacer(Modifier.height(1.dp)) }
-                    itemsIndexed(l.verses) { i, v ->
+                    item { if (timed && all[0].at > 4 && at < 0) Drops(0.0, all[0].at, Modifier.padding(vertical = 6.dp)) else Spacer(Modifier.height(1.dp)) }
+                    itemsIndexed(all) { i, v ->
                         val on = i == at
-                        val a by animateFloatAsState(if (!timed || on) 1f else if (i < at) 0.38f else 0.55f, tween(if (Store.fast) 0 else 260), label = "light")
-                        Text(v.text.ifEmpty { if (timed) "♪" else " " }, Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).then(if (timed) Modifier.clickable { touched = 0; Now.seek(v.at) } else Modifier).graphicsLayer { alpha = a; val z = if (on) 1f else 0.97f; scaleX = z; scaleY = z; transformOrigin = TransformOrigin(0f, 0.5f) }.padding(vertical = if (timed) 9.dp else 3.dp),
-                            if (on) water.accent else water.text, style = if (timed) Type.big.copy(fontSize = 23.sp, lineHeight = 31.sp) else Type.title.copy(lineHeight = 28.sp))
+                        val a by animateFloatAsState(if (!timed || on) 1f else if (i < at) 0.3f else (0.62f - 0.09f * (i - at - 1)).coerceAtLeast(0.32f), tween(if (Store.fast) 0 else 380), label = "light")
+                        val z by animateFloatAsState(if (!timed || on) 1f else 0.94f, if (Store.fast) snap() else spring(0.7f, 260f), label = "size")
+                        val style = if (timed) Type.big.copy(fontSize = 24.sp, lineHeight = 33.sp) else Type.title.copy(lineHeight = 28.sp)
+                        val m = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).then(if (timed) Modifier.clickable { touched = 0; Now.seek(v.at) } else Modifier).graphicsLayer { alpha = a; scaleX = z; scaleY = z; transformOrigin = TransformOrigin(0f, 0.5f) }.padding(vertical = if (timed) 9.dp else 3.dp)
+                        if (on && v.text.isEmpty()) Box(m) { Drops(v.at, all.getOrNull(i + 1)?.at ?: Now.length) }
+                        else if (on) SungLine(v, style, m)
+                        else Text(v.text.ifEmpty { if (timed) "♪" else " " }, m, water.text, style = style)
                     }
-                    item { Text("Sumber: ${l.from}" + if (!timed) "  ·  tanpa waktu" else "", Modifier.padding(top = 24.dp, bottom = 40.dp), water.soft, style = Type.small) }
+                    item { Text("Sumber: ${l.from}" + if (!timed) "  ·  tanpa waktu" else if (!l.exact) "  ·  waktu tiap kata diperkirakan" else "", Modifier.padding(top = 24.dp, bottom = 40.dp), water.soft, style = Type.small) }
                 }
             }
         }

@@ -35,7 +35,7 @@ d=[x['song'] for x in json.load(open('d.json'))]
 json.dump({"history":[dict(s,at=1) for s in d]+[dict(d[0],id=str(i)*11,title="Lagu %d"%i) for i in range(8)],"liked":d[:2],"counts":{d[0]['id']:5,d[1]['id']:3},"playlists":[{"id":"own1","name":"Sore di tepi pantai","songs":d}]},open('l.json','w'))
 Y
 adb push l.json /data/data/$P/files/library.json; adb shell chown $U:$U /data/data/$P/files/library.json
-echo '{"mode":"Balance"}' > s.json; adb push s.json /data/data/$P/files/settings.json; adb shell chown $U:$U /data/data/$P/files/settings.json
+echo '{"mode":"Balance","floating":true}' > s.json; adb push s.json /data/data/$P/files/settings.json; adb shell chown $U:$U /data/data/$P/files/settings.json
 adb shell am start -W -n $P/.MainActivity; sleep 9
 shot beranda_seimbang 1; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 400; shot beranda2 3; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 400; shot beranda3 4; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 400; shot beranda4 5
 tap Koleksi; shot koleksi 2; tap "Sore di tepi pantai"; shot playlist_sendiri 2; adb shell input keyevent BACK; sleep 1; tap Unduhan; shot unduhan 2
@@ -60,5 +60,13 @@ tap Jelajah; shot jelajah 7; tap "Suasana &amp; genre"; shot suasana 5; adb shel
 tap Koleksi; sleep 1; tap Pengaturan; shot pengaturan 2; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 400; shot pengaturan2 2; adb shell input swipe $((W/2)) $((H/4)) $((W/2)) $((H*3/4)) 200; adb shell input swipe $((W/2)) $((H/4)) $((W/2)) $((H*3/4)) 200; sleep 1; tap Tema; sleep 1; tap "Permukaan .terang."; shot terang 1; tap Beranda tail; shot terang_beranda 3; adb shell input swipe $((W/2)) $((H-330)) $((W/2)) $((H/5)) 250; shot terang_pemutar 3; adb shell input keyevent BACK; sleep 1
 adb shell svc wifi disable; adb shell svc data disable; sleep 5; adb shell am start -n $P/.MainActivity; sleep 2; tap Koleksi; sleep 1; tap Unduhan; sleep 1; tap "Jatuh Suka"; shot offline 4; bunyi offline; shot antrean_habis 62; bunyi "antrean habis"; tap Putar; sleep 3; bunyi "putar lagi"; adb shell svc wifi enable; adb shell svc data enable; sleep 6
 adb shell input swipe $((W/2)) $((H-330)) $((W/2)) $((H-60)) 120; shot tutup 2; bunyi "ditutup"
+for x in audio video; do adb push tools/sample.$x $D/uji.$x; done; adb shell chown -R $U:ext_data_rw $D
+tap Koleksi; sleep 1; tap Unduhan; tap "Hati-Hati di Jalan"; sleep 3; adb shell input swipe $((W/2)) $((H-330)) $((W/2)) $((H/5)) 250; sleep 2; tap Video; shot video 8; bunyi "video"; tap Lagu; shot lagu_lagi 4
+adb shell input keyevent HOME; shot pip 4; adb shell am start -n $P/.MainActivity; sleep 2; adb shell input keyevent BACK; sleep 1; tap "Tutup pemutar"; sleep 1; bunyi "tombol tutup"
+pip install -q --break-system-packages paho-mqtt cryptography
+tap Beranda tail; sleep 1; tap "Dengar bersama"; sleep 3; adb shell input tap $((W/3)) $((H*515/1000)); sleep 2; adb shell input text ABCD2345; sleep 1; shot kode 0
+(python3 tools/party.py ABCD2345 host 50 &); adb shell input keyevent ENTER; shot tamu 10; bunyi "tamu: putar"; sleep 9; bunyi "tamu: jeda"; shot tamu2 0; sleep 8; bunyi "tamu: lanjut dari 40"; sleep 12; bunyi "tamu: lagu lain"; shot tamu3 1
+tap Keluar; sleep 2; tap "Buat ruang baru"; shot ruang 10; K=$(ui | tr '>' '\n' | grep -oE 'text="[A-Z0-9]{4} [A-Z0-9]{4}"' | grep -oE '[A-Z0-9]{4} [A-Z0-9]{4}' | tr -d ' '); echo "UKUR kode $K"
+(python3 tools/party.py $K tamu 34 &); sleep 6; shot tuan 0; tap Koleksi; sleep 1; tap Unduhan; sleep 1; tap "Teh Hijau"; sleep 5; tap Jeda; sleep 4; tap Putar; sleep 5; shot tuan2 0; sleep 14
 kill $PANTAU; adb logcat -d -b crash > shots/crash.txt; adb logcat -d | grep -E "lumimusic|LumiMusic|AndroidRuntime|ExoPlayer" | tail -400 > shots/log.txt; adb shell dumpsys meminfo $P | head -40 > shots/mem.txt
 true

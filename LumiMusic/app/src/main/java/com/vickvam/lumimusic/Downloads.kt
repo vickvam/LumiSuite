@@ -117,8 +117,8 @@ object Downloads {
                     edit(id) { it.copy(done = true, bytes = size) }
                     progress.remove(id); tries = 0
                 } catch (e: CancellationException) { throw e } catch (e: Throwable) {
-                    YouTube.refused(id)
-                    if (++tries < 4 && find(id) != null) delay(2_000L * tries) else { edit(id) { it.copy(problem = whyNot(e)) }; progress.remove(id); tries = 0 }
+                    if (e.message == com.vickvam.lumimusic.yt.DENIED) YouTube.refused(id) else YouTube.forget(id)
+                    if (++tries < 7 && find(id) != null) delay(1_000L * tries) else { edit(id) { it.copy(problem = whyNot(e)) }; progress.remove(id); tries = 0 }
                 }
             }
             current = null
@@ -130,7 +130,7 @@ object Downloads {
         val a = YouTube.video(d.song.id)
         val s = a.sound(Store.settings.download)
         if (s.size > 0 && dir.usableSpace < s.size + 50_000_000) throw IOException("Ruang penyimpanan tidak cukup")
-        val part = File(dir, "${d.song.id}.${s.rate}.part")
+        val part = File(dir, "${d.song.id}.${com.vickvam.lumimusic.yt.fileOf(s.url)}.part")
         dir.listFiles().orEmpty().filter { it.name.startsWith("${d.song.id}.") && it.name.endsWith(".part") && it != part }.forEach { it.delete() }
         if (!d.art().exists()) d.song.cover?.let { fetchBytes(sized(it, 544)!!) }?.let { d.art().writeBytes(it) }
         RandomAccessFile(part, "rw").use { out ->
@@ -145,7 +145,7 @@ object Downloads {
                 try {
                     val code = c.responseCode
                     if (code == 416 && s.size == 0L) break
-                    if (code != 206 && !(code == 200 && at == 0L)) throw IOException("Unduhan ditolak ($code)")
+                    if (code != 206 && !(code == 200 && at == 0L)) throw IOException(if (code == 403 || code == 410) com.vickvam.lumimusic.yt.DENIED else "Unduhan terputus ($code)")
                     var got = 0L
                     c.inputStream.use { input ->
                         val buf = ByteArray(64 * 1024)

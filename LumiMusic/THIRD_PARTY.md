@@ -12,7 +12,7 @@ LumiMusic dirilis di bawah GPL-3.0 (lihat `LICENSE`) karena memakai NewPipeExtra
 | Kotlin, kotlinx.serialization, Coil, OkHttp | Apache-2.0 | Bahasa, penyimpanan, gambar |
 | Plus Jakarta Sans | SIL OFL 1.1 | Font |
 
-[Metrolist](https://github.com/MetrolistGroup/Metrolist), [Prism](https://github.com/Yigder/Prism), dan [Flow](https://github.com/Flow-Tube/Flow) hanya menjadi referensi ide fitur. Tidak ada kodenya di sini, dan tidak ada kode, logo, ikon, atau font YouTube Music di dalam LumiMusic. Lirik bertempo berasal dari [LRCLIB](https://lrclib.net).
+[Metrolist](https://github.com/MetrolistGroup/Metrolist), [Prism](https://github.com/Yigder/Prism), dan [Flow](https://github.com/Flow-Tube/Flow) hanya menjadi referensi ide fitur. Tidak ada kodenya di sini, dan tidak ada kode, logo, ikon, atau font YouTube Music di dalam LumiMusic. Lirik bertempo berasal dari [BetterLyrics](https://github.com/better-lyrics) dan [LRCLIB](https://lrclib.net).
 
 ## Sonavelt
 

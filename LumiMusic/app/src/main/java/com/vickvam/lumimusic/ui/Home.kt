@@ -1,10 +1,14 @@
 package com.vickvam.lumimusic.ui
 
 import androidx.compose.foundation.*
+import androidx.compose.foundation.gestures.snapping.SnapPosition
+import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
-import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PageSize
+import androidx.compose.foundation.pager.PagerDefaults
+import androidx.compose.foundation.pager.PagerSnapDistance
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -19,14 +23,22 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Velocity
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.vickvam.lumimusic.Now
 import com.vickvam.lumimusic.Store
 import com.vickvam.lumimusic.yt.*
+import kotlinx.coroutines.launch
+import kotlin.math.abs
 
 /** Room for the small player and the tabs below every list. */
 val BELOW = 190.dp
@@ -44,15 +56,21 @@ fun ShelfView(s: Shelf, nav: Nav) = Column(Modifier.padding(top = 10.dp, bottom 
         if (s.songs.size > 4 && !s.wide) Pill("Putar semua", Icons.Rounded.PlayArrow, tall = 34.dp) { Now.play(s.songs, 0, s.title) }
         else if (s.more != null) Sym(Icons.AutoMirrored.Rounded.ArrowForward, "Selengkapnya", 22.dp, water.accent)
     }
-    if (s.songs.isNotEmpty() && s.wide) LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) { items(s.songs, key = { it.id }) { v -> VideoTile(v, nav) { Now.play(s.songs, s.songs.indexOf(v), s.title) } } }
+    if (s.songs.isNotEmpty() && s.wide) Shelved { items(s.songs, key = { it.id }) { v -> VideoTile(v, nav) { Now.play(s.songs, s.songs.indexOf(v), s.title) } } }
     else if (s.songs.isNotEmpty()) {
         // four under each other, the next ones to the side
         val rows = minOf(4, s.songs.size)
         val wide = (LocalConfiguration.current.screenWidthDp.dp - 44.dp).coerceAtMost(420.dp)
-        LazyHorizontalGrid(GridCells.Fixed(rows), Modifier.fillMaxWidth().height(66.dp * rows)) { items(s.songs, key = { it.id }) { x -> Box(Modifier.width(wide)) { SongRow(x, nav, sub = listOf(x.by, x.plays.ifEmpty { x.album?.name.orEmpty() }).filter { it.isNotEmpty() }.joinToString("  ·  "), swipe = false) { start(x, s) } } } }
+        // room behind the last ones, so they too can stand at the edge
+        val all = s.songs.chunked(rows)
+        val pager = rememberPagerState { all.size }
+        HorizontalPager(pager, Modifier.own(), PaddingValues(end = (LocalConfiguration.current.screenWidthDp.dp - wide).coerceAtLeast(0.dp)), PageSize.Fixed(wide), 1, verticalAlignment = Alignment.Top,
+            flingBehavior = PagerDefaults.flingBehavior(pager, PagerSnapDistance.atMost(2), snapPositionalThreshold = 0.2f)) { i ->
+            Column { all.getOrNull(i)?.forEach { x -> SongRow(x, nav, sub = listOf(x.by, x.plays.ifEmpty { x.album?.name.orEmpty() }).filter { it.isNotEmpty() }.joinToString("  ·  "), swipe = false) { start(x, s) } } }
+        }
     }
-    if (s.cards.isNotEmpty()) LazyRow(Modifier.padding(top = if (s.songs.isNotEmpty()) 12.dp else 0.dp), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) { items(s.cards, key = { it.id }) { Tile(it, nav, if (it.kind == Kind.Artist) 124.dp else 150.dp) } }
-    if (s.moods.isNotEmpty()) LazyHorizontalGrid(GridCells.Fixed(minOf(3, s.moods.size)), Modifier.fillMaxWidth().height(54.dp * minOf(3, s.moods.size)), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { items(s.moods) { MoodTile(it, nav, Modifier.width(168.dp)) } }
+    if (s.cards.isNotEmpty()) Shelved(Modifier.padding(top = if (s.songs.isNotEmpty()) 12.dp else 0.dp)) { items(s.cards, key = { it.id }) { Tile(it, nav, if (it.kind == Kind.Artist) 124.dp else 150.dp) } }
+    if (s.moods.isNotEmpty()) Shelved(space = 10.dp) { items(s.moods.chunked(3)) { few -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { few.forEach { MoodTile(it, nav, Modifier.width(168.dp)) } } } }
 }
 
 /** A mood in its own color, deepened like everything here. */
@@ -62,38 +80,64 @@ fun MoodTile(m: Mood, nav: Nav, modifier: Modifier = Modifier) = Row(modifier.he
     Text(m.name, Modifier.padding(horizontal = 12.dp), water.text, style = Type.action, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Home(nav: Nav) {
-    var mood by remember { mutableStateOf<Mood?>(null) }
+    val first = home()
+    LaunchedEffect(first) { first.first() }
+    val moods = listOf<Mood?>(null) + first.chips.distinctBy { it.name }
+    val pager = rememberPagerState { moods.size }
+    val row = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(pager.currentPage) { row.animateScrollToItem((pager.currentPage - 1).coerceAtLeast(0)) }
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().statusBarsPadding().height(56.dp).padding(start = 14.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Logo(30.dp); Text("LumiMusic", Modifier.weight(1f).padding(start = 8.dp), water.text, style = Type.big)
+            Tap(Icons.Rounded.History, "Histori") { nav.go(Place.Own("history")) }
+            Tap(Icons.Rounded.Groups, "Dengar bersama", if (com.vickvam.lumimusic.Party.code != null) water.accent else water.text, 26.dp) { nav.go(Place.Party) }
+            Tap(Icons.Rounded.Search, "Cari") { nav.go(Place.Find()) }
+            val me = Store.lib.me?.picture
+            if (me != null) Cover(me, Modifier.padding(horizontal = 10.dp).size(28.dp).clickable { nav.go(Place.Setup) }, CircleShape) else Tap(Icons.Rounded.Settings, "Pengaturan") { nav.go(Place.Setup) }
+        }
+        LazyRow(Modifier.fillMaxWidth(), row, PaddingValues(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            itemsIndexed(moods) { i, m -> Choice(m?.name ?: "Untuk Anda", i == pager.currentPage) { scope.launch { if (abs(pager.currentPage - i) > 2 || Store.fast) pager.scrollToPage(i) else pager.animateScrollToPage(i) } } }
+        }
+        // swiped sideways where nothing else moves that way, the next one comes in
+        HorizontalPager(pager, Modifier.fillMaxSize(), key = { moods.getOrNull(it)?.name ?: "" }) { i -> Feed(moods.getOrNull(i), nav) }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun Feed(mood: Mood?, nav: Nav) {
     val p = home(mood)
-    val chips = home().chips
     LaunchedEffect(p) { p.first() }
     LaunchedEffect(Store.online) { if (Store.online && p.shelves == null) p.first() }
     LoadMore(p.scroll) { p.further() }
     var pulled by remember { mutableStateOf(false) }
     LaunchedEffect(p.busy) { if (!p.busy) pulled = false }
-    Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().statusBarsPadding().height(56.dp).padding(start = 14.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Logo(30.dp); Text("LumiMusic", Modifier.weight(1f).padding(start = 8.dp), water.text, style = Type.big)
-            Tap(Icons.Rounded.History, "Histori") { nav.go(Place.Own("history")) }
-            Tap(Icons.Rounded.Search, "Cari") { nav.go(Place.Find()) }
-            val me = Store.lib.me?.picture
-            if (me != null) Cover(me, Modifier.padding(horizontal = 10.dp).size(28.dp).clickable { nav.go(Place.Setup) }, CircleShape) else Tap(Icons.Rounded.Settings, "Pengaturan") { nav.go(Place.Setup) }
-        }
-        if (chips.isNotEmpty()) LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(chips) { c -> Choice(c.name, mood?.params == c.params) { mood = if (mood?.params == c.params) null else c } }
-        }
-        PullToRefreshBox(pulled, { pulled = true; p.refresh() }, Modifier.fillMaxSize()) {
-            LazyColumn(Modifier.fillMaxSize(), p.scroll, contentPadding = PaddingValues(bottom = BELOW)) {
-                if (mood == null) item("dial") { SpeedDial(nav) }
-                val all = p.shelves
-                if (all == null) item { if (p.problem != null) Trouble(p.problem.orEmpty()) { p.refresh() } else Ghosts() }
-                else itemsIndexed(all) { _, s -> ShelfView(s, nav) }
-                if (all != null && p.busy && !pulled) item { Wait() }
-            }
+    PullToRefreshBox(pulled, { pulled = true; p.refresh() }, Modifier.fillMaxSize()) {
+        LazyColumn(Modifier.fillMaxSize(), p.scroll, contentPadding = PaddingValues(bottom = BELOW)) {
+            if (mood == null) item("dial") { SpeedDial(nav) }
+            val all = p.shelves
+            if (all == null) item { if (p.problem != null) Trouble(p.problem.orEmpty()) { p.refresh() } else Ghosts() }
+            else itemsIndexed(all) { _, s -> ShelfView(s, nav) }
+            if (all != null && p.busy && !pulled) item { Wait() }
         }
     }
+}
+
+/** What moves sideways itself keeps the finger, also at its end: the page around it stays. */
+private object Keeps : NestedScrollConnection {
+    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource) = Offset(available.x, 0f)
+    override suspend fun onPostFling(consumed: Velocity, available: Velocity) = Velocity(available.x, 0f)
+}
+private fun Modifier.own() = nestedScroll(Keeps)
+
+/** Lines that move sideways and always come to rest with one of them at the edge. */
+@Composable
+private fun Shelved(modifier: Modifier = Modifier, space: Dp = 12.dp, content: LazyListScope.() -> Unit) {
+    val state = rememberLazyListState()
+    LazyRow(modifier.own(), state, PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(space), verticalAlignment = Alignment.Top, flingBehavior = rememberSnapFlingBehavior(state, SnapPosition.Start), content = content)
 }
 
 /** What you hear most and last, nine at a time. */
@@ -106,7 +150,7 @@ private fun SpeedDial(nav: Nav) {
     val pager = rememberPagerState { pages.size }
     Column(Modifier.padding(top = 8.dp, bottom = 6.dp)) {
         Text("Sering Anda putar", Modifier.padding(start = 16.dp, bottom = 10.dp), water.text, style = Type.title)
-        HorizontalPager(pager, contentPadding = PaddingValues(horizontal = 16.dp), pageSpacing = 10.dp, verticalAlignment = Alignment.Top) { i ->
+        HorizontalPager(pager, Modifier.own(), contentPadding = PaddingValues(horizontal = 16.dp), pageSpacing = 16.dp, verticalAlignment = Alignment.Top) { i ->
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { pages[i].chunked(3).forEach { three -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 three.forEach { s -> Box(Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(14.dp)).combinedClickable(onLongClick = { nav.menu(s, null) }) { Now.radio(s) }) {
                     Cover(s.cover, Modifier.fillMaxSize(), RoundedCornerShape(14.dp), 300)

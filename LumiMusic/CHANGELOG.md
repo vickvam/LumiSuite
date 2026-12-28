@@ -1,5 +1,16 @@
 # Perubahan
 
+## 1.1.0
+
+- Lagu yang ditolak YouTube (403) atau memuat terus dicarikan jalur lain dengan sendirinya, juga di tengah lagu
+- Tombol Video di pemutar berfungsi
+- Lirik bergerak per kata, dan bisa mengambang di jendela kecil saat Anda membuka aplikasi lain (nyalakan di Pengaturan)
+- Dengar bersama: satu ruang, lagu yang sama, dengan obrolan
+- Beranda: kategori "Untuk Anda", dan geser ke samping untuk berpindah kategori
+- Daftar yang digeser ke samping selalu berhenti rapi
+- Tombol tutup di pemutar kecil
+- Pengaturan baru: buka tautan YouTube Music di LumiMusic, dan batas simpanan lagu yang didengar sampai 20 GB
+
 ## 1.0.0
 
 Rilis pertama LumiMusic: YouTube Music tanpa iklan, dengan gaya air LumiTube.

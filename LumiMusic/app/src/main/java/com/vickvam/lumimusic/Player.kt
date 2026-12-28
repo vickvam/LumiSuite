@@ -31,7 +31,9 @@ import androidx.media3.datasource.HttpDataSource
 import androidx.media3.datasource.TransferListener
 import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.datasource.cache.ContentMetadata
-import androidx.media3.datasource.cache.LeastRecentlyUsedCacheEvictor
+import androidx.media3.datasource.cache.Cache
+import androidx.media3.datasource.cache.CacheEvictor
+import androidx.media3.datasource.cache.CacheSpan
 import androidx.media3.datasource.cache.SimpleCache
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
@@ -40,6 +42,7 @@ import androidx.media3.exoplayer.drm.DrmSessionManagerProvider
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.MergingMediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
+import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
 import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import androidx.media3.session.CommandButton
 import androidx.media3.session.MediaSession
@@ -48,13 +51,14 @@ import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionResult
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
-import com.vickvam.lumimusic.yt.Card
+import com.vickvam.lumimusic.yt.Addresses
 import com.vickvam.lumimusic.yt.Lyrics
 import com.vickvam.lumimusic.yt.Music
 import com.vickvam.lumimusic.yt.Shelf
 import com.vickvam.lumimusic.yt.Song
 import com.vickvam.lumimusic.yt.Words
 import com.vickvam.lumimusic.yt.YouTube
+import com.vickvam.lumimusic.yt.fileOf
 import com.vickvam.lumimusic.yt.sized
 import com.vickvam.lumimusic.yt.whyNot
 import kotlinx.coroutines.Dispatchers
@@ -102,37 +106,90 @@ private class Parts(private val http: DataSource) : DataSource by http {
 @OptIn(UnstableApi::class)
 private class Stream(private val files: DataSource, private val cached: CacheDataSource, private val cache: SimpleCache) : DataSource {
     private var on: DataSource? = null
+    private lateinit var spec: DataSpec
+    private var from: Addresses? = null
+    /** Which file it is reading: another one's bytes don't fit behind it */
+    private var kind: String? = null
+    private var quality = Quality.High
+    private var at = 0L
+    private var end = -1L
+    private var refusals = 0
+
     override fun addTransferListener(l: TransferListener) { files.addTransferListener(l); cached.addTransferListener(l) }
+    private val picture get() = spec.uri.host == "video"
+    private val id get() = spec.uri.lastPathSegment!!
 
     override fun open(spec: DataSpec): Long {
-        val id = spec.uri.lastPathSegment!!
-        val picture = spec.uri.host == "video"
+        this.spec = spec; at = spec.position; from = null; refusals = 0
+        val size = here()
+        end = if (size >= 0) at + size else -1
+        return size
+    }
+
+    private fun here(): Long {
         fun with(d: DataSource, s: DataSpec): Long { on = d; return d.open(s) }
+        // stand-ins for the walk-through on an emulator, where YouTube doesn't answer
+        if (BuildConfig.BUILD_TYPE == "smoke") File(Downloads.dir, if (picture) "uji.video" else "uji.audio").takeIf { it.exists() }?.let { return with(files, spec.buildUpon().setUri(Uri.fromFile(it)).build()) }
         if (!picture) {
             if (id.startsWith("file:")) return with(files, spec.buildUpon().setUri(Uri.parse("content://media/external/audio/media/" + id.removePrefix("file:"))).build())
             Downloads.find(id)?.takeIf { it.done && it.audio().exists() }?.let { return with(files, spec.buildUpon().setUri(Uri.fromFile(it.audio())).build()) }
             // the whole song is here already: no question to YouTube at all
-            for (q in Quality.entries) { val key = "$id.$q"; val size = ContentMetadata.getContentLength(cache.getContentMetadata(key)); if (size > 0 && (q <= Store.quality || !Store.online) && cache.isCached(key, 0, size)) return with(cached, spec.buildUpon().setUri("https://cached.invalid/$id").setKey(key).build()) }
+            if (kind == null) for (q in Quality.entries) if (q <= Store.quality || !Store.online) for (key in cache.keys) if (key.startsWith("$id~$q~")) {
+                val size = ContentMetadata.getContentLength(cache.getContentMetadata(key))
+                if (size > 0 && cache.isCached(key, 0, size)) return with(cached, spec.buildUpon().setUri("https://cached.invalid/$id").setKey(key).build())
+            }
         }
-        var n = 0
+        return online(spec)
+    }
+
+    private fun online(s: DataSpec): Long {
+        if (kind == null) quality = Store.quality
         while (true) {
             val a = YouTube.video(id)
-            val q = Store.quality
-            val url = if (picture) (a.pick(if (Store.onWifi) 720 else 480) ?: throw IOException("Lagu ini tidak punya video")).url else a.sound(q).url
-            try { return with(cached, spec.buildUpon().setUri(Uri.parse(url)).setKey(if (picture) "$id.video.${Uri.parse(url).getQueryParameter("itag")}" else "$id.$q").build().withAdditionalHeaders(YouTube.headersFor(url))) }
+            val urls = if (picture) a.pictures.map { it.url } else a.sounds.map { it.url }
+            val url = if (kind != null) urls.firstOrNull { fileOf(it) == kind } ?: throw IOException("Sumber lagu ini berganti")
+                else if (picture) (a.pick(if (Store.onWifi) 720 else 480) ?: throw IOException("Lagu ini tidak punya video")).url else a.sound(quality).url
+            try {
+                on = cached
+                val size = cached.open(s.buildUpon().setUri(Uri.parse(url)).setKey("$id~${if (picture) "video" else quality}~${fileOf(url)}").build().withAdditionalHeaders(YouTube.headersFor(url)))
+                from = a; kind = fileOf(url)
+                return size
+            } catch (e: IOException) { another(e, a) }
+        }
+    }
+    /** YouTube refuses an address now and then: another one is found, and it goes on from the same place. */
+    private fun another(e: IOException, a: Addresses) {
+        runCatching { on?.close() }
+        if (generateSequence<Throwable>(e) { it.cause }.filterIsInstance<HttpDataSource.InvalidResponseCodeException>().firstOrNull()?.responseCode !in listOf(403, 410) || ++refusals > 8) throw e
+        YouTube.refused(id, a)
+    }
+
+    override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
+        while (true) {
+            try { return on!!.read(buffer, offset, length).also { if (it > 0) at += it } }
             catch (e: IOException) {
-                val code = generateSequence<Throwable>(e) { it.cause }.filterIsInstance<HttpDataSource.InvalidResponseCodeException>().firstOrNull()?.responseCode
-                runCatching { on?.close() }
-                // YouTube refuses an address now and then: another one is found
-                if (code != 403 || n++ >= 2) throw e
-                YouTube.refused(id)
+                another(e, from ?: throw e)
+                online(spec.buildUpon().setPosition(at).setLength(if (end >= 0) end - at else C.LENGTH_UNSET.toLong()).build())
             }
         }
     }
-    override fun read(buffer: ByteArray, offset: Int, length: Int) = on!!.read(buffer, offset, length)
     override fun getUri(): Uri? = on?.uri
     override fun getResponseHeaders(): Map<String, List<String>> = on?.responseHeaders.orEmpty()
     override fun close() { on?.close(); on = null }
+}
+
+/** When the room for songs heard is full, what wasn't heard for longest goes first. */
+@OptIn(UnstableApi::class)
+private class Room : CacheEvictor {
+    private val all = java.util.TreeSet<CacheSpan> { a, b -> if (a.lastTouchTimestamp != b.lastTouchTimestamp) a.lastTouchTimestamp.compareTo(b.lastTouchTimestamp) else a.compareTo(b) }
+    private var size = 0L
+    fun fit(c: Cache, more: Long) { while (all.isNotEmpty() && size + more > Store.settings.cache * 1_000_000L) c.removeSpan(all.first()) }
+    override fun requiresCacheSpanTouches() = true
+    override fun onCacheInitialized() {}
+    override fun onStartFile(cache: Cache, key: String, position: Long, length: Long) { if (length != C.LENGTH_UNSET.toLong()) fit(cache, length) }
+    override fun onSpanAdded(cache: Cache, span: CacheSpan) { all += span; size += span.length; fit(cache, 0) }
+    override fun onSpanRemoved(cache: Cache, span: CacheSpan) { all -= span; size -= span.length }
+    override fun onSpanTouched(cache: Cache, oldSpan: CacheSpan, newSpan: CacheSpan) { onSpanRemoved(cache, oldSpan); onSpanAdded(cache, newSpan) }
 }
 
 @OptIn(UnstableApi::class)
@@ -141,11 +198,17 @@ object Sources {
     private lateinit var progressive: ProgressiveMediaSource.Factory
 
     fun start(ctx: Context) {
-        cache = SimpleCache(File(ctx.cacheDir, "lagu"), LeastRecentlyUsedCacheEvictor(Store.settings.cache * 1_000_000L), StandaloneDatabaseProvider(ctx))
+        cache = SimpleCache(File(ctx.cacheDir, "lagu"), room, StandaloneDatabaseProvider(ctx))
         val http = OkHttpDataSource.Factory(YouTube.net as okhttp3.Call.Factory)
         val cached = CacheDataSource.Factory().setCache(cache).setUpstreamDataSourceFactory { Parts(http.createDataSource()) }.setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
         val files = DefaultDataSource.Factory(ctx)
-        progressive = ProgressiveMediaSource.Factory({ Stream(files.createDataSource(), cached.createDataSource(), cache) })
+        progressive = ProgressiveMediaSource.Factory({ Stream(files.createDataSource(), cached.createDataSource(), cache) }).setLoadErrorHandlingPolicy(object : DefaultLoadErrorHandlingPolicy() {
+            /** Only a bad connection gets better by waiting: a refusal was answered already, by asking otherwise. */
+            override fun getRetryDelayMsFor(i: LoadErrorHandlingPolicy.LoadErrorInfo): Long {
+                val e = i.exception
+                return if (e !is HttpDataSource.InvalidResponseCodeException && (e is HttpDataSource.HttpDataSourceException || e is java.net.SocketTimeoutException)) super.getRetryDelayMsFor(i) else C.TIME_UNSET
+            }
+        })
     }
 
     /** With its picture when the item asks for the video. */
@@ -159,6 +222,9 @@ object Sources {
             return if (uri.host == "video") MergingMediaSource(sound, progressive.createMediaSource(MediaItem.fromUri(uri))) else sound
         }
     }
+    private val room = Room()
+    /** The room for songs heard was changed in the settings. */
+    fun resized() { Store.scope.launch(Dispatchers.IO) { runCatching { synchronized(cache) { room.fit(cache, 0) } } } }
     val kept get() = cache.cacheSpace
     fun forget() { cache.keys.toList().forEach { runCatching { cache.removeResource(it) } } }
 }
@@ -179,6 +245,8 @@ object Now {
     var going by mutableStateOf(false); private set
     var loading by mutableStateOf(false); private set
     var problem by mutableStateOf<String?>(null); private set
+    /** It has been loading for a while */
+    var slow by mutableStateOf(false); private set
     var at by mutableDoubleStateOf(0.0); private set
     var length by mutableDoubleStateOf(0.0); private set
     var repeat by mutableIntStateOf(Player.REPEAT_MODE_OFF); private set
@@ -207,6 +275,11 @@ object Now {
     private var tries = 0
     private var skipped = 0
     private var counted = -1L
+    private var shown = -1L
+    /** The place in the queue whose picture is watched */
+    private var watched = -1L
+    private var stuckAt = 0L
+    private var loaded = 0L
     private var before: List<Long> = emptyList()
     private val loud = HashMap<String, Double>()
     private val videos = HashMap<String, String>()
@@ -234,6 +307,7 @@ object Now {
                 changed()
             }
             override fun onVideoSizeChanged(v: VideoSize) { if (v.height > 0) ratio = v.width * v.pixelWidthHeightRatio / v.height }
+            override fun onPlayWhenReadyChanged(on: Boolean, reason: Int) = Party.turned(on)
             override fun onPlayerError(e: PlaybackException) = failed(e)
             override fun onPlaybackStateChanged(s: Int) { if (s == Player.STATE_ENDED && queue.isNotEmpty() && Store.settings.radio) grow(true) }
         })
@@ -243,7 +317,9 @@ object Now {
         Store.scope.launch {
             var n = 0
             while (isActive) {
+                attend()
                 if (exo.isPlaying) {
+                    if (n % 40 == 39) tries = 0
                     tick()
                     val s = song
                     if (s != null && queue[index].key != counted && (at > 30 || length > 0 && at > length / 2)) { counted = queue[index].key; Store.heard(s) }
@@ -268,6 +344,19 @@ object Now {
         if (kotlin.math.abs(exo.volume - v) > 0.004f) exo.volume = v
     }
 
+    /** Loading, and nothing comes: said after some seconds, and after more of them another address is tried. */
+    private fun attend() {
+        val now = System.currentTimeMillis()
+        val waits = exo.playbackState == Player.STATE_BUFFERING && exo.playWhenReady && problem == null
+        if (!waits || exo.totalBufferedDuration != loaded || stuckAt == 0L) { stuckAt = if (waits) now else 0; loaded = exo.totalBufferedDuration }
+        val long = if (stuckAt == 0L) 0 else now - stuckAt
+        if (slow != long > 5_000) slow = long > 5_000
+        if (long > 25_000) { stuckAt = 0; song?.let { YouTube.refused(it.id) }; again("Terlalu lama memuat. Coba lagi") }
+    }
+
+    /** Where the player is now, for what moves with the song. */
+    fun here() = exo.currentPosition / 1000.0
+
     fun keep() { Store.leave(Left(queue.map { it.song }.let { q -> val a = (index - 20).coerceAtLeast(0); q.subList(a, minOf(q.size, a + 200)) }, minOf(index, 20), at, from)) }
 
     private fun item(s: Song, watch: Boolean = false): MediaItem = MediaItem.Builder().setMediaId(s.id).setUri(if (watch) "lumi://video/${videos[s.id] ?: s.id}" else "lumi://song/${Uri.encode(s.id)}")
@@ -286,7 +375,7 @@ object Now {
 
     /** These songs from one of them on. `radio`: like ones follow when they end. */
     fun play(songs: List<Song>, start: Int = 0, name: String = "", shuffle: Boolean = false) {
-        if (songs.isEmpty()) return
+        if (songs.isEmpty() || !Party.mayPick(listOf(songs[start.coerceIn(songs.indices)]))) return
         growing?.cancel(); more = null; list = null
         from = name
         val all = if (shuffle) songs.shuffled() else songs
@@ -295,8 +384,12 @@ object Now {
         exo.play()
     }
 
+    /** What the host of a room plays. */
+    fun follow(s: Song, at: Double, on: Boolean) { growing?.cancel(); more = null; list = null; from = "Dengar bersama"; put(listOf(s), 0, at); exo.playWhenReady = on }
+
     /** One song, and after it what goes with it. */
     fun radio(s: Song) {
+        if (!Party.mayPick(listOf(s))) return
         if (s.local) return play(listOf(s), 0, "File di HP")
         growing?.cancel(); more = null; list = "RDAMVM${s.id}"
         from = "Radio ${s.title}"
@@ -309,6 +402,7 @@ object Now {
 
     /** A list of YouTube Music by its id, as the play button on a tile does. */
     fun list(id: String, name: String, song: String? = null, shuffle: Boolean = false) {
+        if (!Party.mayList()) return
         growing?.cancel(); more = null; list = id
         loading = true
         growing = Store.scope.launch {
@@ -331,7 +425,7 @@ object Now {
 
     /** More songs like these when the end is near. */
     private fun grow(ended: Boolean = false) {
-        if (growing?.isActive == true || !Store.online) return
+        if (growing?.isActive == true || !Store.online || Party.guest) return
         val token = more
         val last = queue.lastOrNull()?.song ?: return
         if (token == null && (!Store.settings.radio || last.local)) return
@@ -346,8 +440,8 @@ object Now {
         }
     }
 
-    fun next(songs: List<Song>) { if (queue.isEmpty()) return play(songs); val i = index + 1; queue = queue.take(i) + songs.map { Queued(counter++, it) } + queue.drop(i); exo.addMediaItems(i, songs.map { item(it) }); say(if (songs.size == 1) "Diputar setelah ini" else "${songs.size} lagu diputar setelah ini") }
-    fun later(songs: List<Song>) { if (queue.isEmpty()) return play(songs); append(songs); say(if (songs.size == 1) "Ditambahkan ke antrean" else "${songs.size} lagu ditambahkan ke antrean") }
+    fun next(songs: List<Song>) { if (!Party.mayPick(songs, "next")) return; if (queue.isEmpty()) return play(songs); val i = index + 1; queue = queue.take(i) + songs.map { Queued(counter++, it) } + queue.drop(i); exo.addMediaItems(i, songs.map { item(it) }); say(if (songs.size == 1) "Diputar setelah ini" else "${songs.size} lagu diputar setelah ini") }
+    fun later(songs: List<Song>) { if (!Party.mayPick(songs, "later")) return; if (queue.isEmpty()) return play(songs); append(songs); say(if (songs.size == 1) "Ditambahkan ke antrean" else "${songs.size} lagu ditambahkan ke antrean") }
     private fun cut(at: Int) { queue = queue.take(at); exo.removeMediaItems(at, exo.mediaItemCount) }
     fun remove(key: Long) { val i = queue.indexOfFirst { it.key == key }; if (i < 0) return; if (queue.size == 1) return close(); queue = queue.filter { it.key != key }; exo.removeMediaItem(i); index = exo.currentMediaItemIndex }
     fun move(from: Int, to: Int) { if (from == to || from !in queue.indices || to !in queue.indices) return; queue = queue.toMutableList().apply { add(to, removeAt(from)) }; exo.moveMediaItem(from, to); index = exo.currentMediaItemIndex }
@@ -366,20 +460,28 @@ object Now {
 
     // ---------- what the buttons do ----------
 
-    fun toggle() { if (problem != null) return retry(); if (exo.playbackState == Player.STATE_ENDED) { exo.seekTo(index, 0); exo.play(); return }; if (exo.playWhenReady) { exo.pause(); keep() } else { if (exo.playbackState == Player.STATE_IDLE) exo.prepare(); exo.play() } }
-    fun seek(to: Double) { exo.seekTo((to * 1000).toLong().coerceAtLeast(0)); at = to; tick() }
+    fun toggle() { if (!Party.mayToggle()) return; if (problem != null) return retry(); if (exo.playbackState == Player.STATE_ENDED) { exo.seekTo(index, 0); exo.play(); return }; if (exo.playWhenReady) { exo.pause(); keep() } else { if (exo.playbackState == Player.STATE_IDLE) exo.prepare(); exo.play() } }
+    fun seek(to: Double) { if (!Party.may("seek", to)) return; exo.seekTo((to * 1000).toLong().coerceAtLeast(0)); at = to; tick() }
     fun jump(i: Int) { if (i in queue.indices) { tries = 0; problem = null; exo.seekTo(i, 0); exo.prepare(); exo.play() } }
-    fun forward() { if (exo.hasNextMediaItem()) { exo.seekToNextMediaItem(); if (problem != null) { problem = null; exo.prepare() }; exo.play() } }
+    fun forward() { if (!Party.may("forward")) return; if (exo.hasNextMediaItem()) { exo.seekToNextMediaItem(); if (problem != null) { problem = null; exo.prepare() }; exo.play() } }
     /** Back to its start, and from there to the one before. */
-    fun back() { if (at > 4 || !exo.hasPreviousMediaItem()) seek(0.0) else backOne() }
-    fun backOne() { if (exo.hasPreviousMediaItem()) { exo.seekToPreviousMediaItem(); if (problem != null) { problem = null; exo.prepare() } } }
+    fun back() { if (!Party.may("back")) return; if (at > 4 || !exo.hasPreviousMediaItem()) seek(0.0) else backOne() }
+    fun backOne() { if (!Party.may("back")) return; if (exo.hasPreviousMediaItem()) { exo.seekToPreviousMediaItem(); if (problem != null) { problem = null; exo.prepare() } } }
     fun go(speed: Float, pitch: Float) { this.speed = speed; this.pitch = pitch; exo.playbackParameters = PlaybackParameters(speed, pitch) }
     fun skipSilence(on: Boolean) { Store.set { it.copy(skipSilence = on) }; exo.skipSilenceEnabled = on }
 
     private fun changed() {
+        val key = queue.getOrNull(index)?.key
+        // the same song with or without its picture
+        if (key == shown && key != null) return tick()
+        shown = key ?: -1
         tries = 0; lyrics = null; related = null
         val s = song ?: return
-        if (watching && exo.currentMediaItem?.localConfiguration?.uri?.host != "video") watching = false
+        if (watching && key != watched) {
+            watching = false
+            // left behind, it's a mere song again
+            queue.indexOfFirst { it.key == watched }.let { i -> if (i >= 0 && i != index) exo.replaceMediaItem(i, item(queue[i].song)) }
+        }
         if (queue.size - index < 6 && exo.playWhenReady) grow()
         tick(); keep()
         if (s.local) return
@@ -391,13 +493,22 @@ object Now {
     }
 
     private fun failed(e: PlaybackException) {
-        val s = song ?: return
-        if (tries < 2 && Store.online) { tries++; YouTube.forget(s.id); val p = exo.currentPosition; exo.seekTo(index, p); exo.prepare(); return }
+        // the picture isn't worth the song
+        if (watching) { say("Videonya belum bisa diputar"); return watch(false) }
+        // at its end it's the next one that failed, while it was got ready
+        if (length > 0 && length - exo.currentPosition / 1000.0 < 8 && upNext != null && exo.repeatMode != Player.REPEAT_MODE_ONE) { exo.seekTo(index + 1, 0); exo.prepare(); return }
         val why = generateSequence<Throwable>(e) { it.cause }.firstOrNull { it is IOException && it.message != null && it.cause == null } ?: e
         val said = whyNot(why).ifEmpty { "Lagu ini belum bisa diputar" }
+        android.util.Log.w("LumiMusic", "failed ${song?.id} ${e.errorCodeName}: $why")
+        again(said)
+    }
+    /** Once more from the same place; then the next song. */
+    private fun again(said: String) {
+        val s = song ?: return
+        if (tries < 1 && Store.online) { tries++; YouTube.forget(s.id); val p = exo.currentPosition; exo.stop(); exo.seekTo(index, p); exo.prepare(); return }
         // one song that can't be had doesn't stop the music; several in a row mean something else is wrong
         if (Store.online && exo.playWhenReady && skipped < 2 && upNext != null) { skipped++; say("${s.title} dilewati: $said"); tries = 0; exo.seekTo(index + 1, 0); exo.prepare(); return }
-        skipped = 0
+        skipped = 0; exo.stop()
         problem = if (!Store.online) "Tidak ada koneksi internet" else said
     }
     fun retry() { tries = 0; problem = null; song?.let { YouTube.forget(it.id) }; exo.prepare(); exo.play() }
@@ -406,7 +517,14 @@ object Now {
     fun watch(on: Boolean) {
         val s = song ?: return
         if (on == watching || s.local) return
-        fun swap() { val p = exo.currentPosition; watching = on; exo.replaceMediaItem(index, item(s, on)); exo.seekTo(index, p); exo.prepare() }
+        if (on && Party.code != null) return say("Videonya tidak ikut di Dengar bersama")
+        fun swap() {
+            val p = exo.currentPosition; val i = index
+            watching = on; watched = if (on) queue[i].key else -1
+            // put in and taken out, as the player would keep a source it thinks is the same
+            exo.addMediaItem(i + 1, item(s, on)); exo.removeMediaItem(i)
+            exo.seekTo(i, p); exo.prepare()
+        }
         if (!on || s.video || s.id in videos) return swap()
         if (lookingForVideo) return
         lookingForVideo = true
@@ -419,7 +537,7 @@ object Now {
     }
 
     /** Gone from the notification too. */
-    fun close() { growing?.cancel(); exo.stop(); exo.clearMediaItems(); queue = emptyList(); index = 0; expanded = false; watching = false; problem = null; more = null; Store.leave(Left()) }
+    fun close() { Party.leave(); growing?.cancel(); exo.stop(); exo.clearMediaItems(); queue = emptyList(); index = 0; shown = -1; expanded = false; watching = false; problem = null; more = null; Store.leave(Left()) }
 
     // ---------- words and relatives ----------
 

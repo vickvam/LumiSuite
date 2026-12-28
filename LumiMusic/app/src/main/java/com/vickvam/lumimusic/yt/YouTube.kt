@@ -3,6 +3,8 @@
 package com.vickvam.lumimusic.yt
 
 import android.webkit.CookieManager
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
 import org.schabi.newpipe.extractor.NewPipe
@@ -70,8 +72,13 @@ data class Picture(val url: String, val height: Int, val vp9: Boolean, val size:
 /** One recording of the sound; `rate` in bits a second. */
 data class Sound(val url: String, val rate: Int, val size: Long, val aac: Boolean)
 
+/** Which file exactly an address leads to: parts of two different ones must never be put together. */
+fun fileOf(url: String): String = listOf("itag", "lmt").joinToString("-") { k -> Regex("[?&]" + k + "=([^&]+)").find(url)?.groupValues?.get(1).orEmpty() }
+
 /** Where a song is. `loud`: how many decibels it is above what YouTube plays everything at. */
 class Addresses(val pictures: List<Picture>, val sounds: List<Sound>, val loud: Double = 0.0, val length: Double = 0.0, val at: Long = System.currentTimeMillis()) {
+    /** Which way it came by, and as which visitor, where that matters */
+    var way = ""; var visitor: String? = null
     val fresh get() = System.currentTimeMillis() - at < 3 * 3600_000L
     fun pick(max: Int): Picture? = pictures.filter { it.height <= max }.ifEmpty { listOfNotNull(pictures.minByOrNull { it.height }) }.let { fit -> fit.filter { it.height == fit.maxOf { p -> p.height } }.let { l -> l.firstOrNull { !it.vp9 } ?: l.firstOrNull() } }
     /** The best for `Quality.High`, the smallest that's still music for `Low`. */
@@ -93,9 +100,12 @@ object YouTube {
 
     private val resolved = ConcurrentHashMap<String, Addresses>()
     @Volatile private var visitor: String? = null
-    /** Till then every address is tried before it's given out: one was refused just now. */
-    @Volatile private var strictTill = 0L
-    private val strict get() = System.currentTimeMillis() < strictTill
+    /** From now on only the older kind of connection: addresses were refused over the other */
+    @Volatile private var four = false
+    /** How often a song's address was refused lately, and the ways it came by */
+    private class Denied(val times: Int, val ways: Set<String>, val at: Long = System.currentTimeMillis())
+    private val denied = ConcurrentHashMap<String, Denied>()
+    private fun deniedOf(id: String) = denied[id]?.takeIf { System.currentTimeMillis() - it.at < 10 * 60_000 }
     /** Whether the last addresses were made for an IPv6 connection: they are good for that one only */
     @Volatile private var six: Boolean? = null
 
@@ -106,7 +116,9 @@ object YouTube {
             override fun lookup(hostname: String): List<java.net.InetAddress> {
                 val all = okhttp3.Dns.SYSTEM.lookup(hostname)
                 val way = six
-                return if (!strict || way == null || !hostname.endsWith(".googlevideo.com")) all else all.filter { (it is java.net.Inet6Address) == way }.ifEmpty { all }
+                if (four) return all.filter { it is java.net.Inet4Address }.ifEmpty { all }
+                // an address is good for the kind of connection it was asked for on
+                return if (way == null || !hostname.endsWith(".googlevideo.com")) all else all.filter { (it is java.net.Inet6Address) == way }.ifEmpty { all }
             }
         }).build()
     }
@@ -114,23 +126,31 @@ object YouTube {
     fun forget(id: String) { resolved.remove(id) }
     /** Where a video is, when that is known from elsewhere. */
     fun keep(id: String, a: Addresses) { resolved[id] = a }
-    /** YouTube answered 403 at this one's address, as it does now and then: the next ones are tried first. */
-    fun refused(id: String) { resolved.remove(id); if (!strict) runCatching { net.connectionPool.evictAll() }; strictTill = System.currentTimeMillis() + 10 * 60_000 }
-
-    /** Does YouTube send what it said is there? Two bytes of the picture and of the sound tell. Only a plain refusal counts as no. */
-    private fun answers(a: Addresses): Boolean {
-        val quick = net.newBuilder().callTimeout(6, java.util.concurrent.TimeUnit.SECONDS).build()
-        fun ok(url: String) = runCatching { quick.newCall(okhttp3.Request.Builder().url(url).apply { headersFor(url).forEach { (k, v) -> header(k, v) } }.header("Range", "bytes=0-1").build()).execute().use { it.code !in 400..499 } }.getOrDefault(true)
-        return ok(a.sound(com.vickvam.lumimusic.Quality.High).url)
+    /** YouTube answered 403 at this address. It's the visitor it was asked as that YouTube turns away, and then for every song (Prism measured
+     *  one new visitor in four, github.com/Yigder/Prism): the next lookup is somebody new. Refused again and again, the song comes by another way. */
+    fun refused(id: String, a: Addresses? = resolved[id]) {
+        val now = resolved[id]
+        if (a == null || now != null && now !== a) return
+        resolved.remove(id)
+        runCatching { net.connectionPool.evictAll() }
+        val was = deniedOf(id)
+        val v = a.visitor
+        if (v == null) { denied[id] = Denied(was?.times ?: VISITORS, was?.ways.orEmpty() + a.way); return }
+        if (visitor == v) newVisitor()
+        resolved.entries.removeIf { it.value.visitor == v }
+        val n = (was?.times ?: 0) + 1
+        if (n == VISITORS - 1) four = true
+        denied[id] = Denied(n, was?.ways.orEmpty())
+        android.util.Log.w("LumiMusic", "$id refused, visitor $n")
     }
+    private const val VISITORS = 4
 
-    /** The quick way, tried out; refused, once more as somebody new. */
-    private fun tried(id: String): Addresses? {
-        visionOs(id)?.let { if (answers(it)) return it }
-        if (refusals[id].orEmpty().isNotEmpty() || id in lives) return null
-        strictTill = System.currentTimeMillis() + 10 * 60_000
-        newVisitor()
-        return visionOs(id, 1)?.takeIf(::answers)
+    /** Does YouTube send what it said is there? Two bytes from beyond the first megabyte tell: some addresses stop there. Only a plain refusal counts as no. */
+    private fun answers(a: Addresses): Boolean {
+        val s = a.sound(com.vickvam.lumimusic.Quality.High)
+        val at = if (s.size > 2) minOf(s.size - 2, 2_000_000L) else 0L
+        val quick = net.newBuilder().callTimeout(6, java.util.concurrent.TimeUnit.SECONDS).build()
+        return runCatching { quick.newCall(okhttp3.Request.Builder().url(s.url).apply { headersFor(s.url).forEach { (k, v) -> header(k, v) } }.header("Range", "bytes=$at-${at + 1}").build()).execute().use { it.code !in 400..499 } }.getOrDefault(true)
     }
 
     fun innertube(call: String, client: JSONObject, body: JSONObject = JSONObject(), site: String = "www", signedIn: Boolean = false, agent: String = VISION_UA, embed: Boolean = false, only: String? = null): JSONObject {
@@ -139,16 +159,17 @@ object YouTube {
         // the parts of the answer that are wanted, which makes it much smaller
         if (only != null) headers["X-Goog-FieldMask"] = only
         if (signedIn) headers += Account.headers() ?: throw IOException("Belum masuk ke YouTube")
-        val c = open("https://${if ('.' in site) site else "$site.youtube.com"}/youtubei/v1/$call?prettyPrint=false", 15_000, headers)
-        c.doOutput = true
-        c.outputStream.use { it.write(body.toString().toByteArray()) }
-        if (c.responseCode == 429) { pausedUntil = System.currentTimeMillis() + 10 * 60_000; throw IOException("YouTube sedang membatasi permintaan. Coba lagi beberapa menit lagi") }
-        if (c.responseCode == 401 || c.responseCode == 403 && signedIn) throw IOException("Sesi YouTube berakhir, silakan masuk lagi")
-        if (c.responseCode >= 400) {
-            android.util.Log.w("LumiMusic", "lumimusic $call ${client.optString("clientName")} ${c.responseCode} ${runCatching { c.errorStream?.bufferedReader()?.readText()?.take(300)?.replace('\n', ' ') }.getOrNull()}")
-            throw Refused(c.responseCode)
+        val ask = okhttp3.Request.Builder().url("https://${if ('.' in site) site else "$site.youtube.com"}/youtubei/v1/$call?prettyPrint=false").apply { headers.forEach { (k, v) -> header(k, v) } }
+            .post(body.toString().toByteArray().toRequestBody("application/json".toMediaType())).build()
+        net.newCall(ask).execute().use { r ->
+            if (r.code == 429) { pausedUntil = System.currentTimeMillis() + 10 * 60_000; throw IOException("YouTube sedang membatasi permintaan. Coba lagi beberapa menit lagi") }
+            if (r.code == 401 || r.code == 403 && signedIn) throw IOException("Sesi YouTube berakhir, silakan masuk lagi")
+            if (r.code >= 400) {
+                android.util.Log.w("LumiMusic", "lumimusic $call ${client.optString("clientName")} ${r.code} ${runCatching { r.body.string().take(300).replace('\n', ' ') }.getOrNull()}")
+                throw Refused(r.code)
+            }
+            return JSONObject(r.body.string())
         }
-        return JSONObject(c.inputStream.use { it.bufferedReader().readText() })
     }
 
     /** One visitor id for all lookups: a new one each time soon looks like a bot. */
@@ -173,7 +194,12 @@ object YouTube {
     fun peek(id: String): Addresses? {
         known(id)?.let { return it }
         if (System.currentTimeMillis() < pausedUntil) return null
-        return synchronized(locks.getOrPut(id) { Any() }) { known(id) ?: runCatching { visionOs(id, 1)?.takeIf { a -> answers(a).also { ok -> if (!ok) strictTill = System.currentTimeMillis() + 10 * 60_000 } } }.getOrNull()?.also { resolved[id] = it } }.also { locks.remove(id) }
+        return synchronized(locks.getOrPut(id) { Any() }) { known(id) ?: runCatching {
+            // refused, once more as somebody new: so the next song doesn't have to find out
+            var a = visionOs(id, 1)
+            if (a != null && !answers(a)) { resolved[id] = a; refused(id, a); a = visionOs(id, 1)?.takeIf(::answers) }
+            a
+        }.getOrNull()?.also { resolved[id] = it } }.also { locks.remove(id) }
     }
 
     private val locks = ConcurrentHashMap<String, Any>()
@@ -187,20 +213,28 @@ object YouTube {
 
     private fun lookUp(id: String): Addresses {
         instead?.let { return it(id).also { a -> resolved[id] = a } }
-        val quick = runCatching { if (strict) tried(id) else visionOs(id) }.getOrNull()
-        return (quick ?: byOther(id)).also { if (resolved.size > 80) resolved.clear(); resolved[id] = it }
+        val d = deniedOf(id)
+        val quick = if ((d?.times ?: 0) >= VISITORS) null else runCatching { visionOs(id) }.getOrElse { e -> if (e is java.net.UnknownHostException || e is java.net.ConnectException) throw e; null }
+        return (quick ?: byOther(id, d?.ways.orEmpty())).also { if (resolved.size > 80) resolved.clear(); resolved[id] = it }
     }
 
     /** The other ways, for what the quick one can't have, like videos made for kids. */
-    private fun byOther(id: String): Addresses {
+    private fun byOther(id: String, not: Set<String>): Addresses {
         val said = refusals.remove(id).orEmpty()
         if ("members" in said) throw IOException(MEMBERS)
         if ("Private" in said || "private" in said) throw IOException("Lagu ini privat")
         if (lives.remove(id)) throw IOException("Siaran langsung belum didukung")
         // what these ways give is refused more often than not, so it's always tried first
-        runCatching { producer(id) }.getOrNull()?.let { return it }
-        for (client in listOf(EMBEDDED, TV)) runCatching { signed(id, client)?.takeIf(::answers) }.getOrNull()?.let { return it }
-        return runCatching { extracted(id) }.getOrElse { e -> throw if (said.isNotEmpty() && e !is SignInConfirmNotBotException && e !is java.net.UnknownHostException) IOException(reason(said), e) else e }
+        fun by(name: String, f: () -> Addresses?) = if (name in not) null else runCatching(f).getOrNull()?.also { it.way = name }
+        by("producer") { producer(id) }?.let { return it }
+        by("embedded") { signed(id, EMBEDDED)?.takeIf(::answers) }?.let { return it }
+        by("tv") { signed(id, TV)?.takeIf(::answers) }?.let { return it }
+        // every way was refused: the next time it starts from the first again
+        fun over(): Nothing { denied.remove(id); throw IOException(DENIED) }
+        if ("extracted" in not) over()
+        val a = runCatching { extracted(id) }.getOrElse { e -> if (not.isNotEmpty() || e is SignInConfirmNotBotException) denied.remove(id); throw if (said.isNotEmpty() && e !is SignInConfirmNotBotException && e !is java.net.UnknownHostException) IOException(reason(said), e) else e }
+        a.way = "extracted"
+        return if (answers(a)) a else over()
     }
 
     /** Seen to be on the air, but without a playlist from the quick way. */
@@ -244,10 +278,11 @@ object YouTube {
 
     private fun visionOs(id: String, most: Int = 2): Addresses? {
         repeat(most) { n ->
+            val who = visitorId()
             val client = JSONObject().put("clientName", "VISIONOS").put("clientVersion", "1.02").put("deviceMake", "Apple").put("deviceModel", "RealityDevice17,1")
-                .put("osName", "visionOS").put("osVersion", "26.5.23O471").put("hl", "en").put("visitorData", visitorId())
+                .put("osName", "visionOS").put("osVersion", "26.5.23O471").put("hl", "en").put("visitorData", who)
             val answer = innertube("player", client, JSONObject().put("videoId", id).put("contentCheckOk", true).put("racyCheckOk", true))
-            read(answer)?.let { refusals.remove(id); return it }
+            read(answer)?.let { refusals.remove(id); it.way = "vision"; it.visitor = who; return it }
             if (onAir(answer)) { lives += id; return null }
             val status = answer.optJSONObject("playabilityStatus")
             refusals[id] = status?.toString().orEmpty().let { all -> if ("members" in all) "members" else status?.optString("reason").orEmpty() }
@@ -348,6 +383,7 @@ object Account {
     fun signOut() { CookieManager.getInstance().removeAllCookies(null); CookieManager.getInstance().flush() }
 }
 
+const val DENIED = "YouTube menolak lagu ini untuk sementara. Coba lagi sebentar lagi"
 const val MEMBERS = "Lagu ini khusus pelanggan berbayar channel ini"
 
 /** YouTube's reasons in Indonesian. */
@@ -369,6 +405,6 @@ fun whyNot(e: Throwable?): String = when (e) {
     is java.net.SocketTimeoutException -> "Koneksi terlalu lambat. Coba lagi"
     else -> when (e?.cause) {
         is java.net.UnknownHostException, is java.net.ConnectException -> "Tidak ada koneksi internet"
-        else -> e?.message?.let { m -> if ("rror" in m || " is " in m || "video" in m && "Video" !in m) reason(m) else m.takeIf { it.length < 90 && "http" !in it } } ?: "Gagal memuat"
+        else -> e?.message?.let { m -> if ("esponse code" in m) (if ("403" in m || "410" in m) DENIED else "Server YouTube sedang bermasalah. Coba lagi") else if ("rror" in m || " is " in m || "video" in m && "Video" !in m) reason(m) else m.takeIf { it.length < 90 && "http" !in it } } ?: "Gagal memuat"
     }
 }

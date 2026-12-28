@@ -45,18 +45,22 @@ data class Settings(
     val skipSilence: Boolean = false,
     /** Songs like it follow when the queue ends */
     val radio: Boolean = true,
+    /** The words go on in a small window over other apps */
+    val floating: Boolean = false,
     /** Goes on when the app is swiped away from the recent ones */
     val afterClose: Boolean = true,
     val keepHistory: Boolean = true,
     val updateOnStart: Boolean = true,
     val region: String = "ID",
     /** Megabytes of songs heard that stay on the phone */
-    val cache: Int = 512,
+    val cache: Int = 1024,
     val equalizer: Boolean = false,
     /** The gain of each band in thousandths of a decibel, as the phone counts them; bass 0 to 1000 */
     val bands: List<Int> = emptyList(),
     val preset: String = "Datar",
     val bass: Int = 0,
+    /** What you are called in a room */
+    val partyName: String = "",
     val searchWithVideos: Boolean = true,
     val ran: String = "",
 )

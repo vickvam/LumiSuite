@@ -70,8 +70,13 @@ fun SetupPage(nav: Nav) {
             }
             Group("Pemutaran") {
                 Toggle("Radio otomatis", "Lagu serupa menyusul saat antrean habis", s.radio) { v -> Store.set { it.copy(radio = v) } }
+                Toggle("Lirik mengambang (PiP)", "Saat Anda keluar dari aplikasi, animasi lirik berjalan di jendela kecil", s.floating) { v ->
+                    Store.set { it.copy(floating = v) }
+                    if (v && !mayFloat(ctx)) { Now.say("Izinkan jendela kecil untuk LumiMusic"); runCatching { ctx.startActivity(Intent("android.settings.PICTURE_IN_PICTURE_SETTINGS", android.net.Uri.parse("package:" + ctx.packageName))) } }
+                }
                 Toggle("Tetap memutar saat aplikasi ditutup", "Musik berlanjut walau LumiMusic digeser dari aplikasi terbaru", s.afterClose) { v -> Store.set { it.copy(afterClose = v) } }
                 Toggle("Simpan histori", "Hanya di HP ini, untuk Sering diputar dan beranda", s.keepHistory) { v -> Store.set { it.copy(keepHistory = v) } }
+                LinksRow()
                 Ask("Wilayah musik", REGIONS.firstOrNull { it.first == s.region }?.second ?: s.region) { choosing = "region" }
             }
             Group("Unduhan dan penyimpanan") {
@@ -79,9 +84,10 @@ fun SetupPage(nav: Nav) {
                 Toggle("Unduh lewat Wi-Fi saja", null, s.downloadWifiOnly) { v -> Store.set { it.copy(downloadWifiOnly = v) }; if (!v) Downloads.again() }
                 var kept by remember { mutableLongStateOf(Sources.kept) }
                 Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 8.dp, top = 8.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) { Text("Lagu yang baru didengar", color = water.text, style = Type.body); Text("${bytes(kept)} dari ${s.cache} MB, diputar lagi tanpa kuota", color = water.soft, style = Type.small); Fill(kept / (s.cache * 1e6f), Modifier.padding(top = 8.dp, end = 10.dp)) }
+                    Column(Modifier.weight(1f)) { Text("Lagu yang baru didengar", color = water.text, style = Type.body); Text("${bytes(kept)} dari ${room(s.cache)}, diputar lagi tanpa kuota", color = water.soft, style = Type.small); Fill(kept / (s.cache * 1e6f), Modifier.padding(top = 8.dp, end = 10.dp)) }
                     TextButton({ Sources.forget(); kept = Sources.kept }) { Text("Hapus") }
                 }
+                Ask("Batas simpanan", "${room(s.cache)}. Kalau penuh, lagu yang paling lama tidak didengar terhapus sendiri. Unduhan tidak ikut terhapus") { choosing = "cache" }
                 Text("Unduhan memakai ${bytes(Downloads.used)}", Modifier.padding(start = 14.dp, bottom = 12.dp), water.soft, style = Type.small)
             }
             Group("Pembaruan") {
@@ -90,7 +96,7 @@ fun SetupPage(nav: Nav) {
             }
             Group("Tentang") {
                 Ask("Kode sumber", "github.com/vickvam/LumiSuite") { runCatching { uri.openUri("https://github.com/${Updater.REPO}") } }
-                Text("LumiMusic tidak dibuat atau didukung oleh Google. Lirik bertempo dari LRCLIB.", Modifier.padding(start = 14.dp, end = 14.dp, bottom = 12.dp), water.soft, style = Type.small)
+                Text("LumiMusic tidak dibuat atau didukung oleh Google. Lirik bertempo dari BetterLyrics dan LRCLIB.", Modifier.padding(start = 14.dp, end = 14.dp, bottom = 12.dp), water.soft, style = Type.small)
             }
         }
     }
@@ -99,10 +105,36 @@ fun SetupPage(nav: Nav) {
         "look" -> Sheet(close, "Tema") { listOf(Look.Dark to "Laut dalam (gelap)", Look.Light to "Permukaan (terang)", Look.System to "Ikuti HP").forEach { (l, n) -> Line(null, n, on = s.look == l) { Store.set { it.copy(look = l) }; close() } } }
         "wifi", "mobile", "download" -> Sheet(close, when (c) { "wifi" -> "Kualitas di Wi-Fi"; "mobile" -> "Kualitas di data seluler"; else -> "Kualitas unduhan" }) { Quality.entries.forEach { q -> Line(null, q.label, q.sub, (when (c) { "wifi" -> s.wifi; "mobile" -> s.mobile; else -> s.download }) == q) { Store.set { when (c) { "wifi" -> it.copy(wifi = q); "mobile" -> it.copy(mobile = q); else -> it.copy(download = q) } }; close() } } }
         "fade" -> Sheet(close, "Transisi halus") { listOf(0, 2, 4, 6, 8, 12).forEach { n -> Line(null, if (n == 0) "Mati" else "$n detik", on = s.fade == n) { Store.set { it.copy(fade = n) }; close() } } }
+        "cache" -> Sheet(close, "Batas simpanan lagu yang didengar") { listOf(256, 512, 1024, 2048, 5120, 10240, 20480).forEach { n -> Line(null, room(n), "Sekitar ${n / 4} lagu kualitas tinggi", s.cache == n) { Store.set { it.copy(cache = n) }; Sources.resized(); close() } } }
         "region" -> Sheet(close, "Wilayah musik") { Column(Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState())) { REGIONS.forEach { (k, n) -> Line(null, n, on = s.region == k) { if (s.region != k) { Store.set { it.copy(region = k) }; Pages.forget(); Load.forget() }; close() } } } }
     }
     if (leaving) AlertDialog({ leaving = false }, title = { Text("Keluar dari YouTube Music?") }, text = { Text("Koleksi yang sudah dibaca bisa tetap disimpan di HP ini.") }, confirmButton = { TextButton({ leaving = false; Sync.signOut(false); Pages.forget() }) { Text("Keluar, simpan koleksi") } }, dismissButton = { TextButton({ leaving = false; Sync.signOut(true); Pages.forget() }) { Text("Keluar dan hapus") } }, containerColor = water.panel)
 }
+
+private fun room(mb: Int) = if (mb >= 1024) "${mb / 1024} GB" else "$mb MB"
+
+/** Whether links to YouTube Music open here, and the way to Android's own switch for it: only its owner can claim a website by itself. */
+@Composable
+private fun LinksRow() {
+    val ctx = LocalContext.current
+    var on by remember { mutableStateOf(opensLinks(ctx)) }
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) { on = opensLinks(ctx); onPauseOrDispose {} }
+    Ask("Buka tautan YouTube Music di LumiMusic", if (on) "Aktif. Tautan YouTube Music langsung terbuka di sini" else "Ketuk, aktifkan \"Buka tautan yang didukung\", lalu centang music.youtube.com") {
+        val uri = android.net.Uri.parse("package:${ctx.packageName}")
+        val i = if (android.os.Build.VERSION.SDK_INT >= 31) Intent(android.provider.Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS, uri) else Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, uri)
+        runCatching { ctx.startActivity(i) }.onFailure { runCatching { ctx.startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, uri)) } }
+    }
+}
+private fun opensLinks(ctx: android.content.Context): Boolean = if (android.os.Build.VERSION.SDK_INT >= 31) runCatching {
+    val s = ctx.getSystemService(android.content.pm.verify.domain.DomainVerificationManager::class.java).getDomainVerificationUserState(ctx.packageName)
+    s?.isLinkHandlingAllowed == true && s.hostToStateMap["music.youtube.com"].let { it == android.content.pm.verify.domain.DomainVerificationUserState.DOMAIN_STATE_SELECTED || it == android.content.pm.verify.domain.DomainVerificationUserState.DOMAIN_STATE_VERIFIED }
+}.getOrDefault(false) else ctx.packageManager.resolveActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://music.youtube.com/watch?v=aqz-KE-bpKQ")), 0)?.activityInfo?.packageName == ctx.packageName
+
+/** Whether the phone lets this app have a small window. */
+private fun mayFloat(ctx: android.content.Context) = runCatching {
+    @Suppress("DEPRECATION")
+    ctx.getSystemService(android.app.AppOpsManager::class.java).checkOpNoThrow(android.app.AppOpsManager.OPSTR_PICTURE_IN_PICTURE, android.os.Process.myUid(), ctx.packageName) == android.app.AppOpsManager.MODE_ALLOWED
+}.getOrDefault(true)
 
 /** Presets by how high a band is: low, low-mid, mid, high-mid, high; in thousandths of what the phone allows. */
 private val PRESETS = linkedMapOf("Datar" to listOf(0, 0, 0, 0, 0), "Bass" to listOf(500, 350, 0, 0, 100), "Pop" to listOf(-100, 150, 350, 150, -100), "Rock" to listOf(350, 150, -100, 200, 350), "Akustik" to listOf(250, 100, 100, 200, 200), "Vokal" to listOf(-200, 0, 350, 300, 50), "Dangdut" to listOf(400, 250, 100, 200, 250), "Elektronik" to listOf(400, 200, -50, 200, 350), "Malam" to listOf(-300, -100, 100, 50, -150))

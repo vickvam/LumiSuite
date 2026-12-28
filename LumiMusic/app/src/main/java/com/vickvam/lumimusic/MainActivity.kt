@@ -2,11 +2,14 @@ package com.vickvam.lumimusic
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.PictureInPictureParams
 import android.content.Intent
+import android.content.res.Configuration
 import android.content.pm.ActivityInfo
 import android.graphics.Bitmap
 import android.os.Build
 import android.os.Bundle
+import android.util.Rational
 import android.webkit.CookieManager
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -70,12 +73,30 @@ class MainActivity : ComponentActivity() {
         setContent {
             LumiTheme {
                 val dark = isDark()
+                LaunchedEffect(floats) { if (Build.VERSION.SDK_INT >= 31) runCatching { setPictureInPictureParams(window().build()) } }
                 LaunchedEffect(dark) { WindowCompat.getInsetsController(window, window.decorView).run { isAppearanceLightStatusBars = !dark; isAppearanceLightNavigationBars = !dark } }
-                if (built || !intro) Shell() else Box(Modifier.fillMaxSize().backdrop())
-                if (intro) Intro({ built = true }) { intro = false }
+                // back from the small window it is as it was left
+                val whole = rememberSaveableStateHolder()
+                if (small) FloatingWords() else if (built || !intro) whole.SaveableStateProvider("all") { Shell() } else Box(Modifier.fillMaxSize().backdrop())
+                if (intro && !small) Intro({ built = true }) { intro = false }
             }
         }
     }
+
+    private var small by mutableStateOf(false)
+    private val floats get() = Store.settings.floating && Now.playing
+    /** Its buttons are those of the player's notification */
+    private fun window() = PictureInPictureParams.Builder().setAspectRatio(Rational(16, 10)).also { if (Build.VERSION.SDK_INT >= 31) it.setAutoEnterEnabled(floats).setSeamlessResizeEnabled(false) }
+    /** A page of the phone opened from here isn't leaving */
+    private var opening = false
+    @Suppress("DEPRECATION")
+    override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) { opening = true; super.startActivityForResult(intent, requestCode, options) }
+    override fun onResume() { super.onResume(); opening = false }
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        if (Build.VERSION.SDK_INT < 31 && floats && !opening) runCatching { enterPictureInPictureMode(window().build()) }
+    }
+    override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) { super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig); small = isInPictureInPictureMode }
 
     private fun handle(i: Intent?) {
         val link = i?.dataString ?: i?.getStringExtra(Intent.EXTRA_TEXT)?.let { t -> Regex("https?://\\S+").find(t)?.value }
@@ -116,6 +137,7 @@ class MainActivity : ComponentActivity() {
                     is Place.Own -> OwnPage(place.list, nav)
                     Place.Setup -> SetupPage(nav)
                     Place.Tone -> TonePage(nav)
+                    Place.Party -> PartyPage(nav)
                 }
             }
             Tabs(Modifier.align(Alignment.BottomCenter))

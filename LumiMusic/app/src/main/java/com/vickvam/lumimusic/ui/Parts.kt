@@ -56,6 +56,7 @@ sealed interface Place {
     data class Own(val list: String) : Place
     data object Setup : Place
     data object Tone : Place
+    data object Party : Place
 }
 
 /** `menu`: what can be done with a song; `within`: the list of yours it stands in. */
@@ -115,7 +116,7 @@ class Pages(private val read: (String?) -> Page) {
 fun LoadMore(state: LazyListState, further: () -> Unit) { val f by rememberUpdatedState(further); LaunchedEffect(state) { snapshotFlow { state.layoutInfo.let { ((it.visibleItemsInfo.lastOrNull()?.index ?: 0) >= it.totalItemsCount - 4) to it.totalItemsCount } }.collect { (near, _) -> if (near) f() } } }
 
 @Composable fun Sym(icon: ImageVector, say: String?, size: Dp = 24.dp, tint: Color = water.text, modifier: Modifier = Modifier) = Icon(icon, say, modifier.size(size), tint)
-@Composable fun Tap(icon: ImageVector, say: String, tint: Color = water.text, size: Dp = 24.dp, onClick: () -> Unit) = IconButton(onClick) { Sym(icon, say, size, tint) }
+@Composable fun Tap(icon: ImageVector, say: String, tint: Color = water.text, size: Dp = 24.dp, modifier: Modifier = Modifier, onClick: () -> Unit) = IconButton(onClick, modifier) { Sym(icon, say, size, tint) }
 @Composable fun Logo(size: Dp = 30.dp) = Image(painterResource(R.drawable.ic_drop), null, Modifier.size(size))
 
 @Composable
@@ -303,7 +304,7 @@ fun Tile(c: Card, nav: Nav, wide: Dp = 150.dp, modifier: Modifier = Modifier) {
 fun CardRow(c: Card, nav: Nav, sub: String = c.sub, onLong: () -> Unit = { nav.card(c) }, onClick: () -> Unit = { nav.open(c) }) = Row(Modifier.fillMaxWidth().combinedClickable(onLongClick = onLong, onClick = onClick).padding(start = 16.dp, end = 4.dp, top = 7.dp, bottom = 7.dp), verticalAlignment = Alignment.CenterVertically) {
     Cover(c.cover, Modifier.size(58.dp), if (c.kind == Kind.Artist) CircleShape else RoundedCornerShape(12.dp))
     Column(Modifier.weight(1f).padding(start = 12.dp)) { Text(c.title, color = water.text, style = Type.head, maxLines = 1, overflow = TextOverflow.Ellipsis); Text(sub.ifEmpty { when (c.kind) { Kind.Artist -> "Artis"; Kind.Album -> "Album"; else -> "Playlist" } }, color = water.soft, style = Type.small, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-    Tap(Icons.Rounded.MoreVert, "Menu", water.soft, 20.dp, onLong)
+    Tap(Icons.Rounded.MoreVert, "Menu", water.soft, 20.dp, onClick = onLong)
 }
 
 /** A video or an episode as a wide tile. */

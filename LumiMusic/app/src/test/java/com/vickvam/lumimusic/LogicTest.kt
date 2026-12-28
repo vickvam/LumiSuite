@@ -17,6 +17,31 @@ class LogicTest {
         val back = Words.read(Words.written(Lyrics(v, "x"))); assertEquals(v, back.verses)
     }
 
+    @Test fun wordByWord() {
+        val v = Words.timed("[00:20.10]<00:20.10>Ti <00:20.80>ga<00:21.40>")[0]
+        assertEquals("Ti ga", v.text); assertEquals(listOf("Ti", "ga"), v.words.map { v.text.substring(it.from, it.to) }); assertEquals(21.4, v.words[1].end, 1e-6)
+        val (t, long) = Words.marked("""<tt xmlns="http://www.w3.org/ns/ttml" xmlns:ttm="http://www.w3.org/ns/ttml#metadata"><body dur="1:02.5"><div>
+          <p begin="9.5" end="12.0"><span begin="9.5" end="9.9">Sa</span><span begin="9.9" end="10.2">tu</span> <span begin="10.4" end="11">dua</span><span ttm:role="x-bg"><span begin="11" end="12">(oh)</span></span></p>
+          <p begin="1:01.0" end="1:02.0">Tiga</p></div></body></tt>""")
+        assertEquals(62.5, long, 1e-6); assertEquals(listOf("Satu dua", "Tiga"), t.map { it.text }); assertEquals(listOf("Sa", "tu", "dua"), t[0].words.map { t[0].text.substring(it.from, it.to) })
+        val l = Lyrics(t, "x"); assertTrue(l.exact); assertEquals(l.verses, Words.read(Words.written(l)).verses)
+        assertEquals(1, l.sung[1].words.size)
+    }
+
+    @Test fun reckonedWords() {
+        val w = Words.paced(Verse(10.0, "Aku pergi, jauh"), 12.0)
+        assertEquals(3, w.size); assertEquals(10.0, w[0].at, 0.0); assertTrue(w.last().end < 12.0); assertTrue(w.zipWithNext().all { (a, b) -> a.end == b.at && a.at < a.end })
+        assertEquals(4, Words.paced(Verse(0.0, "君の名は"), 4.0).size)
+        // nobody sings one word for half a minute
+        assertTrue(Words.paced(Verse(0.0, "Oh"), 30.0)[0].end < 2)
+    }
+
+    @Test fun sealed() { val k = RoomKey("ABCDEFGH"); assertEquals("halo", k.open(k.seal("halo"))); assertNull(RoomKey("BBCDEFGH").open(k.seal("halo"))); assertTrue(k.topic.startsWith("lumimusic/")) }
+
+    @Test fun kinds() { assertEquals("251-17", fileOf("https://x.googlevideo.com/videoplayback?itag=251&lmt=17&n=1")); assertNotEquals(fileOf("https://x/?itag=140&lmt=1"), fileOf("https://x/?itag=140&lmt=2")) }
+
+    @Test fun refusalsInWords() { assertEquals(DENIED, whyNot(java.io.IOException("Response code: 403"))) }
+
     @Test fun titles() { assertEquals("Teh Hijau", Words.cleaned("Teh Hijau (Official Music Video)")); assertEquals("Lagu (feat. Ari)", Words.cleaned("Lagu (feat. Ari) [Lirik]")); assertEquals("Diri", Words.cleaned("Diri")) }
 
     @Test fun nearestWords() {
@@ -62,9 +87,16 @@ class LogicTest {
         step("radio") { Music.radio("5F28ye50-Kc").let { f -> check(f.songs.size > 10); "${f.songs.size} ${f.songs[1]} lirik=${f.lyrics} terkait=${f.related} lanjut=${f.more?.let { Music.followMore(it, "RDAMVM5F28ye50-Kc").songs.size }} | ${of(Music.page(f.related!!).shelves)}" } }
         step("acak") { Music.follow(null, "RDAOlR_mLBRwCJ4JLOuZV9JNWw", "wAEB8gECGAE%3D").songs.size }
         step("lirik") { val s = Song("E7kHvjvU6JY", "Hati-Hati di Jalan", listOf(Link("Tulus")), length = 242.0); Words.of(s) { Music.follow(s.id, null).lyrics }.let { "${it?.from} ${it?.timed} ${it?.verses?.size}" } }
+        step("lirik per kata") { val s = Song("e-ORhEE9VVg", "Blank Space", listOf(Link("Taylor Swift")), length = 232.0); Words.of(s) { null }.let { "${it?.from} tepat=${it?.exact} ${it?.verses?.size} ${it?.verses?.count { v -> v.words.isNotEmpty() }}" } }
         step("lirik polos") { Music.lyrics(Music.follow("5F28ye50-Kc", null).lyrics!!)?.let { "${it.first.length} ${it.second}" } }
         step("video") { Music.clipOf(Song("E7kHvjvU6JY", "Hati-Hati di Jalan", listOf(Link("Tulus", "UC_DHlXllTSMB8pTC38_leFg")))) }
         step("alamat (sering ditolak di server uji)") { runCatching { YouTube.video("5F28ye50-Kc").let { "${it.sounds.map { s -> s.rate }} ${it.loud}" } }.getOrElse { "ditolak: $it" } }
+        for (code in listOf("ABCDEFGH", "BBCDEFGH")) step("ruang ${Party.server(code)}") {
+            val k = RoomKey(code); val up = java.util.concurrent.CountDownLatch(2); val got = java.util.concurrent.LinkedBlockingQueue<String>()
+            val a = Mqtt(Party.server(code), k.topic, { if (it) up.countDown() }) { }; val b = Mqtt(Party.server(code), k.topic, { if (it) up.countDown() }) { m -> k.open(m)?.let(got::add) }
+            a.connect(); b.connect(); check(up.await(15, java.util.concurrent.TimeUnit.SECONDS)) { "tidak tersambung" }
+            a.send(k.seal("halo")); val x = got.poll(8, java.util.concurrent.TimeUnit.SECONDS); a.close(); b.close(); check(x == "halo") { "tidak sampai" }; x
+        }
         // YouTube refuses the test servers at times, so this only tells
         println("LIVE gagal: $bad")
     }

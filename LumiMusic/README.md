@@ -8,7 +8,8 @@ Pemutar YouTube Music tanpa iklan untuk HP Android 8.0 ke atas, saudara dari [Lu
 
 - Beranda, suasana, tangga lagu, genre, podcast, dan pencarian YouTube Music
 - Radio dari lagu apa pun; lagu serupa menyusul saat antrean habis
-- Lirik bertempo dari LRCLIB, dengan cadangan dari YouTube Music
+- Lirik yang bergerak per kata, dari BetterLyrics dan LRCLIB, dengan cadangan dari YouTube Music; bisa mengambang di atas aplikasi lain
+- Dengar bersama: putar, jeda, dan ganti lagu serentak di beberapa HP, dengan obrolan
 - Beralih antara lagu dan video musiknya
 - Unduhan dengan sampul dan lirik, lagu yang baru didengar tersimpan sementara, dan musik dari HP
 - Lagu disukai, playlist, album, dan artis di HP, dengan atau tanpa akun
@@ -31,7 +32,7 @@ Pemutar YouTube Music tanpa iklan untuk HP Android 8.0 ke atas, saudara dari [Lu
 
 ## Privasi
 
-Akun YouTube Music hanya dibaca dan tidak pernah diubah. Sesi masuk, histori, dan koleksi tersimpan di HP ini saja. Judul dan artis lagu dikirim ke LRCLIB saat lirik dibuka atau lagu diunduh.
+Akun YouTube Music hanya dibaca dan tidak pernah diubah. Sesi masuk, histori, dan koleksi tersimpan di HP ini saja. Judul, artis, album, dan durasi lagu dikirim ke BetterLyrics dan LRCLIB saat lirik dibuka atau lagu diunduh. Pesan di Dengar bersama lewat server pesan publik (HiveMQ atau Mosquitto) dan dikunci dengan kode ruang.
 
 ## Membangun
 
