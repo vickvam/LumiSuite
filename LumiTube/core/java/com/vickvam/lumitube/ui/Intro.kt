@@ -72,6 +72,5 @@ fun Intro(halfway: () -> Unit, done: () -> Unit) {
         }
         // from the middle, where the system showed it, to the head of the line
         Image(painterResource(R.drawable.ic_drop), null, Modifier.size(56.dp).graphicsLayer { val p = (go.value / 0.4f).coerceIn(0f, 1f); translationX = -97.dp.toPx() * p; val s = 2.8f - 1.8f * p; scaleX = s; scaleY = s })
-        Text("LumiTube", Modifier.offset(y = 52.dp).graphicsLayer { val p = ((go.value - 0.4f) / 0.4f).coerceIn(0f, 1f); alpha = p; translationY = (1 - p) * 10.dp.toPx() }, w.text, style = Type.big)
     }
 }

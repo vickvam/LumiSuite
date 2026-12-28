@@ -1,5 +1,14 @@
 # Perubahan
 
+## 1.3.2
+
+- Komentar Shorts terbuka di bawah video: videonya mengecil ke atas dan tetap berputar. Tarik ke bawah untuk menutupnya
+- Halaman channel: Video, Shorts, Live, dan bagian lain bisa diurutkan dari yang terbaru, terpopuler, atau terlama
+- Pencarian di dalam channel, dengan pilihan Video, Shorts, Live, atau Playlist
+- Video yang alamatnya ditolak YouTube (403) dicarikan alamat lain dengan sendirinya
+- Animasi pembuka tanpa tulisan
+- Shorts bisa diputar di jendela kecil saat Anda keluar dari aplikasi, dengan tombol jeda serta Short sebelumnya dan berikutnya
+
 ## 1.3.1
 
 - Layar penuh: usapan dari tepi layar untuk notifikasi atau tombol navigasi HP tidak lagi menggeser waktu atau menutup layar penuh

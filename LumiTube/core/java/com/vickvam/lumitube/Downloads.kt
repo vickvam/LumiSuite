@@ -175,7 +175,7 @@ object Downloads {
                     progress.remove(id); tries = 0
                     Gallery.go()
                 } catch (e: CancellationException) { throw e } catch (e: Throwable) {
-                    YouTube.forget(id)
+                    YouTube.refused(id)
                     if (++tries < 4 && find(id) != null) delay(2_000L * tries) else { edit(id) { it.copy(problem = whyNot(e)) }; tries = 0 }
                 }
             }

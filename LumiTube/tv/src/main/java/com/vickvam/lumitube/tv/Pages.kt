@@ -1,5 +1,8 @@
 package com.vickvam.lumitube.tv
 
+import androidx.compose.runtime.rememberUpdatedState
+import com.vickvam.lumitube.ui.orderWords
+import com.vickvam.lumitube.ui.Inside
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.focus.FocusDirection
 import android.view.KeyEvent
@@ -320,11 +323,34 @@ fun ChannelView(given: String, go: Go) {
     val all = listOf(ChannelTab.Home) + ch?.tabs.orEmpty().map { it.first }
     val part = if (ch == null || tab == ChannelTab.Home) null else ch.tabs.firstOrNull { it.first == tab }?.second?.let { of -> parts.getOrPut(id to tab) { Part({ Videos.partOf(ch.channel, of, false) }) { Videos.partOf(ch.channel, it, true) } } }
     LaunchedEffect(part) { part?.ask(false) }
-    LoadMore(scroll) { part?.ask(true) }
+    val inside = Inside.open[given]
+    val part1 by rememberUpdatedState(part)
+    val inside1 by rememberUpdatedState(inside)
+    LoadMore(scroll) { inside1.let { if (it != null) it.further() else part1?.ask(true) } }
+    BackHandler(inside != null) { Focus.wanted = "inside"; Inside.open.remove(given) }
     Pages {
         LazyColumn(Modifier.fillMaxSize(), scroll, PaddingValues(top = 22.dp, bottom = 60.dp)) {
             if (ch == null) item { if (page == null) Shapes() else Nothing("Channel belum dimuat", whyNot(page?.exceptionOrNull()), "Coba lagi") { tries++ } }
-            else {
+            else if (inside != null) {
+                item("inside") {
+                    Row(Modifier.fillMaxWidth().padding(start = EDGE, end = EDGE, bottom = 10.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
+                        com.vickvam.lumitube.ui.ChannelFace(ch.channel.avatar, 44.dp, ch.channel.name, ch.channel.id)
+                        Field(inside.typed, "Cari di ${ch.channel.name}", Modifier.weight(1f), false, inside.asked.isEmpty(), ImeAction.Search, onDone = { inside.ask(inside.typed); Focus.wanted = FIRST }) { inside.typed = it }
+                    }
+                    Chips(Inside.KINDS, inside.kind, "in", Modifier.padding(bottom = 6.dp)) { inside.pick(it) }
+                }
+                val (clips, shorts, sets) = inside.shown
+                if (inside.kind == 2) shortsWall(shorts, go, "is", true)
+                else {
+                    wall(clips.take(4), go, "iv", first = true, plain = true)
+                    if (shorts.isNotEmpty()) item("ishorts") { ShortsLane(shorts, go, "is") }
+                    if (sets.isNotEmpty()) item("isets") { SetsLane("Playlist", sets, go, "ip") }
+                    wall(clips.drop(4), go, "iv", plain = true)
+                }
+                if (inside.busy) item { Wait() }
+                else if (inside.problem != null) item { Nothing("Belum bisa dicari", inside.problem.orEmpty(), "Coba lagi") { inside.ask(inside.asked) } }
+                else if (inside.asked.isNotEmpty() && clips.isEmpty() && shorts.isEmpty() && sets.isEmpty()) item { Nothing("Tidak ada hasil", if (inside.kind == 0) "Coba kata lain." else "Coba kata lain atau pilih Semua.") }
+            } else {
                 item("head") {
                     ch.banner?.let { AsyncImage(it, null, Modifier.padding(horizontal = EDGE).fillMaxWidth().aspectRatio(7.4f).clip(RoundedCornerShape(20.dp)), contentScale = ContentScale.Crop) }
                     Row(Modifier.fillMaxWidth().padding(start = EDGE, end = EDGE, top = 16.dp, bottom = 14.dp), Arrangement.spacedBy(18.dp), Alignment.CenterVertically) {
@@ -336,10 +362,12 @@ fun ChannelView(given: String, go: Go) {
                         }
                         val on = Store.follows(id)
                         Button(if (on) "Diikuti" else "Ikuti", if (on) Icons.Rounded.Subscriptions else null, !on, true, "follow") { Store.toggleFollow(ch.channel) }
+                        Button("Cari", Icons.Rounded.Search, key = "inside") { Inside.open[given] = Inside(ch.channel); scroll.requestScrollToItem(0) }
                         if (ch.about.isNotEmpty()) Button("Tentang", Icons.Rounded.Info) { more = true }
                     }
                     Chips(all.map(::words), all.indexOf(tab), "tab", Modifier.padding(bottom = 6.dp)) { if (tab != all[it]) turn++; tab = all[it] }
                 }
+                if (part != null && part.orders.size > 1) item("order") { Chips(part.orders.map(::orderWords), part.at, "order", Modifier.padding(bottom = 4.dp)) { part.pick(it) } }
                 if (tab == ChannelTab.Home) {
                     if (ch.shelves.isEmpty()) item { Nothing("Beranda channel kosong", "Lihat bagian Video atau Shorts.") }
                     ch.shelves.forEachIndexed { i, s -> item("s$turn-$i") {

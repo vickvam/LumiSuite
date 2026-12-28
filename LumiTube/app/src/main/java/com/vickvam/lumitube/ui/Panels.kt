@@ -67,11 +67,20 @@ import com.vickvam.lumitube.yt.Cue
 import com.vickvam.lumitube.yt.Link
 import com.vickvam.lumitube.yt.VideoPage
 import com.vickvam.lumitube.yt.Videos
+import androidx.compose.runtime.SideEffect
+import androidx.compose.material.icons.rounded.ExpandMore
 import com.vickvam.lumitube.yt.loadSubtitles
 import com.vickvam.lumitube.yt.whyNot
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+/** What a list of comments can be ordered by, for a button outside the list. */
+class Order {
+    var names by mutableStateOf<List<String>>(emptyList())
+    var at by mutableStateOf(0)
+    var pick: (Int) -> Unit = {}
+}
 
 /** Slides in under the video, which goes on playing; pulled down or closed it goes again. */
 @Composable
@@ -174,7 +183,7 @@ fun Linked(text: String, links: List<Pair<IntRange, Link>>, nav: Nav? = null, in
 
 /** The comments, with lines from each to its replies. */
 @Composable
-fun CommentList(token: String, id: String, nav: Nav?, onCount: (String) -> Unit = {}) {
+fun CommentList(token: String, id: String, nav: Nav?, by: Order? = null, onCount: (String) -> Unit = {}) {
     var all by remember { mutableStateOf<Comments?>(null) }
     var why by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
@@ -197,9 +206,13 @@ fun CommentList(token: String, id: String, nav: Nav?, onCount: (String) -> Unit 
         scope.launch { runCatching { withContext(Dispatchers.IO) { Videos.comments(t, id) } }.onSuccess { r -> replies[c.id] = Comments("", (replies[c.id]?.list.orEmpty() + r.list).distinctBy { it.id }, r.more) }; asking.remove(c.id) }
     }
     LaunchedEffect(token) { load(token, true) }
+    fun word(name: String) = if (name.startsWith("Top")) "Teratas" else "Terbaru"
+    val orders = all?.orders.orEmpty()
+    val now = order
+    if (by != null) SideEffect { by.names = orders.map { word(it.first) }; by.at = now; by.pick = { i -> all?.orders?.getOrNull(i)?.let { if (!busy) { order = i; load(it.second, true); scope.launch { scroll.scrollToItem(0) } } } } }
     LoadMore(scroll) { all?.more?.let { load(it, false) } }
     LazyColumn(Modifier.fillMaxSize(), scroll, contentPadding = PaddingValues(bottom = 60.dp)) {
-        all?.orders?.takeIf { it.size > 1 }?.let { o -> item { Row(Modifier.padding(horizontal = 20.dp, vertical = 4.dp), Arrangement.spacedBy(8.dp)) { o.forEachIndexed { i, (name, t) -> Choice(if (name.startsWith("Top")) "Teratas" else "Terbaru", i == order) { order = i; load(t, true) } } } } }
+        all?.orders?.takeIf { by == null && it.size > 1 }?.let { o -> item { Row(Modifier.padding(horizontal = 20.dp, vertical = 4.dp), Arrangement.spacedBy(8.dp)) { o.forEachIndexed { i, (name, t) -> Choice(word(name), i == order) { order = i; load(t, true) } } } } }
         all?.list.orEmpty().forEach { c ->
             val open = replies[c.id]
             val has = c.replies != null
@@ -209,8 +222,8 @@ fun CommentList(token: String, id: String, nav: Nav?, onCount: (String) -> Unit 
                 val color = water.accent
                 Row(Modifier.fillMaxWidth().thread(water.line, elbow = 18f, below = false).padding(start = 66.dp, bottom = 10.dp, top = 4.dp), Arrangement.spacedBy(16.dp)) {
                     val n = Regex("[\\d.,KM]+").find(c.replies!!.first)?.value?.let(::countWords)
-                    if (open == null) Word(if (asking[c.id] == true) "Memuat…" else "${n ?: ""} balasan".trim(), color) { answers(c, c.replies.second) }
-                    else { open.more?.let { m -> Word(if (asking[c.id] == true) "Memuat…" else "Balasan lainnya", color) { answers(c, m) } }; Word("Sembunyikan", color) { replies.remove(c.id) } }
+                    if (open == null) Word(if (asking[c.id] == true) "Memuat…" else "${n ?: ""} balasan".trim(), color, true) { answers(c, c.replies.second) }
+                    else { open.more?.let { m -> Word(if (asking[c.id] == true) "Memuat…" else "Balasan lainnya", color, true) { answers(c, m) } }; Word("Sembunyikan", color) { replies.remove(c.id) } }
                 }
             }
         }
@@ -220,7 +233,7 @@ fun CommentList(token: String, id: String, nav: Nav?, onCount: (String) -> Unit 
 }
 
 @Composable
-private fun Word(text: String, color: androidx.compose.ui.graphics.Color, onClick: () -> Unit) = Text(text, Modifier.clip(CircleShape).clickable(onClick = onClick).padding(horizontal = 6.dp, vertical = 5.dp), color, style = Type.action)
+private fun Word(text: String, color: androidx.compose.ui.graphics.Color, opens: Boolean = false, onClick: () -> Unit) = Row(Modifier.clip(CircleShape).clickable(onClick = onClick).padding(horizontal = 6.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) { Text(text, color = color, style = Type.action); if (opens) Sym(Icons.Rounded.ExpandMore, null, 18.dp, color, Modifier.padding(start = 2.dp)) }
 
 /** The line of a thread: down the left, with a bend to what stands at `elbow`; `from` where it begins. All in dp. */
 private fun Modifier.thread(color: androidx.compose.ui.graphics.Color, elbow: Float? = null, below: Boolean, from: Float = 0f) = drawBehind {

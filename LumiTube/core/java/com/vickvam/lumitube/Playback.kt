@@ -92,11 +92,14 @@ class Parts(private val http: DataSource) : DataSource by http {
 
 @OptIn(UnstableApi::class)
 object Sources {
-    private val http = // one open line to each server for all requests: a new one for each costs a round trip or three
-        androidx.media3.datasource.okhttp.OkHttpDataSource.Factory(okhttp3.OkHttpClient.Builder().connectTimeout(12, java.util.concurrent.TimeUnit.SECONDS).readTimeout(15, java.util.concurrent.TimeUnit.SECONDS)
-            .connectionPool(okhttp3.ConnectionPool(8, 5, java.util.concurrent.TimeUnit.MINUTES)).build() as okhttp3.Call.Factory)
+    private val http = androidx.media3.datasource.okhttp.OkHttpDataSource.Factory(YouTube.net as okhttp3.Call.Factory)
     private val stream = ResolvingDataSource.Factory(http) { it.withAdditionalHeaders(YouTube.headersFor(it.uri.toString())) }
-    val net = ProgressiveMediaSource.Factory { Parts(stream.createDataSource()) }
+    /** A refusal is said at once: asked again at the same address, YouTube refuses again, and that takes seconds. */
+    private val quick = object : androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy() {
+        override fun getRetryDelayMsFor(info: androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy.LoadErrorInfo): Long =
+            if ((info.exception as? HttpDataSource.InvalidResponseCodeException)?.responseCode in listOf(403, 404, 410)) C.TIME_UNSET else super.getRetryDelayMsFor(info)
+    }
+    val net = ProgressiveMediaSource.Factory { Parts(stream.createDataSource()) }.setLoadErrorHandlingPolicy(quick)
 
     fun live(a: Addresses, meta: MediaItem): MediaSource = HlsMediaSource.Factory(stream).setAllowChunklessPreparation(true).createMediaSource(meta.buildUpon().setUri(a.hls).build())
 
@@ -131,6 +134,9 @@ object Sources {
         return if (BuildConfig.TV) Ready.player(ctx, how, load, parts(ctx)) else how.build()
     }
 }
+
+/** What the server answered when it wouldn't send the video, if that's what went wrong */
+val PlaybackException.code: Int? @OptIn(UnstableApi::class) get() = generateSequence<Throwable>(this) { it.cause }.filterIsInstance<HttpDataSource.InvalidResponseCodeException>().firstOrNull()?.responseCode
 
 fun thumb(id: String, big: Boolean = !Store.fast) = "https://i.ytimg.com/vi/$id/${if (big) "hqdefault" else "mqdefault"}.jpg"
 
@@ -171,6 +177,9 @@ object Now {
     private var chosen = 0
     private var job: Job? = null
     private var retried = 0
+    private var failedAt = 0.0
+    /** Where it was to start */
+    private var asked = 0.0
     private var saved = 0.0
 
     val saying by derivedStateOf { if (cues.isEmpty()) "" else cuesAt(cues, at).joinToString("\n") { it.text } }
@@ -217,7 +226,13 @@ object Now {
             }
         })
         Store.scope.launch {
+            var idle = 0L; var last = -1L; var since = 0L
             while (isActive) {
+                // nothing at all comes in: another address, instead of waiting for this one
+                val t = System.currentTimeMillis()
+                if (exo.playbackState == Player.STATE_BUFFERING && exo.playWhenReady && !offline && !onAir && !looking && Store.online && exo.bufferedPosition == last) idle += t - since else idle = 0
+                last = exo.bufferedPosition; since = t
+                if (idle > 9000 && retried < 3) { idle = 0; retried++; failedAt = at; clip?.let { YouTube.refused(it.id) }; load(if (midway && !drawn) asked else at) }
                 if (exo.isPlaying) {
                     tick()
                     if (kotlin.math.abs(at - saved) > 15) { saved = at; clip?.let { c -> if (shownPlace == 0L && at > 3) { shownPlace = 1; Store.watched(c, at) } else Store.place(c, at) } }
@@ -279,7 +294,7 @@ object Now {
         exo.stop(); exo.clearMediaItems()
         PlaybackService.wake(Store.ctx)
         val start = from ?: if (seen && !c.live && Previews.at > 1 && !BuildConfig.TV) Previews.at else if (c.live) -1.0 else Store.stoppedAt(c.id)
-        midway = start > 2
+        midway = start > 2; asked = start; failedAt = 0.0
         Previews.stop()
         load(start)
         loadPage()
@@ -322,7 +337,7 @@ object Now {
                     addresses = a
                     onAir = a.hls != null
                     if (!onAir) height = a.pick(if (chosen > 0) chosen else if (most > 0) minOf(most, Store.quality) else Store.quality, plain).height
-                    val ready = if (BuildConfig.TV && !onAir) Ready.take(c.id, height, plain, start) else null
+                    val ready = if (BuildConfig.TV && !onAir) Ready.take(a, c.id, height, plain, start) else null
                     if (ready != null) start = ready.second else if (BuildConfig.TV && !onAir && start > 2000) start = withContext(Dispatchers.IO) { com.vickvam.lumitube.yt.Cuts.before(a.pick(height, plain), start) }
                     ready?.first ?: Sources.online(a, height, item(c), plain)
                 }
@@ -344,17 +359,18 @@ object Now {
 
     private fun failed(e: PlaybackException) {
         val c = clip ?: return
-        val code = generateSequence<Throwable>(e) { it.cause }.filterIsInstance<HttpDataSource.InvalidResponseCodeException>().firstOrNull()?.responseCode
-        // an address runs out after some hours or when the network changes: look it up again, twice at most
-        if (retried < 2 && !offline) {
+        val code = e.code
+        if (at > failedAt + 30) retried = 0
+        failedAt = at
+        // an address runs out after some hours or when the network changes, and YouTube refuses a new one now and then: look it up again
+        if (retried < 3 && !offline) {
             retried++
-            if (code == 403 && addresses?.let { System.currentTimeMillis() - it.at < 60_000 } == true) YouTube.refusedQuickWay()
-            YouTube.forget(c.id)
-            load(at)
+            if (code == 403) YouTube.refused(c.id) else YouTube.forget(c.id)
+            load(if (midway && !drawn) asked else at)
         } else { loading = false; problem = if (!Store.online && !offline) "Tidak ada koneksi internet" else "Video tidak bisa diputar" + (code?.let { " ($it)" } ?: "") }
     }
 
-    fun retry() { retried = 0; problem = null; clip?.let { YouTube.forget(it.id) }; load(at); if (page == null) loadPage() }
+    fun retry() { retried = 0; problem = null; clip?.let { YouTube.refused(it.id) }; load(if (midway && !drawn) asked else at); if (page == null) loadPage() }
 
     private fun finished() {
         remember()

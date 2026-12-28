@@ -22,7 +22,7 @@ import kotlinx.coroutines.withContext
  *  Only its data is fetched. No second decoder is needed, of which a television has few. */
 @OptIn(UnstableApi::class)
 object Ready {
-    private class One(val id: String, val at: Long, val height: Int, val plain: Boolean, val source: MediaSource,
+    private class One(val of: Addresses, val id: String, val at: Long, val height: Int, val plain: Boolean, val source: MediaSource,
         /** Where it was asked to start; `at` is the nearest whole picture before */
         val asked: Long)
 
@@ -60,14 +60,14 @@ object Ready {
         from = cut
         val source = Sources.online(a, height, Now.item(c), plain)
         m.add(source, 0)
-        one = One(c.id, from, height, plain, m.getMediaSource(source.mediaItem) ?: return, asked)
+        one = One(a, c.id, from, height, plain, m.getMediaSource(source.mediaItem) ?: return, asked)
         m.invalidate()
     }
 
-    /** What was loaded of this video and from where, if it's just that; else nothing. */
-    fun take(id: String, height: Int, plain: Boolean, at: Long): Pair<MediaSource, Long>? {
+    /** What was loaded of this video and from where, if it's just that; else nothing. Loaded from another address, which may be the one that was refused, it's of no use. */
+    fun take(a: Addresses, id: String, height: Int, plain: Boolean, at: Long): Pair<MediaSource, Long>? {
         if (wanted != id) { job?.cancel(); wanted = null; drop(); return null }
-        return one?.takeIf { it.id == id && it.height == height && it.plain == plain && it.asked == at }?.let { it.source to it.at }.also { if (it == null) { job?.cancel(); wanted = null; drop() } }
+        return one?.takeIf { it.of === a && it.height == height && it.plain == plain && it.asked == at }?.let { it.source to it.at }.also { if (it == null) { job?.cancel(); wanted = null; drop() } }
     }
 
     /** What the player has taken stays with the player till that is done with it. */

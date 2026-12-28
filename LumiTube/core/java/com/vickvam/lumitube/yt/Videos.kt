@@ -106,7 +106,9 @@ class ChannelPage(
 )
 
 /** A line on a channel's Home, or everything on one of its other parts. */
-class ChannelShelf(val title: String = "", val clips: List<Clip> = emptyList(), val sets: List<ClipSet> = emptyList(), val posts: List<Post> = emptyList(), val more: String? = null, val shorts: List<Clip> = emptyList())
+class ChannelShelf(val title: String = "", val clips: List<Clip> = emptyList(), val sets: List<ClipSet> = emptyList(), val posts: List<Post> = emptyList(), val more: String? = null, val shorts: List<Clip> = emptyList(),
+    /** The orders it comes in, and what to ask for each */
+    val orders: List<Pair<String, String>> = emptyList())
 
 /** A playlist as a channel shows it. `count` is "11 videos". */
 data class ClipSet(val id: String, val name: String, val count: String, val cover: String?)
@@ -331,8 +333,15 @@ object Videos {
         return Found(found.clips, found.more, orders = under(tab["header"], "chipViewModel").mapNotNull { c -> (under(c, "token").firstOrNull() as? String)?.let { ((c["text"] as? String).orEmpty()) to it } })
     }
 
-    /** A channel's videos about some words. */
-    fun searchIn(id: String, words: String) = found(ask("browse", JSONObject().put("browseId", id).put("params", SEARCH_TAB).put("query", words)).opt("contents")).let { f -> Found(f.clips.filter { !it.isShort }, f.more) }
+    /** What a channel has about some words, or more of it: `more` is what the last answer said to ask for. */
+    fun searchIn(of: Channel, words: String, more: String? = null): Found {
+        val answer = ask("browse", if (more != null) JSONObject().put("continuation", more) else JSONObject().put("browseId", of.id).put("params", SEARCH_TAB).put("query", words))
+        val v = answer.opt("contents") ?: answer
+        val f = found(v)
+        fun own(c: Clip) = if (c.channelId.isEmpty()) c.copy(channel = of.name, channelId = of.id, avatar = of.avatar) else c
+        val (short, long) = f.clips.map(::own).partition { it.isShort }
+        return Found(long, f.more, shorts = (shortsIn(v).map(::own) + short).distinctBy { it.id }, sets = under(v, "lockupViewModel").mapNotNull(::fromSet).distinctBy { it.id })
+    }
 
     /** One of the other parts of a channel's page, or more of it: `of` is what the page or the part said to ask for. */
     fun partOf(channel: Channel, of: String, further: Boolean): ChannelShelf {
@@ -671,6 +680,9 @@ fun parseChannel(answer: JSONObject, id: String): ChannelPage? {
     )
 }
 
+/** What YouTube calls the orders of a list */
+val ORDERS = listOf("Latest", "Popular", "Oldest")
+
 /** The videos, playlists and posts in a part of a channel's page. */
 private fun shelf(v: Any?, of: Channel, title: String = ""): ChannelShelf {
     val lockups = under(v, "lockupViewModel")
@@ -689,6 +701,7 @@ private fun shelf(v: Any?, of: Channel, title: String = ""): ChannelShelf {
         (under(v, "backstagePostRenderer") + under(v, "postRenderer")).mapNotNull(::fromPost).distinctBy { it.id },
         next(v),
         shortsIn(v).map { it.copy(channel = of.name, channelId = of.id, avatar = of.avatar) },
+        under(v, "chipViewModel").mapNotNull { c -> (under(c, "token").firstOrNull() as? String)?.let { ((c["text"] as? String).orEmpty()) to it } }.filter { it.first in ORDERS }.distinctBy { it.first },
     )
 }
 

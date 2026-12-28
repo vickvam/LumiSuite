@@ -3,7 +3,16 @@ package com.vickvam.lumitube
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Application
+import android.app.PendingIntent
 import android.app.PictureInPictureParams
+import android.app.RemoteAction
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.IntentFilter
+import android.graphics.drawable.Icon
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.core.content.ContextCompat
+import com.vickvam.lumitube.ui.Shown
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
@@ -113,6 +122,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
+/** A button of the small window with a Short in it */
+private const val STEP = "com.vickvam.lumitube.STEP"
+
 class MainActivity : ComponentActivity() {
     private var full by mutableStateOf(false)
     /** The opening animation; a link goes straight to its video */
@@ -134,6 +146,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(SystemBarStyle.dark(0), SystemBarStyle.dark(0))
         if (savedInstanceState == null) { handle(intent); intro = wanted == null }
+        ContextCompat.registerReceiver(this, steps, IntentFilter(STEP), ContextCompat.RECEIVER_NOT_EXPORTED)
         Downloads.go()
         Gallery.go()
         setContent {
@@ -144,7 +157,7 @@ class MainActivity : ComponentActivity() {
                 if (intro) Intro({ built = true }) { intro = false }
             }
             LaunchedEffect(full, Now.ratio, Now.open) { applyFull() }
-            LaunchedEffect(Unit) { snapshotFlow { Triple(Now.playing, Now.ratio, Now.expanded) }.collect { pipParams() } }
+            LaunchedEffect(Unit) { snapshotFlow { listOf(Now.playing, Now.ratio, Now.expanded, Shown.slot?.going, Shown.slot?.ratio, Shown.leaves) }.collect { pipParams() } }
         }
         turner = object : OrientationEventListener(this) {
             private var lying: Boolean? = null
@@ -191,15 +204,33 @@ class MainActivity : ComponentActivity() {
         if (!Store.settings.background) Now.exo.pause()
     }
 
+    /** A Short is what the small window shows, not a video */
+    private val short get() = Shown.slot.takeIf { !Now.expanded }
+    private val leaves get() = if (short != null) Shown.leaves else Store.settings.pip && Now.playing && Now.expanded
+
+    private fun pip(): PictureInPictureParams.Builder {
+        val s = short
+        val b = PictureInPictureParams.Builder().setAspectRatio(Rational(((s?.ratio ?: Now.ratio).coerceIn(0.45f, 2.3f) * 1000).toInt(), 1000))
+        // a video has its buttons from the player's own notification
+        fun act(code: Int, icon: Int, say: String) = RemoteAction(Icon.createWithResource(this, icon), say, say, PendingIntent.getBroadcast(this, 40 + code, Intent(STEP).setPackage(packageName).putExtra("by", code), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+        b.setActions(if (s == null) emptyList() else listOf(act(-1, android.R.drawable.ic_media_previous, "Short sebelumnya"), if (s.going) act(0, android.R.drawable.ic_media_pause, "Jeda") else act(0, android.R.drawable.ic_media_play, "Putar"), act(1, android.R.drawable.ic_media_next, "Short berikutnya")))
+        return b
+    }
+
     private fun pipParams() {
-        val b = PictureInPictureParams.Builder().setAspectRatio(Rational((Now.ratio.coerceIn(0.45f, 2.3f) * 1000).toInt(), 1000))
-        if (Build.VERSION.SDK_INT >= 31) b.setAutoEnterEnabled(Store.settings.pip && Now.playing && Now.expanded)
+        val b = pip()
+        if (Build.VERSION.SDK_INT >= 31) b.setAutoEnterEnabled(leaves)
         runCatching { setPictureInPictureParams(b.build()) }
     }
 
+    private val steps = object : BroadcastReceiver() {
+        override fun onReceive(c: Context, i: Intent) { val by = i.getIntExtra("by", 0); if (by != 0) Shown.step(by) else Shown.slot?.exo?.let { it.playWhenReady = !it.playWhenReady } }
+    }
+    override fun onDestroy() { runCatching { unregisterReceiver(steps) }; super.onDestroy() }
+
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
-        if (Build.VERSION.SDK_INT < 31 && Store.settings.pip && Now.playing && Now.expanded) runCatching { enterPictureInPictureMode(PictureInPictureParams.Builder().setAspectRatio(Rational((Now.ratio.coerceIn(0.45f, 2.3f) * 1000).toInt(), 1000)).build()) }
+        if (Build.VERSION.SDK_INT < 31 && leaves) runCatching { enterPictureInPictureMode(pip().build()) }
     }
 
     override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) { super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
@@ -243,11 +274,13 @@ class MainActivity : ComponentActivity() {
         LaunchedEffect(Store.online) { if (!Store.online) { delay(1200); line = false } else if (line == false) { line = true; delay(2500); line = null } }
         val barTall = 62.dp + navTall + (if (line != null) 24.dp else 0.dp)
         Box(Modifier.fillMaxSize().backdrop(tab == 0 && places.isEmpty() && !Now.expanded && deck == null)) {
-            if (!full && !inPip) {
+            // a Short that goes on in the small window stays as it is, with nothing around it
+            val small = inPip && Shown.slot != null && !Now.expanded
+            if (!full && (!inPip || small)) {
                 val place = places.lastOrNull()
                 keep.SaveableStateProvider(place?.toString() ?: "tab$tab-$turn") {
                     when (place) {
-                        null -> when (tab) { 0 -> Home(nav); 1 -> Ripples(stream, !Now.expanded && deck == null, nav, true); 2 -> Following(nav); else -> Collection(nav) }
+                        null -> when (tab) { 0 -> Home(nav); 1 -> Ripples(stream, !Now.expanded && deck == null, nav, true, small); 2 -> Following(nav); else -> Collection(nav) }
                         is Place.Search -> SearchPage(place.words, nav)
                         is Place.Of -> ChannelView(place.channel, nav)
                         is Place.Set -> SetPage(place.id, place.name, nav)
@@ -256,20 +289,21 @@ class MainActivity : ComponentActivity() {
                         Place.Setup -> SettingsPage(nav)
                     }
                 }
-                Tabs(Modifier.align(Alignment.BottomCenter))
-                deck?.let { d -> Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null) {}) { androidx.compose.runtime.key(d) { Ripples(d, !Now.expanded, nav, false) { deck = null } } } }
+                // out of the way of the comments of a Short
+                if (!small) Tabs(Modifier.align(Alignment.BottomCenter).graphicsLayer { if (deck == null) translationY = size.height * (Shown.up * 2).coerceAtMost(1f) })
+                deck?.let { d -> Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null) {}) { androidx.compose.runtime.key(d) { Ripples(d, !Now.expanded, nav, false, small) { deck = null } } } }
             }
             // no small player over Shorts, as they have their own sound and controls
-            if (Now.expanded || full || inPip || deck == null && !(tab == 1 && places.isEmpty())) WatchLayer(full, inPip, barTall, { full = it }, nav)
-            if (!full && !inPip) line?.let { on ->
+            if (Now.expanded || full || inPip && !small || deck == null && !(tab == 1 && places.isEmpty())) WatchLayer(full, inPip, barTall, { full = it }, nav)
+            if (!full && !inPip && Shown.up == 0f) line?.let { on ->
                 Row(Modifier.align(Alignment.BottomCenter).padding(bottom = navTall + (if (Now.expanded || deck != null) 0.dp else 62.dp)).fillMaxWidth().height(24.dp).background(if (on) Color(0xFF1F7BFF) else Color(0xFF26364F)), Arrangement.spacedBy(7.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
                     Sym(if (on) Icons.Rounded.CloudDone else Icons.Rounded.CloudOff, null, 14.dp, Color.White); Text(if (on) "Kembali online" else "Anda sedang offline", color = Color.White, style = Type.tiny)
                 }
             }
-            menu?.let { c -> ClipMenu(c, { menu = null }, download, { keeping = it }, within) }
+            if (!inPip) menu?.let { c -> ClipMenu(c, { menu = null }, download, { keeping = it }, within) }
             if (!full && !inPip && !intro) UpdateDialog()
-            keeping?.let { c -> SaveSheet(c) { keeping = null } }
-            saving?.let { c -> DownloadSheet(c) { saving = null } }
+            if (!inPip) keeping?.let { c -> SaveSheet(c) { keeping = null } }
+            if (!inPip) saving?.let { c -> DownloadSheet(c) { saving = null } }
         }
     }
 

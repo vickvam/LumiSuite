@@ -10,7 +10,35 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import android.view.HapticFeedbackConstants
 import android.view.TextureView
 import androidx.activity.compose.BackHandler
-import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.Velocity
+import androidx.compose.ui.util.lerp
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -108,9 +136,21 @@ import kotlinx.coroutines.launch
 import kotlin.math.PI
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
-/** Shorts, one above the other. `bar`: how much the tabs cover below. */
+/** What the window around the Shorts has to know of them. */
+object Shown {
+    /** The player on screen; null when no Short is */
+    var slot by mutableStateOf<Reels.Slot?>(null)
+    /** How far the comments are up: 0 to 1 */
+    var up by mutableFloatStateOf(0f)
+    /** To the next Short or the one before, from the small window */
+    var step: (Int) -> Unit = {}
+    /** Goes on in a small window when you leave the app */
+    val leaves get() = Store.settings.pip && slot?.let { it.going && it.why == null } == true
+}
+
+/** Shorts, one above the other. `bar`: how much the tabs cover below; `pip`: in the small window, the video alone. */
 @Composable
-fun Ripples(deck: Deck, active: Boolean, nav: Nav, bar: Boolean, back: (() -> Unit)? = null) {
+fun Ripples(deck: Deck, active: Boolean, nav: Nav, bar: Boolean, pip: Boolean = false, back: (() -> Unit)? = null) {
     val ctx = LocalContext.current
     val reels = remember { Reels(ctx) }
     val pager = rememberPagerState(deck.first) { deck.clips.size }
@@ -132,17 +172,48 @@ fun Ripples(deck: Deck, active: Boolean, nav: Nav, bar: Boolean, back: (() -> Un
     DisposableEffect(Unit) { onDispose { reels.release() } }
     // another app in front: silent, and on again when you're back
     val shown by rememberUpdatedState(index to active)
-    LifecycleResumeEffect(Unit) {
-        if (reels.halted && shown.second) reels.slot(shown.first).exo.playWhenReady = true
-        reels.halted = false
-        onPauseOrDispose { reels.halted = reels.slot(shown.first).exo.playWhenReady; reels.pause() }
+    val life = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(life) {
+        fun halt() { if (reels.slot(shown.first).exo.playWhenReady) reels.halted = true; reels.pause() }
+        val o = LifecycleEventObserver { _, e ->
+            when (e) {
+                Lifecycle.Event.ON_RESUME -> { if (reels.halted && shown.second) reels.slot(shown.first).exo.playWhenReady = true; reels.halted = false }
+                // on its way into the small window, where it plays on
+                Lifecycle.Event.ON_PAUSE -> if (!(shown.second && Shown.leaves)) halt()
+                Lifecycle.Event.ON_STOP -> halt()
+                else -> {}
+            }
+        }
+        life.addObserver(o)
+        onDispose { life.removeObserver(o) }
+    }
+    DisposableEffect(active, index, base == null) {
+        val s = if (active && base != null) reels.slot(index) else null
+        if (s != null) { Shown.slot = s; Shown.step = { by -> val to = index + by; if (to in deck.clips.indices) scope.launch { pager.scrollToPage(to) } } }
+        onDispose { if (s != null && Shown.slot === s) Shown.slot = null }
     }
     LaunchedEffect(index, deck.clips.size) { if (index >= deck.clips.size - 5) deck.further(); if (back == null) deck.keep(index + 1) }
     LaunchedEffect(deck.turn) { if (deck.turn > 0) pager.scrollToPage(0) }
     /** The Short on screen, pinched larger */
     var zoom by remember { mutableFloatStateOf(1f) }
     var shift by remember { mutableStateOf(Offset.Zero) }
-    LaunchedEffect(base?.id) { zoom = 1f; shift = Offset.Zero }
+    LaunchedEffect(base?.id) { zoom = 1f; shift = Offset.Zero; if (sheet == "comments") sheet = null }
+    // the comments come up from below, and the video makes room for them
+    val talk = sheet == "comments"
+    val up = remember { Animatable(0f) }
+    suspend fun lift(to: Float) { if (Store.fast) up.snapTo(to) else up.animateTo(to, tween(280, easing = FastOutSlowInEasing)) }
+    LaunchedEffect(talk) { if (talk) { zoom = 1f; shift = Offset.Zero; side?.load() }; lift(if (talk) 1f else 0f) }
+    LaunchedEffect(active) { if (active) snapshotFlow { up.value }.collect { Shown.up = it } }
+    DisposableEffect(Unit) { onDispose { Shown.up = 0f } }
+    val tucked by remember { derivedStateOf { up.value > 0.4f } }
+    val risen by remember { derivedStateOf { up.value > 0f } }
+    fun Modifier.fading() = graphicsLayer { alpha = (1 - up.value * 2.5f).coerceIn(0f, 1f) }
+    var whole by remember { mutableStateOf(IntSize.Zero) }
+    val d = LocalDensity.current
+    val head = WindowInsets.statusBars.getTop(d)
+    val foot = WindowInsets.navigationBars.getBottom(d)
+    /** Where the comments begin */
+    val edge = head + ((whole.height - head) * 0.3f).toInt()
     val large = zoom > 1.02f
     var pulled by remember { mutableStateOf(false) }
     LaunchedEffect(deck.busy) { if (!deck.busy) pulled = false }
@@ -156,12 +227,26 @@ fun Ripples(deck: Deck, active: Boolean, nav: Nav, bar: Boolean, back: (() -> Un
         delay(2000); Store.watched(full(base), 0.0)
     }
     BackHandler(clear) { clear = false }
+    BackHandler(talk) { sheet = null }
     val low = if (bar) 62.dp else 0.dp
 
-    Box(Modifier.fillMaxSize().background(Color(0xFF020A1E))) {
+    Box(Modifier.fillMaxSize().background(Color(0xFF020A1E)).onSizeChanged { whole = it }) {
         if (deck.clips.isEmpty()) Box(Modifier.fillMaxSize(), Alignment.Center) { if (deck.problem != null) LumiTheme(true) { Empty("Shorts belum muncul", deck.problem.orEmpty(), "Coba lagi") { deck.further() } } else CircularProgressIndicator(color = Color(0xFF6BD6FF)) }
-        PullToRefreshBox(pulled, { pulled = true; deck.refresh() }, Modifier.fillMaxSize()) {
-        VerticalPager(pager, Modifier.fillMaxSize().navigationBarsPadding().padding(bottom = low), userScrollEnabled = !large, beyondViewportPageCount = 1, key = { deck.clips.getOrNull(it)?.id ?: it }) { i ->
+        PullToRefreshBox(pulled, { pulled = true; deck.refresh() }, Modifier.fillMaxSize().graphicsLayer {
+            val f = if (pip) 0f else up.value
+            if (f > 0 && whole.height > 0) {
+                // the video itself is fitted between the top and the comments, whatever its shape
+                val tall = whole.height - foot - low.toPx()
+                val ratio = reels.slot(index).ratio
+                val w = minOf(whole.width.toFloat(), tall * ratio)
+                val room = edge - head - 6.dp.toPx()
+                val s = lerp(1f, minOf(whole.width / w, room / (w / ratio)), f)
+                transformOrigin = TransformOrigin(0.5f, 0f)
+                scaleX = s; scaleY = s
+                translationY = lerp(tall / 2, head + room / 2, f) - tall / 2 * s
+            }
+        }) {
+        VerticalPager(pager, if (pip) Modifier.fillMaxSize() else Modifier.fillMaxSize().navigationBarsPadding().padding(bottom = low), userScrollEnabled = !large && !talk, beyondViewportPageCount = 1, key = { deck.clips.getOrNull(it)?.id ?: it }) { i ->
             val raw = deck.clips.getOrNull(i) ?: return@VerticalPager
             val c = full(raw)
             val slot = reels.slot(i)
@@ -169,6 +254,8 @@ fun Ripples(deck: Deck, active: Boolean, nav: Nav, bar: Boolean, back: (() -> Un
             val view = LocalView.current
             val here = i == index
             val on by rememberUpdatedState(here)
+            val talking by rememberUpdatedState(talk)
+            val bare = clear || pip || tucked
             Box(Modifier.fillMaxSize().pointerInput(raw.id) {
                 detectTapGestures(onTap = { if (on) { if (slot.why != null) reels.retry(i) else slot.exo.playWhenReady = !slot.exo.playWhenReady } }, onDoubleTap = { if (!Store.isLiked(raw.id)) Store.toggleLike(full(raw)); view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS) },
                     onLongPress = { if (on) { fast = true; slot.exo.setPlaybackSpeed(2f); view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS) } }, onPress = { tryAwaitRelease(); if (fast) { fast = false; slot.exo.setPlaybackSpeed(1f) } })
@@ -180,7 +267,7 @@ fun Ripples(deck: Deck, active: Boolean, nav: Nav, bar: Boolean, back: (() -> Un
                     while (true) {
                         val e = awaitPointerEvent()
                         val down = e.changes.filter { it.pressed }
-                        if (down.isEmpty() || !on) break
+                        if (down.isEmpty() || !on || talking) break
                         if (down.size > 1) {
                             pinched = true
                             val old = zoom
@@ -195,13 +282,14 @@ fun Ripples(deck: Deck, active: Boolean, nav: Nav, bar: Boolean, back: (() -> Un
             }, Alignment.Center) {
                 val near = here && large
                 // always in its own shape, never pulled to that of the screen
-                if (mine) Box(Modifier.fillMaxSize().clipToBounds().graphicsLayer { if (here) { scaleX = zoom; scaleY = zoom; translationX = shift.x; translationY = shift.y } }) { AndroidView({ TextureView(it).also(slot.exo::setVideoTextureView) }, Modifier.shaped { slot.ratio }, onRelease = { slot.exo.clearVideoTextureView(it) }) }
+                if (mine) Box(Modifier.fillMaxSize().clipToBounds().graphicsLayer { if (here && !pip) { scaleX = zoom; scaleY = zoom; translationX = shift.x; translationY = shift.y } }) { AndroidView({ TextureView(it).also(slot.exo::setVideoTextureView) }, Modifier.shaped { slot.ratio }, onRelease = { slot.exo.clearVideoTextureView(it) }) }
                 if (!mine || !slot.begun) FirstPicture(raw.id, Modifier.fillMaxSize())
                 if (here && mine && slot.why == null && !slot.playing && slot.exo.playWhenReady) Late { CircularProgressIndicator(Modifier.size(44.dp), Color(0xFF6BD6FF), 3.dp) }
-                if (mine && slot.why != null) Text(slot.why.orEmpty(), Modifier.padding(30.dp).clip(RoundedCornerShape(18.dp)).background(Color(0xCC041A45)).padding(horizontal = 16.dp, vertical = 10.dp), Color.White, style = Type.action, textAlign = TextAlign.Center)
+                if (mine && slot.why != null && (pip || tucked)) Box(Modifier.clip(CircleShape).background(Color(0xB3041A45)).padding(10.dp)) { Sym(Icons.Rounded.ErrorOutline, slot.why.orEmpty(), 26.dp, Color.White) }
+                else if (mine && slot.why != null) Text(slot.why.orEmpty(), Modifier.padding(30.dp).clip(RoundedCornerShape(18.dp)).background(Color(0xCC041A45)).padding(horizontal = 16.dp, vertical = 10.dp), Color.White, style = Type.action, textAlign = TextAlign.Center)
                 else if (here && mine && slot.begun && !slot.playing && !slot.exo.playWhenReady) Box(Modifier.clip(CircleShape).background(Color(0x66041A45)).padding(16.dp)) { Sym(Icons.Rounded.PlayArrow, "Dijeda", 44.dp, Color.White) }
-                if (here && mine) Spoken(side) { slot.exo.currentPosition / 1000.0 }
-                if (!clear && !near) Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xD9020A1E)))).padding(start = 16.dp, end = 6.dp, top = 80.dp, bottom = 26.dp), verticalAlignment = Alignment.Bottom) {
+                if (here && mine && !pip && !tucked) Spoken(side) { slot.exo.currentPosition / 1000.0 }
+                if (!bare && !near) Row(Modifier.align(Alignment.BottomCenter).fading().fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xD9020A1E)))).padding(start = 16.dp, end = 6.dp, top = 80.dp, bottom = 26.dp), verticalAlignment = Alignment.Bottom) {
                     Column(Modifier.weight(1f).padding(end = 8.dp)) {
                         if (c.channel.isNotEmpty()) Row(Modifier.padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Row(Modifier.weight(1f, false).clip(CircleShape).clickable(enabled = c.channelId.isNotEmpty()) { nav.go(Place.Of(c.channelId)) }, verticalAlignment = Alignment.CenterVertically) { Avatar(c.avatar, 34.dp, c.channel); Text(c.channel, Modifier.padding(horizontal = 9.dp), Color.White, style = Type.head, maxLines = 1, overflow = TextOverflow.Ellipsis) }
@@ -213,24 +301,67 @@ fun Ripples(deck: Deck, active: Boolean, nav: Nav, bar: Boolean, back: (() -> Un
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         val page = ReelSide.of(raw.id).page
                         Side(Icons.Rounded.Favorite, page?.likes?.takeIf { it.isNotEmpty() }?.let(::countWords) ?: "Suka", if (Store.isLiked(c.id)) Color(0xFF52CDFF) else Color.White) { Store.toggleLike(c) }
-                        Side(Icons.AutoMirrored.Rounded.Comment, "Komentar", Color.White) { if (page?.comments != null) sheet = "comments" }
+                        Side(Icons.AutoMirrored.Rounded.Comment, "Komentar", Color.White) { sheet = "comments" }
                         Side(Icons.AutoMirrored.Rounded.PlaylistAdd, "Simpan", if (Store.kept(c.id)) Color(0xFF52CDFF) else Color.White) { nav.save(c) }
                         Side(Icons.Rounded.Share, "Bagikan", Color.White) { share(ctx, c) }
                         Side(Icons.Rounded.MoreVert, "Lainnya", Color.White) { sheet = "menu" }
                     }
                 }
-                if (near) Text("%.1f×".format(zoom) + "  ·  Ukuran asli", Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 14.dp).clip(CircleShape).clickable { zoom = 1f; shift = Offset.Zero }.background(Color(0xB3041A45)).padding(horizontal = 14.dp, vertical = 8.dp), Color.White, style = Type.action)
-                if (clear && !near) Box(Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = 34.dp).clip(CircleShape).clickable { clear = false }.background(Color(0x59041A45)).padding(12.dp)) { Sym(Icons.Rounded.CloseFullscreen, "Tampilkan lagi tombolnya", 26.dp, Color.White) }
-                if (here && mine) ReelLine(slot, reels.known[raw.id]?.board, Modifier.align(Alignment.BottomCenter))
+                if (near && !pip) Text("%.1f×".format(zoom) + "  ·  Ukuran asli", Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 14.dp).clip(CircleShape).clickable { zoom = 1f; shift = Offset.Zero }.background(Color(0xB3041A45)).padding(horizontal = 14.dp, vertical = 8.dp), Color.White, style = Type.action)
+                if (clear && !near && !pip && !tucked) Box(Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = 34.dp).clip(CircleShape).clickable { clear = false }.background(Color(0x59041A45)).padding(12.dp)) { Sym(Icons.Rounded.CloseFullscreen, "Tampilkan lagi tombolnya", 26.dp, Color.White) }
+                if (here && mine && !pip && !tucked) ReelLine(slot, reels.known[raw.id]?.board, Modifier.align(Alignment.BottomCenter).fading())
             }
         }
         }
-        if (!clear && !large) Row(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0x80020A1E), Color.Transparent))).statusBarsPadding().height(56.dp).padding(start = if (back == null) 16.dp else 4.dp), verticalAlignment = Alignment.CenterVertically) { if (back != null) Tap(Icons.AutoMirrored.Rounded.ArrowBack, "Kembali", Color.White, onClick = back); Text("Shorts", color = Color.White, style = Type.big) }
-        if (fast) Text("2×", Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 14.dp).clip(CircleShape).background(Color(0xB3041A45)).padding(horizontal = 14.dp, vertical = 6.dp), Color.White, style = Type.action)
+        if (!clear && !large && !pip && !tucked) Row(Modifier.fading().fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0x80020A1E), Color.Transparent))).statusBarsPadding().height(56.dp).padding(start = if (back == null) 16.dp else 4.dp), verticalAlignment = Alignment.CenterVertically) { if (back != null) Tap(Icons.AutoMirrored.Rounded.ArrowBack, "Kembali", Color.White, onClick = back); Text("Shorts", color = Color.White, style = Type.big) }
+        if (fast && !pip) Text("2×", Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 14.dp).clip(CircleShape).background(Color(0xB3041A45)).padding(horizontal = 14.dp, vertical = 6.dp), Color.White, style = Type.action)
+        if (base != null && !pip && (talk || risen) && whole.height > 0) androidx.compose.runtime.key(base.id) { Talk(up, whole.height - edge, edge, side, base.id, nav, ::lift) { sheet = null } }
     }
-    if (base != null) ReelSheet(sheet, full(base), reels, side, nav, { sheet = it }, { clear = true }, { h -> reels.choose(h, deck.clips, index) }) {
+    if (base != null && !pip) ReelSheet(sheet, full(base), reels, side, nav, { sheet = it }, { clear = true }, { h -> reels.choose(h, deck.clips, index) }) {
         // hidden: on to the next one
         scope.launch { if (index + 1 < deck.clips.size) pager.animateScrollToPage(index + 1) }
+    }
+}
+
+/** The comments of a Short, below its video that plays on. Pulled down by their head, or by the list once it's at its top, they go again. */
+@Composable
+private fun Talk(up: Animatable<Float, AnimationVector1D>, tall: Int, top: Int, side: ReelSide?, id: String, nav: Nav, lift: suspend (Float) -> Unit, close: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    val d = LocalDensity.current
+    val order = remember { Order() }
+    var count by remember { mutableStateOf("") }
+    var orders by remember { mutableStateOf(false) }
+    fun drag(by: Float) { scope.launch { up.snapTo((up.value - by / tall).coerceIn(0f, 1f)) } }
+    fun drop(speed: Float) { if (speed > 1400 || speed > -300 && up.value < 0.72f) close() else scope.launch { lift(1f) } }
+    val pull = remember(tall) { object : NestedScrollConnection {
+        override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset { if (available.y >= 0 || up.value >= 1f || source != NestedScrollSource.UserInput) return Offset.Zero; drag(available.y); return Offset(0f, available.y) }
+        override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset { if (available.y <= 0 || source != NestedScrollSource.UserInput) return Offset.Zero; drag(available.y); return Offset(0f, available.y) }
+        override suspend fun onPreFling(available: Velocity): Velocity { if (up.value >= 1f) return Velocity.Zero; drop(available.y); return available }
+    } }
+    Column(Modifier.offset { IntOffset(0, top + ((1 - up.value) * tall).toInt()) }.fillMaxWidth().height(with(d) { tall.toDp() }).clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)).background(water.panel).clickable(remember { MutableInteractionSource() }, null) {}.nestedScroll(pull)) {
+        Column(Modifier.fillMaxWidth().pointerInput(tall) {
+            val speed = VelocityTracker()
+            // the head moves with the finger, so its own place is added to know how fast that is
+            var gone = 0f
+            detectVerticalDragGestures(onDragStart = { gone = 0f; speed.resetTracking() }, onDragCancel = { drop(0f) }, onDragEnd = { drop(speed.calculateVelocity().y) }) { e, by -> e.consume(); gone += by; speed.addPosition(e.uptimeMillis, Offset(0f, gone)); drag(by) }
+        }) {
+            Box(Modifier.align(Alignment.CenterHorizontally).padding(top = 9.dp).size(38.dp, 4.dp).clip(CircleShape).background(water.soft.copy(alpha = 0.5f)).semantics { contentDescription = "Tarik ke bawah untuk menutup" })
+            Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 6.dp, top = 2.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.Bottom) { Text("Komentar", color = water.text, style = Type.big, maxLines = 1); if (count.isNotEmpty()) Text(countWords(count), Modifier.padding(start = 9.dp, bottom = 2.dp), water.soft, style = Type.body, maxLines = 1) }
+                if (order.names.size > 1) Box {
+                    Tap(Icons.Rounded.Tune, "Urutkan komentar") { orders = true }
+                    DropdownMenu(orders, { orders = false }, containerColor = water.deep, shape = RoundedCornerShape(18.dp), border = androidx.compose.foundation.BorderStroke(1.dp, water.line)) { order.names.forEachIndexed { i, n -> DropdownMenuItem({ Text(n, color = if (i == order.at) water.accent else water.text, style = if (i == order.at) Type.head else Type.body) }, { orders = false; if (i != order.at) order.pick(i) }) } }
+                }
+                Tap(Icons.Rounded.Close, "Tutup komentar", onClick = close)
+            }
+            Box(Modifier.fillMaxWidth().height(1.dp).background(water.line))
+        }
+        val page = side?.page
+        when {
+            page == null -> Wait(Modifier.padding(top = 30.dp))
+            page.comments == null -> Empty("Komentar dimatikan", "Pembuat Short ini tidak membuka komentar.")
+            else -> CommentList(page.comments, id, nav, order) { count = it }
+        }
     }
 }
 
@@ -304,7 +435,6 @@ private fun ReelSheet(which: String?, c: Clip, reels: Reels, side: ReelSide?, na
             Line(Icons.Rounded.Feedback, "Kirim masukan", "Tulis masukan untuk LumiTube di GitHub") { close(); runCatching { uri.openUri("https://github.com/${Updater.REPO}/issues/new") } }
         }
         "about" -> Sheet(close, "Deskripsi", true) { AboutVideo(c, side?.page, nav, a?.captions.orEmpty(), 0.0) {} }
-        "comments" -> Sheet(close, "Komentar", true) { side?.page?.comments?.let { CommentList(it, c.id, nav) } }
         "cc" -> Sheet(close, "Teks") { LazyColumn { item { Line(null, "Mati", on = side?.caption == null) { side?.show(null); close() } }; items(a?.captions.orEmpty()) { t -> Line(null, t.name, on = side?.caption == t) { side?.show(t); close() } } } }
         "quality" -> Sheet(close, "Kualitas video") { Line(null, "Otomatis", on = reels.chosen == 0) { choose(0); close() }; a?.heights.orEmpty().forEach { h -> Line(null, "${h}p", on = reels.chosen == h) { choose(h); close() } } }
     }

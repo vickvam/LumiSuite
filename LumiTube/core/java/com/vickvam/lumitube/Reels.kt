@@ -96,6 +96,8 @@ class Reels(private val ctx: Context) {
         var id by mutableStateOf<String?>(null)
         var drawn by mutableStateOf(false)
         var playing by mutableStateOf(false)
+        /** Is to play, though it may still be loading */
+        var going by mutableStateOf(false)
         /** Has been seen moving. What a player drew off the screen may not be there yet once it slides in, so till then its still is shown */
         var begun by mutableStateOf(false)
         var ratio by mutableStateOf(9f / 16)
@@ -110,8 +112,10 @@ class Reels(private val ctx: Context) {
                 override fun onRenderedFirstFrame() { drawn = true; if (playing) begun = true }
                 override fun onIsPlayingChanged(isPlaying: Boolean) { playing = isPlaying; if (isPlaying && drawn) begun = true }
                 override fun onVideoSizeChanged(v: VideoSize) { if (v.height > 0) ratio = v.width.toFloat() / v.height }
+                override fun onPlayWhenReadyChanged(on: Boolean, reason: Int) { going = on }
                 override fun onPlayerError(e: PlaybackException) {
                     val c = id ?: return
+                    if (e.code == 403) YouTube.refused(c)
                     if (tries++ < 3) again() else why = "Video ini tidak bisa diputar"
                     known.remove(c)
                 }

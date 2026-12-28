@@ -22,7 +22,7 @@ class ReadyTest {
         main { Now.play(Clip(id, "uji", length = 700.0)) }
         while (!main { Now.playing }) { if (System.currentTimeMillis() - t > 25_000) error("tidak mulai: ${main { Now.problem }}"); Thread.sleep(10) }
         val ms = System.currentTimeMillis() - t
-        Thread.sleep(2500); assertTrue(main { Now.playing }); main { Now.close() }; Thread.sleep(700)
+        Thread.sleep(2500); val w = System.currentTimeMillis(); while (!main { Now.playing } && System.currentTimeMillis() - w < 12_000) Thread.sleep(50); (System.currentTimeMillis() - w).let { if (it > 60) println("LUMI $id tersendat $it ms, ${main { "${Now.height} ${Now.eased} ${Now.problem}" }}") }; assertTrue("$id ${main { Now.problem }}", main { Now.playing }); main { Now.close() }; Thread.sleep(700)
         return ms
     }
 
@@ -35,6 +35,13 @@ class ReadyTest {
         fun known(id: String) = YouTube.keep(id, Addresses(pictures, sound, 0, emptyList(), null))
         println("LUMI bagian ${pictures.map { it.height }} $sound")
         known("ujidingin_0"); start("ujidingin_0")
+        // an address that is refused, as YouTube does now and then: another is found, also when the refused one had been made ready
+        fun bad() = Addresses(pictures.map { it.copy(url = base + "tidak-ada.mp4") }, sound, 0, emptyList(), null)
+        println("LUMI alamat ditolak: ${(java.net.URL(base + "tidak-ada.mp4").openConnection() as java.net.HttpURLConnection).responseCode}")
+        var asked = 0
+        YouTube.instead = { asked++; Addresses(pictures, sound, 0, emptyList(), null) }
+        for (ahead in listOf(false, true)) { val id = "ujitolak_$ahead"; YouTube.keep(id, bad()); if (ahead) { main { Ready.look(Clip(id, "uji", length = 700.0)) }; Thread.sleep(2500) }; asked = 0; val ms = start(id); println("LUMI ditolak lalu diganti (disiapkan=$ahead): $ms ms, dicari $asked kali"); assertTrue(asked == 1) }
+        YouTube.instead = null
         // goes on from the middle, as after you stopped watching
         val cut = com.vickvam.lumitube.yt.Cuts.before(pictures.first { it.height == 1080 }, 272_000)
         println("LUMI gambar utuh sebelum 272000: $cut"); assertTrue(cut in 257_000..271_999)

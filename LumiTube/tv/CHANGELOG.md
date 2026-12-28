@@ -1,5 +1,13 @@
 # Perubahan LumiTube TV
 
+## 1.0.2
+
+- Video yang alamatnya ditolak YouTube (403) dicarikan alamat lain dengan sendirinya; "Coba lagi" sekarang benar-benar mencoba alamat baru
+- Satu video yang ditolak tidak lagi membuat video lain lama dimuat
+- Halaman channel: Video, Shorts, Live, dan bagian lain bisa diurutkan dari yang terbaru, terpopuler, atau terlama
+- Pencarian di dalam channel, dengan pilihan Video, Shorts, Live, atau Playlist
+- Logo di layar utama TV digeser ke tengah; animasi pembuka tanpa tulisan
+
 ## 1.0.1
 
 - Video dan Shorts mulai lebih cepat: isinya sudah dimuat saat remote berhenti di atasnya

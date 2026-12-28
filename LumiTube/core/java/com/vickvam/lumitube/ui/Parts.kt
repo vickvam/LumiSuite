@@ -161,6 +161,12 @@ fun Header(title: String, back: (() -> Unit)? = null, actions: @Composable RowSc
 fun Logo(size: Dp = 30.dp) = Image(painterResource(R.drawable.ic_drop), null, Modifier.size(size))
 
 /** A pill to press: filled with the gradient, or glass. */
+/** A few choices in one piece, of which one is on. */
+@Composable
+fun Segments(names: List<String>, on: Int, modifier: Modifier = Modifier, pick: (Int) -> Unit) = Row(modifier.clip(RoundedCornerShape(16.dp)).background(water.glass).padding(3.dp)) {
+    names.forEachIndexed { i, n -> Box(Modifier.clip(RoundedCornerShape(13.dp)).then(if (i == on) Modifier.background(water.accent.copy(alpha = 0.24f)) else Modifier).clickable { pick(i) }.heightIn(min = 32.dp).padding(horizontal = 14.dp), Alignment.Center) { Text(n, color = if (i == on) water.accent else water.soft, style = Type.action, maxLines = 1) } }
+}
+
 @Composable
 fun Pill(text: String, icon: ImageVector? = null, strong: Boolean = false, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val w = water

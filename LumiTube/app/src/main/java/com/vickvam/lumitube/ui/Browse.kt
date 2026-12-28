@@ -1,5 +1,6 @@
 package com.vickvam.lumitube.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -343,7 +344,7 @@ private val parts = HashMap<Pair<String, ChannelTab>, Part>()
 private val scrolls = HashMap<String, LazyListState>()
 private val tabs = mutableStateMapOf<String, ChannelTab>()
 /** A channel opened anew starts at the top of its first part; going back to it doesn't. */
-fun freshChannel(id: String) { scrolls.remove(id); tabs.remove(id) }
+fun freshChannel(id: String) { scrolls.remove(id); tabs.remove(id); Inside.open.remove(id) }
 
 @Composable
 fun ChannelView(given: String, nav: Nav) {
@@ -358,10 +359,16 @@ fun ChannelView(given: String, nav: Nav) {
     val tab = tabs[given] ?: ChannelTab.Home
     val part = if (ch == null || tab == ChannelTab.Home) null else parts.getOrPut(id to tab) { val of = ch.tabs.first { it.first == tab }.second; Part({ Videos.partOf(ch.channel, of, false) }) { Videos.partOf(ch.channel, it, true) } }
     LaunchedEffect(part) { part?.ask(false) }
-    LoadMore(scroll) { part?.ask(true) }
-    Column(Modifier.fillMaxSize()) {
-        Header(ch?.channel?.name.orEmpty(), nav.back) { Tap(Icons.Rounded.Search, "Cari") { nav.go(Place.Search()) } }
-        LazyColumn(Modifier.fillMaxSize().swiped { by -> all.getOrNull(all.indexOf(tab) + by)?.let { tabs[given] = it; if (scroll.firstVisibleItemIndex > 0) scroll.requestScrollToItem(1) } }, scroll, BOTTOM) {
+    val inside = Inside.open[given]
+    val part1 by rememberUpdatedState(part)
+    val inside1 by rememberUpdatedState(inside)
+    LoadMore(scroll) { inside1.let { if (it != null) it.further() else part1?.ask(true) } }
+    BackHandler(inside != null) { Inside.open.remove(given) }
+    Column(Modifier.fillMaxSize().imePadding()) {
+        Header(ch?.channel?.name.orEmpty(), nav.back) { if (ch != null) Tap(if (inside == null) Icons.Rounded.Search else Icons.Rounded.Close, if (inside == null) "Cari di channel ini" else "Tutup pencarian") { if (inside == null) { Inside.open[given] = Inside(ch.channel); scroll.requestScrollToItem(0) } else Inside.open.remove(given) } }
+        if (inside != null) InsideBar(inside)
+        LazyColumn(Modifier.fillMaxSize().swiped { by -> if (inside == null) all.getOrNull(all.indexOf(tab) + by)?.let { tabs[given] = it; if (scroll.firstVisibleItemIndex > 0) scroll.requestScrollToItem(1) } }, scroll, BOTTOM) {
+            if (inside != null) { found(inside, nav); return@LazyColumn }
             item("head") {
                 Column(Modifier.padding(horizontal = 14.dp)) {
                     if (ch != null) {
@@ -392,6 +399,7 @@ fun ChannelView(given: String, nav: Nav) {
                 ch.shelves.forEachIndexed { i, s -> item("s$i") { Shelf(s, nav) } }
             }
             if (part != null) {
+                if (part.orders.size > 1) item("order") { Segments(part.orders.map(::orderWords), part.at, Modifier.padding(start = 14.dp, end = 14.dp, bottom = 10.dp)) { part.pick(it) } }
                 val s = part.shelf
                 if (s == null) item { if (part.problem != null) Empty("Belum bisa dimuat", part.problem.orEmpty(), "Coba lagi") { part.ask(false) } else Ghosts() }
                 else {
@@ -405,6 +413,35 @@ fun ChannelView(given: String, nav: Nav) {
         }
     }
     if (more && ch != null) AboutSheet(ch) { more = false }
+}
+
+/** Where to write what to look for in a channel, and which kind of it. */
+@Composable
+private fun InsideBar(s: Inside) = Column {
+    val me = remember { FocusRequester() }
+    val focus = LocalFocusManager.current
+    LaunchedEffect(s) { if (s.asked.isEmpty()) runCatching { me.requestFocus() } }
+    Row(Modifier.padding(horizontal = 14.dp).fillMaxWidth().height(46.dp).clip(RoundedCornerShape(23.dp)).background(water.glass).padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f)) {
+            if (s.typed.isEmpty()) Text("Cari di channel ini", color = water.soft, style = Type.body)
+            BasicTextField(s.typed, { s.typed = it }, Modifier.fillMaxWidth().focusRequester(me), textStyle = Type.body.copy(color = water.text), cursorBrush = SolidColor(water.accent), singleLine = true, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions { focus.clearFocus(); s.ask(s.typed) })
+        }
+        if (s.typed.isNotEmpty()) Tap(Icons.Rounded.Close, "Hapus", water.soft, 20.dp) { s.typed = ""; runCatching { me.requestFocus() } }
+    }
+    LazyRow(contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { items(Inside.KINDS) { k -> Choice(k, Inside.KINDS.indexOf(k) == s.kind) { s.pick(Inside.KINDS.indexOf(k)) } } }
+}
+
+private fun LazyListScope.found(s: Inside, nav: Nav) {
+    val (clips, shorts, sets) = s.shown
+    if (s.kind == 2) shortsWall(shorts, nav) else {
+        items(clips.take(3), key = { it.id }, contentType = { "clip" }) { c -> SmallCard(c, nav.menu, com.vickvam.lumitube.about(c, false)) { Now.play(c, clips.dropWhile { it.id != c.id }.drop(1).take(40)) } }
+        if (shorts.isNotEmpty()) item("shorts") { ShortsRow(shorts, nav.reels) }
+        items(clips.drop(3), key = { it.id }, contentType = { "clip" }) { c -> SmallCard(c, nav.menu, com.vickvam.lumitube.about(c, false)) { Now.play(c, clips.dropWhile { it.id != c.id }.drop(1).take(40)) } }
+        items(sets, key = { it.id }) { SetRow(it) { nav.go(Place.Set(it.id, it.name)) } }
+    }
+    if (s.busy) item { Wait() }
+    else if (s.problem != null) item { Empty("Belum bisa dicari", s.problem.orEmpty(), "Coba lagi") { s.ask(s.asked) } }
+    else if (s.asked.isNotEmpty() && clips.isEmpty() && shorts.isEmpty() && sets.isEmpty()) item { Empty("Tidak ada hasil", if (s.kind == 0) "Coba kata lain." else "Coba kata lain atau pilih Semua.") }
 }
 
 @Composable

@@ -24,6 +24,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 const val APP_UA = "LumiTube/1.0 (https://github.com/vickvam/LumiSuite)"
 private const val TV_UA = "Mozilla/5.0 (SMART-TV; Linux; Tizen 2.4.0) AppleWebKit/538.1 (KHTML, like Gecko) Version/2.4.0 TV Safari/538.1"
+private const val PRODUCER_UA = "com.google.ios.youtubeproducer/0.147.945 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X;)"
 private const val VISION_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 15_7_3) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15"
 
 fun open(url: String, timeoutMs: Int = 15_000, headers: Map<String, String> = emptyMap()): HttpURLConnection =
@@ -102,13 +103,48 @@ object YouTube {
 
     private val resolved = ConcurrentHashMap<String, Addresses>()
     @Volatile private var visitor: String? = null
-    @Volatile private var quickRefusedAt = 0L
+    /** Till then every address is tried before it's given out: one was refused just now. */
+    @Volatile private var strictTill = 0L
+    private val strict get() = System.currentTimeMillis() < strictTill
+    /** Whether the last addresses were made for an IPv6 connection: they are good for that one only */
+    @Volatile private var six: Boolean? = null
+
+    /** The line to the servers with the videos, one for all requests: a new one for each costs a round trip or three. */
+    val net: okhttp3.OkHttpClient by lazy {
+        val s = java.util.concurrent.TimeUnit.SECONDS
+        okhttp3.OkHttpClient.Builder().connectTimeout(12, s).readTimeout(15, s).connectionPool(okhttp3.ConnectionPool(8, 5, java.util.concurrent.TimeUnit.MINUTES)).dns(object : okhttp3.Dns {
+            override fun lookup(hostname: String): List<java.net.InetAddress> {
+                val all = okhttp3.Dns.SYSTEM.lookup(hostname)
+                val way = six
+                return if (!strict || way == null || !hostname.endsWith(".googlevideo.com")) all else all.filter { (it is java.net.Inet6Address) == way }.ifEmpty { all }
+            }
+        }).build()
+    }
 
     fun forget(id: String) { resolved.remove(id) }
     /** Where a video is, when that is known from elsewhere. */
     fun keep(id: String, a: Addresses) { resolved[id] = a }
-    /** A fresh address was refused: use the other way for an hour. */
-    fun refusedQuickWay() { quickRefusedAt = System.currentTimeMillis() }
+    /** YouTube answered 403 at this one's address, as it does now and then: the next ones are tried first. */
+    fun refused(id: String) { resolved.remove(id); if (!strict) runCatching { net.connectionPool.evictAll() }; strictTill = System.currentTimeMillis() + 10 * 60_000 }
+
+    /** Does YouTube send what it said is there? Two bytes of the picture and of the sound tell. Only a plain refusal counts as no. */
+    private fun answers(a: Addresses): Boolean {
+        if (a.hls != null) return true
+        val quick = net.newBuilder().callTimeout(6, java.util.concurrent.TimeUnit.SECONDS).build()
+        fun ok(url: String) = runCatching { quick.newCall(okhttp3.Request.Builder().url(url).apply { headersFor(url).forEach { (k, v) -> header(k, v) } }.header("Range", "bytes=0-1").build()).execute().use { it.code !in 400..499 } }.getOrDefault(true)
+        val picture = a.pick(runCatching { com.vickvam.lumitube.Store.quality }.getOrDefault(720), runCatching { com.vickvam.lumitube.Store.fast }.getOrDefault(false)).url
+        val sound = java.util.concurrent.FutureTask { ok(a.sound) }.also { kotlin.concurrent.thread(block = it::run) }
+        return ok(picture) && sound.get()
+    }
+
+    /** The quick way, tried out; refused, once more as somebody new. */
+    private fun tried(id: String): Addresses? {
+        visionOs(id)?.let { if (answers(it)) return it }
+        if (refusals[id].orEmpty().isNotEmpty() || id in lives) return null
+        strictTill = System.currentTimeMillis() + 10 * 60_000
+        newVisitor()
+        return visionOs(id, 1)?.takeIf(::answers)
+    }
 
     fun innertube(call: String, client: JSONObject, body: JSONObject = JSONObject(), site: String = "www", signedIn: Boolean = false, agent: String = VISION_UA, embed: Boolean = false, only: String? = null): JSONObject {
         body.put("context", JSONObject().put("client", client).apply { if (embed) put("thirdParty", JSONObject().put("embedUrl", "https://github.com/")) })
@@ -149,8 +185,8 @@ object YouTube {
     /** For what may be watched next: one short question, never the other ways, and none at all while YouTube is reluctant. */
     fun peek(id: String): Addresses? {
         known(id)?.let { return it }
-        if (System.currentTimeMillis() < pausedUntil || System.currentTimeMillis() - quickRefusedAt < 3600_000) return null
-        return synchronized(locks.getOrPut(id) { Any() }) { known(id) ?: runCatching { visionOs(id, 1) }.getOrNull()?.also { resolved[id] = it } }.also { locks.remove(id) }
+        if (System.currentTimeMillis() < pausedUntil) return null
+        return synchronized(locks.getOrPut(id) { Any() }) { known(id) ?: runCatching { visionOs(id, 1)?.takeIf { a -> answers(a).also { ok -> if (!ok) strictTill = System.currentTimeMillis() + 10 * 60_000 } } }.getOrNull()?.also { resolved[id] = it } }.also { locks.remove(id) }
     }
 
     private val locks = ConcurrentHashMap<String, Any>()
@@ -159,8 +195,12 @@ object YouTube {
     /** Asked for twice at once, as by a preview and a tap, it's looked up once. */
     fun video(id: String): Addresses = known(id) ?: synchronized(locks.getOrPut(id) { Any() }) { known(id) ?: lookUp(id) }.also { locks.remove(id) }
 
+    /** For tests, where YouTube doesn't answer */
+    var instead: ((String) -> Addresses)? = null
+
     private fun lookUp(id: String): Addresses {
-        val quick = if (System.currentTimeMillis() - quickRefusedAt > 3600_000) runCatching { visionOs(id) }.getOrNull() else null
+        instead?.let { return it(id).also { a -> resolved[id] = a } }
+        val quick = runCatching { if (strict) tried(id) else visionOs(id) }.getOrNull()
         return (quick ?: byOther(id)).also { if (resolved.size > 80) resolved.clear(); resolved[id] = it }
     }
 
@@ -170,7 +210,9 @@ object YouTube {
         if ("members" in said) throw IOException(MEMBERS)
         if ("Private" in said || "private" in said) throw IOException("Video ini privat")
         if (lives.remove(id)) return broadcast(id)
-        for (client in listOf(TV, EMBEDDED)) runCatching { signed(id, client) }.getOrNull()?.let { return it }
+        // what these ways give is refused more often than not, so it's always tried first
+        runCatching { producer(id) }.getOrNull()?.let { return it }
+        for (client in listOf(EMBEDDED, TV)) runCatching { signed(id, client)?.takeIf(::answers) }.getOrNull()?.let { return it }
         return runCatching { extracted(id) }.getOrElse { e -> throw if (said.isNotEmpty() && e !is SignInConfirmNotBotException && e !is java.net.UnknownHostException) IOException(reason(said), e) else e }
     }
 
@@ -204,8 +246,12 @@ object YouTube {
     private val SAFARI = Client({ JSONObject().put("clientName", "WEB").put("clientVersion", "2.20260708.00.00") }, "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.5 Safari/605.1.15,gzip(gfe)")
     private val MWEB = Client({ JSONObject().put("clientName", "MWEB").put("clientVersion", "2.20260708.05.00") }, "Mozilla/5.0 (iPad; CPU OS 16_7_10 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6 Mobile/15E148 Safari/604.1,gzip(gfe)")
     private val IOS = Client({ JSONObject().put("clientName", "IOS").put("clientVersion", "21.26.4").put("deviceMake", "Apple").put("deviceModel", "iPhone16,2").put("osName", "iPhone").put("osVersion", "18.3.2.22D82") }, "com.google.ios.youtube/21.26.4 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X;)")
+    private val PRODUCER = Client({ JSONObject().put("clientName", "IOS_PRODUCER").put("clientVersion", "0.147.945").put("deviceMake", "Apple").put("deviceModel", "iPhone16,2").put("osName", "iPhone").put("osVersion", "18.3.2.22D82") }, PRODUCER_UA)
     private val EMBEDDED = Client({ JSONObject().put("clientName", "WEB_EMBEDDED_PLAYER").put("clientVersion", "2.20260708.00.00") },
         "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.5 Safari/605.1.15,gzip(gfe)", true)
+
+    /** Another of YouTube's own apps whose addresses come open. */
+    private fun producer(id: String): Addresses? = read(innertube("player", PRODUCER.body().put("hl", "en").put("visitorData", visitorId()), JSONObject().put("videoId", id).put("contentCheckOk", true).put("racyCheckOk", true), agent = PRODUCER.agent))?.takeIf(::answers)
 
     /** Clients whose addresses come locked: the player's own code, run by `Solver`, opens them. */
     private fun signed(id: String, by: Client): Addresses? {
@@ -238,7 +284,7 @@ object YouTube {
             val client = JSONObject().put("clientName", "VISIONOS").put("clientVersion", "1.02").put("deviceMake", "Apple").put("deviceModel", "RealityDevice17,1")
                 .put("osName", "visionOS").put("osVersion", "26.5.23O471").put("hl", "en").put("visitorData", visitorId())
             val answer = innertube("player", client, JSONObject().put("videoId", id).put("contentCheckOk", true).put("racyCheckOk", true))
-            read(answer)?.let { return it }
+            read(answer)?.let { refusals.remove(id); return it }
             if (onAir(answer)) { lives += id; return null }
             val status = answer.optJSONObject("playabilityStatus")
             refusals[id] = status?.toString().orEmpty().let { all -> if ("members" in all) "members" else status?.optString("reason").orEmpty() }
@@ -277,6 +323,7 @@ object YouTube {
             else Picture(f.getString("url"), side, vp9, f.optString("contentLength").toLongOrNull() ?: 0, f.optInt("fps"), f.optJSONObject("indexRange")?.let { r -> (r.optString("start").toLongOrNull() ?: return@let null) to (r.optString("end").toLongOrNull() ?: return@let null) })
         }
         if (pictures.isEmpty()) return null
+        Regex("[?&]ip=([^&]+)").find(sound.getString("url"))?.let { m -> six = ':' in m.groupValues[1] || "%3A" in m.groupValues[1].uppercase() }
         val plain = original(all.filter { it.optString("mimeType").startsWith("audio/mp4") && "mp4a" in it.optString("mimeType") && !it.optBoolean("isDrc") }).maxByOrNull { it.optInt("averageBitrate", it.optInt("bitrate")) } ?: sound
         return Addresses(pictures, sound.getString("url"), sound.optString("contentLength").toLongOrNull() ?: 0, withTranslation(parseCaptions(player)), parseBoard(player), about = aboutOf(player), plainSound = plain.getString("url"), plainSize = plain.optString("contentLength").toLongOrNull() ?: 0)
     }
@@ -322,7 +369,7 @@ object YouTube {
 
     /** Headers the stream's client expects, or the download is refused or slowed. */
     fun headersFor(url: String): Map<String, String> =
-        if ("c=VISIONOS" in url) mapOf("User-Agent" to VISION_UA) else if ("c=TVHTML5" in url) mapOf("User-Agent" to TV_UA) else if ("/manifest" in url || "/videoplayback/" in url) mapOf("User-Agent" to VISION_UA) else mapOf("Origin" to "https://www.youtube.com", "Referer" to "https://www.youtube.com/")
+        if ("c=VISIONOS" in url) mapOf("User-Agent" to VISION_UA) else if ("c=TVHTML5" in url) mapOf("User-Agent" to TV_UA) else if ("c=IOS_PRODUCER" in url) mapOf("User-Agent" to PRODUCER_UA) else if ("/manifest" in url || "/videoplayback/" in url) mapOf("User-Agent" to VISION_UA) else mapOf("Origin" to "https://www.youtube.com", "Referer" to "https://www.youtube.com/")
 
     private object Dl : Downloader() {
         override fun execute(request: Request): Response {

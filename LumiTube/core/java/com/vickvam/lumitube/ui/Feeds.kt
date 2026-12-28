@@ -79,17 +79,95 @@ class Part(val load: () -> ChannelShelf, val next: (String) -> ChannelShelf) {
     var shelf by mutableStateOf<ChannelShelf?>(null)
     var problem by mutableStateOf<String?>(null)
     var busy by mutableStateOf(false)
+    /** The orders it can be had in: YouTube's own, or by hand where YouTube has none */
+    var orders by mutableStateOf<List<String>>(emptyList())
+    var at by mutableStateOf(0)
+    private var tokens = emptyMap<String, String>()
+    private var turn = 0
+
     fun ask(further: Boolean) {
         val m = shelf?.more
         if (busy || further && m == null || !further && shelf != null) return
-        busy = true; problem = null
         val was = shelf
+        fetch { if (further) was!!.and(next(m!!)) else inOrder() }
+    }
+
+    fun pick(i: Int) { if (i == at) return; at = i; shelf = null; fetch(::inOrder) }
+
+    private fun inOrder(): ChannelShelf {
+        val name = orders.getOrNull(at)
+        tokens[name]?.let { return next(it) }
+        var all = load()
+        if (name != "Oldest") return all
+        // to the very end, and then from there
+        for (n in 0 until 40) { val m = all.more ?: break; all = all.and(next(m)) }
+        return ChannelShelf("", all.clips.reversed(), all.sets.reversed(), all.posts.reversed(), null, all.shorts.reversed())
+    }
+
+    private fun fetch(what: () -> ChannelShelf) {
+        busy = true; problem = null
+        val mine = ++turn
         Store.scope.launch {
-            runCatching { withContext(Dispatchers.IO) { if (further) next(m!!) else load() } }.onSuccess { n ->
-                shelf = if (was == null) n else ChannelShelf("", (was.clips + n.clips).distinctBy { it.id }, (was.sets + n.sets).distinctBy { it.id }, (was.posts + n.posts).distinctBy { it.id }, n.more?.takeIf { n.clips.isNotEmpty() || n.sets.isNotEmpty() || n.posts.isNotEmpty() || n.shorts.isNotEmpty() }, (was.shorts + n.shorts).distinctBy { it.id })
+            val r = withContext(Dispatchers.IO) { runCatching(what) }
+            // another order was picked meanwhile
+            if (mine != turn) return@launch
+            r.onSuccess { n ->
+                shelf = n
+                if (orders.isEmpty()) { tokens = n.orders.toMap(); orders = if (n.orders.size > 1) n.orders.map { it.first } else if (n.clips.size + n.sets.size + n.posts.size + n.shorts.size > 1) listOf("Latest", "Oldest") else emptyList() }
             }.onFailure { problem = whyNot(it) }
             busy = false
         }
+    }
+
+    private fun ChannelShelf.and(n: ChannelShelf) = ChannelShelf("", (clips + n.clips).distinctBy { it.id }, (sets + n.sets).distinctBy { it.id }, (posts + n.posts).distinctBy { it.id },
+        n.more?.takeIf { n.clips.isNotEmpty() || n.sets.isNotEmpty() || n.posts.isNotEmpty() || n.shorts.isNotEmpty() }, (shorts + n.shorts).distinctBy { it.id })
+}
+
+fun orderWords(s: String) = when (s) { "Latest" -> "Terbaru"; "Popular" -> "Terpopuler"; "Oldest" -> "Terlama"; else -> s }
+
+/** A search within one channel. */
+class Inside(val channel: com.vickvam.lumitube.yt.Channel) {
+    var typed by mutableStateOf("")
+    var asked by mutableStateOf("")
+    var kind by mutableStateOf(0)
+    var clips by mutableStateOf<List<Clip>>(emptyList()); private set
+    var shorts by mutableStateOf<List<Clip>>(emptyList()); private set
+    var sets by mutableStateOf<List<com.vickvam.lumitube.yt.ClipSet>>(emptyList()); private set
+    var busy by mutableStateOf(false); private set
+    var problem by mutableStateOf<String?>(null); private set
+    var more by mutableStateOf<String?>(null); private set
+    private var pages = 0
+    private var turn = 0
+
+    private fun lived(c: Clip) = c.live || c.age.startsWith("Streamed")
+    /** Videos, Shorts and playlists of the kind that's wanted */
+    val shown get() = when (kind) { 0 -> Triple(clips, shorts, sets); 1 -> Triple(clips.filter { !lived(it) }, emptyList(), emptyList()); 2 -> Triple(emptyList(), shorts, emptyList()); 3 -> Triple(clips.filter(::lived), emptyList(), emptyList()); else -> Triple(emptyList<Clip>(), emptyList<Clip>(), sets) }
+    private val few get() = shown.let { it.first.size + it.second.size + it.third.size } < 8
+
+    fun ask(words: String) { val w = words.trim(); if (w.isEmpty()) return; typed = w; asked = w; clips = emptyList(); shorts = emptyList(); sets = emptyList(); more = null; pages = 0; fetch(null) }
+    fun further() { if (!busy && more != null) fetch(more) }
+    /** YouTube mixes the kinds, so those of one kind may only come further on. */
+    fun pick(i: Int) { kind = i; if (few && pages < 12) further() }
+
+    private fun fetch(token: String?) {
+        busy = true; problem = null
+        val mine = ++turn
+        Store.scope.launch {
+            val r = withContext(Dispatchers.IO) { runCatching { Videos.searchIn(channel, asked, token) } }
+            if (mine != turn) return@launch
+            busy = false
+            r.onSuccess { f ->
+                clips = (clips + f.clips).distinctBy { it.id }; shorts = (shorts + f.shorts).distinctBy { it.id }; sets = (sets + f.sets).distinctBy { it.id }
+                more = f.more?.takeIf { f.clips.isNotEmpty() || f.shorts.isNotEmpty() || f.sets.isNotEmpty() }; pages++
+                if (few && pages < 12) further()
+            }.onFailure { problem = whyNot(it) }
+        }
+    }
+
+    companion object {
+        val KINDS = listOf("Semua", "Video", "Shorts", "Live", "Playlist")
+        /** The searches that are open, by channel */
+        val open = androidx.compose.runtime.mutableStateMapOf<String, Inside>()
     }
 }
 

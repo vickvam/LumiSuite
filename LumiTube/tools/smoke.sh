@@ -82,7 +82,7 @@ tap Langganan; shot langganan 3
 tap Beranda; sleep 1; tap Cari; sleep 1; adb shell input text gadgetin; shot saran 4
 adb shell input keyevent ENTER; shot hasil 9
 adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/3)) 500; shot hasil2 2; adb shell input swipe $((W/2)) $((H/3)) $((W/2)) $((H*3/4)) 200; adb shell input swipe $((W/2)) $((H/3)) $((W/2)) $((H*3/4)) 200; sleep 2
-tap GadgetIn; shot channel 7
+adb shell am start -W -n $P/.MainActivity -a android.intent.action.VIEW -d "https://www.youtube.com/@GadgetIn"; shot channel 9
 tap Selengkapnya; shot channel_info 5; adb shell input keyevent BACK; sleep 1
 for t in Video Shorts Playlist Postingan; do tap $t; shot channel_$t 6; done
 adb shell input keyevent BACK; shot kembali_ke_hasil 2
@@ -93,13 +93,29 @@ adb shell input swipe $((W/2)) $((H*4/5)) $((W/2)) $((H/2)) 400; shot deskripsi2
 C=$(ui | grep -oE 'text="Komentar[^"]*"' | head -1 | sed 's/text="//;s/"//'); tap "$C"; sleep 6; B=$(ui | grep -oE 'text="[0-9,]+ balasan"' | head -1 | sed 's/text="//;s/"//'); tap "$B"; shot komentar 5
 adb shell input keyevent BACK; sleep 1; adb shell input keyevent BACK; sleep 1; tap "Tutup player"
 adb shell am start -W -n $P/.MainActivity -a android.intent.action.VIEW -d "https://www.youtube.com/playlist?list=PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf"; shot playlist 7; tap "Unduh semua"; shot unduh_semua 2; adb shell input keyevent BACK; sleep 1; tap Pilih; sleep 1; tap "Pilih semua"; shot playlist_pilih 1; tap "Selesai memilih"; sleep 1; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 300; shot playlist_saran 6; adb shell input keyevent BACK; sleep 1
-tap Beranda; sleep 1; tap "Nonton bersama"; shot bersama 2; tap "Buat ruang baru"; shot ruang 9; tap "Tulis pesan"; shot ruang_ketik 2; adb shell input keyevent BACK; sleep 1; tap Keluar; sleep 1; adb shell input keyevent BACK; sleep 1
+tap Beranda; sleep 1; tap "Nonton bersama"; shot bersama 2; tap "Buat ruang baru"; shot ruang 9; adb shell input tap $((W*35/100)) $((H*857/1000)); shot ruang_ketik 2; adb shell input keyevent BACK; sleep 1; adb shell input tap $((W*17/100)) $((H*296/1000)); sleep 2; adb shell input keyevent BACK; sleep 1; adb shell am start -W -n $P/.MainActivity; sleep 2
 tap Beranda; sleep 1; tap Cari; sleep 4; adb shell input text "big%sbuck%sbunny%s60fps%s4k"; sleep 3; adb shell input keyevent ENTER; sleep 6; tap Video; shot pratinjau 9; tap "Suara pratinjau"; sleep 1
 bunyi() { echo "SUARA $1: $(adb shell dumpsys audio | grep -E "u/pid:$U/" | grep -c "state:started")"; }
 bunyi pratinjau; adb shell input keyevent HOME; sleep 4; bunyi "sesudah HOME"; adb shell am start -W -n $P/.MainActivity; sleep 4; bunyi kembali; adb shell input keyevent BACK; sleep 1
 tap Koleksi; sleep 1; tap Seimbang; tap Pengaturan; sleep 1; tap Seimbang; adb shell input keyevent BACK; sleep 1
 tap Histori; sleep 1; tap Shorts; shot histori 3; adb shell input swipe $((W*4/5)) $((H*5/12)) $((W/5)) $((H*5/12)) 400; sleep 1; tap "Shorts satu"; shot geser_shorts 3; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/5)) 150; shot geser_shorts_cepat 0; shot geser_shorts2 2
 L=$(ui | grep -oE 'content-desc="Garis waktu"[^>]*bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | head -1 | grep -oE '[0-9]+' | tail -1); adb shell input swipe $((W/5)) $((L-20)) $((W*7/10)) $((L-20)) 2500 & shot shorts_garis 1.6; wait
+# the comments of a Short: the video moves up and plays on
+tap Komentar; shot komentar_naik 0; shot shorts_komentar 6; bunyi "Short dengan komentar"; shot shorts_komentar_jalan 1
+tap "Urutkan komentar"; shot shorts_urutkan 1; tap Terbaru; shot shorts_terbaru 6; tap "Urutkan komentar"; sleep 1; tap Teratas; sleep 5
+B=$(ui | grep -oE 'text="[0-9,.]+ balasan"' | head -1 | sed 's/text="//;s/"//'); tap "$B"; shot shorts_balasan 5
+adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/2)) 300; shot shorts_komentar_gulir 1
+adb shell input swipe $((W/2)) $((H*36/100)) $((W/2)) $((H*60/100)) 3000 & shot shorts_komentar_tarik 1.6; wait; shot shorts_komentar_tutup 1
+tap Komentar; sleep 3; adb shell input swipe $((W/2)) $((H/2)) $((W/2)) $((H*9/10)) 200; shot shorts_komentar_tutup2 1
+tap Komentar; sleep 2; tap "Tutup komentar"; shot shorts_komentar_tutup3 1; tap Komentar; sleep 2; adb shell input keyevent BACK; shot shorts_komentar_back 1
+# leaving the app: the Short goes on in a small window
+adb shell input keyevent HOME; shot shorts_pip 4; bunyi "Short di PIP"; echo "PIP SHORTS: $(adb shell dumpsys activity activities | grep -oE 'mode=pinned.*' | head -1)"
+pipmid() { set -- $(adb shell dumpsys activity activities | grep -oE "mBounds=Rect\([0-9]+, [0-9]+ - [0-9]+, [0-9]+\)" | grep -v "(0, 0" | head -1 | grep -oE "[0-9]+" | tr "\n" " "); X=$((($1+$3)/2)); Y=$((($2+$4)/2)); }
+pipmid; adb shell input tap $X $Y; shot shorts_pip_tombol 0
+langkah() { adb shell am broadcast -a com.vickvam.lumitube.STEP -p $P --ei by $1 >/dev/null; }
+langkah 0; sleep 1; bunyi "Short dijeda di PIP"; shot shorts_pip_jeda 0
+langkah 0; sleep 1; langkah -1; sleep 3; bunyi "Short lain di PIP"; shot shorts_pip_lain 0
+adb shell am start -n $P/.MainActivity; shot shorts_pip_kembali 3; bunyi "Short besar lagi"
 tap Lainnya; shot shorts_menu2 1; tap "Hapus layar"; shot shorts_bersih 1; adb shell input tap $((W/2)) $((H/2)); shot shorts_jeda 1; tap "Tampilkan lagi tombolnya"; sleep 1
 tap Simpan; shot simpan 1; tap "Buat playlist baru"; sleep 1; adb shell input text Favorit; sleep 1; tap Simpan; shot simpan2 1; adb shell input keyevent BACK; sleep 1; adb shell input keyevent BACK; sleep 1; adb shell input keyevent BACK; sleep 1
 tap Koleksi; shot koleksi2 1
@@ -127,6 +143,7 @@ B=$(adb shell dumpsys activity activities | grep -oE "mode=pinned.*" | head -1);
 R=$(adb shell dumpsys activity activities | grep -oE "Bounds=Rect\([0-9]+, [0-9]+ - [0-9]+, [0-9]+\)|mBounds=Rect\([0-9]+, [0-9]+ - [0-9]+, [0-9]+\)" | grep -v "(0, 0" | head -1 | grep -oE "[0-9]+" | tr "\n" " "); : $(adb shell dumpsys window | grep -A40 "$P/.*MainActivity" | grep -oE "mFrame=\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]|frame=\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]" | head -1 | grep -oE '[0-9]+' | tr '\n' ' '); set -- $R; echo "BINGKAI $R"
 X=$((($1+$3)/2)); Y=$((($2+$4)/2)); adb shell input draganddrop $X $Y $((W/2)) $((H-60)) 1500; shot pip_tutup 4
 adb shell dumpsys media_session | grep -E "$P|state=PlaybackState" | head -4; echo "PROSES: $(adb shell dumpsys activity recents | grep -E "Recent #" | grep -c "$P")"
+adb shell am start -W -n $P/.MainActivity; sleep 5; tap Koleksi; sleep 1; tap Histori; sleep 1; tap Shorts; sleep 1; tap "Shorts satu"; sleep 4; adb shell input keyevent HOME; sleep 4; bunyi "Short di PIP"; pipmid; adb shell input draganddrop $X $Y $((W/2)) $((H-60)) 1500; shot shorts_pip_tutup 4; bunyi "Short PIP ditutup"; echo "PROSES: $(adb shell dumpsys activity recents | grep -E "Recent #" | grep -c "$P")"
 echo 1.0.0 > v.txt; adb push v.txt /data/data/$P/files/version.txt; adb shell chown $U:$U /data/data/$P/files/version.txt
 adb shell am start -W -n $P/.MainActivity; shot pop_update 8; tap "Unduh dan pasang"; shot pop_unduh 1; shot pop_selesai 8; tap "Lain kali"; sleep 1
 tap Koleksi; sleep 1; tap "Masuk ke YouTube"; shot login 14
