@@ -61,6 +61,8 @@ data class Settings(
     val bands: List<Int> = emptyList(),
     val preset: String = "Datar",
     val bass: Int = 0,
+    /** Downloads are put into the phone's Music folder too */
+    val copyToMusic: Boolean = true,
     /** What you are called in a room */
     val partyName: String = "",
     val searchWithVideos: Boolean = true,

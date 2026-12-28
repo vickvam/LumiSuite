@@ -1,5 +1,8 @@
 package com.vickvam.lumimusic.ui
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import com.vickvam.lumimusic.Copies
 import android.content.Intent
 import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.*
@@ -80,9 +83,17 @@ fun SetupPage(nav: Nav) {
                 LinksRow()
                 Ask("Wilayah musik", REGIONS.firstOrNull { it.first == s.region }?.second ?: s.region) { choosing = "region" }
             }
-            Group("Unduhan dan penyimpanan") {
+            Group("Unduhan") {
                 Ask("Kualitas unduhan", s.download.label) { choosing = "download" }
-                Toggle("Unduh lewat Wi-Fi saja", null, s.downloadWifiOnly) { v -> Store.set { it.copy(downloadWifiOnly = v) }; if (!v) Downloads.again() }
+                Toggle("Hanya lewat Wi-Fi", null, s.downloadWifiOnly) { v -> Store.set { it.copy(downloadWifiOnly = v) }; if (!v) Downloads.again() }
+                val leave = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) Downloads.copyAgain() else { Store.set { it.copy(copyToMusic = false) }; Now.say("LumiMusic perlu izin penyimpanan untuk ini") } }
+                val done = Downloads.done
+                Toggle("Simpan juga ke folder Musik", if (!s.copyToMusic) "Salinannya ada di folder ${Copies.FOLDER} untuk aplikasi lain, jadi memakai ruang dua kali" else if (Copies.needsLeave) "Ketuk untuk memberi izin menyimpan di ${Copies.FOLDER}" else "${done.count { it.copy != null && it.copy != Copies.FAILED }} dari ${done.size} lagu ada di ${Copies.FOLDER}", s.copyToMusic && !Copies.needsLeave) { v ->
+                    Store.set { it.copy(copyToMusic = v) }
+                    if (v) { if (Copies.needsLeave) leave.launch(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) else Downloads.copyAgain() }
+                }
+            }
+            Group("Penyimpanan") {
                 var kept by remember { mutableLongStateOf(Sources.kept) }
                 Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 8.dp, top = 8.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) { Text("Lagu yang baru didengar", color = water.text, style = Type.body); Text("${bytes(kept)} dari ${room(s.cache)}, diputar lagi tanpa kuota", color = water.soft, style = Type.small); Fill(kept / (s.cache * 1e6f), Modifier.padding(top = 8.dp, end = 10.dp)) }

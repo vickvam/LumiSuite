@@ -257,19 +257,21 @@ fun about(s: Song, plays: Boolean = false) = listOf(if (s.video) "Video" else ""
 
 /** A song as a row. Drawn aside to the right it plays next, to the left it goes to the end of the queue. */
 @Composable
-fun SongRow(s: Song, nav: Nav, within: String? = null, number: Int? = null, sub: String = about(s), swipe: Boolean = true, modifier: Modifier = Modifier, trail: (@Composable () -> Unit)? = null, onClick: () -> Unit) {
+fun SongRow(s: Song, nav: Nav, within: String? = null, number: Int? = null, sub: String = about(s), swipe: Boolean = true, modifier: Modifier = Modifier, trail: (@Composable () -> Unit)? = null, pick: Picking? = null, onClick: () -> Unit) {
     val here = Now.song?.id == s.id
+    val ticks = pick?.on == true
     val aside = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     val far = with(LocalDensity.current) { 84.dp.toPx() }
     val tick = LocalHapticFeedback.current
     Box(modifier.fillMaxWidth()) {
         if (aside.value != 0f) Row(Modifier.matchParentSize().background(water.accent.copy(alpha = 0.16f)).padding(horizontal = 22.dp), if (aside.value > 0) Arrangement.Start else Arrangement.End, Alignment.CenterVertically) { Sym(if (aside.value > 0) Icons.AutoMirrored.Rounded.PlaylistPlay else Icons.AutoMirrored.Rounded.PlaylistAdd, null, 26.dp, water.accent) }
-        Row(Modifier.graphicsLayer { translationX = aside.value }.then(if (swipe) Modifier.pull(Orientation.Horizontal, s.id, onPull = { by -> scope.launch { val was = abs(aside.value) > far; aside.snapTo((aside.value + by.x * 0.8f).coerceIn(-far * 1.5f, far * 1.5f)); if (!was && abs(aside.value) > far) tick.performHapticFeedback(HapticFeedbackType.LongPress) } }, onStop = {
+        Row(Modifier.graphicsLayer { translationX = aside.value }.then(if (swipe && !ticks) Modifier.pull(Orientation.Horizontal, s.id, onPull = { by -> scope.launch { val was = abs(aside.value) > far; aside.snapTo((aside.value + by.x * 0.8f).coerceIn(-far * 1.5f, far * 1.5f)); if (!was && abs(aside.value) > far) tick.performHapticFeedback(HapticFeedbackType.LongPress) } }, onStop = {
             val v = aside.value
             scope.launch { aside.animateTo(0f, tween(180)) }
             if (v > far) Now.next(listOf(s)) else if (v < -far) Now.later(listOf(s))
-        }) else Modifier).combinedClickable(onLongClick = { nav.menu(s, within) }, onClick = onClick).fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 7.dp, bottom = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+        }) else Modifier).combinedClickable(onLongClick = { if (!ticks) nav.menu(s, within) }, onClick = { if (ticks) pick?.turn(s.id) else onClick() }).fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 7.dp, bottom = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (ticks) Box(Modifier.padding(end = 12.dp)) { Tick(s.id in pick!!.ids) }
             if (number != null) Box(Modifier.width(30.dp), Alignment.CenterStart) { if (here) Dancing(color = water.accent) else Text("$number", color = water.soft, style = Type.head) }
             else Box { Cover(s.cover, Modifier.size(52.dp)); if (here) Box(Modifier.size(52.dp).clip(RoundedCornerShape(12.dp)).background(Color(0x99041A45)), Alignment.Center) { Dancing() } }
             Column(Modifier.weight(1f).padding(start = 12.dp)) {
@@ -281,8 +283,7 @@ fun SongRow(s: Song, nav: Nav, within: String? = null, number: Int? = null, sub:
                     Text(sub, color = water.soft, style = Type.small, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
-            trail?.invoke()
-            Tap(Icons.Rounded.MoreVert, "Menu", water.soft, 20.dp) { nav.menu(s, within) }
+            if (!ticks) { trail?.invoke(); Tap(Icons.Rounded.MoreVert, "Menu", water.soft, 20.dp) { nav.menu(s, within) } }
         }
     }
 }

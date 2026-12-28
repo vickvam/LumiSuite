@@ -43,6 +43,19 @@ class LogicTest {
         assertEquals("https://yt3.googleusercontent.com/ab=w1080-h1080-l90-rj", sharp("https://yt3.googleusercontent.com/ab=w120-h120-l90-rj", 1080))
     }
 
+    @Test fun oggPages() {
+        val o = java.io.ByteArrayOutputStream()
+        val w = Ogg(o, null, About("Judul", listOf("A", "B"), "Album", "", ByteArray(150_000) { if (it == 0) -1 else 7 }))
+        repeat(120) { w.packet(ByteArray(300) { i -> if (i == 0) (31 shl 3).toByte() else 1 }) }
+        w.end()
+        val b = java.nio.ByteBuffer.wrap(o.toByteArray()).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+        var at = 0; var n = 0; var last = 0L
+        while (at < b.capacity()) { assertEquals("OggS", String(b.array(), at, 4)); assertEquals(n++, b.getInt(at + 18)); last = b.getLong(at + 6); val s = b.get(at + 26).toInt() and 255; at += 27 + s + (0 until s).sumOf { b.get(at + 27 + it).toInt() and 255 } }
+        assertEquals(b.capacity(), at); assertEquals(120 * 960L, last); assertTrue(n > 5)
+    }
+
+    @Test fun copyNames() { assertEquals("AC_DC - Back _ Black_", Copies.named(Song("x", "Back / Black?", listOf(Link("AC/DC"))))) }
+
     @Test fun kinds() { assertEquals("251-17", fileOf("https://x.googlevideo.com/videoplayback?itag=251&lmt=17&n=1")); assertNotEquals(fileOf("https://x/?itag=140&lmt=1"), fileOf("https://x/?itag=140&lmt=2")) }
 
     @Test fun refusalsInWords() { assertEquals(DENIED, whyNot(java.io.IOException("Response code: 403"))) }

@@ -142,6 +142,8 @@ object Words {
         val next = v.words.getOrNull(i + 1)
         "<" + stamp(w.at) + ">" + v.text.substring(w.from, w.to) + (if (next != null && next.at > w.end) "<" + stamp(w.end) + ">" else "") + v.text.substring(w.to, next?.from ?: v.text.length)
     } + "<" + stamp(v.words.last().end) + ">" }
+    /** The same for other players: times of lines only. */
+    fun plain(l: Lyrics): String = l.verses.joinToString("\n") { v -> (if (v.at < 0) "" else "[%02d:%05.2f]".format(java.util.Locale.ROOT, (v.at / 60).toInt(), v.at % 60)) + v.text }
     private fun stamp(t: Double) = "%02d:%06.3f".format(java.util.Locale.ROOT, (t / 60).toInt(), t % 60)
     fun read(text: String): Lyrics = timed(text).let { t -> if (t.isNotEmpty()) Lyrics(t, "Tersimpan") else Lyrics(text.lines().map { Verse(-1.0, it) }, "Tersimpan") }
 

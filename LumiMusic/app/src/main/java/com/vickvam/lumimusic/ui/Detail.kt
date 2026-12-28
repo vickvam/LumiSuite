@@ -55,8 +55,10 @@ fun Deed(icon: ImageVector, name: String, on: Boolean = false, onClick: () -> Un
 private fun DownloadDeed(songs: List<Song>, nav: Nav) {
     val there = songs.filter { !it.local }
     val done = there.count { Downloads.find(it.id)?.done == true }
+    var asking by remember { mutableStateOf(false) }
     val going = there.count { Downloads.find(it.id)?.let { d -> !d.done && d.problem == null } == true }
-    Deed(if (there.isNotEmpty() && done == there.size) Icons.Rounded.DownloadDone else Icons.Rounded.Download, if (going > 0) "$done/${there.size}" else if (there.isNotEmpty() && done == there.size) "Terunduh" else "Unduh", done == there.size && done > 0) { if (done == there.size) Downloads.remove(there.map { it.id }.toSet()) else nav.download(there) }
+    Deed(if (there.isNotEmpty() && done == there.size) Icons.Rounded.DownloadDone else Icons.Rounded.Download, if (going > 0) "$done/${there.size}" else if (there.isNotEmpty() && done == there.size) "Terunduh" else "Unduh", done == there.size && done > 0) { if (done == there.size) asking = true else nav.download(there) }
+    if (asking) DeleteDownloads(there, { asking = false })
 }
 
 @Composable
@@ -67,24 +69,28 @@ fun TracksPage(at: Place.Of, nav: Nav) {
     var busy by remember { mutableStateOf(false) }
     LaunchedEffect(l) { l.go() }
     val s = l.value
+    val pick = remember { Picking() }
     val scroll = rememberLazyListState()
     LoadMore(scroll) { val m = l.value; val token = m?.more; if (token != null && !busy) { busy = true; scope.launch { withContext(Dispatchers.IO) { runCatching { Music.songsMore(token) } }.onSuccess { (more, next) -> l.value = Tracks(m.card, m.by, m.about, m.counts, (m.songs + more).distinctBy { it.id }, next?.takeIf { it != token }, m.others) }; busy = false } } }
     Column(Modifier.fillMaxSize()) {
         Header(if (remember { derivedStateOf { scroll.firstVisibleItemIndex > 0 } }.value) s?.card?.title.orEmpty() else "", nav.back) { Tap(Icons.Rounded.Search, "Cari") { nav.go(Place.Find()) } }
+        if (pick.on && s != null) PickBar(pick, s.songs, nav)
         LazyColumn(Modifier.fillMaxSize(), scroll, contentPadding = PaddingValues(bottom = BELOW)) {
             if (s == null) item { if (l.problem != null) Trouble(l.problem.orEmpty()) { l.go(true) } else Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) { Cover(at.cover, Modifier.size(212.dp), RoundedCornerShape(24.dp), 544); Text(at.name, Modifier.padding(top = 16.dp), water.text, style = Type.big, textAlign = TextAlign.Center); Wait() } }
             else {
                 val c = s.card
                 val album = c.kind == Kind.Album
-                item("head") {
+                // while choosing there are only the songs
+                if (!pick.on) item("head") {
                     Head(c.title, listOf(c.sub.substringBefore(" • ${s.by.joinToString(", ") { it.name }}"), s.counts).filter { it.isNotEmpty() }.joinToString("  ·  "), { Cover(c.cover ?: at.cover, it, RoundedCornerShape(24.dp), 544) }, s.about, s.by, nav, s.songs, c.title, {
                         Deed(if (Store.has(c)) Icons.Rounded.BookmarkAdded else Icons.Rounded.BookmarkAdd, if (Store.has(c)) "Tersimpan" else "Simpan", Store.has(c)) { Store.toggle(c) }
                         DownloadDeed(s.songs, nav)
+                        if (s.songs.isNotEmpty()) Deed(Icons.Rounded.Checklist, "Pilih", pick.on) { if (pick.on) pick.stop() else pick.start() }
                         Deed(Icons.AutoMirrored.Rounded.QueueMusic, "Antrean") { Now.later(s.songs) }
                         Deed(Icons.Rounded.Share, "Bagikan") { share(ctx, "${c.title}\nhttps://music.youtube.com/" + if (album) "browse/${c.id}" else "playlist?list=${c.id.removePrefix("VL")}") }
                     }) { Now.play(s.songs, 0, c.title) }
                 }
-                itemsIndexed(s.songs, key = { _, x -> x.id }) { i, x -> SongRow(x, nav, number = if (album) i + 1 else null, sub = if (album) listOf(x.by, x.plays).filter { it.isNotEmpty() }.joinToString("  ·  ") else about(x)) { Now.play(s.songs, i, c.title) } }
+                itemsIndexed(s.songs, key = { _, x -> x.id }) { i, x -> SongRow(x, nav, number = if (album) i + 1 else null, sub = if (album) listOf(x.by, x.plays).filter { it.isNotEmpty() }.joinToString("  ·  ") else about(x), pick = pick) { Now.play(s.songs, i, c.title) } }
                 if (busy) item { Wait() } else if (s.songs.isEmpty()) item { Empty("Masih kosong", "Daftar ini belum punya lagu.") }
                 items(s.others) { ShelfView(it, nav) }
             }
@@ -143,6 +149,8 @@ fun OwnPage(list: String, nav: Nav) {
     LaunchedEffect(list) { if (list == "files") Files.load() }
     var naming by remember { mutableStateOf(false) }
     var dropping by remember { mutableStateOf(false) }
+    var deleting by remember { mutableStateOf(false) }
+    val pick = remember { Picking() }
     var words by rememberSaveable { mutableStateOf("") }
     var finding by rememberSaveable { mutableStateOf(false) }
     val (name, songs) = when (list) {
@@ -154,7 +162,7 @@ fun OwnPage(list: String, nav: Nav) {
     val held = remember { mutableStateOf<String?>(null) }
     var pulled by remember { mutableFloatStateOf(0f) }
     var order by remember(songs) { mutableStateOf(songs) }
-    val mayMove = p != null && words.isBlank()
+    val mayMove = p != null && words.isBlank() && !pick.on
     val rows = if (mayMove) order else shown
     val ctx = LocalContext.current
     Column(Modifier.fillMaxSize().imePadding()) {
@@ -164,12 +172,15 @@ fun OwnPage(list: String, nav: Nav) {
             if (list == "history" && songs.isNotEmpty()) Tap(Icons.Rounded.DeleteSweep, "Hapus histori") { dropping = true }
         }
         if (finding) Field(words, "Cari di $name", Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) { words = it }
+        if (pick.on) PickBar(pick, shown, nav, if (p != null || list == "liked" || list == "history") ({ takeOut(list, it) }) else null)
         LazyColumn(Modifier.fillMaxSize(), scroll, contentPadding = PaddingValues(bottom = BELOW)) {
-            item("head") {
+            if (!pick.on) item("head") {
                 Head(name, listOf("${songs.size} lagu", long(songs), if (list == "downloads") bytes(Downloads.used) else "", if (p?.fromYouTube == true) "dari YouTube Music" else "").filter { it.isNotEmpty() }.joinToString("  ·  "), { m -> ListCover(list, songs, m) }, nav = nav, songs = songs, name = name, extra = {
                     if (list != "downloads" && list != "files") DownloadDeed(songs, nav)
+                    if (list != "files" && songs.isNotEmpty()) Deed(Icons.Rounded.Checklist, "Pilih", pick.on) { if (pick.on) pick.stop() else pick.start() }
                     Deed(Icons.AutoMirrored.Rounded.QueueMusic, "Antrean") { Now.later(songs) }
                     if (list != "files") Deed(Icons.AutoMirrored.Rounded.PlaylistAdd, "Simpan ke…") { nav.save(songs) }
+                    if (list == "downloads" && songs.isNotEmpty()) Deed(Icons.Rounded.Delete, "Hapus semua") { deleting = true }
                     if (p?.fromYouTube == true) Deed(Icons.Rounded.Share, "Bagikan") { share(ctx, "$name\nhttps://music.youtube.com/playlist?list=${list.removePrefix("VL")}") }
                 }) { Now.play(songs.filter { list != "downloads" || Downloads.find(it.id)?.done == true }, 0, name) }
             }
@@ -190,12 +201,13 @@ fun OwnPage(list: String, nav: Nav) {
                             val at = order.indexOfFirst { it.id == x.id }
                             val to = at + if (pulled > tall * 0.6f) 1 else if (pulled < -tall * 0.6f) -1 else 0
                             if (to != at && to in order.indices) { scroll.requestScrollToItem(scroll.firstVisibleItemIndex, scroll.firstVisibleItemScrollOffset); order = order.toMutableList().apply { add(to, removeAt(at)) }; pulled -= (to - at) * tall }
-                    }, Alignment.Center) { Sym(Icons.Rounded.DragHandle, "Geser untuk mengubah urutan", 22.dp, water.soft) } })) {
+                    }, Alignment.Center) { Sym(Icons.Rounded.DragHandle, "Geser untuk mengubah urutan", 22.dp, water.soft) } }), pick = pick) {
                     if (d != null && !d.done) { if (d.problem != null) Downloads.add(listOf(x)) } else Now.play(rows.filter { list != "downloads" || Downloads.find(it.id)?.done == true }.let { it }, rows.filter { list != "downloads" || Downloads.find(it.id)?.done == true }.indexOf(x).coerceAtLeast(0), name)
                 }
             }
         }
     }
+    if (deleting) DeleteDownloads(songs, { deleting = false }) { pick.stop() }
     if (naming && p != null) NameDialog("Ganti nama playlist", p.name, { naming = false }) { Store.rename(p.id, it); naming = false }
     if (dropping) Sure(if (p != null) "Hapus playlist ${p.name}?" else "Hapus semua histori?", if (p?.fromYouTube == true) "Hanya dari LumiMusic. Di YouTube Music tetap ada dan muncul lagi saat sinkronisasi." else if (p != null) "Lagu yang diunduh tetap ada." else "Lagu yang sering diputar ikut dilupakan.", "Hapus", { dropping = false }) { if (p != null) { nav.back(); Store.delete(p.id) } else Store.update { l -> l.copy(dropped = l.dropped + l.history.map { "history:${it.id}" }, history = emptyList(), counts = emptyMap()) } }
 }

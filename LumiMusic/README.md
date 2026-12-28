@@ -16,6 +16,8 @@ Pemutar YouTube Music tanpa iklan untuk HP Android 8.0 ke atas, saudara dari [Lu
 - Equalizer, timer tidur, tempo dan nada, volume disamakan, transisi halus, lewati hening
 - Mode Performa dan Seimbang, tema gelap dan terang
 
+- Salinan unduhan di folder `Music/LumiMusic` untuk aplikasi lain (bisa dimatikan di Pengaturan)
+
 ## Gestur
 
 | Gestur | Yang terjadi |

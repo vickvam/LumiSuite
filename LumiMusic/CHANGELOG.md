@@ -1,5 +1,10 @@
 # Perubahan
 
+## 1.1.2
+
+- Lagu unduhan juga disimpan di folder Music/LumiMusic: muncul di manajer file dan bisa diputar aplikasi lain, lengkap dengan judul, artis, sampul, dan lirik. Bisa dimatikan di Pengaturan
+- Tombol Pilih di album dan daftar: centang beberapa lagu untuk diunduh, dihapus unduhannya, atau disimpan ke playlist
+
 ## 1.1.1
 
 - Animasi lirik baru: cahaya mengalir halus dari huruf ke huruf, tanpa lingkaran di belakang kata

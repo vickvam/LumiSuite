@@ -44,7 +44,9 @@ import kotlin.coroutines.coroutineContext
 
 /** A song kept on the phone, with its cover and words beside it. */
 @Serializable
-data class Download(val song: Song, val done: Boolean = false, val bytes: Long = 0, val problem: String? = null, val added: Long = 0) {
+data class Download(val song: Song, val done: Boolean = false, val bytes: Long = 0, val problem: String? = null, val added: Long = 0,
+    /** Where its copy in the Music folder is */
+    val copy: String? = null) {
     private fun file(kind: String) = File(Downloads.dir, "${song.id}.$kind")
     fun audio() = file("audio")
     fun art() = file("jpg")
@@ -76,6 +78,9 @@ object Downloads {
 
     fun find(id: String) = index[id]
     private fun edit(id: String, f: (Download) -> Download) = change(all.map { if (it.song.id == id) f(it) else it })
+    fun copied(id: String, at: String) = edit(id) { it.copy(copy = at) }
+    /** What couldn't be copied is tried again. */
+    fun copyAgain() { if (all.any { it.copy == Copies.FAILED }) change(all.map { if (it.copy == Copies.FAILED) it.copy(copy = null) else it }); Copies.go() }
     val done get() = all.filter { it.done }
     val used get() = done.sumOf { it.bytes }
 
@@ -96,7 +101,7 @@ object Downloads {
         val was = if (current in ids) job else null
         was?.cancel(); if (was != null) job = null
         change(all.filter { it.song.id !in ids }); ids.forEach(progress::remove)
-        Store.scope.launch { was?.join(); withContext(Dispatchers.IO) { gone.forEach { listOf(it.audio(), it.art(), it.words()).forEach(File::delete) } }; go() }
+        Store.scope.launch { was?.join(); withContext(Dispatchers.IO) { gone.forEach { listOf(it.audio(), it.art(), it.words()).forEach(File::delete); Copies.remove(it.copy) } }; go() }
     }
 
     private fun nextOne() = all.lastOrNull { !it.done && it.problem == null }
@@ -116,6 +121,7 @@ object Downloads {
                     val size = withContext(Dispatchers.IO) { fetch(d) }
                     edit(id) { it.copy(done = true, bytes = size) }
                     progress.remove(id); tries = 0
+                    Copies.go()
                 } catch (e: CancellationException) { throw e } catch (e: Throwable) {
                     if (e.message == com.vickvam.lumimusic.yt.DENIED) YouTube.refused(id) else YouTube.forget(id)
                     if (++tries < 7 && find(id) != null) delay(1_000L * tries) else { edit(id) { it.copy(problem = whyNot(e)) }; progress.remove(id); tries = 0 }
@@ -183,7 +189,9 @@ object Files {
         val out = mutableListOf<Song>()
         val a = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
         Store.ctx.contentResolver.query(a, arrayOf(MediaStore.Audio.Media._ID, MediaStore.Audio.Media.TITLE, MediaStore.Audio.Media.ARTIST, MediaStore.Audio.Media.ALBUM, MediaStore.Audio.Media.ALBUM_ID, MediaStore.Audio.Media.DURATION), "${MediaStore.Audio.Media.IS_MUSIC} != 0 AND ${MediaStore.Audio.Media.DURATION} > 20000", null, "${MediaStore.Audio.Media.TITLE} COLLATE NOCASE")?.use { c ->
-            while (c.moveToNext()) out += Song("file:${c.getLong(0)}", c.getString(1).orEmpty(), listOf(Link(c.getString(2)?.takeIf { it != "<unknown>" } ?: "Tidak dikenal")), c.getString(3)?.let { Link(it) },
+            // copies of downloads that are in the app already
+            val own = Downloads.all.mapNotNullTo(HashSet()) { it.copy?.substringAfterLast('/') }
+            while (c.moveToNext()) if (c.getLong(0).toString() !in own) out += Song("file:${c.getLong(0)}", c.getString(1).orEmpty(), listOf(Link(c.getString(2)?.takeIf { it != "<unknown>" } ?: "Tidak dikenal")), c.getString(3)?.let { Link(it) },
                 ContentUris.withAppendedId(android.net.Uri.parse("content://media/external/audio/albumart"), c.getLong(4)).toString(), c.getLong(5) / 1000.0)
         }
         return out

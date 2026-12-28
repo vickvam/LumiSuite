@@ -69,7 +69,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(SystemBarStyle.dark(0), SystemBarStyle.dark(0))
         if (savedInstanceState == null) { handle(intent); intro = wanted == null && places.isEmpty() }
         requestedOrientation = if (resources.configuration.smallestScreenWidthDp >= 600) ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-        Downloads.go(); Now.restore()
+        Downloads.go(); Copies.go(); Now.restore()
         setContent {
             LumiTheme {
                 val dark = isDark()
