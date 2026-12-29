@@ -1,5 +1,10 @@
 # Perubahan
 
+## 1.1.5
+
+- Radio diatur dari Pengaturan saja, dengan dua pilihan: setelah satu lagu, dan setelah playlist atau album. Kalau mati, musik berhenti setelah lagu terakhir. Tombol Radio di pemutar dihapus
+- Tombol Unduh menampilkan kemajuan, dan langsung berubah menjadi Terunduh atau kembali ke Unduh saat dihapus. Unduhan yang sedang berjalan bisa dibatalkan
+
 ## 1.1.4
 
 - Lagu yang dijeda tidak muncul lagi setelah LumiMusic dibersihkan dari aplikasi terbaru atau ditutup lewat jendela kecil, lalu dibuka kembali; yang tampil adalah Beranda paling atas

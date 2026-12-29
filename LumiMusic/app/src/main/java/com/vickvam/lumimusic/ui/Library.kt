@@ -83,14 +83,14 @@ fun SongMenu(s: Song, within: String?, nav: Nav, player: Boolean = false, onClos
             Tap(if (on) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, if (on) "Batal suka" else "Suka", if (on) water.accent else water.text) { Store.toggleLike(s) }
         }
         LazyColumn { item {
-            if (!s.local) Line(Icons.Rounded.Sensors, "Mulai radio", "Lagu lain yang cocok menyusul") { Now.radio(s); onClose() }
+            if (!s.local && !player) Line(Icons.Rounded.Sensors, "Mulai radio", "Lagu lain yang cocok menyusul") { Now.radio(s); onClose() }
             if (!player) { Line(Icons.AutoMirrored.Rounded.PlaylistPlay, "Putar setelah ini") { Now.next(listOf(s)); onClose() }; Line(Icons.AutoMirrored.Rounded.QueueMusic, "Tambahkan ke antrean") { Now.later(listOf(s)); onClose() } }
             if (player) { Line(Icons.Rounded.Bedtime, "Timer tidur", when { Now.sleepAt > 0 -> "${((Now.sleepAt - System.currentTimeMillis()) / 60_000 + 1)} menit lagi"; Now.sleepAt == -1L -> "Setelah lagu ini"; else -> null }) { more("sleep") }; Line(Icons.Rounded.Speed, "Tempo dan nada", if (Now.speed != 1f || Now.pitch != 1f) "${Now.speed}×  ·  nada ${Now.pitch}×" else null) { more("speed") }; Line(Icons.Rounded.GraphicEq, "Equalizer", if (Store.settings.equalizer) Store.settings.preset else "Mati") { more("tone") } }
             if (!s.local) Line(Icons.AutoMirrored.Rounded.PlaylistAdd, "Simpan ke playlist") { onClose(); nav.save(listOf(s)) }
             val own = Store.lib.playlists.firstOrNull { it.id == within }
             if (own != null) Line(Icons.Rounded.PlaylistRemove, "Hapus dari ${own.name}") { Store.takeOut(own.id, setOf(s.id)); onClose() }
             if (within == "history") Line(Icons.Rounded.Block, "Hapus dari histori") { Store.update { l -> l.copy(history = l.history.filter { it.id != s.id }, counts = l.counts - s.id, dropped = l.dropped + "history:${s.id}") }; onClose() }
-            if (!s.local) { if (Downloads.find(s.id) == null) Line(Icons.Rounded.Download, "Unduh") { nav.download(listOf(s)); onClose() } else Line(Icons.Rounded.DownloadDone, "Hapus unduhan") { Downloads.remove(setOf(s.id)); onClose() } }
+            if (!s.local) { val d = Downloads.find(s.id); if (d == null || d.problem != null) Line(Icons.Rounded.Download, "Unduh") { nav.download(listOf(s)); onClose() } else Line(if (d.done) Icons.Rounded.DownloadDone else Icons.Rounded.Download, if (d.done) "Hapus unduhan" else "Batalkan unduhan", if (d.done) null else "Sudah ${((Downloads.progress[s.id] ?: 0f) * 100).toInt()}%") { Downloads.remove(setOf(s.id)); onClose() } }
             s.album?.takeIf { it.id.isNotEmpty() }?.let { a -> Line(Icons.Rounded.Album, "Buka album", a.name) { onClose(); nav.go(Place.Of(a.id, a.name, s.cover)) } }
             s.artists.filter { it.id.isNotEmpty() }.forEach { a -> Line(Icons.Rounded.Person, "Buka artis", a.name) { onClose(); nav.go(Place.Who(a.id, a.name)) } }
             if (!s.local) Line(Icons.Rounded.Share, "Bagikan") { share(ctx, "${s.title} – ${s.by}\nhttps://music.youtube.com/watch?v=${s.id}"); onClose() }

@@ -199,8 +199,7 @@ private fun Full(nav: Nav, w: Dp, h: Dp, status: Dp, open: Animatable<Float, Ani
             LazyRow(Modifier.padding(top = 10.dp), contentPadding = PaddingValues(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (!s.local) {
                     item { Pill("Simpan", Icons.AutoMirrored.Rounded.PlaylistAdd, tall = 34.dp) { nav.save(listOf(s)) } }
-                    item { val x = Downloads.find(s.id); Pill(if (x?.done == true) "Terunduh" else if (x != null && x.problem == null) "${((Downloads.progress[s.id] ?: 0f) * 100).toInt()}%" else "Unduh", if (x?.done == true) Icons.Rounded.DownloadDone else Icons.Rounded.Download, tall = 34.dp) { if (x?.done == true) sheet = "menu" else nav.download(listOf(s)) } }
-                    item { Pill("Radio", Icons.Rounded.Sensors, tall = 34.dp) { Now.radio(s); Now.say("Radio dimulai: lagu yang mirip menyusul") } }
+                    item { val x = Downloads.find(s.id); Pill(if (x?.done == true) "Terunduh" else if (x != null && x.problem == null) "${((Downloads.progress[s.id] ?: 0f) * 100).toInt()}%" else "Unduh", if (x?.done == true) Icons.Rounded.DownloadDone else Icons.Rounded.Download, tall = 34.dp) { if (x != null && x.problem == null) sheet = "menu" else nav.download(listOf(s)) } }
                     item { Pill("Bagikan", Icons.Rounded.Share, tall = 34.dp) { share(ctx, "${s.title} – ${s.by}\nhttps://music.youtube.com/watch?v=${s.id}") } }
                 }
                 item { Pill(if (Party.code != null) "Bersama ${Party.members.size + 1} orang" else "Dengar bersama", Icons.Rounded.Groups, Party.code != null, tall = 34.dp) { nav.go(Place.Party) } }
@@ -340,7 +339,7 @@ private fun Upcoming(nav: Nav) {
                     }, Alignment.Center) { Sym(Icons.Rounded.DragHandle, "Geser untuk mengubah urutan", 22.dp, water.soft) }
                 }
             }
-            if (Store.settings.radio) item { Text((if (Now.repeat == androidx.media3.common.Player.REPEAT_MODE_ALL) "Setelah lagu terakhir, kembali ke lagu pertama" else "Lagu serupa menyusul saat antrean hampir habis"), Modifier.fillMaxWidth().padding(18.dp), water.soft, style = Type.small, textAlign = TextAlign.Center) }
+            if (Now.repeat != androidx.media3.common.Player.REPEAT_MODE_ONE) item { Text((if (Now.repeat == androidx.media3.common.Player.REPEAT_MODE_ALL) "Setelah lagu terakhir, kembali ke lagu pertama" else if (Now.followed) "Lagu serupa menyusul saat antrean hampir habis" else "Musik berhenti setelah lagu terakhir"), Modifier.fillMaxWidth().padding(18.dp), water.soft, style = Type.small, textAlign = TextAlign.Center) }
         }
     }
 }
