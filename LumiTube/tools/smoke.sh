@@ -29,6 +29,7 @@ echo '{"autoplay":false,"pip":false}' > s.json; put s.json settings.json
 kini() { echo "KINI $1: $(adb shell dumpsys media_session | grep -A25 "$P" | grep -oE 'state=(PLAYING|PAUSED|STOPPED|NONE|BUFFERING)\([0-9]\)|state=[0-9], position=[0-9]+|description=[^,]*' | head -3 | tr '\n' ' ') notif=$(adb shell dumpsys notification --noredact | grep -c "NotificationRecord.*$P") layanan=$(adb shell dumpsys activity services $P | grep -c 'ServiceRecord.*PlaybackService') bunyi=$(adb shell dumpsys audio | grep -E "u/pid:$U/" | grep -c state:started) daftar=$(ui | grep -oE 'text="Sore  ·  [0-9/]+"' | head -1)"; }
 S=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); W=${S%x*}; H=${S#*x}
 adb shell wm density 470
+adb push tools/sample.video $D/tPEE9ZwTmy0.video; adb push tools/sample.audio $D/tPEE9ZwTmy0.audio; adb shell chown -R $U:ext_data_rw $D
 adb shell am start -W -n $P/.MainActivity; sleep 6; tap Koleksi; sleep 2; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/3)) 300; sleep 1; tap Sore; sleep 2; tap "Lagu-Satu"; sleep 4
 adb shell input keyevent KEYCODE_MEDIA_PAUSE; sleep 1; ui | grep -q 'Layar penuh' || adb shell input tap $((W/2)) $((W*5/16)); sleep 1; tap "Layar penuh"; sleep 3; shot penuh 0
 buka() { ui | grep -q 'Pengaturan player' || adb shell input tap $((H/2)) $((W/2)); sleep 1; tap "Pengaturan player"; sleep 1; }
