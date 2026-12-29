@@ -1,0 +1,39 @@
+# LumiSuite
+
+Kumpulan aplikasi "Lumi" milik vickvam. Setiap aplikasi punya folder sendiri. Berkas ini untuk Claude; baca sampai habis sebelum mulai.
+
+## Desain
+
+**Wajib baca `DESAIN.md` sebelum membuat atau mengubah tampilan apa pun, termasuk di aplikasi baru.** Pemilik sangat menyukai desain yang ada dan ingin semua aplikasi Lumi terasa satu keluarga. Jangan mendesain ulang tanpa diminta.
+
+## Aplikasi
+
+| Folder | Isi | Tag rilis |
+| --- | --- | --- |
+| `LumiTube/app` | YouTube untuk HP Android | `lumitube-v…` |
+| `LumiTube/tv` | YouTube untuk Android TV 9 ke atas | `lumitube-tv-v…` |
+| `LumiTube/core` | Kode bersama HP dan TV | – |
+| `LumiMusic` | YouTube Music untuk HP Android | `lumimusic-v…` |
+
+Versi terakhir ada di `version.properties` dan `CHANGELOG.md` tiap aplikasi.
+
+## Cara kerja
+
+- Balas dalam bahasa Indonesia, ringkas, dan jujur tentang yang belum bisa diuji.
+- Perbaikan dan fitur LumiTube atau LumiMusic: kerjakan, uji, rilis, kirim APK di chat, lalu laporkan, tanpa bertanya dulu.
+- Masukan biasanya berupa foto layar bernomor. "Seperti LumiTube" berarti samakan dengan perilaku LumiTube.
+- Aplikasi baru: folder baru di akar repo dengan `README.md`, `CHANGELOG.md`, `version.properties`, `brand/` untuk logo, dan `release/` untuk hasil jadinya, seperti `LumiMusic`. Tambahkan juga ke tabel di atas.
+- Kode dari proyek lain hanya untuk ide; tulis sendiri. Lisensi repo ini GPL-3.0.
+
+## Keamanan
+
+- Repo ini publik. Kunci tanda tangan, kata sandi, token, dan sesi akun tidak pernah di-commit, ditulis di log, atau disebut di balasan. Periksa isi commit sebelum push.
+- Semua aplikasi Android memakai kunci yang sama. SHA-256 sertifikat: `391c3d408f9d78642f1f825173bd61a79d1de932d32f177ab3c371e8d89046b0`. Dengan kunci lain, HP menolak pembaruan.
+- Kuncinya ada di paket serah terima milik pemilik (`LumiSuite-serah-terima.zip`). Kalau belum dilampirkan saat mau merilis, minta paket itu. Jangan membuat kunci baru.
+
+## Membangun, menguji, merilis
+
+- Build dan emulator berjalan di GitHub Actions (`.github/workflows/`). Alur uji di `tools/smoke.sh` tiap aplikasi.
+- Rilis: naikkan `version.properties`, tambahkan bagian versi di `CHANGELOG.md`, taruh APK bertanda tangan di `release/`, lalu push ke `main`. Workflow rilis membuat GitHub Release; cocokkan SHA-256-nya dengan APK yang dikirim.
+- Aplikasi baru perlu workflow uji dan rilisnya sendiri; contoh dari `lumimusic.yml` dan `lumimusic-release.yml`.
+- YouTube menolak pemutaran dari server CI. Pakai berkas contoh di `tools/`, dan sampaikan bahwa streaming, login, dan sinkronisasi harus dicoba di HP pemilik.
