@@ -82,6 +82,7 @@ import com.vickvam.lumimusic.Store
 import com.vickvam.lumimusic.clock
 import lumi.desk.BackHandler
 import lumi.desk.LocalContext
+import lumi.desk.combinedClickable
 import lumi.desk.media.Loud
 import lumi.desk.media.Picture
 import lumi.desk.media.Player
@@ -98,7 +99,7 @@ fun PlayerBar(nav: Nav) {
     BoxWithConstraints(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 12.dp).clip(RoundedCornerShape(22.dp)).background(w.panel).background(w.glass)) {
         val roomy = maxWidth > 940.dp
         Row(Modifier.fillMaxWidth().height(86.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Row(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).clickable(onClickLabel = "Buka pemutar") { Now.expanded = !Now.expanded }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).combinedClickable(onClickLabel = "Buka pemutar", onLongClick = { sheet = "menu" }) { Now.expanded = !Now.expanded }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Cover(s.cover, Modifier.size(60.dp), RoundedCornerShape(13.dp), 226)
                 Column(Modifier.weight(1f, false).padding(horizontal = 12.dp)) {
                     Text(s.title, color = w.text, style = Type.head, maxLines = 1, overflow = TextOverflow.Ellipsis)

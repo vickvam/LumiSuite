@@ -65,7 +65,7 @@ fun main(args: Array<String>) {
         w.click("Unduhan", first = true); Thread.sleep(900); w.shot("unduhan")
     }
     w.step("file sendiri") { w.click("File", first = true); w.check("file ketemu", w.until(10) { w.ui { Files.songs?.any { it.title == "Rekaman sendiri" } == true } }, w.ui { "${Files.songs?.map { it.title }}" }); w.click("Rekaman sendiri"); w.check("file diputar", w.until(8) { w.ui { Now.song?.local == true && Now.playing } }, w.ui { "${Now.problem}" }); w.shot("file") }
-    w.step("menu lagu") { w.ui { Store.toggleLike(songs[0]) }; w.click("Disukai", first = true); Thread.sleep(700); w.click("Lagu satu", right = true); w.shot("klik-kanan"); w.check("menu klik kanan", w.find("Tambahkan ke antrean") != null); w.key(KeyEvent.VK_ESCAPE) }
+    w.step("menu lagu") { w.ui { Store.toggleLike(songs[0]) }; w.click("Disukai", first = true); Thread.sleep(700); w.click("Lagu satu", right = true, first = true); w.shot("klik-kanan"); w.check("menu klik kanan", w.find("Tambahkan ke antrean") != null); w.key(KeyEvent.VK_ESCAPE) }
     w.step("pengaturan") {
         w.click("Koleksi", first = true); Thread.sleep(600); w.shot("koleksi"); w.ui { App.places.clear(); App.go(Place.Setup) }; Thread.sleep(600); w.shot("pengaturan")
         w.click("Tema"); w.click("Permukaan (terang)"); w.check("tema terang", w.until(3) { w.ui { Store.settings.look == Look.Light } }); w.shot("terang"); w.click("Beranda", first = true); Thread.sleep(1200); w.shot("beranda-terang"); w.key(KeyEvent.VK_N); Thread.sleep(1200); w.shot("pemutar-terang"); w.key(KeyEvent.VK_N)

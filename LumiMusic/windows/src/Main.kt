@@ -219,6 +219,7 @@ fun ApplicationScope.Application() {
     Window(close, state, !App.hidden, "LumiMusic", icon, onPreviewKeyEvent = { it.key != Key.Escape && keys(it) }, onKeyEvent = { it.key == Key.Escape && keys(it) }) {
         val bar = remember { TitleBar(window) }
         LaunchedEffect(App.front) { if (App.front > 0) { state.isMinimized = false; window.rise() } }
+        LaunchedEffect(Unit) { window.rise() }
         LaunchedEffect(Unit) { window.minimumSize = java.awt.Dimension(760, 560) }
         LaunchedEffect(Now.song == null) { if (Now.song == null) Stage.floating = false }
         LaunchedEffect(Unit) { var mine = false; snapshotFlow { state.isMinimized }.collect { min -> if (min) { place.keep(); Now.keep(); if (Now.busy && Store.settings.floating && !Stage.floating) { Stage.floating = true; mine = true } } else if (mine) { mine = false; Stage.floating = false } } }
@@ -234,7 +235,7 @@ fun ApplicationScope.Application() {
     if (Stage.floating && Now.song != null) Small(icon) { gone -> Stage.floating = false; if (gone) { if (Store.settings.closeWithPip && (state.isMinimized || App.hidden)) { Now.close(); exit() } } else { state.isMinimized = false; App.hidden = false; App.front++ } }
 }
 
-fun back() { if (!Back.go()) { if (App.places.isNotEmpty()) App.places.removeAt(App.places.lastIndex) else if (App.tab != 0) App.open(0) } }
+fun back() { if (Back.over > 0) return; if (!Back.go()) { if (App.places.isNotEmpty()) App.places.removeAt(App.places.lastIndex) else if (App.tab != 0) App.open(0) } }
 
 /** None of them while something is typed. */
 fun keys(e: KeyEvent): Boolean {

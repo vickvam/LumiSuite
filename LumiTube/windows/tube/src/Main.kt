@@ -221,6 +221,7 @@ fun ApplicationScope.Application() {
     Window(close, state, !App.hidden, "LumiTube", icon, onPreviewKeyEvent = { it.key != Key.Escape && keys(it) }, onKeyEvent = { it.key == Key.Escape && keys(it) }) {
         val bar = remember { TitleBar(window) }
         LaunchedEffect(App.front) { if (App.front > 0) { state.isMinimized = false; window.rise() } }
+        LaunchedEffect(Unit) { window.rise() }
         LaunchedEffect(Unit) { window.minimumSize = java.awt.Dimension(760, 540) }
         // the whole screen, and back to what it was
         var was by remember { mutableStateOf(WindowPlacement.Floating) }
@@ -250,7 +251,7 @@ fun ApplicationScope.Application() {
     if (Stage.floating && Now.open) Small(icon) { gone -> Stage.floating = false; if (gone) { Now.exo.pause(); Now.remember(); if (Store.settings.closeWithPip) exit() else Now.close() } else { state.isMinimized = false; App.hidden = false; Now.expanded = true; App.front++ } }
 }
 
-fun back() { if (Stage.full) Stage.full = false else if (App.deck != null && !Now.expanded && !Back.go()) App.deck = null else if (!Back.go()) { if (App.places.isNotEmpty()) App.places.removeAt(App.places.lastIndex) else if (App.tab != 0) App.open(0) } }
+fun back() { if (Back.over > 0) return; if (Stage.full) Stage.full = false else if (App.deck != null && !Now.expanded && !Back.go()) App.deck = null else if (!Back.go()) { if (App.places.isNotEmpty()) App.places.removeAt(App.places.lastIndex) else if (App.tab != 0) App.open(0) } }
 
 /** YouTube's own keys. None of them while something is typed. */
 fun keys(e: KeyEvent): Boolean {

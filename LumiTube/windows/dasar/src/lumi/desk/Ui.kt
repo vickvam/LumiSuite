@@ -102,8 +102,17 @@ object Toast { var text by mutableStateOf<String?>(null); fun say(s: String) { t
 object Back {
     internal class Way(var on: Boolean, var go: () -> Unit)
     internal val ways = mutableStateListOf<Way>()
+    /** Menus and questions that are open: Esc is theirs then */
+    var over = 0; internal set
     /** The latest one that's on takes it. */
     fun go(): Boolean { val w = ways.lastOrNull { it.on } ?: return false; w.go(); return true }
+}
+@Composable internal fun Over() = DisposableEffect(Unit) { Back.over++; onDispose { Back.over-- } }
+/** A question in the middle of the window. */
+@Composable
+fun AlertDialog(onDismissRequest: () -> Unit, confirmButton: @Composable () -> Unit, modifier: Modifier = Modifier, dismissButton: @Composable (() -> Unit)? = null, title: @Composable (() -> Unit)? = null, text: @Composable (() -> Unit)? = null, containerColor: Color = MaterialTheme.colorScheme.surface) {
+    Over()
+    androidx.compose.material3.AlertDialog(onDismissRequest, confirmButton, modifier, dismissButton, title = title, text = text, containerColor = containerColor)
 }
 @Composable
 fun BackHandler(enabled: Boolean = true, onBack: () -> Unit) {
@@ -178,6 +187,7 @@ class SheetState
 @Composable
 fun ModalBottomSheet(onDismissRequest: () -> Unit, modifier: Modifier = Modifier, sheetState: SheetState? = null, containerColor: Color = MaterialTheme.colorScheme.surface, contentColor: Color = MaterialTheme.colorScheme.onSurface, shape: Shape? = null, content: @Composable ColumnScope.() -> Unit) {
     val at = remember { Mouse.at }
+    Over()
     var room by remember { mutableStateOf(IntSize(1000, 700)) }
     val place = remember { object : PopupPositionProvider {
         override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection, popupContentSize: IntSize): IntOffset {

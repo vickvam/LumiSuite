@@ -66,7 +66,7 @@ val COMMON = listOf(
     sub("""androidx\.compose\.ui\.platform\.(LocalContext|LocalView|LocalConfiguration)\b""", "lumi.desk.$1"),
     sub("""androidx\.compose\.ui\.res\.painterResource""", "lumi.desk.painterResource"),
     sub("""androidx\.compose\.ui\.text\.font\.Font\b""", "lumi.desk.Font"),
-    sub("""androidx\.compose\.material3\.(ModalBottomSheet|rememberModalBottomSheetState)\b""", "lumi.desk.$1"),
+    sub("""androidx\.compose\.material3\.(ModalBottomSheet|rememberModalBottomSheetState|AlertDialog)\b""", "lumi.desk.$1"),
     sub("""androidx\.compose\.foundation\.combinedClickable""", "lumi.desk.combinedClickable"),
     sub("""androidx\.compose\.foundation\.lazy\.LazyRow""", "lumi.desk.LazyRow"),
     sub("""import androidx\.annotation\.OptIn\n""", ""),

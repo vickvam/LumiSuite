@@ -105,4 +105,9 @@ object Single {
     }
 }
 /** To the front, though another window has the keyboard. */
-fun ComposeWindow.rise() { isVisible = true; isAlwaysOnTop = true; toFront(); requestFocus(); isAlwaysOnTop = false }
+fun ComposeWindow.rise() {
+    isVisible = true; isAlwaysOnTop = true; toFront(); isAlwaysOnTop = false
+    // the keys go to what's drawn, not to the frame around it
+    fun inner(c: java.awt.Component): java.awt.Component? = if (c is java.awt.Container && c.componentCount > 0) c.components.firstNotNullOfOrNull(::inner) ?: c.takeIf { it.isFocusable } else c.takeIf { it.isFocusable }
+    (inner(contentPane) ?: this).requestFocus()
+}
