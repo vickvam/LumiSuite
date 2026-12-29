@@ -1,3 +1,4 @@
+@file:OptIn(androidx.compose.ui.InternalComposeUiApi::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
 package lumi.uji
 
 import androidx.compose.ui.awt.ComposeWindow
