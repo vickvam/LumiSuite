@@ -510,8 +510,9 @@ object Now {
     /** The radio was turned on or off while it plays. */
     fun retune() {
         if (queue.isEmpty()) return
-        if (followed) { if (queue.size - index < 6) grow(); return }
-        if (similar) { growing?.cancel(); more = null }
+        // a setting never starts music that had come to its end
+        if (followed) { if (queue.size - index < 6 && exo.playbackState != Player.STATE_ENDED) grow(); return }
+        if (similar) { growing?.cancel(); more = null; list = null; if (single) from = song?.title.orEmpty() }
         trim()
     }
 

@@ -35,23 +35,42 @@ d=[x['song'] for x in json.load(open('d.json'))]
 json.dump({"history":[dict(s,at=1) for s in d]+[dict(d[0],id=str(i)*11,title="Lagu %d"%i) for i in range(8)],"liked":d[:2],"counts":{d[0]['id']:5,d[1]['id']:3},"playlists":[{"id":"own1","name":"Sore di tepi pantai","songs":d}]},open('l.json','w'))
 Y
 adb push l.json /data/data/$P/files/library.json; adb shell chown $U:$U /data/data/$P/files/library.json
-echo '{"mode":"Balance","floating":false}' > s.json; adb push s.json /data/data/$P/files/settings.json; adb shell chown $U:$U /data/data/$P/files/settings.json
-adb push tools/sample.audio $D/uji.audio; adb shell chown -R $U:ext_data_rw $D
+echo '{"mode":"Balance","floating":true}' > s.json; adb push s.json /data/data/$P/files/settings.json; adb shell chown $U:$U /data/data/$P/files/settings.json
 adb shell am start -W -n $P/.MainActivity; sleep 9
-antre() { echo "UKUR $1: $(adb shell dumpsys media_session | grep -A40 "$P" | grep -oE 'size=[0-9]+' | head -1) $(adb shell dumpsys media_session | grep -A14 "$P" | grep -oE 'description=[^,]*|state=[A-Z]+|position=[0-9]+' | tr '\n' ' ')"; }
-atas() { adb shell input swipe $((W/2)) $((H/3)) $((W/2)) $((H*3/4)) 200; sleep 1; }
-besar() { adb shell input swipe $((W/2)) $((H-330)) $((W/2)) $((H/5)) 250; sleep 2; }
-radio() { tap Beranda; sleep 1; tap Pengaturan; sleep 2; ui | grep -q "$1" || { adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/3)) 400; sleep 1; }; tap "$1"; sleep 1; shot setelan 0; }
-tap Beranda; atas; tap "Teh Hijau"; sleep 9; antre "satu lagu, radio hidup"; besar; shot pemutar 0; ui | grep -c 'text="Radio"' | sed 's/^/UKUR tombol radio: /'
-tap "Menu lagu"; shot menu 1; adb shell input keyevent BACK; sleep 1; adb shell input keyevent BACK; sleep 1
-radio "Radio setelah satu lagu"; antre "radio satu lagu dimatikan"; adb shell input keyevent BACK; sleep 1; besar; tap Berikutnya tail; shot antrean_mati 2; adb shell input keyevent BACK; sleep 1; adb shell input keyevent BACK
-sleep 55; antre "sesudah lagu habis"; sleep 12; antre "tetap berhenti"; shot berhenti 0
-tap Beranda; atas; tap "Hati-Hati di Jalan"; sleep 8; antre "satu lagu, radio mati"
-tap Koleksi; sleep 1; tap "Sore di tepi pantai"; sleep 2; tap "Jatuh Suka"; sleep 8; antre "lagu terakhir playlist, radio mati"; sleep 62; antre "playlist habis"
-radio "Radio setelah playlist"; antre "radio playlist dinyalakan saat berhenti"; adb shell input keyevent BACK; sleep 1
-tap Koleksi; sleep 1; tap "Sore di tepi pantai"; sleep 2; tap "Jatuh Suka"; sleep 12; antre "lagu terakhir playlist, radio hidup"; sleep 60; antre "lanjut ke lagu serupa"
-tap Beranda; atas; tap "Lagu 1"; sleep 6; besar; tap Unduh; for i in 1 2 3 4 5 6 7 8 9; do sleep 1; echo "UKUR tombol unduh: $(ui | grep -oE 'text="([0-9]+%|Unduh|Terunduh)"' | tr '\n' ' ')"; [ $i = 2 ] && shot mengunduh 0; done; shot terunduh 0
-tap Terunduh; sleep 1; shot menu_terunduh 0; tap "Hapus unduhan"; sleep 2; echo "UKUR setelah dihapus: $(ui | grep -oE 'text="([0-9]+%|Unduh|Terunduh)"' | tr '\n' ' ')"; shot dihapus 0
-tap Unduh; sleep 2; tap "[0-9]+%"; sleep 1; shot menu_batal 0; tap "Batalkan unduhan"; sleep 2; echo "UKUR setelah dibatalkan: $(ui | grep -oE 'text="([0-9]+%|Unduh|Terunduh)"' | tr '\n' ' ')"; sleep 9; echo "UKUR tetap batal: $(ui | grep -oE 'text="([0-9]+%|Unduh|Terunduh)"' | tr '\n' ' ')"
-kill $PANTAU; adb logcat -d -b crash > shots/crash.txt; adb logcat -d | grep -E "lumimusic|LumiMusic|AndroidRuntime|ExoPlayer" | tail -400 > shots/log.txt
+shot beranda_seimbang 1; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 400; shot beranda2 3; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 400; shot beranda3 4; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 400; shot beranda4 5
+tap Koleksi; shot koleksi 2; tap "Sore di tepi pantai"; shot playlist_sendiri 2; adb shell input keyevent BACK; sleep 1; tap Unduhan; shot unduhan 2
+tap "Teh Hijau"; shot mini 4; bunyi "putar unduhan"
+adb shell input swipe $((W*3/4)) $((H-330)) $((W/5)) $((H-330)) 180; shot mini_geser 3; bunyi "geser mini"
+adb shell input swipe $((W/2)) $((H-330)) $((W/2)) $((H/5)) 250; shot pemutar 3
+adb shell input swipe $((W/5)) $((H*2/5)) $((W*4/5)) $((H*2/5)) 200; shot sampul_geser 0; shot sampul_geser2 3; bunyi "geser sampul"
+adb shell "input tap $((W*3/4)) $((H*2/5)) & sleep 0.12; input tap $((W*3/4)) $((H*2/5))"; shot lompat 0.6
+tap Lirik; shot lirik 5; shot lirik2 5; tap "Baris ketujuh"; shot lirik_ketuk 2; bunyi "ketuk lirik"
+tap Terkait; shot terkait 7; tap Berikutnya tail; shot antrean 3
+R=$(ui | grep -oE 'content-desc="Geser untuk mengubah urutan"[^>]*bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | tr '[],' '   '); set -- $R
+[ $# -ge 12 ] && adb shell input swipe $((($1+$3)/2)) $((($2+$4)/2)) $((($1+$3)/2)) $((${10}+(${12}-${10})*8/10)) 1500; shot antrean_urut 1
+adb shell input swipe $((W/2)) $((H/8)) $((W/2)) $((H*4/5)) 250; shot panel_tutup 2
+tap "Menu lagu"; shot menu_pemutar 2; tap "Timer tidur"; shot timer 1; tap "15 menit"; sleep 1; tap "Menu lagu"; sleep 1; tap "Tempo dan nada"; shot tempo 1; adb shell input keyevent BACK; sleep 1
+tap "Menu lagu"; sleep 1; tap Equalizer; shot equalizer 2; tap Bass; shot equalizer_bass 1; adb shell input keyevent BACK; sleep 1
+adb shell input keyevent HOME; sleep 3; bunyi "di latar belakang"; adb shell cmd statusbar expand-notifications; shot notifikasi 2; adb shell cmd statusbar collapse; adb shell am start -n $P/.MainActivity; sleep 2; adb shell input keyevent BACK; sleep 1; adb shell am start -n $P/.MainActivity; sleep 2
+tap Beranda tail; sleep 1; tap Cari; sleep 1; adb shell input text tulus; shot saran 4; adb shell input keyevent ENTER; shot hasil 7; tap Album; shot hasil_album 5; tap Video; shot hasil_video 5; adb shell am start -n $P/.MainActivity -a android.intent.action.VIEW -d "https://music.youtube.com/channel/UC_DHlXllTSMB8pTC38_leFg"; shot artis 9; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 400; shot artis2 3
+adb shell am start -n $P/.MainActivity -a android.intent.action.VIEW -d "https://music.youtube.com/browse/MPREb_7FNmIeIV9kf"; shot album 8; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/3)) 400; shot album2 2
+tap Menu; shot menu_lagu 2; tap "Simpan ke playlist"; shot simpan 2; tap "Buat playlist baru"; sleep 1; adb shell input text Favorit; sleep 1; tap Simpan tail; shot simpan2 2
+adb shell am start -n $P/.MainActivity -a android.intent.action.VIEW -d "https://music.youtube.com/watch?v=E7kHvjvU6JY"; shot tautan 8; bunyi tautan; for i in 1 2 3; do ui | grep -oE 'content-desc="Ulangi[^"]*"' | sed "s/^/UKUR /"; tap "Ulangi[^\"]*"; sleep 1; done; tap "Ulangi satu lagu"; shot sampul_tajam 1; adb shell input keyevent BACK; sleep 1
+tap Jelajah; shot jelajah 7; tap "Suasana &amp; genre"; shot suasana 5; adb shell input keyevent BACK; sleep 1; tap "Tangga lagu"; shot tangga 6
+tap Koleksi; sleep 1; tap Pengaturan; shot pengaturan 2; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 400; shot pengaturan2 2; adb shell input swipe $((W/2)) $((H/4)) $((W/2)) $((H*3/4)) 200; adb shell input swipe $((W/2)) $((H/4)) $((W/2)) $((H*3/4)) 200; sleep 1; tap Tema; sleep 1; tap "Permukaan .terang."; shot terang 1; tap Beranda tail; shot terang_beranda 3; adb shell input swipe $((W/2)) $((H-330)) $((W/2)) $((H/5)) 250; shot terang_pemutar 3; adb shell input keyevent BACK; sleep 1
+adb shell svc wifi disable; adb shell svc data disable; sleep 5; adb shell am start -n $P/.MainActivity; sleep 2; tap Koleksi; sleep 1; tap Unduhan; sleep 1; tap "Jatuh Suka"; shot offline 4; bunyi offline; shot antrean_habis 62; bunyi "antrean habis"; tap Putar; sleep 3; bunyi "putar lagi"; adb shell svc wifi enable; adb shell svc data enable; sleep 6
+adb shell input swipe $((W/2)) $((H-330)) $((W/2)) $((H-60)) 120; shot tutup 2; bunyi "ditutup"
+for x in audio video; do adb push tools/sample.$x $D/uji.$x; done; adb shell chown -R $U:ext_data_rw $D
+tap Koleksi; sleep 1; tap Unduhan; tap "Hati-Hati di Jalan"; sleep 3; adb shell input swipe $((W/2)) $((H-330)) $((W/2)) $((H/5)) 250; sleep 2; tap Video; shot video 8; bunyi "video"; tap Lagu; shot lagu_lagi 4
+adb shell input keyevent HOME; shot pip 3; shot pip2 1; bunyi "dalam pip"
+B=$(adb shell dumpsys activity activities | tr -d '\r' | grep -A12 'mode=pinned' | grep -oE 'mBounds=Rect\([0-9]+, [0-9]+ - [0-9]+, [0-9]+' | head -1 | grep -oE '[0-9]+' | tr '\n' ' '); [ -z "$B" ] && B=$(adb shell dumpsys activity activities | grep -oE 'pinned.*[Bb]ounds=.?Rect\([0-9]+, [0-9]+ - [0-9]+, [0-9]+|mBounds=Rect\([1-9][0-9]*, [0-9]+ - [0-9]+, [0-9]+' | head -1 | grep -oE '[0-9]+, [0-9]+ - [0-9]+, [0-9]+' | grep -oE '[0-9]+' | tr '\n' ' '); echo "UKUR pip $B"
+set -- $B; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); sleep 1; adb shell input tap $(($3-64)) $(($2+64)); shot pip_tutup 3; bunyi "pip ditutup"; echo "UKUR tugas $(adb shell dumpsys activity recents | grep -c "A=.*$P")"
+adb shell am start -n $P/.MainActivity; shot buka_lagi 6; bunyi "buka lagi, diam"; tap Putar tail; sleep 4; bunyi "buka lagi"
+tap "Tutup pemutar"; sleep 1; bunyi "tombol tutup"
+pip install -q --break-system-packages paho-mqtt cryptography
+tap Beranda tail; sleep 1; tap "Dengar bersama"; sleep 3; adb shell input tap $((W/3)) $((H*515/1000)); sleep 2; adb shell input text ABCD2345; sleep 1; shot kode 0
+(python3 tools/party.py ABCD2345 host 50 &); adb shell input keyevent ENTER; shot tamu 10; bunyi "tamu: putar"; sleep 9; bunyi "tamu: jeda"; shot tamu2 0; sleep 8; bunyi "tamu: lanjut dari 40"; sleep 12; bunyi "tamu: lagu lain"; shot tamu3 1
+tap Keluar; sleep 2; tap "Buat ruang baru"; shot ruang 10; K=$(ui | tr '>' '\n' | grep -oE 'text="[A-Z0-9]{4} [A-Z0-9]{4}"' | grep -oE '[A-Z0-9]{4} [A-Z0-9]{4}' | tr -d ' '); echo "UKUR kode $K"
+(python3 tools/party.py $K tamu 34 &); sleep 6; shot tuan 0; tap Koleksi; sleep 1; tap Unduhan; sleep 1; tap "Teh Hijau"; sleep 5; tap Jeda; sleep 4; tap Putar; sleep 5; shot tuan2 0; sleep 14
+kill $PANTAU; adb logcat -d -b crash > shots/crash.txt; adb logcat -d | grep -E "lumimusic|LumiMusic|AndroidRuntime|ExoPlayer" | tail -400 > shots/log.txt; adb shell dumpsys meminfo $P | head -40 > shots/mem.txt
 true
