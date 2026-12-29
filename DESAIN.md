@@ -18,6 +18,8 @@ Untuk Claude: pemilik sangat menyukai desain ini dan ingin aplikasi berikutnya t
 
 ## Warna
 
+Semua aplikasi Lumi memakai warna biru yang sama di bawah ini. Jangan membuat warna khas per aplikasi; pembedanya adalah logo dan isinya.
+
 | Peran | Gelap | Terang |
 | --- | --- | --- |
 | `top` (atas latar) | `#0B3C8C` | `#A9E0FF` |

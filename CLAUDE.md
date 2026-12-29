@@ -21,9 +21,20 @@ Versi terakhir ada di `version.properties` dan `CHANGELOG.md` tiap aplikasi.
 
 - Balas dalam bahasa Indonesia, ringkas, dan jujur tentang yang belum bisa diuji.
 - Perbaikan dan fitur LumiTube atau LumiMusic: kerjakan, uji, rilis, kirim APK di chat, lalu laporkan, tanpa bertanya dulu.
+- Aplikasi baru juga langsung dikerjakan sampai rilis. Kalau ada yang belum jelas, pilih sendiri yang paling sesuai dengan LumiTube dan LumiMusic, lalu laporkan pilihannya. Bertanya hanya untuk hal yang tidak bisa dibatalkan.
 - Masukan biasanya berupa foto layar bernomor. "Seperti LumiTube" berarti samakan dengan perilaku LumiTube.
 - Aplikasi baru: folder baru di akar repo dengan `README.md`, `CHANGELOG.md`, `version.properties`, `brand/` untuk logo, dan `release/` untuk hasil jadinya, seperti `LumiMusic`. Tambahkan juga ke tabel di atas.
 - Kode dari proyek lain hanya untuk ide; tulis sendiri. Lisensi repo ini GPL-3.0.
+
+## Wajib ada di setiap aplikasi Lumi
+
+1. Intro pembuka seperti LumiTube dan LumiMusic, dengan logo aplikasinya sendiri (`DESAIN.md`, bagian Gerak).
+2. Warna biru yang sama, tema gelap dan terang.
+3. Mode Performa dan Seimbang.
+4. Cek update di dalam aplikasi, dari GitHub Releases repo ini.
+5. Bisa dipakai offline sejauh fungsinya memungkinkan, dengan keterangan yang jelas saat offline.
+
+Kalau salah satunya tidak masuk akal di platform tertentu, sebutkan alasannya di laporan.
 
 ## Keamanan
 
