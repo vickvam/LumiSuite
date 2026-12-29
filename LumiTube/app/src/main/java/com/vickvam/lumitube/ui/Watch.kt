@@ -556,14 +556,13 @@ private fun PlayerMenu(which: String, close: () -> Unit, go: (String) -> Unit, o
     "quality" -> Sheet(close, "Kualitas video") {
         val a = Now.addresses
         if (a?.hls != null) Empty("Siaran langsung", "Kualitas mengikuti jaringan Anda secara otomatis.") else if (a == null) Empty("Video offline", "Kualitas mengikuti file yang diunduh.") else {
-            Line(null, "Otomatis", "Sampai ${Store.quality}p di jaringan ini") { Now.choose(0); close() }
-            a.heights.forEach { h -> Line(null, a.pick(h, Store.fast).label, on = h == Now.height) { Now.choose(h); close() } }
+            Choices(listOf(0) + a.heights) { h -> if (h == 0) Line(null, "Otomatis", "Sampai ${Store.quality}p" + if (LocalFloating.current == 0) " di jaringan ini" else "") { Now.choose(0); close() } else Line(null, a.pick(h, Store.fast).label, on = h == Now.height) { Now.choose(h); close() } }
         }
     }
-    "speed" -> Sheet(close, "Kecepatan putar") { listOf(0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f).forEach { s -> Line(null, if (s == 1f) "Normal" else "$s×".replace('.', ','), on = Now.speed == s) { Now.go(s); close() } } }
+    "speed" -> Sheet(close, "Kecepatan putar") { Choices(listOf(0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f)) { s -> Line(null, if (s == 1f) "Normal" else "$s×".replace('.', ','), on = Now.speed == s) { Now.go(s); close() } } }
     "sleep" -> Sheet(close, "Timer tidur") {
         Line(null, "Mati", on = Now.sleepAt == 0L) { Now.sleepAt = 0; close() }
-        listOf(15, 30, 45, 60).forEach { m -> Line(null, "$m menit") { Now.sleepAt = System.currentTimeMillis() + m * 60_000L; close() } }
+        Choices(listOf(15, 30, 45, 60)) { m -> Line(null, "$m menit") { Now.sleepAt = System.currentTimeMillis() + m * 60_000L; close() } }
         Line(null, "Sampai video ini selesai", on = Now.sleepAt == -1L) { Now.sleepAt = -1; close() }
     }
     "cc" -> Sheet(close, "Subtitle") {

@@ -74,7 +74,42 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: shots, path: LumiTube/shots }
+  phone2:
+    if: false
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    defaults: { run: { working-directory: LumiTube } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: apk, path: LumiTube/apk }
+      - name: Let the emulator use the hardware
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('LumiTube/**/*.gradle.kts', 'LumiTube/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          working-directory: LumiTube
+          script: bash tools/fokus.sh $(find apk -name "app-smoke*.apk" | head -1)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots2, path: LumiTube/shots }
   television:
+    if: false
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 55
@@ -107,3 +142,22 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: tv, path: LumiTube/shots }
+  # A throwaway branch with the APKs and the pictures of the walk-through
+  hand-over:
+    needs: [build, phone, phone2, television]
+    if: always() && needs.build.result == 'success' && github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: out }
+      - run: |
+          sudo apt-get -qq install -y imagemagick >/dev/null
+          cd out && (cd shots && mogrify -format jpg -resize 540x -quality 82 *.png && rm -f *.png) || true
+          (cd out/shots2 2>/dev/null || cd shots2; mogrify -format jpg -resize 540x -quality 82 *.png && rm -f *.png) || true
+          (cd out/tv 2>/dev/null || cd tv; mogrify -format jpg -resize 960x -quality 84 *.png && rm -f *.png) || true
+          find . -name "*.apk" -exec mv {} . \; ; git init -q -b lumitube-build
+          git config user.name ci && git config user.email ci@users.noreply.github.com
+          git add -A . && git commit -qm "Build of ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" lumitube-build

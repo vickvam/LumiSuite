@@ -275,6 +275,8 @@ class MainActivity : ComponentActivity() {
         // offline is said once it lasts, and shortly that it's over
         var line by remember { mutableStateOf<Boolean?>(null) }
         LaunchedEffect(Store.online) { if (!Store.online) { delay(1200); line = false } else if (line == false) { line = true; delay(2500); line = null } }
+        // over a video on its side, menus are small
+        val floating = if (full && !inPip && androidx.compose.ui.platform.LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE) 1 else 0
         val barTall = 62.dp + navTall + (if (line != null) 24.dp else 0.dp)
         Box(Modifier.fillMaxSize().backdrop(tab == 0 && places.isEmpty() && !Now.expanded && deck == null)) {
             // a Short that goes on in the small window stays as it is, with nothing around it
@@ -297,7 +299,7 @@ class MainActivity : ComponentActivity() {
                 deck?.let { d -> Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null) {}) { androidx.compose.runtime.key(d) { Ripples(d, !Now.expanded, nav, false, small) { deck = null } } } }
             }
             // no small player over Shorts, as they have their own sound and controls
-            if (Now.expanded || full || inPip && !small || deck == null && !(tab == 1 && places.isEmpty())) WatchLayer(full, inPip, barTall, { full = it }, nav)
+            if (Now.expanded || full || inPip && !small || deck == null && !(tab == 1 && places.isEmpty())) androidx.compose.runtime.CompositionLocalProvider(com.vickvam.lumitube.ui.LocalFloating provides floating) { WatchLayer(full, inPip, barTall, { full = it }, nav) }
             if (!full && !inPip && Shown.up == 0f) line?.let { on ->
                 Row(Modifier.align(Alignment.BottomCenter).padding(bottom = navTall + (if (Now.expanded || deck != null) 0.dp else 62.dp)).fillMaxWidth().height(24.dp).background(if (on) Color(0xFF1F7BFF) else Color(0xFF26364F)), Arrangement.spacedBy(7.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
                     Sym(if (on) Icons.Rounded.CloudDone else Icons.Rounded.CloudOff, null, 14.dp, Color.White); Text(if (on) "Kembali online" else "Anda sedang offline", color = Color.White, style = Type.tiny)
@@ -306,7 +308,7 @@ class MainActivity : ComponentActivity() {
             if (!inPip) menu?.let { c -> ClipMenu(c, { menu = null }, download, { keeping = it }, within) }
             if (!full && !inPip && !intro) UpdateDialog()
             if (!inPip) keeping?.let { c -> SaveSheet(c) { keeping = null } }
-            if (!inPip) saving?.let { c -> DownloadSheet(c) { saving = null } }
+            if (!inPip) saving?.let { c -> androidx.compose.runtime.CompositionLocalProvider(com.vickvam.lumitube.ui.LocalFloating provides floating) { DownloadSheet(c) { saving = null } } }
         }
     }
 
