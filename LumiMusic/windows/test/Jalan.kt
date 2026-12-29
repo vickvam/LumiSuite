@@ -1,0 +1,78 @@
+package com.vickvam.lumimusic
+
+import com.vickvam.lumimusic.ui.Place
+import com.vickvam.lumimusic.ui.Stage
+import com.vickvam.lumimusic.ui.home
+import com.vickvam.lumimusic.yt.Addresses
+import com.vickvam.lumimusic.yt.Link
+import com.vickvam.lumimusic.yt.Picture
+import com.vickvam.lumimusic.yt.Song
+import com.vickvam.lumimusic.yt.Sound
+import com.vickvam.lumimusic.yt.YouTube
+import lumi.desk.media.Loud
+import lumi.desk.media.Player
+import lumi.uji.Samples
+import lumi.uji.Walk
+import java.awt.event.KeyEvent
+import java.io.File
+import kotlin.concurrent.thread
+
+fun main(args: Array<String>) {
+    val data = File(System.getProperty("lumi.data")); data.deleteRecursively(); val media = File(System.getProperty("lumi.media")); media.deleteRecursively(); media.mkdirs()
+    val w = Walk(File(args[0]))
+    val tools = generateSequence(File("").absoluteFile) { it.parentFile }.map { File(it, "LumiMusic/tools") }.first { it.exists() }
+    val s = Samples(tools)
+    YouTube.instead = { Addresses(listOf(Picture(s.url("sample.video"), 180, false, File(tools, "sample.video").length())), listOf(Sound(s.url("sample.audio", "&itag=251&lmt=1"), 130000, 490366, false)), 3.0, 60.0) }
+    val songs = listOf(Song("lYBUbBu4W08", "Lagu satu", listOf(Link("Artis A"))), Song("dQw4w9WgXcQ", "Lagu dua", listOf(Link("Artis B"))), Song("9bZkp7q19f0", "Lagu tiga", listOf(Link("Artis C")))).map { it.copy(length = 60.0, cover = "https://i.ytimg.com/vi/${it.id}/hqdefault.jpg") }
+    File(tools, "sample.audio").copyTo(File(media, "Rekaman sendiri.opus"))
+    thread { main(emptyArray()) }
+    w.until(40) { w.window.isShowing }
+    Thread.sleep(700); w.shot("pembuka")
+    w.step("beranda") { w.check("beranda berisi", w.until(45) { w.ui { home().shelves?.isNotEmpty() == true } }, w.ui { home().problem.orEmpty() }); Thread.sleep(5000); w.shot("beranda"); w.at(0.6, 0.6); w.wheel(6); Thread.sleep(1500); w.shot("beranda-turun") }
+    w.ui { Store.set { it.copy(radio = false, radioList = false) } }
+    w.step("putar") {
+        w.ui { Now.play(songs, 0, "Uji") }; w.check("lagu berjalan", w.until(25) { w.ui { Now.playing && Now.at > 1 } }, w.ui { "${Now.problem} ${Now.loading}" }); w.check("panjang", w.ui { Now.length in 59.0..61.0 }, w.ui { "${Now.length}" }); Thread.sleep(800); w.shot("bilah")
+        w.key(KeyEvent.VK_SPACE); w.check("spasi menjeda", w.until(3) { w.ui { !Now.going } }); w.key(KeyEvent.VK_SPACE); w.check("lanjut", w.until(3) { w.ui { Now.playing } })
+        w.key(KeyEvent.VK_CONTROL, KeyEvent.VK_RIGHT); w.check("Ctrl+kanan ke lagu dua", w.until(12) { w.ui { Now.song?.id == songs[1].id && Now.playing } }, w.ui { "${Now.song?.title} ${Now.problem}" })
+        w.ui { Now.seek(56.0) }; w.check("lanjut sendiri ke lagu tiga", w.until(16) { w.ui { Now.song?.id == songs[2].id && Now.playing } }, w.ui { "${Now.song?.title} ${Now.at} ${Now.problem}" })
+        w.ui { Now.seek(57.0) }; w.check("berhenti di akhir", w.until(12) { w.ui { !Now.going && Now.song?.id == songs[2].id } }, w.ui { "${Now.song?.title} ${Now.at}" })
+        w.check("tidak ada lagu dari luar", w.ui { Now.queue.size == 3 })
+        w.key(KeyEvent.VK_R); w.check("ulangi semua", w.ui { Now.repeat == Player.REPEAT_MODE_ALL }); w.ui { Now.toggle() }; w.until(8) { w.ui { Now.playing } }; w.ui { Now.seek(57.0) }; w.check("kembali ke lagu satu", w.until(14) { w.ui { Now.song?.id == songs[0].id && Now.playing } }, w.ui { "${Now.song?.title} ${Now.at}" })
+        w.key(KeyEvent.VK_R); w.ui { Now.seek(57.0) }; w.check("ulangi satu lagu", w.until(12) { w.ui { Now.at < 30 && Now.song?.id == songs[0].id && Now.playing } }); w.key(KeyEvent.VK_R)
+    }
+    w.step("403") { w.ui { Sources.forget(); Now.close(); s.refuse = 3; Now.play(songs, 1, "Uji") }; w.check("pulih dari 403", w.until(30) { w.ui { Now.playing && Now.at > 0.5 } }, w.ui { "${Now.problem}" }) }
+    w.step("simpanan") { w.ui { Now.seek(1.0) }; w.check("lagu tersimpan utuh", w.until(20) { Sources.cache.find(songs[1].id).any { it.whole } }); val n = s.asked; YouTube.forget(songs[1].id); w.ui { Now.close(); Now.play(listOf(songs[1]), 0, "Uji") }; w.check("diputar lagi tanpa internet", w.until(10) { w.ui { Now.playing } } && s.asked == n, "${s.asked - n} permintaan") }
+    w.step("pemutar besar") {
+        w.ui { Now.play(songs, 0, "Uji") }; w.until(10) { w.ui { Now.playing } }; w.key(KeyEvent.VK_N); Thread.sleep(1500); w.shot("pemutar"); w.check("terbuka", w.ui { Now.expanded })
+        w.key(KeyEvent.VK_Y); Thread.sleep(6000); w.shot("lirik"); w.click("Terkait"); Thread.sleep(3000); w.shot("terkait"); w.click("Berikutnya"); Thread.sleep(400)
+        w.click("Video"); w.check("video lagu", w.until(20) { w.ui { Now.watching && Now.playing } }, w.ui { "${Now.notice}" }); Thread.sleep(1500); w.shot("video"); w.ui { Now.watch(false) }; w.check("kembali ke lagu", w.until(10) { w.ui { !Now.watching && Now.playing } })
+        w.key(KeyEvent.VK_ESCAPE); Thread.sleep(600); w.check("mengecil", w.ui { !Now.expanded })
+    }
+    w.step("lirik mengambang") { w.key(KeyEvent.VK_P); Thread.sleep(2000); w.shot("mengambang"); w.check("jendela lirik", w.ui { Stage.floating } && java.awt.Window.getWindows().count { it.isShowing && it is java.awt.Frame } >= 2); w.key(KeyEvent.VK_P); Thread.sleep(500) }
+    w.step("equalizer") { w.ui { App.go(Place.Tone) }; Thread.sleep(700); w.click("Rock"); Thread.sleep(700); w.shot("equalizer"); w.check("saringan suara terpasang", w.ui { "equalizer" in Now.exo.hears("af").orEmpty() }, w.ui { Now.exo.hears("af").orEmpty().take(200) }); w.check("tetap berjalan", w.ui { Now.playing }) }
+    w.step("tempo") { w.ui { Now.go(1.5f, 1.2f) }; Thread.sleep(500); w.check("tempo dan nada", w.ui { Now.exo.hears("speed")!!.startsWith("1.5") && Now.exo.hears("pitch")!!.startsWith("1.2") }, w.ui { "${Now.exo.hears("speed")} ${Now.exo.hears("pitch")}" }); w.ui { Now.go(1f, 1f) } }
+    w.step("cari") { w.key(KeyEvent.VK_CONTROL, KeyEvent.VK_F); w.type("bunga"); Thread.sleep(2500); w.shot("saran"); w.key(KeyEvent.VK_ENTER); w.check("halaman hasil", w.until(5) { w.ui { App.places.lastOrNull() is Place.Find } }); Thread.sleep(6000); w.shot("hasil"); w.check("musik tidak terganggu", w.ui { Now.playing }) }
+    w.step("jelajah") { w.click("Jelajah"); Thread.sleep(6000); w.shot("jelajah") }
+    w.step("artis dan album") {
+        w.ui { App.go(Place.Who("UCRI-Ds5eY70A4oeHggAFBbg", "")) }; Thread.sleep(6000); w.shot("artis")
+        w.ui { App.go(Place.Pages("FEmusic_charts", null, "Tangga lagu")) }; Thread.sleep(6000); w.shot("tangga-lagu")
+    }
+    w.step("unduhan") {
+        w.ui { Downloads.add(listOf(songs[2])) }; w.check("terunduh", w.until(30) { w.ui { Downloads.find(songs[2].id)?.done == true } }, w.ui { "${Downloads.find(songs[2].id)?.problem}" })
+        w.check("salinan Ogg ada", w.until(20) { w.ui { Downloads.find(songs[2].id)?.copy?.let { it != Copies.FAILED && File(it).length() > 400_000 } == true } }, w.ui { "${Downloads.find(songs[2].id)?.copy}" })
+        val f = File(w.ui { Downloads.find(songs[2].id)!!.copy!! }); val a = org.jaudiotagger.audio.AudioFileIO.read(f).tag; println("   ${f.name}: $a".take(300))
+        w.click("Unduhan"); Thread.sleep(900); w.shot("unduhan")
+    }
+    w.step("file sendiri") { w.click("File"); w.check("file ketemu", w.until(10) { w.ui { Files.songs?.any { it.title == "Rekaman sendiri" } == true } }, w.ui { "${Files.songs?.map { it.title }}" }); w.click("Rekaman sendiri"); w.check("file diputar", w.until(8) { w.ui { Now.song?.local == true && Now.playing } }, w.ui { "${Now.problem}" }); w.shot("file") }
+    w.step("menu lagu") { w.ui { Store.toggleLike(songs[0]) }; w.click("Disukai"); Thread.sleep(700); w.click("Lagu satu", right = true); w.shot("klik-kanan"); w.check("menu klik kanan", w.find("Tambahkan ke antrean") != null); w.key(KeyEvent.VK_ESCAPE) }
+    w.step("pengaturan") {
+        w.click("Koleksi"); Thread.sleep(600); w.shot("koleksi"); w.ui { App.places.clear(); App.go(Place.Setup) }; Thread.sleep(600); w.shot("pengaturan")
+        w.click("Tema"); w.click("Permukaan (terang)"); w.check("tema terang", w.until(3) { w.ui { Store.settings.look == Look.Light } }); w.shot("terang"); w.click("Beranda"); Thread.sleep(1200); w.shot("beranda-terang"); w.key(KeyEvent.VK_N); Thread.sleep(1200); w.shot("pemutar-terang"); w.key(KeyEvent.VK_N)
+        w.ui { Store.set { it.copy(look = Look.Dark, mode = Mode.Performance) } }; Thread.sleep(400); w.shot("performa"); w.ui { Store.set { it.copy(mode = Mode.Balance) } }
+    }
+    w.step("offline") { File(data, "offline").writeText("x"); w.check("tahu sedang offline", w.until(20) { w.ui { !Store.online } }); w.ui { Now.play(listOf(songs[2]), 0, "Uji") }; w.check("unduhan diputar saat offline", w.until(10) { w.ui { Now.playing } }); Thread.sleep(1300); w.shot("offline"); File(data, "offline").delete(); w.check("online lagi", w.until(15) { w.ui { Store.online } }) }
+    w.step("sempit") { w.ui { w.window.setSize(790, 640); w.window.setLocation(10, 10) }; Thread.sleep(1200); w.shot("sempit"); w.key(KeyEvent.VK_N); Thread.sleep(1200); w.shot("sempit-pemutar"); w.key(KeyEvent.VK_N) }
+    w.step("disk") { Thread.sleep(1200); w.check("pustaka ditulis", File(data, "data/library.json").readText().contains(songs[0].id)) }
+    println("catatan:\n" + File(data, "catatan.txt").takeIf { it.exists() }?.readText().orEmpty().takeLast(5000))
+    w.done()
+}

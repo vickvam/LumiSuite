@@ -88,7 +88,7 @@ val adapt by tasks.registering(Adapt::class) {
         ),
     ))
 }
-sourceSets { main { kotlin.srcDir(adapt); kotlin.srcDir("src"); resources.srcDir("res"); resources.srcDir("../../core/res"); resources.srcDir("../../core/assets") }; test { kotlin.srcDir("test") } }
+sourceSets { main { kotlin.srcDir(adapt); kotlin.srcDir("src"); resources.srcDir("res"); resources.srcDir("../../core/res"); resources.srcDir("../../core/assets") }; test { kotlin.srcDir("test"); kotlin.srcDir("../dasar/uji") } }
 kotlin { jvmToolchain(21); compilerOptions { optIn.add("androidx.compose.ui.ExperimentalComposeUiApi"); optIn.add("androidx.compose.foundation.ExperimentalFoundationApi"); optIn.add("androidx.compose.material3.ExperimentalMaterial3Api") } }
 
 val named by tasks.registering {
@@ -109,4 +109,12 @@ compose.desktop.application {
         windows { iconFile.set(file("../brand/lumitube.ico")) }
     }
     buildTypes.release.proguard { isEnabled.set(false) }
+}
+
+// the walk with a real mouse and keyboard, on Windows
+tasks.register<JavaExec>("jalan") {
+    dependsOn("testClasses"); classpath = sourceSets.test.get().runtimeClasspath; mainClass.set("com.vickvam.lumitube.JalanKt")
+    javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(21)) })
+    jvmArgs("-Xmx900m", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Dcompose.application.resources.dir=" + file("alat/windows-x64").path, "-Dlumi.uji=1", "-Dlumi.diam=1", "-Dlumi.data=" + layout.buildDirectory.dir("uji-data").get().asFile.path, "-Dlumi.media=" + layout.buildDirectory.dir("uji-media").get().asFile.path, "--enable-native-access=ALL-UNNAMED", "--add-opens=java.desktop/java.awt=ALL-UNNAMED")
+    args(layout.buildDirectory.dir("foto").get().asFile.path)
 }

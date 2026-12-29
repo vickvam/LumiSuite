@@ -50,8 +50,8 @@ val adapt by tasks.registering(Adapt::class) {
             put("private fun Feed(", "internal fun Feed("),
             put("HorizontalPager(pager, Modifier.own()", "lumi.desk.Turning(pager, Modifier.own()"),
             put("songs.chunked(9)", "songs.chunked(dial() * 2)"), put("pages[i].chunked(3)", "pages[i].chunked(dial())"), put("repeat(3 - three.size)", "repeat(dial() - three.size)"),
-            put("ways.chunked(2)", "ways.chunked(if (tiles() > 3) 4 else 2)"), put("Header(\"Jelajah\") { Tap(Icons.Rounded.Search, \"Cari\") { nav.go(Place.Find()) } }", "Header(\"Jelajah\")"),
-            put("s.moods.chunked(2)", "s.moods.chunked(tiles())"), put("s.cards.chunked(2)", "s.cards.chunked(tiles())"), put("if (two.size == 1) Spacer(Modifier.weight(1f))", "repeat(tiles() - two.size) { Spacer(Modifier.weight(1f)) }"),
+            put("ways.chunked(2)", "ways.chunked(if (Grid.tiles > 3) 4 else 2)"), put("Header(\"Jelajah\") { Tap(Icons.Rounded.Search, \"Cari\") { nav.go(Place.Find()) } }", "Header(\"Jelajah\")"),
+            put("s.moods.chunked(2)", "s.moods.chunked(Grid.tiles)"), put("s.cards.chunked(2)", "s.cards.chunked(Grid.tiles)"), put("if (two.size == 1) Spacer(Modifier.weight(1f))", "repeat(Grid.tiles - two.size) { Spacer(Modifier.weight(1f)) }"),
         ),
         "ui/Detail.kt" to listOf(
             put("aspectRatio(1.02f)", "aspectRatio(2.7f)"), put("swipe = !mayMove || held.value == null", "swipe = false"),
@@ -71,7 +71,7 @@ val adapt by tasks.registering(Adapt::class) {
         ),
     ))
 }
-sourceSets { main { kotlin.srcDir(adapt); kotlin.srcDir("src"); resources.srcDir("res"); resources.srcDir("../app/src/main/res"); resources.srcDir("../app/src/main/assets") }; test { kotlin.srcDir("test") } }
+sourceSets { main { kotlin.srcDir(adapt); kotlin.srcDir("src"); resources.srcDir("res"); resources.srcDir("../app/src/main/res"); resources.srcDir("../app/src/main/assets") }; test { kotlin.srcDir("test"); kotlin.srcDir("../../LumiTube/windows/dasar/uji") } }
 kotlin { jvmToolchain(21); compilerOptions { optIn.add("androidx.compose.ui.ExperimentalComposeUiApi"); optIn.add("androidx.compose.foundation.ExperimentalFoundationApi"); optIn.add("androidx.compose.material3.ExperimentalMaterial3Api") } }
 
 val named by tasks.registering {
@@ -92,4 +92,12 @@ compose.desktop.application {
         windows { iconFile.set(file("brand/lumimusic.ico")) }
     }
     buildTypes.release.proguard { isEnabled.set(false) }
+}
+
+// the walk with a real mouse and keyboard, on Windows
+tasks.register<JavaExec>("jalan") {
+    dependsOn("testClasses"); classpath = sourceSets.test.get().runtimeClasspath; mainClass.set("com.vickvam.lumimusic.JalanKt")
+    javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(21)) })
+    jvmArgs("-Xmx900m", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Dcompose.application.resources.dir=" + file("alat/windows-x64").path, "-Dlumi.uji=1", "-Dlumi.diam=1", "-Dlumi.data=" + layout.buildDirectory.dir("uji-data").get().asFile.path, "-Dlumi.media=" + layout.buildDirectory.dir("uji-media").get().asFile.path, "--enable-native-access=ALL-UNNAMED", "--add-opens=java.desktop/java.awt=ALL-UNNAMED")
+    args(layout.buildDirectory.dir("foto").get().asFile.path)
 }

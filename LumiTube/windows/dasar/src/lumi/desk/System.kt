@@ -103,7 +103,7 @@ class Uri private constructor(private val all: String) {
     override fun hashCode() = all.hashCode()
     companion object {
         private fun decode(s: String) = runCatching { URLDecoder.decode(s.replace("+", "%2B"), "UTF-8") }.getOrDefault(s)
-        fun parse(s: String) = Uri(s)
+        fun parse(s: String?) = Uri(s.orEmpty())
         fun encode(s: String): String = URLEncoder.encode(s, "UTF-8").replace("+", "%20")
         fun fromFile(f: File) = Uri(f.toURI().toString().replaceFirst(Regex("^file:/+"), "file:///"))
     }

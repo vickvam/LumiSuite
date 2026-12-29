@@ -298,7 +298,7 @@ private fun FrameWindowScope.Shell(bar: TitleBar, opening: Boolean) {
                     }
                 }
             }
-            AnimatedVisibility(large, Modifier.fillMaxSize().padding(top = 56.dp), slideInVertically(tween(if (quick) 0 else 320, easing = FastOutSlowInEasing)) { it }, slideOutVertically(tween(if (quick) 0 else 280, easing = FastOutSlowInEasing)) { it }) {
+            androidx.compose.animation.AnimatedVisibility(large, Modifier.fillMaxSize().padding(top = 56.dp), slideInVertically(tween(if (quick) 0 else 320, easing = FastOutSlowInEasing)) { it }, slideOutVertically(tween(if (quick) 0 else 280, easing = FastOutSlowInEasing)) { it }) {
                 Box(Modifier.fillMaxSize().backdropHere().clickable(remember { MutableInteractionSource() }, null) {}) { NowPage(nav) }
             }
             Top(bar, nav)
