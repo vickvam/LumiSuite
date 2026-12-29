@@ -266,9 +266,9 @@ fun ListPage(kind: String, nav: Nav) {
                         if (some.isNotEmpty()) Pill("Keluarkan dari daftar", Icons.Rounded.Delete) { taking = true }
                         if (some.isEmpty()) Text("Centang video yang ingin diatur", Modifier.padding(vertical = 9.dp), water.soft, style = Type.small)
                     } }
-                    else item("tools") { ListTools(clips) { pick.start() } }
-                    if (sorted && !pick.on) items(order.clips, key = { it.id }, contentType = { "clip" }) { c -> ArrangeCard(c, order, { nav.menuIn(it, kind) }, { Store.arrange(kind, it) }) { Now.play(c, clips.dropWhile { it.id != c.id }.drop(1)) } }
-                    else items(clips, key = { it.id }, contentType = { "clip" }) { c -> PickCard(c, pick, { nav.menuIn(it, kind) }) { Now.play(c, clips.dropWhile { it.id != c.id }.drop(1)) } }
+                    else item("tools") { ListTools(clips, title) { pick.start() } }
+                    if (sorted && !pick.on) items(order.clips, key = { it.id }, contentType = { "clip" }) { c -> ArrangeCard(c, order, { nav.menuIn(it, kind) }, { Store.arrange(kind, it) }) { Now.playList(title, clips, c) } }
+                    else items(clips, key = { it.id }, contentType = { "clip" }) { c -> PickCard(c, pick, { nav.menuIn(it, kind) }) { Now.playList(title, clips, c) } }
                     if (beside != null && !pick.on) beside(beside, clips, nav) { c -> Store.togglePlaylist(playlist!!.id, c) }
                 }
                 asking?.let { l -> QualitySheet(l) { asking = null; pick.stop() } }
@@ -294,7 +294,7 @@ private fun DownloadsList(nav: Nav) {
         else item("tools") {
             Column(Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) {
                 Row(Modifier.horizontalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) {
-                    if (ready.isNotEmpty()) { Pill("Putar semua", Icons.Rounded.PlayArrow, true) { Now.play(ready.first().clip, ready.drop(1).map { it.clip }) }; Pill("Pilih", Icons.Rounded.Checklist) { pick.start() }; Pill("Hapus semua", Icons.Rounded.Delete) { deleting = ready.map { it.clip.id }.toSet() } }
+                    if (ready.isNotEmpty()) { Pill("Putar semua", Icons.Rounded.PlayArrow, true) { Now.playList("Unduhan", ready.map { it.clip }) }; Pill("Pilih", Icons.Rounded.Checklist) { pick.start() }; Pill("Hapus semua", Icons.Rounded.Delete) { deleting = ready.map { it.clip.id }.toSet() } }
                     if (open.size > 1) Pill("Batalkan ${open.size} unduhan", Icons.Rounded.Close) { Downloads.cancel(open.map { it.clip.id }) }
                 }
                 Text("${ready.size} siap ditonton  ·  ${bytes(Downloads.used).ifEmpty { "0 MB" }} terpakai" + (if (com.vickvam.lumitube.Gallery.busy != null) "  ·  menyalin ke galeri…" else ""), Modifier.padding(top = 8.dp), water.soft, style = Type.small)

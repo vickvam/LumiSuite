@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -65,12 +66,15 @@ import androidx.compose.material.icons.rounded.FullscreenExit
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.HighQuality
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Repeat
+import androidx.compose.material.icons.rounded.RepeatOne
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material.icons.rounded.Speed
@@ -125,7 +129,9 @@ import androidx.compose.ui.viewinterop.AndroidView
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.size.Size as CoilSize
+import com.vickvam.lumitube.Again
 import com.vickvam.lumitube.Downloads
+import com.vickvam.lumitube.Lineup
 import com.vickvam.lumitube.Now
 import com.vickvam.lumitube.Party
 import com.vickvam.lumitube.Store
@@ -590,7 +596,7 @@ private fun Details(nav: Nav, related: Boolean, talk: LiveTalk?) {
     // a broadcast opens with its chat, like on YouTube
     LaunchedEffect(talk, Now.onAir) { if (talk != null && Now.onAir && panel == null) panel = "talk" }
     Box(Modifier.fillMaxSize()) {
-        LazyColumn(Modifier.fillMaxSize(), scroll, contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 90.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), scroll, contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = if (Now.lineup == null) 90.dp else 170.dp)) {
             item {
                 Column(Modifier.clickable { panel = "about" }.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
                     Linked(c.title.ifEmpty { "Memuat…" }, remember(c.title) { com.vickvam.lumitube.yt.tags(c.title) }, nav, style = Type.title, lines = 2)
@@ -629,7 +635,7 @@ private fun Details(nav: Nav, related: Boolean, talk: LiveTalk?) {
                 }
             }
             if (page != null && page.chapters.isNotEmpty()) item("segments") { Row(Modifier.fillMaxWidth().clickable { panel = "about" }.padding(start = 16.dp, top = 12.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) { Text("${page.chapters.size} segmen", color = water.text, style = Type.head) }; Segs(page.chapters, c.id) }
-            if (Now.queue.isNotEmpty()) {
+            if (Now.lineup == null && Now.queue.isNotEmpty()) {
                 item { Row(Modifier.padding(start = 16.dp, top = 14.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) { Sym(Icons.AutoMirrored.Rounded.QueueMusic, null, 20.dp, water.accent); Text("Antrean berikutnya", Modifier.padding(start = 8.dp), water.text, style = Type.head) } }
                 items(Now.queue.take(3), key = { "q" + it.id }) { q -> SmallCard(q, onMenu) { Now.play(q) } }
             }
@@ -639,12 +645,45 @@ private fun Details(nav: Nav, related: Boolean, talk: LiveTalk?) {
                 items(page.related.filter { !it.isShort && !Store.isHidden(it) }, key = { it.id }, contentType = { "clip" }) { r -> SmallCard(r, onMenu) { Now.play(r) } }
             }
         }
+        val list = Now.lineup
+        if (list != null) ListBar(list, c, Modifier.align(Alignment.BottomCenter)) { Now.listing = true }
+        if (list != null && Now.listing) UnderPanel("${list.name}  ·  ${list.place(c.id) + 1}/${list.clips.size}", { Now.listing = false }) { ListPanel(list, c, nav) }
         when (panel) {
             "about" -> UnderPanel("Deskripsi", { panel = null }) { Said(c, nav) }
             "comments" -> UnderPanel("Komentar" + if (count.isEmpty()) "" else "  ${countWords(count)}", { panel = null }) { CommentList(page?.comments.orEmpty(), c.id, nav) { count = it } }
             "talk" -> if (talk != null) UnderPanel("Obrolan live", { panel = null }) { TalkPanel(talk) }
             "party" -> UnderPanel("Ruang ${Party.code.orEmpty().chunked(4).joinToString(" ")}", { panel = null }) { Chat(Modifier.fillMaxSize().padding(horizontal = 16.dp).padding(bottom = 20.dp)) }
         }
+    }
+}
+
+/** The playlist at the foot of the page: where it is and what comes next. */
+@Composable
+private fun ListBar(l: Lineup, c: Clip, modifier: Modifier, open: () -> Unit) {
+    val foot = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    Row(modifier.padding(start = 10.dp, end = 10.dp, bottom = foot + 8.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(water.panel).clickable(onClickLabel = "Buka daftar putar", onClick = open).padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Sym(Icons.AutoMirrored.Rounded.QueueMusic, null, 22.dp, water.accent)
+        Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+            Text(Now.upNext?.let { "Berikutnya: ${it.title}" } ?: "Video terakhir di playlist ini", color = water.text, style = Type.action, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("${l.name}  ·  ${l.place(c.id) + 1}/${l.clips.size}", color = water.soft, style = Type.small, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Tap(Icons.Rounded.KeyboardArrowUp, "Buka daftar putar", onClick = open)
+    }
+}
+
+/** All of the playlist, with repeating and mixing. */
+@Composable
+private fun ListPanel(l: Lineup, c: Clip, nav: Nav) {
+    val scroll = rememberLazyListState((l.place(c.id) - 1).coerceAtLeast(0))
+    val order = rememberArranging(l.clips, scroll)
+    Row(Modifier.padding(start = 8.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        val again = Now.again
+        Tap(if (again == Again.One) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat, when (again) { Again.Off -> "Ulangi: mati"; Again.All -> "Ulangi: semua"; Again.One -> "Ulangi: video ini" }, if (again == Again.Off) water.soft else water.accent, 26.dp) { Now.cycle() }
+        Tap(Icons.Rounded.Shuffle, if (l.shuffled) "Acak: aktif" else "Acak: mati", if (l.shuffled) water.accent else water.soft, 26.dp) { Now.shuffle() }
+        Text(listOfNotNull(when (again) { Again.Off -> null; Again.All -> "Ulangi semua"; Again.One -> "Ulangi video ini" }, if (l.shuffled) "Acak" else null).joinToString("  ·  "), Modifier.padding(start = 8.dp), water.accent, style = Type.small)
+    }
+    LazyColumn(Modifier.fillMaxSize(), scroll, contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 60.dp)) {
+        items(order.clips, key = { it.id }, contentType = { "clip" }) { v -> ArrangeCard(v, order, nav.menu, { Now.arrange(it) }, v.id == c.id) { Now.pick(v) } }
     }
 }
 

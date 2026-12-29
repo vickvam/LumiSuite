@@ -188,18 +188,18 @@ fun rememberArranging(clips: List<Clip>, scroll: LazyListState): Arranging {
 }
 
 @Composable
-fun LazyItemScope.ArrangeCard(c: Clip, a: Arranging, onMenu: (Clip) -> Unit, onDone: (List<Clip>) -> Unit, onClick: () -> Unit) {
+fun LazyItemScope.ArrangeCard(c: Clip, a: Arranging, onMenu: (Clip) -> Unit, onDone: (List<Clip>) -> Unit, playing: Boolean = false, onClick: () -> Unit) {
     val held = a.id == c.id
     val done by rememberUpdatedState(onDone)
     val view = LocalView.current
     Row(
         (if (held || Store.fast) Modifier else Modifier.animateItem(null, null)).zIndex(if (held) 1f else 0f).graphicsLayer { if (a.id == c.id) { translationY = a.shift; scaleX = 1.02f; scaleY = 1.02f } }
-            .then(if (held) Modifier.padding(horizontal = 4.dp).clip(RoundedCornerShape(16.dp)).background(water.panel) else Modifier),
+            .then(if (held) Modifier.padding(horizontal = 4.dp).clip(RoundedCornerShape(16.dp)).background(water.panel) else if (playing) Modifier.background(water.accent.copy(alpha = 0.16f)) else Modifier),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.width(38.dp).height(84.dp).pointerInput(c.id) {
             detectDragGestures({ a.shift = 0f; a.id = c.id; view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS) }, { val l = a.clips; a.id = null; done(l) }, { a.id = null }) { e, by -> e.consume(); a.drag(by.y) }
         }.semantics { contentDescription = "Geser untuk mengubah urutan" }, Alignment.Center) { Sym(Icons.Rounded.DragHandle, null, 24.dp, if (held) water.accent else water.soft) }
-        Box(Modifier.weight(1f).layout { m, k -> val p = m.measure(k.copy(maxWidth = k.maxWidth + 12.dp.roundToPx(), minWidth = 0)); layout(k.maxWidth, p.height) { p.place(-12.dp.roundToPx(), 0) } }) { SmallCard(c, onMenu, onClick = onClick) }
+        Box(Modifier.weight(1f).layout { m, k -> val p = m.measure(k.copy(maxWidth = k.maxWidth + 12.dp.roundToPx(), minWidth = 0)); layout(k.maxWidth, p.height) { p.place(-12.dp.roundToPx(), 0) } }) { SmallCard(c, onMenu, if (playing) "Sedang diputar\n" + c.channel else null, onClick) }
     }
 }

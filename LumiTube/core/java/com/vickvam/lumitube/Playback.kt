@@ -165,14 +165,21 @@ object Now {
     var height by mutableIntStateOf(0); private set
     var speed by mutableFloatStateOf(1f); private set
     var hurried by mutableStateOf(false); private set
-    var loop by mutableStateOf(false); private set
+    /** What comes after the end: nothing more, the playlist anew, or this very video */
+    var again by mutableStateOf(Again.Off); private set
+    val loop get() = again == Again.One
     var offline by mutableStateOf(false); private set
     var caption by mutableStateOf<Caption?>(null); private set
     var cues by mutableStateOf<List<Cue>>(emptyList()); private set
     /** When the sleep timer stops the video, in milliseconds; -1: at the end of this one; 0: off. */
     var sleepAt by mutableStateOf(0L)
     var expanded by mutableStateOf(false)
-    var queue by mutableStateOf<List<Clip>>(emptyList()); private set
+    /** The playlist that is being watched */
+    var lineup by mutableStateOf<Lineup?>(null); private set
+    /** Its list lies open under the video */
+    var listing by mutableStateOf(false)
+    private var loose by mutableStateOf<List<Clip>>(emptyList())
+    val queue: List<Clip> get() = lineup?.rest(clip?.id) ?: loose
     private val past = ArrayDeque<Clip>()
     private var chosen = 0
     private var job: Job? = null
@@ -270,21 +277,33 @@ object Now {
     fun remember() { val c = clip ?: return; saved = at; if (at > 3) Store.watched(c, at) }
 
     /** Watch this one, the ones in `then` after it. */
-    fun play(c: Clip, then: List<Clip> = emptyList(), open: Boolean = true, from: Double? = null) {
+    fun play(c: Clip, then: List<Clip> = emptyList(), open: Boolean = true, from: Double? = null, of: Lineup? = null) {
         if (!Party.mayPick(c)) return
         if (open) expanded = true
-        if (clip?.id == c.id && problem == null && !ended) { if (from != null) seek(from); if (!exo.playWhenReady) exo.play(); return }
+        if (clip?.id == c.id && problem == null && !ended) { if (of != null) { lineup = of; loose = emptyList() }; if (from != null) seek(from); if (!exo.playWhenReady) exo.play(); return }
         remember()
         clip?.let { past.addLast(it); if (past.size > 50) past.removeFirst() }
-        if (then.isNotEmpty() || queue.none { it.id == c.id }) queue = then.filter { it.id != c.id } else queue = queue.dropWhile { it.id != c.id }.drop(1)
+        lineup = of
+        loose = if (of != null) emptyList() else if (then.isNotEmpty() || loose.none { it.id == c.id }) then.filter { it.id != c.id } else loose.dropWhile { it.id != c.id }.drop(1)
         begin(c, from)
     }
+
+    /** Watch a playlist with its list open, from this one of its videos on. */
+    fun playList(name: String, clips: List<Clip>, c: Clip? = clips.firstOrNull()) { if (c == null || !Party.mayPick(c)) return; listing = true; play(c, of = Lineup.of(name, clips)) }
+    /** Another one of the playlist that's on */
+    fun pick(c: Clip) { if (lineup?.has(c.id) == true) play(c, of = lineup) else play(c) }
+    fun shuffle() { lineup = lineup?.turn(clip?.id) }
+    fun arrange(l: List<Clip>) { lineup = lineup?.arranged(l) }
+    /** Off, the whole playlist, this one. A single video has no whole to repeat. */
+    fun cycle() { repeat(when (again) { Again.Off -> if ((lineup?.clips?.size ?: 0) > 1) Again.All else Again.One; Again.All -> Again.One; Again.One -> Again.Off }) }
+    private fun repeat(a: Again) { again = a; exo.repeatMode = if (loop) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF }
 
     /** As the host of a shared room says. */
     fun follow(c: Clip, from: Double) { remember(); expanded = true; begin(c, from) }
 
     private fun begin(c: Clip, from: Double? = null) {
         clip = c
+        if (lineup?.has(c.id) == false) lineup = null
         page = null; pageProblem = null; addresses = null; problem = null; ended = false; drawn = false
         caption = null; cues = emptyList(); chosen = 0; retried = 0; hurried = false
         val seen = Previews.id == c.id && Previews.drawn
@@ -376,22 +395,23 @@ object Now {
         remember()
         if (Party.guest) return
         if (sleepAt == -1L) { sleepAt = 0; return }
-        if (Store.settings.autoplay) next()
+        // a playlist goes on by itself, whatever is set for single videos
+        if (lineup != null || Store.settings.autoplay) next()
     }
 
     fun toggle() { if (!Party.may(if (exo.playWhenReady) "pause" else "play")) return; if (ended) { exo.seekTo(0); exo.play() } else if (exo.playWhenReady) { exo.pause(); remember() } else exo.play() }
     fun seek(to: Double) { if (Party.may("seek", to)) jump(to) }
     fun jump(to: Double) { seekedAt = System.currentTimeMillis(); val t = to.coerceIn(0.0, if (length > 0) length else to); at = t; exo.seekTo((t * 1000).toLong()) }
-    val upNext: Clip? get() = queue.firstOrNull() ?: page?.related?.firstOrNull { r -> !r.isShort && past.none { it.id == r.id } }
-    val hasPrevious get() = past.isNotEmpty()
-    fun next() { val n = upNext ?: return; if (!Party.mayPick(n)) return; val rest = queue.drop(1); val c = clip; remember(); c?.let { past.addLast(it) }; queue = rest; begin(n) }
-    fun previous() { if (Party.guest) return; if (at > 5 || past.isEmpty()) seek(0.0) else { val p = past.removeLast(); clip?.let { queue = listOf(it) + queue }; remember(); begin(p) } }
-    fun add(c: Clip, first: Boolean) { queue = if (first) listOf(c) + queue.filter { it.id != c.id } else queue.filter { it.id != c.id } + c }
+    val upNext: Clip? get() = lineup?.let { return it.after(clip?.id, again == Again.All) } ?: loose.firstOrNull() ?: page?.related?.firstOrNull { r -> !r.isShort && past.none { it.id == r.id } }
+    val hasPrevious get() = lineup != null || past.isNotEmpty()
+    fun next() { val n = upNext ?: return; if (!Party.mayPick(n)) return; val c = clip; remember(); c?.let { past.addLast(it); if (past.size > 50) past.removeFirst() }; loose = loose.drop(1); begin(n, if (n.id == c?.id) 0.0 else null) }
+    fun previous() { if (Party.guest) return; val l = lineup; if (l != null) { val p = if (at > 5) null else l.before(clip?.id, again == Again.All); if (p == null) seek(0.0) else { remember(); begin(p, if (p.id == clip?.id) 0.0 else null) } } else if (at > 5 || past.isEmpty()) seek(0.0) else { val p = past.removeLast(); clip?.let { loose = listOf(it) + loose }; remember(); begin(p) } }
+    fun add(c: Clip, first: Boolean) { lineup?.let { lineup = it.with(c, clip?.id, first); return }; loose = if (first) listOf(c) + loose.filter { it.id != c.id } else loose.filter { it.id != c.id } + c }
 
     fun go(speed: Float) { this.speed = speed; exo.setPlaybackSpeed(speed) }
     /** Twice as fast while a finger is held on the video. */
     fun hurry(on: Boolean) { hurried = on; exo.setPlaybackSpeed(if (on) 2f else speed) }
-    fun toggleLoop() { loop = !loop; exo.repeatMode = if (loop) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF }
+    fun toggleLoop() = repeat(if (loop) Again.Off else Again.One)
     fun choose(height: Int) { chosen = height; eased = false; most = 0; retried = 0; load(at) }
     fun showCaption(c: Caption?) {
         caption = c
@@ -405,7 +425,7 @@ object Now {
         job?.cancel()
         Party.leave()
         expanded = false; onAir = false; looking = false
-        clip = null; page = null; queue = emptyList(); past.clear(); addresses = null; cues = emptyList(); loading = false
+        clip = null; page = null; loose = emptyList(); lineup = null; listing = false; past.clear(); addresses = null; cues = emptyList(); loading = false
         exo.stop(); exo.clearMediaItems()
     }
 }
@@ -441,7 +461,8 @@ class PlaybackService : MediaSessionService() {
 
     override fun onGetSession(info: MediaSession.ControllerInfo) = session
 
-    override fun onTaskRemoved(rootIntent: Intent?) { if (!Now.exo.playWhenReady || !Store.settings.background) { Now.exo.pause(); stopSelf() } }
+    /** Cleared from the list of recent apps: it's over, like on YouTube. Leaving the app some other way lets it play on. */
+    override fun onTaskRemoved(rootIntent: Intent?) { Now.close(); pauseAllPlayersAndStopSelf() }
 
     override fun onDestroy() { session?.release(); session = null; super.onDestroy() }
 }

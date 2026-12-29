@@ -1,5 +1,12 @@
 # Perubahan
 
+## 1.3.3
+
+- Playlist lanjut sendiri ke video berikutnya, juga saat "Putar otomatis" dimatikan
+- Daftar putar di bawah video seperti di YouTube: posisi video, ulangi (semua atau satu video), acak, dan geser "=" untuk mengubah urutan
+- Selama playlist diputar, yang muncul hanya video dari playlist itu. Setelah video terakhir, pemutaran berhenti atau kembali ke awal bila ulangi menyala
+- Menutup LumiTube dari daftar aplikasi terbaru sekarang menghentikan video dan menghapus notifikasinya
+
 ## 1.3.2
 
 - Komentar Shorts terbuka di bawah video: videonya mengecil ke atas dan tetap berputar. Tarik ke bawah untuk menutupnya

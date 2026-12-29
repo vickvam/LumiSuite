@@ -325,11 +325,11 @@ fun SetPage(id: String, name: String, nav: Nav) {
                     if (some.any { Downloads.find(it.id)?.done == false }) Pill("Batalkan unduhan", Icons.Rounded.Close) { Downloads.cancel(pick.ids) }
                     if (some.isEmpty()) Text("Centang video yang ingin diunduh", Modifier.padding(vertical = 9.dp), water.soft, style = Type.small)
                 } } else item("tools") {
-                    ListTools(l.second) { pick.start() }
+                    ListTools(l.second, l.first) { pick.start() }
                     val kept = Store.lib.playlists.any { it.id == id }
                     Pill(if (kept) "Tersimpan di Koleksi" else "Simpan ke Koleksi", strong = kept, modifier = Modifier.padding(start = 14.dp, bottom = 8.dp)) { Store.update { s -> s.copy(playlists = if (kept) s.playlists.filter { it.id != id } else listOf(Playlist(id, l.first, l.second)) + s.playlists) } }
                 }
-                items(l.second, key = { it.id }, contentType = { "clip" }) { c -> PickCard(c, pick, nav.menu) { Now.play(c, l.second.dropWhile { it.id != c.id }.drop(1)) } }
+                items(l.second, key = { it.id }, contentType = { "clip" }) { c -> PickCard(c, pick, nav.menu) { Now.playList(l.first, l.second, c) } }
                 if (beside != null && !pick.on) beside(beside, l.second, nav, null)
             }
         }

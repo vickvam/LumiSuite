@@ -18,6 +18,19 @@ class LogicTest {
         assertNull(Updater.newest(all, "1.0.10"))
     }
 
+    @Test fun aPlaylistStaysWithItsOwnVideos() {
+        val (a, b, c) = listOf(Clip("a"), Clip("b"), Clip("c"))
+        val l = Lineup.of("Sore", listOf(a, b, c, a))
+        assertEquals(3, l.clips.size)
+        assertEquals("b", l.after("a", false)?.id); assertNull(l.after("c", false)); assertEquals("a", l.after("c", true)?.id)
+        assertNull(l.before("a", false)); assertEquals("c", l.before("a", true)?.id); assertEquals("a", l.before("b", true)?.id)
+        val m = l.turn("b")
+        assertEquals("b", m.clips.first().id); assertEquals(setOf("a", "b", "c"), m.clips.map { it.id }.toSet()); assertEquals(3, m.clips.size)
+        assertEquals(listOf("a", "b", "c"), m.turn("c").clips.map { it.id })
+        assertEquals(listOf("a", "d", "b", "c"), l.with(Clip("d"), "a", true).clips.map { it.id }); assertEquals(listOf("b", "a", "c"), l.with(a, "b", true).clips.map { it.id })
+        assertEquals(listOf("c", "b", "a"), l.arranged(listOf(c, b, a)).turn("a").turn("a").clips.map { it.id })
+    }
+
     @Test fun refusesDownloadsFromElsewhere() {
         val r = release("lumitube-v5.0.0")
         r.getJSONArray("assets").getJSONObject(0).put("browser_download_url", "https://example.com/x.apk")

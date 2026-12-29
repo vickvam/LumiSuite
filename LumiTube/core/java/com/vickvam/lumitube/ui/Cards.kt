@@ -233,7 +233,7 @@ fun ShortsRow(all: List<Clip>, open: (List<Clip>, Int) -> Unit, title: String = 
 
 /** What can be done with a whole list. */
 @Composable
-fun ListTools(clips: List<Clip>, onPick: (() -> Unit)? = null) {
+fun ListTools(clips: List<Clip>, name: String, onPick: (() -> Unit)? = null) {
     var asking by remember { mutableStateOf(false) }
     var stopping by remember { mutableStateOf(false) }
     val waiting = clips.count { c -> Downloads.find(c.id)?.done == false }
@@ -241,7 +241,7 @@ fun ListTools(clips: List<Clip>, onPick: (() -> Unit)? = null) {
     val can = clips.count { !it.members && !it.live }
     Column(Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) {
         Row(Modifier.horizontalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) {
-            Pill("Putar semua", Icons.Rounded.PlayArrow, true) { Now.play(clips.first(), clips.drop(1)) }
+            Pill("Putar semua", Icons.Rounded.PlayArrow, true) { Now.playList(name, clips) }
             if (waiting > 0) Pill("Mengunduh $done/${done + waiting}  ·  Batal", Icons.Rounded.Close) { stopping = true }
             else if (done < can) Pill("Unduh semua", Icons.Rounded.Download) { asking = true } else Pill("Terunduh semua", Icons.Rounded.DownloadDone) {}
             if (onPick != null) Pill("Pilih", Icons.Rounded.Checklist, onClick = onPick)
