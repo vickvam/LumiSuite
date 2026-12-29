@@ -28,7 +28,7 @@ fun main(args: Array<String>) {
     File(tools, "sample.audio").copyTo(File(media, "Rekaman sendiri.opus"))
     thread { begin(emptyArray()) }
     w.until(40) { w.window.isShowing }; w.ui { (w.window as androidx.compose.ui.awt.ComposeWindow).rise() }
-    Thread.sleep(700); w.shot("pembuka")
+    Thread.sleep(700); w.shot("pembuka"); w.at(0.3, 0.03, true)
     w.step("beranda") { w.check("beranda berisi", w.until(45) { w.ui { home().shelves?.isNotEmpty() == true } }, w.ui { home().problem.orEmpty() }); Thread.sleep(5000); w.shot("beranda"); w.at(0.6, 0.6); w.wheel(6); Thread.sleep(1500); w.shot("beranda-turun") }
     w.ui { Store.set { it.copy(radio = false, radioList = false) } }
     w.step("putar") {

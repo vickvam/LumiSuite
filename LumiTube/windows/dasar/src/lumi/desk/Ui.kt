@@ -107,11 +107,11 @@ object Back {
     /** The latest one that's on takes it. */
     fun go(): Boolean { val w = ways.lastOrNull { it.on } ?: return false; w.go(); return true }
 }
-@Composable internal fun Over() = DisposableEffect(Unit) { Back.over++; onDispose { Back.over-- } }
+@Composable internal fun Over(close: () -> Unit) { DisposableEffect(Unit) { Back.over++; onDispose { Back.over-- } }; BackHandler(onBack = close) }
 /** A question in the middle of the window. */
 @Composable
 fun AlertDialog(onDismissRequest: () -> Unit, confirmButton: @Composable () -> Unit, modifier: Modifier = Modifier, dismissButton: @Composable (() -> Unit)? = null, title: @Composable (() -> Unit)? = null, text: @Composable (() -> Unit)? = null, containerColor: Color = MaterialTheme.colorScheme.surface) {
-    Over()
+    Over(onDismissRequest)
     androidx.compose.material3.AlertDialog(onDismissRequest, confirmButton, modifier, dismissButton, title = title, text = text, containerColor = containerColor)
 }
 @Composable
@@ -187,7 +187,7 @@ class SheetState
 @Composable
 fun ModalBottomSheet(onDismissRequest: () -> Unit, modifier: Modifier = Modifier, sheetState: SheetState? = null, containerColor: Color = MaterialTheme.colorScheme.surface, contentColor: Color = MaterialTheme.colorScheme.onSurface, shape: Shape? = null, content: @Composable ColumnScope.() -> Unit) {
     val at = remember { Mouse.at }
-    Over()
+    Over(onDismissRequest)
     var room by remember { mutableStateOf(IntSize(1000, 700)) }
     val place = remember { object : PopupPositionProvider {
         override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection, popupContentSize: IntSize): IntOffset {

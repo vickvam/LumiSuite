@@ -235,7 +235,7 @@ fun ApplicationScope.Application() {
     if (Stage.floating && Now.song != null) Small(icon) { gone -> Stage.floating = false; if (gone) { if (Store.settings.closeWithPip && (state.isMinimized || App.hidden)) { Now.close(); exit() } } else { state.isMinimized = false; App.hidden = false; App.front++ } }
 }
 
-fun back() { if (Back.over > 0) return; if (!Back.go()) { if (App.places.isNotEmpty()) App.places.removeAt(App.places.lastIndex) else if (App.tab != 0) App.open(0) } }
+fun back() { if (Back.over > 0) { Back.go(); return }; if (!Back.go()) { if (App.places.isNotEmpty()) App.places.removeAt(App.places.lastIndex) else if (App.tab != 0) App.open(0) } }
 
 /** None of them while something is typed. */
 fun keys(e: KeyEvent): Boolean {
@@ -353,10 +353,10 @@ private fun One(d: Door, names: Boolean) {
 /** The title bar: a piece of the page, with the search in its middle. Held anywhere else, it moves the window. */
 @Composable
 private fun Top(bar: TitleBar, nav: Nav) = Row(Modifier.fillMaxWidth().height(56.dp).grip(bar).padding(start = 14.dp, end = bar.right.dp + 6.dp), verticalAlignment = Alignment.CenterVertically) {
-    Row(Modifier.width(188.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.width(216.dp), verticalAlignment = Alignment.CenterVertically) {
         val may = Now.expanded || App.places.isNotEmpty() || App.tab != 0
         Box(Modifier.client(bar)) { Tap(Icons.AutoMirrored.Rounded.ArrowBack, "Kembali (Esc)", if (may) water.text else water.line, 22.dp) { back() } }
-        Row(Modifier.client(bar).clip(RoundedCornerShape(14.dp)).clickable { App.open(0) }.padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) { Logo(28.dp); Text("LumiMusic", Modifier.padding(start = 7.dp), water.text, style = Type.title) }
+        Row(Modifier.client(bar).clip(RoundedCornerShape(14.dp)).clickable { App.open(0) }.padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) { Logo(28.dp); Text("LumiMusic", Modifier.padding(start = 7.dp), water.text, style = Type.title, maxLines = 1, softWrap = false) }
     }
     Box(Modifier.weight(1f), Alignment.Center) { Box(Modifier.widthIn(max = 560.dp).client(bar)) { SearchBox(nav) } }
     Row(Modifier.client(bar), verticalAlignment = Alignment.CenterVertically) {
@@ -378,13 +378,13 @@ private fun SearchBox(nav: Nav) {
     LaunchedEffect(typed.text, open) { at = -1; if (open && typed.text.isNotBlank() && typed.text != now) { delay(160); found = withContext(Dispatchers.IO) { runCatching { Music.ideas(typed.text) }.getOrNull() } } else found = null }
     fun ask(q: String) {
         val t = q.trim(); if (t.isEmpty()) return
-        focus.clearFocus(); open = false
+        focus.clearFocus(true); open = false
         if ("youtu" in t && openLink(t, nav)) { typed = TextFieldValue(""); return }
         Store.searched(t)
         if (App.places.lastOrNull() is Place.Find) App.places.removeAt(App.places.lastIndex)
         nav.go(Place.Find(t))
     }
-    val shown = if (typed.text.isBlank() || typed.text == now) Store.lib.searches.take(10) else found?.words.orEmpty().take(8)
+    val shown = if (typed.text.isBlank()) Store.lib.searches.take(10) else if (typed.text == now) emptyList() else found?.words.orEmpty().take(8)
     Box {
         Row(Modifier.fillMaxWidth().height(40.dp).clip(RoundedCornerShape(20.dp)).background(water.glass).padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Sym(Icons.Rounded.Search, null, 19.dp, water.soft)
@@ -397,7 +397,7 @@ private fun SearchBox(nav: Nav) {
             }
             if (typed.text.isNotEmpty()) Tap(Icons.Rounded.Close, "Hapus", water.soft, 18.dp) { typed = TextFieldValue(""); App.find.requestFocus() }
         }
-        if (open && (shown.isNotEmpty() || found != null)) androidx.compose.ui.window.Popup(Alignment.TopStart, androidx.compose.ui.unit.IntOffset(0, with(LocalDensity.current) { 46.dp.roundToPx() }), properties = androidx.compose.ui.window.PopupProperties(focusable = false)) {
+        if (open && (shown.isNotEmpty() || found != null && typed.text != now)) androidx.compose.ui.window.Popup(Alignment.TopStart, androidx.compose.ui.unit.IntOffset(0, with(LocalDensity.current) { 46.dp.roundToPx() }), properties = androidx.compose.ui.window.PopupProperties(focusable = false)) {
             Column(Modifier.padding(6.dp).shadow(14.dp, RoundedCornerShape(18.dp)).width(540.dp).clip(RoundedCornerShape(18.dp)).background(water.panel).padding(vertical = 8.dp)) {
                 shown.forEachIndexed { i, s -> Row(Modifier.fillMaxWidth().then(if (i == at) Modifier.background(water.glass) else Modifier).clickable { ask(s) }.padding(horizontal = 18.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                     Sym(if (typed.text.isBlank() || typed.text == now) Icons.Rounded.History else Icons.Rounded.Search, null, 18.dp, water.soft); Text(s, Modifier.weight(1f).padding(start = 14.dp), water.text, style = Type.body, maxLines = 1, overflow = TextOverflow.Ellipsis)

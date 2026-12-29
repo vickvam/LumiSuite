@@ -129,6 +129,7 @@ import lumi.desk.TitleBar
 import lumi.desk.Toast
 import lumi.desk.Web
 import lumi.desk.client
+import lumi.desk.cover
 import lumi.desk.followed
 import lumi.desk.grip
 import lumi.desk.media.Loud
@@ -225,7 +226,7 @@ fun ApplicationScope.Application() {
         LaunchedEffect(Unit) { window.minimumSize = java.awt.Dimension(760, 540) }
         // the whole screen, and back to what it was
         var was by remember { mutableStateOf(WindowPlacement.Floating) }
-        LaunchedEffect(Stage.full) { if (Stage.full) { was = state.placement; state.placement = WindowPlacement.Fullscreen } else if (state.placement == WindowPlacement.Fullscreen) state.placement = was }
+        LaunchedEffect(Stage.full) { if (Stage.full) { was = state.placement; state.placement = WindowPlacement.Fullscreen; delay(120); repeat(3) { if (Stage.full) window.cover(); delay(80) } } else if (state.placement == WindowPlacement.Fullscreen) state.placement = was }
         LaunchedEffect(Now.open) { if (!Now.open) { Stage.full = false; Stage.floating = false } }
         // minimized: a small window over the others, or the sound alone, or a pause
         LaunchedEffect(Unit) {
@@ -251,7 +252,7 @@ fun ApplicationScope.Application() {
     if (Stage.floating && Now.open) Small(icon) { gone -> Stage.floating = false; if (gone) { Now.exo.pause(); Now.remember(); if (Store.settings.closeWithPip) exit() else Now.close() } else { state.isMinimized = false; App.hidden = false; Now.expanded = true; App.front++ } }
 }
 
-fun back() { if (Back.over > 0) return; if (Stage.full) Stage.full = false else if (App.deck != null && !Now.expanded && !Back.go()) App.deck = null else if (!Back.go()) { if (App.places.isNotEmpty()) App.places.removeAt(App.places.lastIndex) else if (App.tab != 0) App.open(0) } }
+fun back() { if (Back.over > 0) { Back.go(); return }; if (Stage.full) Stage.full = false else if (App.deck != null && !Now.expanded && !Back.go()) App.deck = null else if (!Back.go()) { if (App.places.isNotEmpty()) App.places.removeAt(App.places.lastIndex) else if (App.tab != 0) App.open(0) } }
 
 /** YouTube's own keys. None of them while something is typed. */
 fun keys(e: KeyEvent): Boolean {
@@ -409,10 +410,10 @@ private fun One(d: Door, names: Boolean) {
 /** The title bar: a piece of the page, with the search in its middle. Held anywhere else, it moves the window. */
 @Composable
 private fun Top(bar: TitleBar, nav: Nav) = Row(Modifier.fillMaxWidth().height(56.dp).grip(bar).padding(start = 14.dp, end = bar.right.dp + 6.dp), verticalAlignment = Alignment.CenterVertically) {
-    Row(Modifier.width(188.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.width(216.dp), verticalAlignment = Alignment.CenterVertically) {
         val may = Now.expanded || App.deck != null || App.places.isNotEmpty() || App.tab != 0
         Box(Modifier.client(bar)) { Tap(Icons.AutoMirrored.Rounded.ArrowBack, "Kembali (Esc)", if (may) water.text else water.line, 22.dp) { back() } }
-        Row(Modifier.client(bar).clip(RoundedCornerShape(14.dp)).clickable { App.open(0) }.padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) { Logo(28.dp); Text("LumiTube", Modifier.padding(start = 7.dp), water.text, style = Type.title) }
+        Row(Modifier.client(bar).clip(RoundedCornerShape(14.dp)).clickable { App.open(0) }.padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) { Logo(28.dp); Text("LumiTube", Modifier.padding(start = 7.dp), water.text, style = Type.title, maxLines = 1, softWrap = false) }
     }
     Box(Modifier.weight(1f), Alignment.Center) { Box(Modifier.widthIn(max = 560.dp).client(bar)) { SearchBox(nav) } }
     Row(Modifier.client(bar), verticalAlignment = Alignment.CenterVertically) {
@@ -434,14 +435,14 @@ private fun SearchBox(nav: Nav) {
     LaunchedEffect(typed.text, open) { at = -1; if (open && typed.text.isNotBlank() && typed.text != now) { delay(160); ideas = withContext(Dispatchers.IO) { runCatching { YouTube.suggestions(typed.text) }.getOrDefault(emptyList()) } } else ideas = emptyList() }
     fun ask(q: String) {
         val t = q.trim(); if (t.isEmpty()) return
-        focus.clearFocus(); open = false
+        focus.clearFocus(true); open = false
         if ("youtu" in t && target(t) != null) { openTarget(t, nav); typed = TextFieldValue(""); return }
         Store.searched(t)
         searches.filterKeys { it.words == t }.values.forEach { it.scroll.requestScrollToItem(0) }
         if (App.places.lastOrNull() is Place.Search) App.places.removeAt(App.places.lastIndex)
         nav.go(Place.Search(t))
     }
-    val shown = if (typed.text.isBlank() || typed.text == now) Store.lib.searches.take(10) else ideas.take(10)
+    val shown = if (typed.text.isBlank()) Store.lib.searches.take(10) else if (typed.text == now) emptyList() else ideas.take(10)
     Box {
         Row(Modifier.fillMaxWidth().height(40.dp).clip(RoundedCornerShape(20.dp)).background(water.glass).padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Sym(Icons.Rounded.Search, null, 19.dp, water.soft)

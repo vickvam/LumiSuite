@@ -54,6 +54,7 @@ val adapt by tasks.registering(Adapt::class) {
             put("s.moods.chunked(2)", "s.moods.chunked(Grid.tiles)"), put("s.cards.chunked(2)", "s.cards.chunked(Grid.tiles)"), put("if (two.size == 1) Spacer(Modifier.weight(1f))", "repeat(Grid.tiles - two.size) { Spacer(Modifier.weight(1f)) }"),
         ),
         "ui/Detail.kt" to listOf(
+            cut("/** The head of any list: its cover", "/** An icon with its name under it. */"),
             put("aspectRatio(1.02f)", "aspectRatio(2.7f)"), put("swipe = !mayMove || held.value == null", "swipe = false"),
             sub("""    val ask = rememberLauncherForActivityResult.*\n""", ""), put("{ ask.launch(Files.permission) }", ""),
             sub("""import androidx\.activity\.compose\.rememberLauncherForActivityResult\n""", ""), put("PhoneAndroid", "Computer"),

@@ -17,11 +17,16 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Logout
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.Sync
 import lumi.desk.AlertDialog
 import androidx.compose.material3.Text
@@ -183,4 +188,20 @@ fun SetupPage(nav: Nav) {
         "region" -> Sheet(close, "Wilayah musik") { REGIONS.forEach { (k, n) -> Line(null, n, on = s.region == k) { if (s.region != k) { Store.set { it.copy(region = k) }; Pages.forget(); Load.forget() }; close() } } }
     }
     if (leaving) AlertDialog({ leaving = false }, title = { Text("Keluar dari YouTube Music?") }, text = { Text("Koleksi yang sudah dibaca bisa tetap disimpan di komputer ini.") }, confirmButton = { TextButton({ leaving = false; Sync.signOut(false); Pages.forget() }) { Text("Keluar, simpan koleksi") } }, dismissButton = { TextButton({ leaving = false; Sync.signOut(true); Pages.forget() }) { Text("Keluar dan hapus") } }, containerColor = water.panel)
+}
+
+/** The head of any list: its cover at the left, and beside it what it is and what to do with all of it. */
+@Composable
+internal fun Head(title: String, sub: String, cover: @Composable (Modifier) -> Unit, about: String = "", by: List<com.vickvam.lumimusic.yt.Link> = emptyList(), nav: Nav, songs: List<com.vickvam.lumimusic.yt.Song>, name: String, extra: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {}, shuffle: () -> Unit = { Now.play(songs, 0, name, true) }, play: () -> Unit) {
+    var all by remember { mutableStateOf(false) }
+    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp), Arrangement.spacedBy(26.dp), Alignment.CenterVertically) {
+        cover(Modifier.size(196.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, color = water.text, style = Type.big.copy(fontSize = Type.big.fontSize * 1.2f, lineHeight = Type.big.lineHeight * 1.2f), maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            if (by.isNotEmpty()) Text(by.joinToString(", ") { it.name }, Modifier.padding(top = 4.dp).clip(RoundedCornerShape(8.dp)).clickable(enabled = by[0].id.isNotEmpty()) { nav.go(Place.Who(by[0].id, by[0].name)) }, water.accent, style = Type.head)
+            if (sub.isNotEmpty()) Text(sub, Modifier.padding(top = 4.dp), water.soft, style = Type.small)
+            if (about.isNotEmpty()) Text(about, Modifier.padding(top = 8.dp).clickable { all = !all }, water.soft, style = Type.body, maxLines = if (all) 40 else 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Row(Modifier.padding(top = 14.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) { Pill("Putar", Icons.Rounded.PlayArrow, true, Modifier.widthIn(min = 120.dp), 42.dp, play); Pill("Acak", Icons.Rounded.Shuffle, modifier = Modifier.widthIn(min = 110.dp), tall = 42.dp, onClick = shuffle); extra() }
+        }
+    }
 }

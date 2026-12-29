@@ -69,6 +69,10 @@ val COMMON = listOf(
     sub("""androidx\.compose\.material3\.(ModalBottomSheet|rememberModalBottomSheetState|AlertDialog)\b""", "lumi.desk.$1"),
     sub("""androidx\.compose\.foundation\.combinedClickable""", "lumi.desk.combinedClickable"),
     sub("""androidx\.compose\.foundation\.lazy\.LazyRow""", "lumi.desk.LazyRow"),
+    // a twin has to be named where everything of a package is imported
+    sub("""(?m)^import androidx\.compose\.foundation\.\*$""", "import androidx.compose.foundation.*\nimport lumi.desk.combinedClickable"),
+    sub("""(?m)^import androidx\.compose\.foundation\.lazy\.\*$""", "import androidx.compose.foundation.lazy.*\nimport lumi.desk.LazyRow"),
+    sub("""(?m)^import androidx\.compose\.material3\.\*$""", "import androidx.compose.material3.*\nimport lumi.desk.AlertDialog\nimport lumi.desk.ModalBottomSheet\nimport lumi.desk.rememberModalBottomSheetState"),
     sub("""import androidx\.annotation\.OptIn\n""", ""),
     sub("""@OptIn\(UnstableApi::class\)\s*\n""", ""),
     // on Windows a file isn't renamed over another one

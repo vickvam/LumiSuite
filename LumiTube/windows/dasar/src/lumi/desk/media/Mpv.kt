@@ -98,7 +98,7 @@ class Mpv(options: Map<String, String>, private val tell: (Said) -> Unit, privat
             when (e.getInt(0)) {
                 0 -> {}
                 1 -> return
-                2 -> { val from = data.getPointer(0).getString(0); val text = data.getPointer(16).getString(0, "UTF-8").trim(); if ("Invalid" !in text) Log.w("mpv", "$from: ${text.replace(Regex("https?://\\S+"), "…").take(200)}") }
+                2 -> { val from = data.getPointer(0).getString(0); val text = data.getPointer(16).getString(0, "UTF-8").trim(); if (from != "vd" && !from.startsWith("ffmpeg")) Log.w("mpv", "$from: ${text.replace(Regex("https?://\\S+"), "…").take(200)}") }
                 6 -> tell(Said.Started(data.getLong(0)))
                 7 -> tell(Said.Ended(data.getLong(8), data.getInt(0), lib.mpv_error_string(data.getInt(4))))
                 8 -> tell(Said.Loaded)

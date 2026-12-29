@@ -42,7 +42,7 @@ fun main(args: Array<String>) {
         w.key(KeyEvent.VK_L); w.key(KeyEvent.VK_L); w.shot("lompat"); w.check("L melompat", w.until(4) { w.ui { Now.at > a + 18 } }, w.ui { "$a ${Now.at}" })
         val v = Loud.level; w.key(KeyEvent.VK_DOWN); w.check("volume turun", w.ui { Loud.level < v }); w.key(KeyEvent.VK_M); w.check("bisu", w.ui { Loud.off == 1 }); w.key(KeyEvent.VK_M)
         w.key(KeyEvent.VK_5); w.check("5 ke tengah", w.until(4) { w.ui { Now.at in 29.0..34.0 } }, w.ui { "${Now.at}" })
-        w.key(KeyEvent.VK_F); Thread.sleep(1500); w.at(0.5, 0.5); w.at(0.4, 0.45); w.shot("layar-penuh"); w.check("layar penuh", w.ui { Stage.full && w.window.height >= java.awt.Toolkit.getDefaultToolkit().screenSize.height })
+        w.key(KeyEvent.VK_F); Thread.sleep(1500); w.at(0.5, 0.5); w.at(0.4, 0.45); w.shot("layar-penuh"); w.check("layar penuh sampai ke tepi", w.ui { Stage.full && w.window.contentPane.let { c -> val s = java.awt.Toolkit.getDefaultToolkit().screenSize; c.locationOnScreen == java.awt.Point(0, 0) && c.width == s.width && c.height == s.height } }, w.ui { "${w.window.contentPane.locationOnScreen} ${w.window.contentPane.size}" })
         w.click("Pengaturan player"); w.shot("menu-penuh"); w.check("menu pemutar", w.find("Kecepatan putar") != null); w.key(KeyEvent.VK_ESCAPE); w.key(KeyEvent.VK_ESCAPE); Thread.sleep(1200); w.check("keluar layar penuh", w.ui { !Stage.full && Now.expanded })
         w.key(KeyEvent.VK_T); Thread.sleep(500); w.shot("mode-lebar"); w.key(KeyEvent.VK_T)
     }

@@ -96,13 +96,21 @@ object Single {
         val key = java.util.UUID.randomUUID().toString()
         val door = ServerSocket(0, 8, InetAddress.getByName("127.0.0.1"))
         runCatching { note.writeText("${door.localPort}\n$key") }
-        thread(isDaemon = true, name = "satu") { while (true) runCatching { door.accept().use { s ->
+        // on its way out it no longer answers for the one that comes
+        Runtime.getRuntime().addShutdownHook(Thread { runCatching { door.close() }; runCatching { if (key in note.readText()) note.delete() } })
+        thread(isDaemon = true, name = "satu") { while (!door.isClosed) runCatching { door.accept().use { s ->
             s.soTimeout = 3000
             val r = s.getInputStream().bufferedReader()
             if (r.readLine() == key) { val said = r.readLine().orEmpty(); s.getOutputStream().write("ya\n".toByteArray()); javax.swing.SwingUtilities.invokeLater { heard(said.split('\u0001').filter { it.isNotEmpty() }) } }
         } } }
         return true
     }
+}
+/** Over the whole screen, whatever rim Windows keeps around a window. */
+fun ComposeWindow.cover() {
+    val s = graphicsConfiguration.bounds; val i = contentPane.locationOnScreen
+    val right = s.x + s.width - (i.x + contentPane.width); val low = s.y + s.height - (i.y + contentPane.height)
+    if (i.x != s.x || i.y != s.y || right != 0 || low != 0) setBounds(x - (i.x - s.x), y - (i.y - s.y), width + (i.x - s.x) + right, height + (i.y - s.y) + low)
 }
 /** To the front, though another window has the keyboard. */
 fun ComposeWindow.rise() {
