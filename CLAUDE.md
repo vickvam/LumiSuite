@@ -33,8 +33,9 @@ Versi terakhir ada di `version.properties` dan `CHANGELOG.md` tiap aplikasi.
 3. Mode Performa dan Seimbang.
 4. Cek update di dalam aplikasi, dari GitHub Releases repo ini.
 5. Bisa dipakai offline sejauh fungsinya memungkinkan, dengan keterangan yang jelas saat offline.
+6. Satu atau dua ciri khas yang kreatif dan sesuai fungsinya (`DESAIN.md`, bagian "Satu keluarga, dengan ciri sendiri").
 
-Kalau salah satunya tidak masuk akal di platform tertentu, sebutkan alasannya di laporan.
+Berlaku di semua platform: Android, TV, Windows, web, dan lainnya. Kalau salah satunya tidak masuk akal di platform tertentu, sebutkan alasannya di laporan.
 
 ## Keamanan
 
@@ -46,5 +47,6 @@ Kalau salah satunya tidak masuk akal di platform tertentu, sebutkan alasannya di
 
 - Build dan emulator berjalan di GitHub Actions (`.github/workflows/`). Alur uji di `tools/smoke.sh` tiap aplikasi.
 - Rilis: naikkan `version.properties`, tambahkan bagian versi di `CHANGELOG.md`, taruh APK bertanda tangan di `release/`, lalu push ke `main`. Workflow rilis membuat GitHub Release; cocokkan SHA-256-nya dengan APK yang dikirim.
+- Kunci Android tidak dipakai untuk Windows. Aplikasi Windows tanpa sertifikat bisa memunculkan peringatan SmartScreen; sampaikan ini ke pemilik.
 - Aplikasi baru perlu workflow uji dan rilisnya sendiri; contoh dari `lumimusic.yml` dan `lumimusic-release.yml`.
 - YouTube menolak pemutaran dari server CI. Pakai berkas contoh di `tools/`, dan sampaikan bahwa streaming, login, dan sinkronisasi harus dicoba di HP pemilik.

@@ -16,6 +16,18 @@ Untuk Claude: pemilik sangat menyukai desain ini dan ingin aplikasi berikutnya t
 - Tanda "terpilih" adalah tetes air. Ikon Shorts juga tetes air. Bilah penyimpanan terisi seperti air.
 - Di LumiMusic, permukaan air di pemutar naik mengikuti kemajuan lagu.
 
+## Satu keluarga, dengan ciri sendiri
+
+Apa pun tujuan dan platformnya, setiap aplikasi Lumi harus langsung terasa satu keluarga.
+
+**Tetap sama:** warna, huruf, bentuk, komponen, intro, gaya logo, dan gagasan air.
+
+**Boleh kreatif:** beri setiap aplikasi satu atau dua ciri khas yang lahir dari fungsinya dan tetap memakai gagasan air. Contoh yang disukai pemilik: di LumiMusic, permukaan air di pemutar naik mengikuti lagu. Syaratnya:
+
+- Menyampaikan sesuatu (kemajuan, keadaan, hasil), bukan sekadar hiasan.
+- Memakai warna yang sudah ada, dan tidak mengganggu isi atau keterbacaan.
+- Tenang saat tidak ada yang berjalan, dan mati di mode Performa.
+
 ## Warna
 
 Semua aplikasi Lumi memakai warna biru yang sama di bawah ini. Jangan membuat warna khas per aplikasi; pembedanya adalah logo dan isinya.
@@ -87,6 +99,23 @@ Plus Jakarta Sans, sudah ada di `res/font`.
 - Yang terfokus sedikit membesar (140 ms) dan bergaris tepi terang `#DDF6FF`; di tema terang `#0A5FE0`. Tombol dan baris terfokus berlatar `#E2F6FF` dengan teks `#04204E`; di tema terang `#0B3C8C` dengan teks putih.
 - Menu muncul sebagai panel di kanan, 380 dp. Fokus selalu kembali ke tempat semula.
 
+## Windows dan desktop
+
+- Anjuran: Compose Multiplatform, supaya `Theme.kt`, komponen, dan intro dari LumiMusic bisa dipakai lagi. Bagian yang khusus Android (font dari `R`, `Context`, WebView, Media3) perlu diganti.
+- Menu di kiri seperti LumiTube TV: ikon saja di jendela sempit, dengan nama di jendela lebar. Yang aktif memakai `flow`.
+- Isi dalam kisi yang jumlah kolomnya mengikuti lebar jendela. Teks panjang tidak melebar penuh.
+- Bilah judul menyatu dengan latar gradasi, bukan bilah putih atau abu-abu bawaan.
+- Pemutar kecil, bila ada, memanjang di bawah.
+- Gestur geser diganti klik, klik kanan untuk menu, roda mouse, dan pintasan keyboard. Menu klik kanan memakai `panel` dan baris yang sama dengan `Line`.
+- Yang ditunjuk mouse sedikit lebih terang; yang terfokus lewat keyboard bergaris tepi seperti di TV.
+- Lembar bawah menjadi dialog di tengah atau panel di kanan.
+
+## Web
+
+- Nilai warna, huruf, sudut, dan durasi menjadi variabel CSS dengan nama yang sama (`top`, `mid`, `deep`, `accent`, `glass`, `flow`, dan seterusnya).
+- Layar sempit mengikuti tata letak HP, layar lebar mengikuti bagian Windows.
+- Hormati `prefers-reduced-motion`: perlakukan seperti mode Performa.
+
 ## Bahasa di layar
 
 Indonesia yang singkat dan sehari-hari: "Belum bisa dimuat", "Anda sedang offline", "Unduh", "Koleksi". Huruf besar hanya di awal kalimat. Galat menjelaskan apa yang terjadi dan apa yang bisa dilakukan.
@@ -113,7 +142,7 @@ Indonesia yang singkat dan sehari-hari: "Belum bisa dimuat", "Anda sedang offlin
 ## Membuat aplikasi baru
 
 1. **Android:** salin `Theme.kt`, `Parts.kt`, `Intro.kt`, dan huruf dari LumiMusic. Sesuaikan isinya, jangan ubah warna dan ukurannya.
-2. **Web atau Windows:** pindahkan nilai di atas apa adanya (warna, huruf, sudut, durasi) ke variabel tema, lalu buat ulang komponen dengan nama dan perilaku yang sama.
+2. **Web atau Windows:** ikuti bagian platformnya di atas. Bila kode Compose tidak bisa dipakai lagi, pindahkan nilai di atas apa adanya (warna, huruf, sudut, durasi) ke variabel tema, lalu buat ulang komponen dengan nama dan perilaku yang sama.
 3. Buat logo menurut bagian Logo dan simpan di `brand/`.
 4. Pakai komponen di atas dulu; buat yang baru hanya kalau memang belum ada.
 5. Susunan halaman mengikuti fungsi aplikasinya. Rasa, warna, dan geraknya tetap LumiSuite.
