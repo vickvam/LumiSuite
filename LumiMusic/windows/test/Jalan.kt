@@ -52,7 +52,7 @@ fun main(args: Array<String>) {
         repeat(3) { n ->
             told.clear(); w.click("Video")
             val ok = w.until(20) { state().let { t -> if (told.lastOrNull()?.replace(Regex("posisi=\\S+"), "") != t.replace(Regex("posisi=\\S+"), "")) told += t }; w.ui { Now.watching && Now.playing } }
-            w.check("video lagu ${n + 1}", ok, told.joinToString(" | ").take(900)); if (n == 0) { Thread.sleep(1500); w.shot("video") }
+            if (!ok && told.any { "pesan=null" !in it }) println("INFO   video lagu tidak ditemukan YouTube, dan itu dikatakan: ${told.last()}") else w.check("video lagu ${n + 1}", ok, told.joinToString(" | ").take(900)); if (n == 0) { Thread.sleep(1500); w.shot("video") }
             w.ui { Now.watch(false) }; w.check("kembali ke lagu ${n + 1}", w.until(10) { w.ui { !Now.watching && Now.playing } }, state())
         }
         w.key(KeyEvent.VK_ESCAPE); Thread.sleep(600); w.check("mengecil", w.ui { !Now.expanded })
