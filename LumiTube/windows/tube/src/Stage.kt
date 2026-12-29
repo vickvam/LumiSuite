@@ -234,7 +234,7 @@ private fun Controls(nav: Nav, busy: (Boolean) -> Unit, menu: (String) -> Unit) 
                 val edge = Now.behind < 25
                 Row(Modifier.padding(start = 8.dp).clip(CircleShape).clickable(enabled = !edge) { Now.toLive() }.background(if (edge) LIVE else Color(0x59FFFFFF)).padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(7.dp).clip(CircleShape).background(white)); Text(if (edge) "LIVE" else "Ke siaran langsung  −${clock(Now.behind)}", Modifier.padding(start = 6.dp), white, style = Type.tiny) }
                 Box(Modifier.weight(1f))
-            } else Text("${clock(Now.at)} / ${clock(Now.length)}" + (chapter?.let { "   ·   $it" } ?: ""), Modifier.padding(start = 8.dp).weight(1f), white, style = Type.action, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            } else Text("${clock(Now.at)} / ${clock(Now.length)}" + (chapter?.let { "   ·   $it" } ?: ""), Modifier.padding(start = 16.dp).weight(1f), white, style = Type.action, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (Now.offline) Text("Offline", Modifier.padding(end = 6.dp).clip(CircleShape).background(Color(0x5916B8F3)).padding(horizontal = 9.dp, vertical = 3.dp), white, style = Type.tiny)
             Tap(Icons.Rounded.ClosedCaption, "Subtitle (C)", if (Now.caption != null) Ice else white) { menu("cc") }
             Tap(Icons.Rounded.Settings, "Pengaturan player", white) { menu("main") }

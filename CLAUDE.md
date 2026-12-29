@@ -17,7 +17,9 @@ Kumpulan aplikasi "Lumi" milik vickvam. Setiap aplikasi punya folder sendiri. Be
 | `LumiTube/app` | YouTube untuk HP Android | `lumitube-v…` |
 | `LumiTube/tv` | YouTube untuk Android TV 9 ke atas | `lumitube-tv-v…` |
 | `LumiTube/core` | Kode bersama HP dan TV | – |
+| `LumiTube/windows` | YouTube untuk Windows 10 dan 11, serta dasar bersama aplikasi Windows (`dasar/`) | `lumitube-windows-v…` |
 | `LumiMusic` | YouTube Music untuk HP Android | `lumimusic-v…` |
+| `LumiMusic/windows` | YouTube Music untuk Windows; dibangun dari `LumiTube/windows` | `lumimusic-windows-v…` |
 
 Versi terakhir ada di `version.properties` dan `CHANGELOG.md` tiap aplikasi.
 
@@ -57,5 +59,7 @@ Berlaku di semua platform: Android, TV, Windows, web, dan lainnya. Kalau salah s
 - Uji di emulator meniru keadaan pemilik: arah layar, ukuran layar, dan mode yang sama.
 - Rilis: naikkan `version.properties`, tambahkan bagian versi di `CHANGELOG.md`, taruh APK bertanda tangan di `release/`, lalu push ke `main`. Workflow rilis membuat GitHub Release; cocokkan SHA-256-nya dengan APK yang dikirim.
 - Kunci Android tidak dipakai untuk Windows. Aplikasi Windows tanpa sertifikat bisa memunculkan peringatan SmartScreen; sampaikan ini ke pemilik.
+- **Windows:** kerjakan di cabang `windows-…`. `lumi-windows.yml` membangun, menjalankan kedua aplikasi (`Jalan.kt`), menguji pemasang, lalu menaruh pemasang dan foto layar di cabang `windows-build`. Kalau semua lolos: tulis SHA-256 pemasangnya di `LumiTube/windows/release/SHA256.txt` dan `LumiMusic/windows/release/SHA256.txt`, naikkan versi dan `CHANGELOG.md`, lalu gabungkan ke `main`. `lumi-windows-release.yml` menerbitkan pemasang yang sama persis. Pemasang tidak disimpan di `main` karena besarnya sekitar 75 MB.
+- Kode Android dipakai lagi oleh versi Windows lewat aturan di `build.gradle.kts`-nya. Setelah mengubah kode Android, jalankan juga workflow Windows; kalau sebuah aturan tidak cocok lagi, pembangunannya berhenti dan menyebutkannya.
 - Aplikasi baru perlu workflow uji dan rilisnya sendiri; contoh dari `lumimusic.yml` dan `lumimusic-release.yml`.
 - YouTube menolak pemutaran dari server CI. Pakai berkas contoh di `tools/`, dan sampaikan bahwa streaming, login, dan sinkronisasi harus dicoba di HP pemilik.

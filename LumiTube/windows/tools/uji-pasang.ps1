@@ -24,7 +24,8 @@ foreach ($a in 'LumiTube', 'LumiMusic') {
   Set-Content "$data\data\tanda.txt" 'ada'
   # an update while it's open: closed, renewed and opened again
   Start-Process $exe; Start-Sleep 8
-  Run ".\kemasan\$a-Windows.exe" ('/SILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/LAGI=1'); Start-Sleep 9
+  Run ".\kemasan\$a-Windows.exe" ('/SILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/LAGI=1', "/LOG=$PWD\pasang-$a.log"); Start-Sleep 9
+  Select-String -Path "$PWD\pasang-$a.log" -Pattern 'fail|error|abort|in use|clos|exit code|succeeded|LAGI' | Select-Object -Last 12 | ForEach-Object { "   $($_.Line)" }
   Check "$a terbuka lagi setelah diperbarui" ($null -ne (Get-Process $a -ErrorAction SilentlyContinue)); Check "$a datanya masih ada" (Test-Path "$data\data\tanda.txt"); Shot "$a-diperbarui"
   Get-Content "$data\catatan.txt" -ErrorAction SilentlyContinue | Select-Object -Last 15
   Get-Process $a -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2

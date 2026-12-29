@@ -111,6 +111,14 @@ fun main(args: Array<String>) {
     w.step("jendela sempit") { w.ui { w.window.setSize(800, 640); w.window.setLocation(10, 10) }; Thread.sleep(1200); w.shot("sempit"); w.ui { Now.play(clips[0]) }; w.until(10) { w.ui { Now.playing } }; w.at(0.4, 0.3); Thread.sleep(600); w.shot("sempit-putar"); w.ui { Now.close() } }
     w.step("tersimpan di disk") { Thread.sleep(1200); w.check("pengaturan ditulis berulang", File(data, "data/settings.json").readText().contains("Balance"), File(data, "data").list().orEmpty().joinToString()); w.check("pustaka ditulis", File(data, "data/library.json").readText().contains(clips[1].id)) }
     w.step("pemecah") { val r = runCatching { com.vickvam.lumitube.yt.Solver.solve(emptyList(), listOf("ZdZIqFPQK-Ty8wId")) }; w.check("pemecah menjawab", r.getOrNull()?.second?.isNotEmpty() == true, r.exceptionOrNull()?.toString().orEmpty().take(300)) }
+    // for real, where YouTube answers this computer; it often doesn't answer a test server, so this only tells
+    w.step("YouTube sungguhan") {
+        YouTube.instead = null; clips.forEach { YouTube.forget(it.id) }
+        w.ui { w.window.setSize(1300, 800); Now.close(); Now.play(clips[0]) }; val ok = w.until(45) { w.ui { Now.playing && Now.at > 3 } }
+        println("INFO   streaming YouTube: " + (if (ok) "berjalan" else "tidak dijawab") + "  (${w.ui { "${Now.at} dari ${Now.length} ${Now.problem}" }})")
+        if (ok) { w.ui { Now.seek(150.0) }; println("INFO   lompat jauh: " + w.until(20) { w.ui { Now.playing && Now.at > 153 } }); w.at(0.4, 0.3); Thread.sleep(500) }
+        w.shot("youtube")
+    }
     println("catatan:\n" + File(data, "catatan.txt").takeIf { it.exists() }?.readText().orEmpty().takeLast(5000))
     w.done()
 }

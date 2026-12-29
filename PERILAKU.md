@@ -105,6 +105,15 @@ Inti keinginan pemilik: aplikasi terasa akrab sejak pertama dibuka, halus, tidak
 - Halaman cari langsung membuka papan ketik dan mulai kosong.
 - Isi mulai dimuat saat remote berhenti di atasnya.
 
+# Windows dan desktop
+
+- Menutup jendela berarti selesai: tidak ada proses, suara, atau ikon yang tertinggal. Kalau unduhan masih berjalan, aplikasi pindah ke ikon di samping jam sampai selesai, lalu berhenti sendiri.
+- Aplikasi tidak terbuka dua kali; membukanya lagi memunculkan jendela yang sudah ada. Ukuran dan letak jendela diingat.
+- Pintasan mengikuti aplikasi acuannya, dan tidak pernah bekerja saat pengguna sedang mengetik.
+- Esc hanya menutup yang paling atas: menu dulu, lalu layar penuh, lalu halaman.
+- Klik kanan membuka menu yang sama dengan titik tiga, di semua daftar.
+- Pemasang tidak meminta izin administrator, menunggu aplikasi lama benar-benar berhenti sebelum mengganti berkasnya, lalu membukanya lagi. Menghapus aplikasi menanyakan dulu apakah datanya ikut dihapus.
+
 # Periksa sebelum rilis
 
 Uji sungguhan di emulator atau perangkat targetnya, bukan hanya membaca kode. Tulis di laporan mana yang tidak bisa diuji.

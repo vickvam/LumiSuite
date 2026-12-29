@@ -193,6 +193,7 @@ object YouTube {
     /** For what may be watched next: one short question, never the other ways, and none at all while YouTube is reluctant. */
     fun peek(id: String): Addresses? {
         known(id)?.let { return it }
+        if (instead != null) return video(id)
         if (System.currentTimeMillis() < pausedUntil) return null
         return synchronized(locks.getOrPut(id) { Any() }) { known(id) ?: runCatching {
             // refused, once more as somebody new: so the next song doesn't have to find out

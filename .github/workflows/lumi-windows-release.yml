@@ -1,0 +1,30 @@
+name: Windows release
+# Publishes the installers that were built and tested on a windows-* branch, once their checksums stand on main.
+# The installers themselves (75 MB each) aren't kept in the repository; the branch windows-build holds the last tested ones.
+on:
+  push:
+    branches: [main]
+    paths: ["LumiTube/windows/release/SHA256.txt", "LumiMusic/windows/release/SHA256.txt"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: windows-build, path: tested }
+      - name: Publish
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          for A in LumiTube LumiMusic; do
+            D=$A/windows; V=$(sed -n 's/^versionName=//p' $D/version.properties | tr -d '\r'); T=$(echo $A | tr 'A-Z' 'a-z')-windows-v$V; N=$A-Windows-$V.exe
+            if gh release view "$T" >/dev/null 2>&1; then echo "$T sudah ada"; continue; fi
+            F=$(find tested -name "$A-Windows.exe" | head -1); S=$(cut -d' ' -f1 $D/release/SHA256.txt)
+            [ "$(sha256sum "$F" | cut -d' ' -f1)" = "$S" ] || { echo "$A: yang teruji bukan yang dicatat"; exit 1; }
+            cp "$F" "$N"; echo "$S  $N" > "$N.sha256"
+            awk -v v="$V" '/^## /{on=($2==v)} on&&!/^## /' $D/CHANGELOG.md > notes.md
+            gh release create "$T" "$N" "$N.sha256" --title "$A untuk Windows $V" --notes-file notes.md --target "$GITHUB_SHA" --latest=false
+          done

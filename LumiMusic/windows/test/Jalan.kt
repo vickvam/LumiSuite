@@ -46,7 +46,8 @@ fun main(args: Array<String>) {
     w.step("pemutar besar") {
         w.ui { Now.play(songs, 0, "Uji") }; w.until(10) { w.ui { Now.playing } }; w.key(KeyEvent.VK_N); Thread.sleep(1500); w.shot("pemutar"); w.check("terbuka", w.ui { Now.expanded })
         w.key(KeyEvent.VK_Y); Thread.sleep(6000); w.shot("lirik"); w.click("Terkait"); Thread.sleep(3000); w.shot("terkait"); w.click("Berikutnya"); Thread.sleep(400)
-        w.click("Video"); w.check("video lagu", w.until(20) { w.ui { Now.watching && Now.playing } }, w.ui { "${Now.notice}" }); Thread.sleep(1500); w.shot("video"); w.ui { Now.watch(false) }; w.check("kembali ke lagu", w.until(10) { w.ui { !Now.watching && Now.playing } })
+        w.ui { Now.play(listOf(songs[0].copy(title = "Never Gonna Give You Up", artists = listOf(Link("Rick Astley")))), 0, "Uji") }; w.until(10) { w.ui { Now.playing } }
+        w.ui { Now.expanded = true }; Thread.sleep(700); w.click("Video"); w.check("video lagu", w.until(20) { w.ui { Now.watching && Now.playing } }, w.ui { "${Now.notice}" }); Thread.sleep(1500); w.shot("video"); w.ui { Now.watch(false) }; w.check("kembali ke lagu", w.until(10) { w.ui { !Now.watching && Now.playing } })
         w.key(KeyEvent.VK_ESCAPE); Thread.sleep(600); w.check("mengecil", w.ui { !Now.expanded })
     }
     w.step("lirik mengambang") { w.key(KeyEvent.VK_P); Thread.sleep(2000); w.shot("mengambang"); w.check("jendela lirik", w.ui { Stage.floating } && java.awt.Window.getWindows().count { it.isShowing && it is java.awt.Frame } >= 2); w.key(KeyEvent.VK_P); Thread.sleep(500) }
@@ -74,6 +75,14 @@ fun main(args: Array<String>) {
     w.step("offline") { File(data, "offline").writeText("x"); w.check("tahu sedang offline", w.until(20) { w.ui { !Store.online } }); w.ui { Now.play(listOf(songs[2]), 0, "Uji") }; w.check("unduhan diputar saat offline", w.until(10) { w.ui { Now.playing } }); Thread.sleep(1300); w.shot("offline"); File(data, "offline").delete(); w.check("online lagi", w.until(15) { w.ui { Store.online } }) }
     w.step("sempit") { w.ui { w.window.setSize(790, 640); w.window.setLocation(10, 10) }; Thread.sleep(1200); w.shot("sempit"); w.key(KeyEvent.VK_N); Thread.sleep(1200); w.shot("sempit-pemutar"); w.key(KeyEvent.VK_N) }
     w.step("disk") { Thread.sleep(1200); w.check("pustaka ditulis", File(data, "data/library.json").readText().contains(songs[0].id)) }
+    // for real, where YouTube answers this computer; it often doesn't answer a test server, so this only tells
+    w.step("YouTube sungguhan") {
+        YouTube.instead = null; Sources.forget(); songs.forEach { YouTube.forget(it.id) }
+        w.ui { Now.close(); Now.play(listOf(songs[1]), 0, "Uji") }; val ok = w.until(45) { w.ui { Now.playing && Now.at > 3 } }
+        println("INFO   streaming YouTube: " + (if (ok) "berjalan" else "tidak dijawab") + "  (${w.ui { "${Now.at} dari ${Now.length} ${Now.problem}" }})")
+        if (ok) { w.ui { Now.seek(150.0) }; println("INFO   lompat jauh: " + w.until(20) { w.ui { Now.playing && Now.at > 153 } }) }
+        w.shot("youtube")
+    }
     println("catatan:\n" + File(data, "catatan.txt").takeIf { it.exists() }?.readText().orEmpty().takeLast(5000))
     w.done()
 }

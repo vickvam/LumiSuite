@@ -122,7 +122,13 @@ Plus Jakarta Sans, sudah ada di `res/font`.
 - Pemutar kecil, bila ada, memanjang di bawah.
 - Gestur geser diganti klik, klik kanan untuk menu, roda mouse, dan pintasan keyboard. Menu klik kanan memakai `panel` dan baris yang sama dengan `Line`.
 - Yang ditunjuk mouse sedikit lebih terang; yang terfokus lewat keyboard bergaris tepi seperti di TV.
-- Lembar bawah menjadi dialog di tengah atau panel di kanan.
+- Lembar bawah menjadi menu kecil di dekat mouse, dialog di tengah, atau panel di kanan.
+- **Bilah judul** 52 dp memuat tombol kembali, logo, kolom cari di tengah, dan pengaturan. Nama aplikasi selalu satu baris.
+- **Halaman pemutar:** isi utama di kiri, panel bertab di kanan (Berikutnya, Lirik, Komentar). Di jendela sempit panelnya turun ke bawah.
+- **Kepala daftar** (playlist, album, unduhan): sampul di kiri, judul dan tombol di sampingnya, bukan ditumpuk di tengah seperti di HP.
+- Deretan ke samping punya panah di tepi saat ditunjuk mouse. Volume dan garis waktu bisa digeser dan diputar dengan roda mouse.
+- Layar penuh menutup seluruh layar tanpa sisa tepi; kendali dan penunjuk mouse hilang saat diam.
+- Contoh jadinya: `LumiTube/windows/dasar` (bilah judul, menu, dialog) dan `tube/src`, `LumiMusic/windows/src`.
 
 ## Web
 

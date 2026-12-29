@@ -104,6 +104,32 @@ begin
   Result := ExpandConstant('{param:LAGI|0}') = '1';
 end;
 
+function Tell(Line: String): Integer;
+begin
+  if not Exec(ExpandConstant('{cmd}'), '/C ' + Line, '', SW_HIDE, ewWaitUntilTerminated, Result) then Result := -1;
+end;
+
+function Running: Boolean;
+begin
+  Result := Tell('tasklist /NH /FI "IMAGENAME eq {#App}.exe" | find /I "{#App}.exe"') = 0;
+end;
+
+{ Nothing is touched until the app is really over: files it still holds would leave half an app behind }
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  I: Integer;
+begin
+  Result := '';
+  if not Running then exit;
+  Tell('taskkill /IM "{#App}.exe"');
+  for I := 1 to 30 do begin
+    if not Running then break;
+    Sleep(400);
+  end;
+  if Running then Tell('taskkill /F /T /IM "{#App}.exe"');
+  Sleep(1200);
+end;
+
 procedure CurUninstallStepChanged(Step: TUninstallStep);
 begin
   if Step = usPostUninstall then
