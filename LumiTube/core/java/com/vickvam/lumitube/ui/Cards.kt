@@ -79,7 +79,7 @@ private val SHADE = Color(0xCC02102E)
 @Composable
 fun Thumb(id: String, modifier: Modifier, short: Boolean = false, alpha: Float = 1f) {
     val names = if (short) (if (Store.fast) listOf("mqdefault") else listOf("oardefault", "hqdefault")) else if (Store.fast) listOf("mqdefault") else listOf("hq720", "hqdefault")
-    var n by remember(id) { mutableStateOf(0) }
+    var n by remember(id, names) { mutableStateOf(0) }
     AsyncImage("https://i.ytimg.com/vi/$id/${names[n]}.jpg", null, modifier, contentScale = ContentScale.Crop, alpha = alpha, onError = { if (n < names.lastIndex) n++ })
 }
 

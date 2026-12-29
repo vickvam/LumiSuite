@@ -13,6 +13,7 @@ import lumi.desk.media.Loud
 import lumi.desk.media.Player
 import lumi.uji.Samples
 import lumi.uji.Walk
+import lumi.desk.rise
 import java.awt.event.KeyEvent
 import java.io.File
 import kotlin.concurrent.thread
@@ -26,7 +27,7 @@ fun main(args: Array<String>) {
     val songs = listOf(Song("lYBUbBu4W08", "Lagu satu", listOf(Link("Artis A"))), Song("dQw4w9WgXcQ", "Lagu dua", listOf(Link("Artis B"))), Song("9bZkp7q19f0", "Lagu tiga", listOf(Link("Artis C")))).map { it.copy(length = 60.0, cover = "https://i.ytimg.com/vi/${it.id}/hqdefault.jpg") }
     File(tools, "sample.audio").copyTo(File(media, "Rekaman sendiri.opus"))
     thread { begin(emptyArray()) }
-    w.until(40) { w.window.isShowing }
+    w.until(40) { w.window.isShowing }; w.ui { (w.window as androidx.compose.ui.awt.ComposeWindow).rise() }
     Thread.sleep(700); w.shot("pembuka")
     w.step("beranda") { w.check("beranda berisi", w.until(45) { w.ui { home().shelves?.isNotEmpty() == true } }, w.ui { home().problem.orEmpty() }); Thread.sleep(5000); w.shot("beranda"); w.at(0.6, 0.6); w.wheel(6); Thread.sleep(1500); w.shot("beranda-turun") }
     w.ui { Store.set { it.copy(radio = false, radioList = false) } }
@@ -52,7 +53,7 @@ fun main(args: Array<String>) {
     w.step("equalizer") { w.ui { App.go(Place.Tone) }; Thread.sleep(700); w.click("Rock"); Thread.sleep(700); w.shot("equalizer"); w.check("saringan suara terpasang", w.ui { "equalizer" in Now.exo.hears("af").orEmpty() }, w.ui { Now.exo.hears("af").orEmpty().take(200) }); w.check("tetap berjalan", w.ui { Now.playing }) }
     w.step("tempo") { w.ui { Now.go(1.5f, 1.2f) }; Thread.sleep(500); w.check("tempo dan nada", w.ui { Now.exo.hears("speed")!!.startsWith("1.5") && Now.exo.hears("pitch")!!.startsWith("1.2") }, w.ui { "${Now.exo.hears("speed")} ${Now.exo.hears("pitch")}" }); w.ui { Now.go(1f, 1f) } }
     w.step("cari") { w.key(KeyEvent.VK_CONTROL, KeyEvent.VK_F); w.type("bunga"); Thread.sleep(2500); w.shot("saran"); w.key(KeyEvent.VK_ENTER); w.check("halaman hasil", w.until(5) { w.ui { App.places.lastOrNull() is Place.Find } }); Thread.sleep(6000); w.shot("hasil"); w.check("musik tidak terganggu", w.ui { Now.playing }) }
-    w.step("jelajah") { w.click("Jelajah"); Thread.sleep(6000); w.shot("jelajah") }
+    w.step("jelajah") { w.click("Jelajah", first = true); Thread.sleep(6000); w.shot("jelajah") }
     w.step("artis dan album") {
         w.ui { App.go(Place.Who("UCRI-Ds5eY70A4oeHggAFBbg", "")) }; Thread.sleep(6000); w.shot("artis")
         w.ui { App.go(Place.Pages("FEmusic_charts", null, "Tangga lagu")) }; Thread.sleep(6000); w.shot("tangga-lagu")
@@ -60,14 +61,14 @@ fun main(args: Array<String>) {
     w.step("unduhan") {
         w.ui { Downloads.add(listOf(songs[2])) }; w.check("terunduh", w.until(30) { w.ui { Downloads.find(songs[2].id)?.done == true } }, w.ui { "${Downloads.find(songs[2].id)?.problem}" })
         w.check("salinan Ogg ada", w.until(20) { w.ui { Downloads.find(songs[2].id)?.copy?.let { it != Copies.FAILED && File(it).length() > 400_000 } == true } }, w.ui { "${Downloads.find(songs[2].id)?.copy}" })
-        val f = File(w.ui { Downloads.find(songs[2].id)!!.copy!! }); val a = org.jaudiotagger.audio.AudioFileIO.read(f).tag; println("   ${f.name}: $a".take(300))
-        w.click("Unduhan"); Thread.sleep(900); w.shot("unduhan")
+        val f = File(w.ui { Downloads.find(songs[2].id)!!.copy!! }); w.check("tulisan di dalam Ogg", String(f.readBytes().copyOf(4000), Charsets.ISO_8859_1).let { "OpusHead" in it && "TITLE=Lagu tiga" in it && "ARTIST=Artis C" in it })
+        w.click("Unduhan", first = true); Thread.sleep(900); w.shot("unduhan")
     }
-    w.step("file sendiri") { w.click("File"); w.check("file ketemu", w.until(10) { w.ui { Files.songs?.any { it.title == "Rekaman sendiri" } == true } }, w.ui { "${Files.songs?.map { it.title }}" }); w.click("Rekaman sendiri"); w.check("file diputar", w.until(8) { w.ui { Now.song?.local == true && Now.playing } }, w.ui { "${Now.problem}" }); w.shot("file") }
-    w.step("menu lagu") { w.ui { Store.toggleLike(songs[0]) }; w.click("Disukai"); Thread.sleep(700); w.click("Lagu satu", right = true); w.shot("klik-kanan"); w.check("menu klik kanan", w.find("Tambahkan ke antrean") != null); w.key(KeyEvent.VK_ESCAPE) }
+    w.step("file sendiri") { w.click("File", first = true); w.check("file ketemu", w.until(10) { w.ui { Files.songs?.any { it.title == "Rekaman sendiri" } == true } }, w.ui { "${Files.songs?.map { it.title }}" }); w.click("Rekaman sendiri"); w.check("file diputar", w.until(8) { w.ui { Now.song?.local == true && Now.playing } }, w.ui { "${Now.problem}" }); w.shot("file") }
+    w.step("menu lagu") { w.ui { Store.toggleLike(songs[0]) }; w.click("Disukai", first = true); Thread.sleep(700); w.click("Lagu satu", right = true); w.shot("klik-kanan"); w.check("menu klik kanan", w.find("Tambahkan ke antrean") != null); w.key(KeyEvent.VK_ESCAPE) }
     w.step("pengaturan") {
-        w.click("Koleksi"); Thread.sleep(600); w.shot("koleksi"); w.ui { App.places.clear(); App.go(Place.Setup) }; Thread.sleep(600); w.shot("pengaturan")
-        w.click("Tema"); w.click("Permukaan (terang)"); w.check("tema terang", w.until(3) { w.ui { Store.settings.look == Look.Light } }); w.shot("terang"); w.click("Beranda"); Thread.sleep(1200); w.shot("beranda-terang"); w.key(KeyEvent.VK_N); Thread.sleep(1200); w.shot("pemutar-terang"); w.key(KeyEvent.VK_N)
+        w.click("Koleksi", first = true); Thread.sleep(600); w.shot("koleksi"); w.ui { App.places.clear(); App.go(Place.Setup) }; Thread.sleep(600); w.shot("pengaturan")
+        w.click("Tema"); w.click("Permukaan (terang)"); w.check("tema terang", w.until(3) { w.ui { Store.settings.look == Look.Light } }); w.shot("terang"); w.click("Beranda", first = true); Thread.sleep(1200); w.shot("beranda-terang"); w.key(KeyEvent.VK_N); Thread.sleep(1200); w.shot("pemutar-terang"); w.key(KeyEvent.VK_N)
         w.ui { Store.set { it.copy(look = Look.Dark, mode = Mode.Performance) } }; Thread.sleep(400); w.shot("performa"); w.ui { Store.set { it.copy(mode = Mode.Balance) } }
     }
     w.step("offline") { File(data, "offline").writeText("x"); w.check("tahu sedang offline", w.until(20) { w.ui { !Store.online } }); w.ui { Now.play(listOf(songs[2]), 0, "Uji") }; w.check("unduhan diputar saat offline", w.until(10) { w.ui { Now.playing } }); Thread.sleep(1300); w.shot("offline"); File(data, "offline").delete(); w.check("online lagi", w.until(15) { w.ui { Store.online } }) }

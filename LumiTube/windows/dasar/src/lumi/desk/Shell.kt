@@ -42,8 +42,10 @@ class TitleBar(private val w: ComposeWindow) {
     fun show(tall: Float, dark: Boolean, on: Boolean) {
         val b = bar ?: return
         runCatching {
-            if (on) { b.height = tall; b.putProperty("controls.dark", dark); JBR.getWindowDecorations().setCustomTitleBar(w, b); right = b.rightInset.takeIf { it > 0 } ?: 138f }
-            else JBR.getWindowDecorations().setCustomTitleBar(w, null)
+            b.height = if (on) tall else 1f
+            b.putProperty("controls.dark", dark); b.putProperty("controls.visible", on)
+            JBR.getWindowDecorations().setCustomTitleBar(w, b)
+            if (on) right = b.rightInset.takeIf { it > 0 } ?: 138f
         }.onFailure { Log.w("jendela", "bilah judul", it) }
     }
     internal fun over(x: Float, y: Float) { bar?.forceHitTest(spots.values.any { it.contains(androidx.compose.ui.geometry.Offset(x, y)) }) }
@@ -69,6 +71,13 @@ class Place(private val prefs: Prefs, wide: Int, tall: Int) {
         if (state.placement == WindowPlacement.Floating && !state.isMinimized) { e.putLong("lebar", state.size.width.value.toLong()); e.putLong("tinggi", state.size.height.value.toLong()); (state.position as? WindowPosition.Absolute)?.let { e.putLong("x", it.x.value.toLong()); e.putLong("y", it.y.value.toLong()) } }
         e.apply()
     }
+}
+
+/** Something went wrong while drawing: written down, said plainly, and closed instead of standing there half drawn. */
+fun oops(app: String, e: Throwable, leave: () -> Unit) {
+    Log.w(app, "galat tampilan: ${e.stackTraceToString().take(3000)}")
+    if (System.getProperty("lumi.uji") == null) javax.swing.JOptionPane.showMessageDialog(null, "$app mengalami galat dan harus dibuka ulang. Data Anda tetap aman.\n\nRincian ada di catatan.txt di folder data $app.", app, javax.swing.JOptionPane.INFORMATION_MESSAGE)
+    leave()
 }
 
 /** One of each app runs: opened again, the one that's there comes to the front and gets the link. */

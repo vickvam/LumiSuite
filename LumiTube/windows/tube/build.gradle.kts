@@ -63,6 +63,7 @@ val adapt by tasks.registering(Adapt::class) {
             put("PlayWhereItStops(p.scroll, active) { key -> p.clips.firstOrNull { it.id == key } }", ""),
             put("clipsOf(p, true, nav.menu", "clipsOf(p, false, nav.menu"), put("nav.reels(p.clips, p.clips.indexOf(c)) else Now.play(c, l)", "nav.reels(p.clips, p.clips.indexOf(c)) else Now.play(c)"),
             sub("""items\(s\.clips, key = \{ it\.id \}, contentType = \{ "clip" \}\) \{ c -> SmallCard\(c, nav\.menu, com\.vickvam\.lumitube\.about\(c, false\)\) \{ (.*?) \} \}\n""", "cells(s.clips, nav) { c -> $1 }\n"),
+            put("strong = !Store.follows(id), modifier = Modifier.fillMaxWidth())", "strong = !Store.follows(id))"),
             put(".chunked(3), key = { \"w\" + it[0].id }", ".chunked(Grid.shorts), key = { \"w\" + it[0].id }"), put("repeat(3 - three.size)", "repeat(Grid.shorts - three.size)"),
         ),
         "ui/Pages.kt" to listOf(

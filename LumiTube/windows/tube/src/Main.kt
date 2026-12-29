@@ -9,7 +9,6 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -133,6 +132,7 @@ import lumi.desk.client
 import lumi.desk.followed
 import lumi.desk.grip
 import lumi.desk.media.Loud
+import lumi.desk.onBare
 import lumi.desk.media.Mpv
 import lumi.desk.media.Picture
 import lumi.desk.pastedText
@@ -200,7 +200,7 @@ fun begin(args: Array<String>) {
     Thread.setDefaultUncaughtExceptionHandler { t, e -> Log.w("LumiTube", "galat di ${t.name}: ${e.stackTraceToString().take(1500)}") }
     App.start(data, System.getProperty("compose.application.resources.dir")?.let(::File))
     if (args.isNotEmpty()) App.link(args.toList())
-    application { Application() }
+    application { CompositionLocalProvider(androidx.compose.ui.window.LocalWindowExceptionHandlerFactory provides androidx.compose.ui.window.WindowExceptionHandlerFactory { androidx.compose.ui.window.WindowExceptionHandler { lumi.desk.oops("LumiTube", it, App::leave) } }) { Application() } }
 }
 
 @Composable
@@ -218,7 +218,7 @@ fun ApplicationScope.Application() {
     LaunchedEffect(App.hidden, DownloadService.line == null) { if (App.hidden && DownloadService.line == null) { delay(1500); if (App.hidden && DownloadService.line == null) exit() } }
     if (App.hidden) Tray(icon, tooltip = DownloadService.line ?: "LumiTube", onAction = { App.hidden = false; App.front++ }, menu = { Item(DownloadService.line ?: "LumiTube", enabled = false) {}; Item("Buka LumiTube") { App.hidden = false; App.front++ }; Item("Hentikan dan keluar") { exit() } })
 
-    Window(close, state, !App.hidden, "LumiTube", icon, onKeyEvent = { keys(it) }) {
+    Window(close, state, !App.hidden, "LumiTube", icon, onPreviewKeyEvent = { it.key != Key.Escape && keys(it) }, onKeyEvent = { it.key == Key.Escape && keys(it) }) {
         val bar = remember { TitleBar(window) }
         LaunchedEffect(App.front) { if (App.front > 0) { state.isMinimized = false; window.rise() } }
         LaunchedEffect(Unit) { window.minimumSize = java.awt.Dimension(760, 540) }
@@ -272,7 +272,7 @@ fun keys(e: KeyEvent): Boolean {
     }
     if (!Now.open) return false
     when (e.key) {
-        Key.Spacebar, Key.K, Key.MediaPlayPause -> { Now.toggle(); return true }
+        Key.Spacebar, Key.K -> { Now.toggle(); return true }
         Key.J -> Stage.jump(-10); Key.L -> Stage.jump(10)
         Key.M -> { Loud.mute(); Stage.say(if (Loud.off == 1) "Dibisukan" else "Volume ${(Loud.level * 100).toInt()}%") }
         Key.N -> if (e.isShiftPressed) Now.next() else return false
@@ -319,7 +319,7 @@ private fun FrameWindowScope.Shell(bar: TitleBar, opening: Boolean) {
     var line by remember { mutableStateOf<Boolean?>(null) }
     LaunchedEffect(Store.online) { if (!Store.online) { delay(1200); line = false } else if (line == false) { line = true; delay(2500); line = null } }
     val watching = Now.expanded && Now.open
-    Box(Modifier.fillMaxSize().backdrop(App.tab == 0 && places.isEmpty() && !watching && App.deck == null).clickable(remember { MutableInteractionSource() }, null) { focus.clearFocus() }) {
+    Box(Modifier.fillMaxSize().backdrop(App.tab == 0 && places.isEmpty() && !watching && App.deck == null).onBare { focus.clearFocus() }) {
         Row(Modifier.fillMaxSize().padding(top = 56.dp)) {
             if (!Stage.full) Rail(nav)
             val d = LocalDensity.current
@@ -336,14 +336,14 @@ private fun FrameWindowScope.Shell(bar: TitleBar, opening: Boolean) {
                         Place.Setup -> SettingsPage(nav)
                     }
                 }
-                App.deck?.let { d1 -> Box(Modifier.fillMaxSize().backdrop().clickable(remember { MutableInteractionSource() }, null) {}) { androidx.compose.runtime.key(d1) { Reel(d1, !Now.expanded && !App.hidden, nav) { App.deck = null } } } }
+                App.deck?.let { d1 -> Box(Modifier.fillMaxSize().backdrop().onBare()) { androidx.compose.runtime.key(d1) { Reel(d1, !Now.expanded && !App.hidden, nav) { App.deck = null } } } }
                 if (Now.open && !watching && !shorts) MiniBar(nav, Modifier.align(Alignment.BottomCenter))
             }
         }
         // the watch page comes up from the small player
         val quick = Store.fast
         AnimatedVisibility(watching && !Stage.full, Modifier.fillMaxSize().padding(top = 56.dp), slideInVertically(tween(if (quick) 0 else 300, easing = FastOutSlowInEasing)) { it }, slideOutVertically(tween(if (quick) 0 else 280, easing = FastOutSlowInEasing)) { it }) {
-            Box(Modifier.fillMaxSize().backdropHere().clickable(remember { MutableInteractionSource() }, null) { focus.clearFocus() }) { WatchPage(nav) }
+            Box(Modifier.fillMaxSize().backdropHere().onBare { focus.clearFocus() }) { WatchPage(nav) }
         }
         if (!Stage.full) Top(bar, nav)
         if (Stage.full && watching) Screen(nav)

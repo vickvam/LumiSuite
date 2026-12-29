@@ -51,7 +51,7 @@ jobs:
         run: bash tools/siapkan.sh
       - name: Screen
         shell: powershell
-        run: Set-DisplayResolution -Width 1600 -Height 900 -Force; Get-Process | Out-Null
+        run: Set-DisplayResolution -Width 1600 -Height 900 -Force; (New-Object -ComObject Shell.Application).MinimizeAll()
         continue-on-error: true
       - name: Build
         run: |
@@ -61,11 +61,22 @@ jobs:
       - name: Walk through LumiMusic
         if: always()
         run: timeout 900 ./gradlew --console=plain :music:jalan 2>&1 | grep -vE '^> Task|^$' ; exit ${PIPESTATUS[0]}
+      - name: Installers
+        if: always()
+        run: bash tools/kemas.sh
+      - name: Install, open, close, update, remove
+        if: always()
+        shell: powershell
+        run: ./tools/uji-pasang.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: kemasan, path: LumiTube/windows/kemasan }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: foto
           path: |
+            LumiTube/windows/foto-pasang
             LumiTube/windows/tube/build/foto
             LumiMusic/windows/build/foto
   hand-over:

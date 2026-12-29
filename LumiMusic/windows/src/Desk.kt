@@ -168,7 +168,9 @@ object Files {
             fun tag(k: FieldKey) = runCatching { a?.tag?.getFirst(k)?.trim() }.getOrNull().orEmpty()
             val art = File(covers, "%08x-%d.jpg".format(f.path.hashCode(), f.lastModified() / 1000))
             if (!art.exists()) runCatching { a?.tag?.firstArtwork?.binaryData?.let(art::writeBytes) }
-            Song("file:${f.path}", tag(FieldKey.TITLE).ifEmpty { f.nameWithoutExtension }, listOf(Link(tag(FieldKey.ARTIST).ifEmpty { "Tidak dikenal" })), tag(FieldKey.ALBUM).takeIf { it.isNotEmpty() }?.let { Link(it) }, art.takeIf { it.exists() }?.let { lumi.desk.Uri.fromFile(it).toString() }, (a?.audioHeader?.trackLength ?: 0).toDouble())
+            // without words inside, the name says it: "Artist - Title"
+            val said = f.nameWithoutExtension.split(" - ", limit = 2)
+            Song("file:${f.path}", tag(FieldKey.TITLE).ifEmpty { said.last() }, listOf(Link(tag(FieldKey.ARTIST).ifEmpty { if (said.size > 1) said[0] else "Tidak dikenal" })), tag(FieldKey.ALBUM).takeIf { it.isNotEmpty() }?.let { Link(it) }, art.takeIf { it.exists() }?.let { lumi.desk.Uri.fromFile(it).toString() }, (a?.audioHeader?.trackLength ?: 0).toDouble())
         }.sortedBy { it.title.lowercase() }.toList()
     }
 }

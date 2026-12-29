@@ -9,7 +9,6 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -132,6 +131,7 @@ import lumi.desk.client
 import lumi.desk.followed
 import lumi.desk.grip
 import lumi.desk.media.Loud
+import lumi.desk.onBare
 import lumi.desk.media.Mpv
 import lumi.desk.pastedText
 import lumi.desk.rise
@@ -193,7 +193,7 @@ fun begin(args: Array<String>) {
     Thread.setDefaultUncaughtExceptionHandler { t, e -> Log.w("LumiMusic", "galat di ${t.name}: ${e.stackTraceToString().take(1500)}") }
     App.start(data, System.getProperty("compose.application.resources.dir")?.let(::File))
     if (args.isNotEmpty()) App.link(args.toList())
-    application { Application() }
+    application { CompositionLocalProvider(androidx.compose.ui.window.LocalWindowExceptionHandlerFactory provides androidx.compose.ui.window.WindowExceptionHandlerFactory { androidx.compose.ui.window.WindowExceptionHandler { lumi.desk.oops("LumiMusic", it, App::leave) } }) { Application() } }
 }
 
 @Composable
@@ -216,7 +216,7 @@ fun ApplicationScope.Application() {
         Item("Buka LumiMusic") { App.hidden = false; App.front++ }; Item("Keluar") { Now.close(); exit() }
     })
 
-    Window(close, state, !App.hidden, "LumiMusic", icon, onKeyEvent = { keys(it) }) {
+    Window(close, state, !App.hidden, "LumiMusic", icon, onPreviewKeyEvent = { it.key != Key.Escape && keys(it) }, onKeyEvent = { it.key == Key.Escape && keys(it) }) {
         val bar = remember { TitleBar(window) }
         LaunchedEffect(App.front) { if (App.front > 0) { state.isMinimized = false; window.rise() } }
         LaunchedEffect(Unit) { window.minimumSize = java.awt.Dimension(760, 560) }
@@ -275,7 +275,7 @@ private fun FrameWindowScope.Shell(bar: TitleBar, opening: Boolean) {
     LaunchedEffect(Store.online) { if (!Store.online) { delay(1200); line = false } else if (line == false) { line = true; delay(2500); line = null } }
     val large = Now.expanded && Now.song != null
     val quick = Store.fast
-    Column(Modifier.fillMaxSize().backdrop(App.tab == 0 && places.isEmpty() && !large).clickable(remember { MutableInteractionSource() }, null) { focus.clearFocus() }) {
+    Column(Modifier.fillMaxSize().backdrop(App.tab == 0 && places.isEmpty() && !large).onBare { focus.clearFocus() }) {
         Box(Modifier.weight(1f)) {
             Row(Modifier.fillMaxSize().padding(top = 56.dp)) {
                 Rail()
@@ -301,7 +301,7 @@ private fun FrameWindowScope.Shell(bar: TitleBar, opening: Boolean) {
                 }
             }
             androidx.compose.animation.AnimatedVisibility(large, Modifier.fillMaxSize().padding(top = 56.dp), slideInVertically(tween(if (quick) 0 else 320, easing = FastOutSlowInEasing)) { it }, slideOutVertically(tween(if (quick) 0 else 280, easing = FastOutSlowInEasing)) { it }) {
-                Box(Modifier.fillMaxSize().backdropHere().clickable(remember { MutableInteractionSource() }, null) {}) { NowPage(nav) }
+                Box(Modifier.fillMaxSize().backdropHere().onBare()) { NowPage(nav) }
             }
             Top(bar, nav)
             val said = Now.notice ?: Toast.text

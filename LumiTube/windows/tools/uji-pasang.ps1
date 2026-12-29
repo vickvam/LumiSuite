@@ -1,0 +1,31 @@
+# Installs what was built, opens it like a person would, closes it, updates over it, and takes it off again.
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+Add-Type 'using System;using System.Runtime.InteropServices;public class W{[DllImport("user32.dll")]public static extern bool SetForegroundWindow(IntPtr h);}'
+$bad = 0; $shots = "$PWD\foto-pasang"; New-Item -ItemType Directory -Force $shots | Out-Null
+function Check($name, $ok) { if ($ok) { "LOLOS  $name" } else { "GAGAL  $name"; $script:bad++ } }
+function Shot($name) { $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height; $g = [System.Drawing.Graphics]::FromImage($i); $g.CopyFromScreen(0, 0, 0, 0, $b.Size); $i.Save("$shots\$name.png") }
+foreach ($a in 'LumiTube', 'LumiMusic') {
+  $dir = "$env:LOCALAPPDATA\Programs\$a"; $exe = "$dir\$a.exe"; $data = "$env:LOCALAPPDATA\$a"
+  Start-Process ".\kemasan\$a-Windows.exe" '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait
+  Check "$a terpasang" (Test-Path $exe)
+  $t = Get-Date; Start-Process $exe
+  $p = $null; for ($i = 0; $i -lt 60 -and -not $p; $i++) { Start-Sleep -Milliseconds 500; $p = Get-Process $a -ErrorAction SilentlyContinue | Where-Object MainWindowHandle -ne 0 }
+  Check "$a membuka jendela" ($null -ne $p); "   dalam $([int]((Get-Date) - $t).TotalMilliseconds) ms"
+  Start-Sleep 14; if ($p) { [W]::SetForegroundWindow($p.MainWindowHandle) | Out-Null }; Start-Sleep 1; Shot "$a-terpasang"
+  $all = Get-Process $a; "   memori $([int](($all | Measure-Object WorkingSet64 -Sum).Sum / 1MB)) MB"
+  Start-Process $exe; Start-Sleep 5; Check "$a tidak terbuka dua kali" (@(Get-Process $a | Where-Object MainWindowHandle -ne 0).Count -eq 1)
+  Get-Process $a | Where-Object MainWindowHandle -ne 0 | ForEach-Object { $_.CloseMainWindow() | Out-Null }
+  for ($i = 0; $i -lt 30 -and (Get-Process $a -ErrorAction SilentlyContinue); $i++) { Start-Sleep -Milliseconds 500 }
+  Check "$a benar-benar berhenti saat ditutup" (-not (Get-Process $a -ErrorAction SilentlyContinue))
+  Check "$a menyimpan data" (Test-Path "$data\data")
+  Set-Content "$data\data\tanda.txt" 'ada'
+  # an update while it's open: closed, renewed and opened again
+  Start-Process $exe; Start-Sleep 8
+  Start-Process ".\kemasan\$a-Windows.exe" '/SILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/LAGI=1' -Wait; Start-Sleep 9
+  Check "$a terbuka lagi setelah diperbarui" ($null -ne (Get-Process $a -ErrorAction SilentlyContinue)); Check "$a datanya masih ada" (Test-Path "$data\data\tanda.txt"); Shot "$a-diperbarui"
+  Get-Content "$data\catatan.txt" -ErrorAction SilentlyContinue | Select-Object -Last 15
+  Get-Process $a -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2
+  Start-Process "$dir\unins000.exe" '/VERYSILENT', '/SUPPRESSMSGBOXES' -Wait; Start-Sleep 3; Check "$a bisa dihapus" (-not (Test-Path $exe))
+}
+if ($bad) { "GAGAL: $bad"; exit 1 } else { 'SEMUA LOLOS' }

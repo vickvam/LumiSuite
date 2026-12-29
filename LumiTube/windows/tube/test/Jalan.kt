@@ -11,6 +11,7 @@ import com.vickvam.lumitube.yt.YouTube
 import lumi.desk.media.Loud
 import lumi.uji.Samples
 import lumi.uji.Walk
+import lumi.desk.rise
 import java.awt.event.KeyEvent
 import java.io.File
 import kotlin.concurrent.thread
@@ -23,7 +24,7 @@ fun main(args: Array<String>) {
     fun wide() = Addresses(listOf(Picture(s.url("sample.video"), 720, true, File(tools, "sample.video").length()), Picture(s.url("tall.video"), 360, false, File(tools, "tall.video").length())), s.url("sample.audio"), 490366, emptyList(), null, plainSound = s.url("tall.audio"), plainSize = File(tools, "tall.audio").length())
     YouTube.instead = { wide() }
     thread { begin(emptyArray()) }
-    w.until(40) { w.window.isShowing }
+    w.until(40) { w.window.isShowing }; w.ui { (w.window as androidx.compose.ui.awt.ComposeWindow).rise() }
     Thread.sleep(700); w.shot("pembuka")
     w.step("beranda") {
         w.check("beranda berisi video", w.until(45) { w.ui { Feeds.of("Untuk Anda").clips.size > 4 } }, w.ui { Feeds.of("Untuk Anda").problem.orEmpty() })
@@ -68,17 +69,17 @@ fun main(args: Array<String>) {
     }
     w.step("channel") { w.ui { App.go(Place.Of("UCBR8-60-B28hp2BmDPdntcQ")) }; Thread.sleep(7000); w.shot("channel"); if (w.find("Video") != null) { w.click("Video"); Thread.sleep(4000); w.shot("channel-video") } }
     w.step("beranda lagi") {
-        w.click("Beranda"); w.check("beranda dari atas", w.until(4) { w.ui { App.places.isEmpty() && App.tab == 0 && Feeds.of("Untuk Anda").scroll.firstVisibleItemIndex == 0 } }); Thread.sleep(800)
+        w.click("Beranda", first = true); w.check("beranda dari atas", w.until(4) { w.ui { App.places.isEmpty() && App.tab == 0 && Feeds.of("Untuk Anda").scroll.firstVisibleItemIndex == 0 } }); Thread.sleep(800)
         w.click(clips[1].title, right = true); w.shot("klik-kanan"); w.check("menu klik kanan", w.find("Simpan ke Tonton Nanti") != null)
         w.click("Simpan ke Tonton Nanti"); w.check("tersimpan", w.until(3) { w.ui { Store.isLater(clips[1].id) } })
     }
     w.step("shorts") {
-        w.ui { Now.close() }; w.click("Shorts"); w.check("shorts ada", w.until(30) { w.ui { App.stream.clips.size > 2 } }, w.ui { App.stream.problem.orEmpty() })
+        w.ui { Now.close() }; w.click("Shorts", first = true); w.check("shorts ada", w.until(30) { w.ui { App.stream.clips.size > 2 } }, w.ui { App.stream.problem.orEmpty() })
         w.check("short berjalan", w.until(25) { w.ui { Shown.slot?.playing == true } }, w.ui { "${Shown.slot?.why}" }); Thread.sleep(1500); w.shot("shorts")
         val one = w.ui { Shown.slot?.id }; w.at(0.5, 0.5); w.wheel(1); Thread.sleep(1500); w.check("roda mouse ke short berikutnya", w.until(6) { w.ui { Shown.slot?.id != one && Shown.slot != null } }); w.shot("shorts-dua")
         w.key(KeyEvent.VK_UP); w.check("panah atas kembali", w.until(6) { w.ui { Shown.slot?.id == one } })
         w.click("Komentar"); Thread.sleep(2500); w.shot("shorts-komentar"); w.key(KeyEvent.VK_ESCAPE)
-        w.click("Langganan"); Thread.sleep(900); w.check("shorts berhenti", w.ui { Shown.slot == null }); w.shot("langganan")
+        w.click("Langganan", first = true); Thread.sleep(900); w.check("shorts berhenti", w.ui { Shown.slot == null }); w.shot("langganan")
     }
     w.step("playlist") {
         val l = clips.take(3)
@@ -95,16 +96,16 @@ fun main(args: Array<String>) {
     w.step("unduhan") {
         w.ui { Downloads.add(clips[2], 360) }; w.check("terunduh", w.until(30) { w.ui { Downloads.find(clips[2].id)?.done == true } }, w.ui { "${Downloads.find(clips[2].id)?.problem}" })
         w.check("salinan MP4 ada", w.until(20) { w.ui { Downloads.find(clips[2].id)?.gallery?.let { it != "-" && File(it).length() > 1_000_000 } == true } }, w.ui { "${Downloads.find(clips[2].id)?.gallery}" })
-        w.click("Unduhan"); Thread.sleep(800); w.shot("unduhan")
+        w.click("Unduhan", first = true); Thread.sleep(800); w.shot("unduhan")
         YouTube.instead = { error("tidak boleh ditanya") }; w.ui { Now.play(clips[2]) }; w.check("unduhan diputar tanpa YouTube", w.until(10) { w.ui { Now.playing && Now.offline } }, w.ui { Now.problem.orEmpty() }); Thread.sleep(500); w.shot("unduhan-diputar"); w.ui { Now.close() }; YouTube.instead = { wide() }
     }
     w.step("offline") {
         File(data, "offline").writeText("x"); w.check("tahu sedang offline", w.until(20) { w.ui { !Store.online } }); Thread.sleep(1500); w.shot("offline"); File(data, "offline").delete(); w.check("online lagi", w.until(15) { w.ui { Store.online } })
     }
     w.step("koleksi dan pengaturan") {
-        w.click("Koleksi"); Thread.sleep(800); w.shot("koleksi")
+        w.click("Koleksi", first = true); Thread.sleep(800); w.shot("koleksi")
         w.ui { App.places.clear(); App.go(Place.Setup) }; Thread.sleep(700); w.shot("pengaturan"); w.click("Tema"); w.shot("pilih-tema"); w.click("Permukaan (terang)"); Thread.sleep(500); w.check("tema terang", w.ui { Store.settings.look == Look.Light }); w.shot("pengaturan-terang")
-        w.click("Beranda"); Thread.sleep(1500); w.shot("beranda-terang"); w.ui { Now.play(clips[0]) }; w.until(10) { w.ui { Now.playing } }; w.at(0.3, 0.3); Thread.sleep(700); w.shot("putar-terang"); w.ui { Now.close() }
+        w.click("Beranda", first = true); Thread.sleep(1500); w.shot("beranda-terang"); w.ui { Now.play(clips[0]) }; w.until(10) { w.ui { Now.playing } }; w.at(0.3, 0.3); Thread.sleep(700); w.shot("putar-terang"); w.ui { Now.close() }
         w.ui { Store.set { it.copy(look = Look.Dark, mode = Mode.Performance) } }; w.ui { Now.play(clips[1]) }; w.check("mode Performa memutar", w.until(12) { w.ui { Now.playing } }); w.shot("performa"); w.ui { Now.close(); Store.set { it.copy(mode = Mode.Balance) } }
     }
     w.step("jendela sempit") { w.ui { w.window.setSize(800, 640); w.window.setLocation(10, 10) }; Thread.sleep(1200); w.shot("sempit"); w.ui { Now.play(clips[0]) }; w.until(10) { w.ui { Now.playing } }; w.at(0.4, 0.3); Thread.sleep(600); w.shot("sempit-putar"); w.ui { Now.close() } }

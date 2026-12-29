@@ -95,7 +95,7 @@ class ExoPlayer(name: String, light: Boolean, small: Boolean = false, private va
     var pressed: (String) -> Unit = {}
 
     private val mpv = Mpv(buildMap {
-        put("vo", "libmpv"); put("hwdec", "auto-copy-safe"); put("terminal", "no"); put("config", "no"); put("ytdl", "no"); put("load-scripts", "no"); put("osc", "no"); put("osd-level", "0")
+        put("vo", "libmpv"); put("hwdec", "d3d11va-copy,dxva2-copy"); put("terminal", "no"); put("config", "no"); put("ytdl", "no"); put("load-scripts", "no"); put("osc", "no"); put("osd-level", "0")
         put("input-default-bindings", "no"); put("input-vo-keyboard", "no"); put("idle", "yes"); put("keep-open", "yes"); put("keep-open-pause", "no"); put("pause", "yes")
         put("audio-display", "no"); put("sub-auto", "no"); put("audio-client-name", name); put("force-window", "no"); put("gapless-audio", "weak"); put("prefetch-playlist", "yes")
         put("cache", "yes"); put("demuxer-max-bytes", if (small) "10MiB" else if (light) "40MiB" else "120MiB"); put("demuxer-max-back-bytes", if (small) "4MiB" else "30MiB"); put("demuxer-readahead-secs", if (small) "12" else if (light) "30" else "70")

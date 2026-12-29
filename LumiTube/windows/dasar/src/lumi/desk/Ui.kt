@@ -9,6 +9,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.FlingBehavior
 import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
@@ -112,6 +113,9 @@ fun BackHandler(enabled: Boolean = true, onBack: () -> Unit) {
 }
 
 // ---------- the mouse ----------
+
+/** A click on nothing. No button for the keyboard, or the space bar in a field inside would press it. */
+fun Modifier.onBare(go: () -> Unit = {}) = pointerInput(Unit) { detectTapGestures { go() } }
 
 /** Where the mouse last was, for menus to stand beside it */
 object Mouse { var at = Offset.Zero; internal var held = false }

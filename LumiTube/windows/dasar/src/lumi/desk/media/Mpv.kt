@@ -79,7 +79,7 @@ class Mpv(options: Map<String, String>, private val tell: (Said) -> Unit, privat
     init {
         for ((k, v) in options) lib.mpv_set_option_string(h, k, v).let { if (it < 0) Log.w("mpv", "$k=$v ${lib.mpv_error_string(it)}") }
         lib.mpv_initialize(h).let { check(it >= 0) { lib.mpv_error_string(it) } }
-        lib.mpv_request_log_messages(h, "warn")
+        lib.mpv_request_log_messages(h, "error")
         for (p in listOf("time-pos", "duration", "demuxer-cache-time", "dwidth", "dheight", "video-params/aspect", "speed")) lib.mpv_observe_property(h, 0, p, 5)
         for (p in listOf("paused-for-cache", "seeking", "eof-reached")) lib.mpv_observe_property(h, 0, p, 3)
         val api = Memory(4).apply { setString(0, "sw") }
