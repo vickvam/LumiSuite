@@ -2,8 +2,8 @@
 set -e
 T=$(mktemp -d)
 J=$(curl -sfL -H "Authorization: Bearer $GITHUB_TOKEN" https://api.github.com/repos/zhongfly/mpv-winbuild/releases/latest)
-read -r URL SUM < <(echo "$J" | python -c "import json,sys,re; a=[x for x in json.load(sys.stdin)['assets'] if re.match(r'mpv-dev-lgpl-x86_64-\d', x['name'])][0]; print(a['browser_download_url'], a['digest'].split(':')[1])")
-curl -sfL -o "$T/mpv.7z" "$URL"; echo "$SUM  $T/mpv.7z" | sha256sum -c -
+read -r URL SUM < <(echo "$J" | python -c "import json,sys,re; a=[x for x in json.load(sys.stdin)['assets'] if re.match(r'mpv-dev-lgpl-x86_64-\d', x['name'])][0]; print(a['browser_download_url'], a['digest'].split(':')[1])" | tr -d '\r')
+curl -sfL -o "$T/mpv.7z" "$URL"; [ "$(sha256sum "$T/mpv.7z" | cut -d' ' -f1)" = "$SUM" ]
 7z e -y -o"$(cygpath -w "$T")" "$(cygpath -w "$T/mpv.7z")" libmpv-2.dll > /dev/null
 (cd dasar/web && dotnet publish -c Release -o "$(cygpath -w "$T/web")" -v q --nologo)
 ls -la "$T/web" "$T/libmpv-2.dll"

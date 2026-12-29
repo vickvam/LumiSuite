@@ -29,7 +29,7 @@ abstract class Adapt : DefaultTask() {
             val path = f.relativeTo(r).invariantSeparatorsPath
             val end = take.get().firstOrNull { path.endsWith("/$it") } ?: return@forEach
             wanted -= end
-            var t = f.readText()
+            var t = f.readText().replace("\r\n", "\n")
             for (rule in rules.get()[end].orEmpty()) t = apply(t, rule) ?: run { wrong += "$end: ${rule.take(90)}"; t }
             for (rule in common.get()) t = apply(t, rule) ?: t
             File(dir, path).apply { parentFile.mkdirs() }.writeText(t)
