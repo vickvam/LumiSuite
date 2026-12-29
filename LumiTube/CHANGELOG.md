@@ -1,5 +1,9 @@
 # Perubahan
 
+## Berikutnya
+
+- Aplikasi tidak lagi bisa tertutup sendiri saat pindah ke mode Performa sementara gambar pengganti sedang tampil
+
 ## 1.3.5
 
 - Layar penuh: menu pengaturan jadi kecil di sisi kanan. Semua isinya terlihat tanpa menggulir, dan bilah HP tidak ikut muncul. Pilihan kualitas, kecepatan, timer, dan unduh juga ringkas
