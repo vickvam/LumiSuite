@@ -185,7 +185,9 @@ object App {
     fun open(i: Int) { places.clear(); if (i == tab) Pages.top(); tab = i; turn++; Now.expanded = false }
 }
 
-fun main(args: Array<String>) {
+fun main(args: Array<String>) = begin(args)
+
+fun begin(args: Array<String>) {
     val data = File(System.getProperty("lumi.data") ?: (System.getenv("LOCALAPPDATA")?.let { "$it/LumiMusic" } ?: (System.getProperty("user.home") + "/.lumimusic")))
     if (!Single.start(data, args) { App.link(it) }) exitProcess(0)
     Thread.setDefaultUncaughtExceptionHandler { t, e -> Log.w("LumiMusic", "galat di ${t.name}: ${e.stackTraceToString().take(1500)}") }

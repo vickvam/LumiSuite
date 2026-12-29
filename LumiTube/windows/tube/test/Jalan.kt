@@ -22,7 +22,7 @@ fun main(args: Array<String>) {
     val s = Samples(tools)
     fun wide() = Addresses(listOf(Picture(s.url("sample.video"), 720, true, File(tools, "sample.video").length()), Picture(s.url("tall.video"), 360, false, File(tools, "tall.video").length())), s.url("sample.audio"), 490366, emptyList(), null, plainSound = s.url("tall.audio"), plainSize = File(tools, "tall.audio").length())
     YouTube.instead = { wide() }
-    thread { main(emptyArray()) }
+    thread { begin(emptyArray()) }
     w.until(40) { w.window.isShowing }
     Thread.sleep(700); w.shot("pembuka")
     w.step("beranda") {

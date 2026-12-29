@@ -25,7 +25,7 @@ fun main(args: Array<String>) {
     YouTube.instead = { Addresses(listOf(Picture(s.url("sample.video"), 180, false, File(tools, "sample.video").length())), listOf(Sound(s.url("sample.audio", "&itag=251&lmt=1"), 130000, 490366, false)), 3.0, 60.0) }
     val songs = listOf(Song("lYBUbBu4W08", "Lagu satu", listOf(Link("Artis A"))), Song("dQw4w9WgXcQ", "Lagu dua", listOf(Link("Artis B"))), Song("9bZkp7q19f0", "Lagu tiga", listOf(Link("Artis C")))).map { it.copy(length = 60.0, cover = "https://i.ytimg.com/vi/${it.id}/hqdefault.jpg") }
     File(tools, "sample.audio").copyTo(File(media, "Rekaman sendiri.opus"))
-    thread { main(emptyArray()) }
+    thread { begin(emptyArray()) }
     w.until(40) { w.window.isShowing }
     Thread.sleep(700); w.shot("pembuka")
     w.step("beranda") { w.check("beranda berisi", w.until(45) { w.ui { home().shelves?.isNotEmpty() == true } }, w.ui { home().problem.orEmpty() }); Thread.sleep(5000); w.shot("beranda"); w.at(0.6, 0.6); w.wheel(6); Thread.sleep(1500); w.shot("beranda-turun") }

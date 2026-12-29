@@ -191,7 +191,9 @@ object App {
     fun open(i: Int) { if (i == 1 && tab == 1 && places.isEmpty() && !Now.expanded) stream.refresh(); places.clear(); deck = null; Feeds.top(); tab = i; turn++; Now.expanded = false; Stage.full = false }
 }
 
-fun main(args: Array<String>) {
+fun main(args: Array<String>) = begin(args)
+
+fun begin(args: Array<String>) {
     val data = File(System.getProperty("lumi.data") ?: (System.getenv("LOCALAPPDATA")?.let { "$it/LumiTube" } ?: (System.getProperty("user.home") + "/.lumitube")))
     if (!Single.start(data, args) { App.link(it) }) exitProcess(0)
     System.setProperty("compose.swing.render.on.graphics", "false")
