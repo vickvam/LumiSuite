@@ -53,6 +53,8 @@ Berlaku di semua platform: Android, TV, Windows, web, dan lainnya. Kalau salah s
 ## Membangun, menguji, merilis
 
 - Build dan emulator berjalan di GitHub Actions (`.github/workflows/`). Alur uji di `tools/smoke.sh` tiap aplikasi.
+- Uji dulu di branch terpisah (`lumitube-app`, `lumimusic-app`, atau `<aplikasi>-app`), jangan langsung di `main`. Tiap perbaikan diuji dengan skenario yang dilaporkan pemilik, lalu uji lengkap sebelum rilis. Skenario yang berguna disimpan sebagai `tools/smoke-<nama>.sh`.
+- Uji di emulator meniru keadaan pemilik: arah layar, ukuran layar, dan mode yang sama.
 - Rilis: naikkan `version.properties`, tambahkan bagian versi di `CHANGELOG.md`, taruh APK bertanda tangan di `release/`, lalu push ke `main`. Workflow rilis membuat GitHub Release; cocokkan SHA-256-nya dengan APK yang dikirim.
 - Kunci Android tidak dipakai untuk Windows. Aplikasi Windows tanpa sertifikat bisa memunculkan peringatan SmartScreen; sampaikan ini ke pemilik.
 - Aplikasi baru perlu workflow uji dan rilisnya sendiri; contoh dari `lumimusic.yml` dan `lumimusic-release.yml`.
