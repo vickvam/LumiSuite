@@ -21,5 +21,6 @@ dependencies {
     implementation("net.java.dev.jna:jna-platform:5.19.1")
     implementation("org.jetbrains.runtime:jbr-api:1.12.0")
     implementation("org.mp4parser:isoparser:1.9.41")
+    implementation("org.mp4parser:muxer:1.9.41")
     testImplementation(kotlin("test-junit"))
 }
