@@ -47,7 +47,14 @@ fun main(args: Array<String>) {
         w.ui { Now.play(songs, 0, "Uji") }; w.until(10) { w.ui { Now.playing } }; w.key(KeyEvent.VK_N); Thread.sleep(1500); w.shot("pemutar"); w.check("terbuka", w.ui { Now.expanded })
         w.key(KeyEvent.VK_Y); Thread.sleep(6000); w.shot("lirik"); w.click("Terkait"); Thread.sleep(3000); w.shot("terkait"); w.click("Berikutnya"); Thread.sleep(400)
         w.ui { Now.play(listOf(songs[0].copy(title = "Never Gonna Give You Up", artists = listOf(Link("Rick Astley")))), 0, "Uji") }; w.until(10) { w.ui { Now.playing } }
-        w.ui { Now.expanded = true }; Thread.sleep(700); w.click("Video"); w.check("video lagu", w.until(20) { w.ui { Now.watching && Now.playing } }, w.ui { "${Now.notice}" }); Thread.sleep(1500); w.shot("video"); w.ui { Now.watch(false) }; w.check("kembali ke lagu", w.until(10) { w.ui { !Now.watching && Now.playing } })
+        w.ui { Now.expanded = true }; Thread.sleep(700); val told = mutableListOf<String>()
+        fun state() = w.ui { "tonton=${Now.watching} cari=${Now.lookingForVideo} putar=${Now.playing} posisi=${"%.1f".format(Now.at)} pesan=${Now.notice} masalah=${Now.problem}" }
+        repeat(3) { n ->
+            told.clear(); w.click("Video")
+            val ok = w.until(20) { state().let { t -> if (told.lastOrNull()?.replace(Regex("posisi=\\S+"), "") != t.replace(Regex("posisi=\\S+"), "")) told += t }; w.ui { Now.watching && Now.playing } }
+            w.check("video lagu ${n + 1}", ok, told.joinToString(" | ").take(900)); if (n == 0) { Thread.sleep(1500); w.shot("video") }
+            w.ui { Now.watch(false) }; w.check("kembali ke lagu ${n + 1}", w.until(10) { w.ui { !Now.watching && Now.playing } }, state())
+        }
         w.key(KeyEvent.VK_ESCAPE); Thread.sleep(600); w.check("mengecil", w.ui { !Now.expanded })
     }
     w.step("lirik mengambang") { w.key(KeyEvent.VK_P); Thread.sleep(2000); w.shot("mengambang"); w.check("jendela lirik", w.ui { Stage.floating } && java.awt.Window.getWindows().count { it.isShowing && it is java.awt.Frame } >= 2); w.key(KeyEvent.VK_P); Thread.sleep(500) }
