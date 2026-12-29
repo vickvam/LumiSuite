@@ -491,7 +491,7 @@ private fun Seek(onScrub: (Boolean) -> Unit) {
     var pick by remember { mutableStateOf<Double?>(null) }
     var hint by remember { mutableStateOf("") }
     val moving = Now.playing && !Store.fast
-    val turn = if (moving) rememberInfiniteTransition(label = "sea").animateFloat(0f, (2 * PI).toFloat(), infiniteRepeatable(tween(1600, easing = LinearEasing)), label = "turn") else null
+    val force = Sea.force(moving)
     val path = remember { Path() }
     val view = LocalView.current
     BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -542,8 +542,9 @@ private fun Seek(onScrub: (Boolean) -> Unit) {
             val s = 3.dp.toPx()
             drawLine(Color(0x59FFFFFF), Offset(x, y), Offset(size.width, y), s)
             if (Now.length > 0 && Now.buffered > t) drawLine(Color(0x73FFFFFF), Offset(x, y), Offset((Now.buffered / Now.length).toFloat().coerceIn(0f, 1f) * size.width, y), s)
-            if (turn != null && x > 8) { wave(path, 0f, x, y, 3.2.dp.toPx(), 34.dp.toPx(), turn.value); drawPath(path, w.flow, style = Stroke(s, cap = StrokeCap.Round)) } else drawLine(Color(0xFF1FA8FF), Offset(0f, y), Offset(x, y), s)
-            if (Now.length > 0) for (c in Now.page?.chapters.orEmpty().drop(1)) if (turn == null || c.start > t) drawRect(Color(0xFF041A45), Offset((c.start / Now.length).toFloat() * size.width - 1.dp.toPx(), y - s), Size(2.dp.toPx(), s * 2))
+            val high = force.value
+            if (high > 0.01f && x > 8) { wave(path, 0f, x, y, 3.2.dp.toPx() * high, 34.dp.toPx(), Sea.turn); drawPath(path, w.flow, style = Stroke(s, cap = StrokeCap.Round)) } else if (Store.fast) drawLine(Color(0xFF1FA8FF), Offset(0f, y), Offset(x, y), s) else drawLine(w.flow, Offset(0f, y), Offset(x, y), s, StrokeCap.Round)
+            if (Now.length > 0) for (c in Now.page?.chapters.orEmpty().drop(1)) if (high <= 0.01f || c.start > t) drawRect(Color(0xFF041A45), Offset((c.start / Now.length).toFloat() * size.width - 1.dp.toPx(), y - s), Size(2.dp.toPx(), s * 2))
             drawCircle(Color(0xFFE9FBFF), (if (pick != null) 10 else 6).dp.toPx(), Offset(x, y))
             drawCircle(Color(0xFF1F9BFF), (if (pick != null) 6 else 3).dp.toPx(), Offset(x, y))
         }

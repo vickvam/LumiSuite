@@ -11,6 +11,18 @@ class LogicTest {
     private fun release(tag: String, apk: String? = "LumiTube.apk", draft: Boolean = false) = JSONObject().put("tag_name", tag).put("draft", draft).put("body", "- baru").put(
         "assets", JSONArray().apply { if (apk != null) put(JSONObject().put("name", apk).put("size", 5).put("digest", "sha256:ab").put("browser_download_url", "https://github.com/vickvam/LumiSuite/releases/download/$tag/$apk")) })
 
+    @Test fun waterGoesOnFromWhereItWas() {
+        val c = com.vickvam.lumitube.ui.Current(1000)
+        fun at(ms: Int) = 5_000_000_000L + ms * 1_000_000L
+        c.flow(at(0), 1f); val o = c.turn
+        c.flow(at(50), 1f); val a = c.turn; assertEquals(0.314f, a - o, 0.01f)
+        // two places show it in one picture
+        c.flow(at(50), 1f); assertEquals(a, c.turn, 0f)
+        // unseen for a while, then on from there
+        c.flow(at(9000), 1f); val b = c.turn; assertEquals(a, b, 0.4f)
+        c.flow(at(9050), 0.5f); assertEquals(0.157f, c.turn - b, 0.01f)
+    }
+
     @Test fun findsOnlyNewerLumiTubeReleases() {
         val all = JSONArray(listOf(release("lumitube-v1.0.9"), release("lumitube-v1.0.10"), release("lumichat-v9.0.0"), release("lumitube-v2.0.0", null), release("lumitube-v3.0.0", draft = true)))
         val r = Updater.newest(all, "1.0.0")!!

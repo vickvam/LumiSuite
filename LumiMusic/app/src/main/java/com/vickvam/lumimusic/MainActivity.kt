@@ -67,9 +67,12 @@ class MainActivity : ComponentActivity() {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(SystemBarStyle.dark(0), SystemBarStyle.dark(0))
-        if (savedInstanceState == null) { handle(intent); intro = wanted == null && places.isEmpty() }
+        // the home page from its top, not where it was left
+        if (savedInstanceState == null) { if (!intent.hasExtra("player")) { Now.expanded = false; Pages.top() }; handle(intent); intro = wanted == null && places.isEmpty() }
         requestedOrientation = if (resources.configuration.smallestScreenWidthDp >= 600) ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-        Downloads.go(); Copies.go(); Now.restore()
+        Downloads.go(); Copies.go()
+        // only the system closed it: the queue is there again. Cleared away by hand, it starts empty, unless something plays.
+        if (savedInstanceState != null) Now.restore() else if (!Now.busy && !intent.hasExtra("player")) { Now.close(); stopService(Intent(this, PlaybackService::class.java)) }
         setContent {
             LumiTheme {
                 val dark = isDark()
@@ -101,7 +104,7 @@ class MainActivity : ComponentActivity() {
         small = isInPictureInPictureMode
         // closed with its cross, the activity is already stopped; opened large again, it's started
         if (was && !small && lifecycle.currentState == androidx.lifecycle.Lifecycle.State.CREATED && Store.settings.closeWithPip) {
-            Now.shut(); stopService(Intent(this, PlaybackService::class.java)); finishAndRemoveTask()
+            Now.close(); stopService(Intent(this, PlaybackService::class.java)); finishAndRemoveTask()
         }
     }
 

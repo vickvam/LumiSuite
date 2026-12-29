@@ -109,7 +109,7 @@ class Pages(private val read: (String?) -> Page) {
             busy = false
         }
     }
-    companion object { private val all = LinkedHashMap<String, Pages>(); fun of(key: String, read: (String?) -> Page) = all.getOrPut(key) { if (all.size > 30) all.remove(all.keys.first()); Pages(read) }; fun forget() = all.clear() }
+    companion object { private val all = LinkedHashMap<String, Pages>(); fun of(key: String, read: (String?) -> Page) = all.getOrPut(key) { if (all.size > 30) all.remove(all.keys.first()); Pages(read) }; fun forget() = all.clear(); fun top() = all.values.forEach { it.scroll.requestScrollToItem(0) } }
 }
 
 @Composable
@@ -242,14 +242,15 @@ fun Cover(url: String?, modifier: Modifier, shape: Shape = RoundedCornerShape(12
     }
 }
 
+private val Dance = Current(900)
 /** Three little waves beside the song that plays. */
 @Composable
 fun Dancing(modifier: Modifier = Modifier, color: Color = Color.White) {
     val still = !Now.playing || Store.fast
-    val t = if (still) null else rememberInfiniteTransition(label = "dance").animateFloat(0f, 6.283f, infiniteRepeatable(tween(900, easing = LinearEasing)), label = "t")
+    val force = Dance.force(!still)
     Canvas(modifier.size(18.dp)) {
         val w = size.width / 5
-        for (i in 0..2) { val h = size.height * if (t == null) listOf(0.4f, 0.75f, 0.5f)[i] else 0.35f + 0.6f * abs(kotlin.math.sin(t.value / (if (i == 1) 1f else 2f) + i * 1.3f)); drawRoundRect(color, Offset(i * w * 2, size.height - h), Size(w, h), androidx.compose.ui.geometry.CornerRadius(w / 2)) }
+        for (i in 0..2) { val calm = listOf(0.4f, 0.75f, 0.5f)[i]; val h = size.height * (calm + force.value * (0.35f - calm + 0.6f * abs(kotlin.math.sin(Dance.turn / (if (i == 1) 1f else 2f) + i * 1.3f)))); drawRoundRect(color, Offset(i * w * 2, size.height - h), Size(w, h), androidx.compose.ui.geometry.CornerRadius(w / 2)) }
     }
 }
 

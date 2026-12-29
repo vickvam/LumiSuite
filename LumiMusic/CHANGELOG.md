@@ -1,5 +1,10 @@
 # Perubahan
 
+## 1.1.4
+
+- Lagu yang dijeda tidak muncul lagi setelah LumiMusic dibersihkan dari aplikasi terbaru atau ditutup lewat jendela kecil, lalu dibuka kembali; yang tampil adalah Beranda paling atas
+- Ombak di pemutar tidak lagi mulai dari awal saat dijeda, diputar lagi, atau setelah menutup lirik; ombaknya melandai lalu melanjutkan
+
 ## 1.1.3
 
 - Ulangi semua: setelah lagu terakhir, playlist atau album kembali ke lagu pertama. Radio tidak lagi menambah lagu selama pengulangan menyala, dan lagu tambahannya dikeluarkan dari antrean

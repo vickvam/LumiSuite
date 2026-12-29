@@ -8,6 +8,18 @@ import org.junit.Assume.assumeTrue
 import org.junit.Test
 
 class LogicTest {
+    @Test fun waterGoesOnFromWhereItWas() {
+        val c = com.vickvam.lumimusic.ui.Current(1000)
+        fun at(ms: Int) = 5_000_000_000L + ms * 1_000_000L
+        c.flow(at(0), 1f); val o = c.turn
+        c.flow(at(50), 1f); val a = c.turn; assertEquals(0.314f, a - o, 0.01f)
+        // two places show it in one picture
+        c.flow(at(50), 1f); assertEquals(a, c.turn, 0f)
+        // unseen for a while, then on from there
+        c.flow(at(9000), 1f); val b = c.turn; assertEquals(a, b, 0.4f)
+        c.flow(at(9050), 0.5f); assertEquals(0.157f, c.turn - b, 0.01f)
+    }
+
     @Test fun lengths() { assertEquals(213.0, seconds("3.33")!!, 0.0); assertEquals(3723.0, seconds("1:02:03")!!, 0.0); assertNull(seconds("2026")); assertNull(seconds("283 jt")) }
 
     @Test fun timedWords() {

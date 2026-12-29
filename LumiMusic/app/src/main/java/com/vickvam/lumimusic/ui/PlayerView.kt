@@ -144,12 +144,13 @@ private fun Mini(s: Song, side: Animatable<Float, AnimationVector1D>, modifier: 
     Canvas(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(3.dp)) { drawRect(w.line); if (Now.length > 0) drawRect(w.flow, size = size.copy(width = size.width * (Now.at / Now.length).toFloat().coerceIn(0f, 1f))) }
 }
 
+private val Tides = Current(5200)
 /** The song as water: it rises in the player while the song goes on. */
 @Composable
 private fun Tide(modifier: Modifier) {
     val w = water
     val moving = !Store.fast && Now.playing
-    val turn = if (moving) rememberInfiniteTransition(label = "tide").animateFloat(0f, (2 * PI).toFloat(), infiniteRepeatable(tween(5200, easing = LinearEasing)), label = "t") else null
+    Tides.force(moving)
     val part by animateFloatAsState(if (Now.length > 0) (Now.at / Now.length).toFloat().coerceIn(0f, 1f) else 0f, tween(if (Store.fast) 0 else 600, easing = LinearEasing), label = "level")
     val path = remember { Path() }
     val tint = if (w.dark) Color(0xFF3FB6FF) else Color(0xFF2F8BFF)
@@ -157,7 +158,7 @@ private fun Tide(modifier: Modifier) {
         val y0 = size.height * (0.93f - 0.72f * part)
         for (i in 0..1) {
             path.rewind(); path.moveTo(0f, size.height)
-            for (k in 0..24) path.lineTo(k * size.width / 24, y0 + i * 16.dp.toPx() + sin(k / 24f * 2 * PI.toFloat() * (1f + i * 0.4f) + (turn?.value ?: 0.6f) * (if (i == 0) 1 else -1) + i) * 9.dp.toPx())
+            for (k in 0..24) path.lineTo(k * size.width / 24, y0 + i * 16.dp.toPx() + sin(k / 24f * 2 * PI.toFloat() * (1f + i * 0.4f) + Tides.turn * (if (i == 0) 1 else -1) + i) * 9.dp.toPx())
             path.lineTo(size.width, size.height); path.close()
             drawPath(path, Brush.verticalGradient(listOf(tint.copy(alpha = if (w.dark) 0.17f else 0.2f), tint.copy(alpha = 0.03f)), y0, size.height))
         }
@@ -236,7 +237,7 @@ private fun Stream(modifier: Modifier) {
     val w = water
     var pick by remember { mutableStateOf<Float?>(null) }
     val moving = Now.playing && !Store.fast
-    val turn = if (moving) rememberInfiniteTransition(label = "sea").animateFloat(0f, (2 * PI).toFloat(), infiniteRepeatable(tween(1600, easing = LinearEasing)), label = "turn") else null
+    val force = Sea.force(moving)
     val path = remember { Path() }
     val long = Now.length.toFloat()
     Column(modifier) {
@@ -256,7 +257,8 @@ private fun Stream(modifier: Modifier) {
             val t = pick ?: Now.at.toFloat()
             val x = if (long > 0) (t / long).coerceIn(0f, 1f) * size.width else 0f
             drawLine(w.line, Offset(x, y), Offset(size.width, y), 4.dp.toPx(), StrokeCap.Round)
-            if (turn != null && x > 8) { wave(path, 0f, x, y, 4.dp.toPx(), 30.dp.toPx(), turn.value); drawPath(path, w.flow, style = Stroke(4.dp.toPx(), cap = StrokeCap.Round)) } else drawLine(w.flow, Offset(0f, y), Offset(x, y), 4.dp.toPx(), StrokeCap.Round)
+            val high = force.value
+            if (high > 0.01f && x > 8) { wave(path, 0f, x, y, 4.dp.toPx() * high, 30.dp.toPx(), Sea.turn); drawPath(path, w.flow, style = Stroke(4.dp.toPx(), cap = StrokeCap.Round)) } else drawLine(w.flow, Offset(0f, y), Offset(x, y), 4.dp.toPx(), StrokeCap.Round)
             drawCircle(Color(0xFFE9FBFF), (if (pick != null) 10 else 7).dp.toPx(), Offset(x, y)); drawCircle(Color(0xFF1F9BFF), (if (pick != null) 5 else 3).dp.toPx(), Offset(x, y))
         }
         Row(Modifier.fillMaxWidth()) { Text(clock((pick ?: Now.at.toFloat()).toDouble()), Modifier.weight(1f), water.soft, style = Type.small); Text(clock(Now.length), color = water.soft, style = Type.small) }

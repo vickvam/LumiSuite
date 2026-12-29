@@ -321,7 +321,6 @@ object Now {
             override fun onPlaybackStateChanged(s: Int) { if (s == Player.STATE_ENDED && queue.isNotEmpty() && Store.settings.radio) grow(true) }
         })
         equalize()
-        restore()
         Store.scope.launch {
             var n = 0
             while (isActive) {
@@ -371,8 +370,8 @@ object Now {
         val l = Store.left()
         if (l.songs.isNotEmpty()) { val extra = l.extra.toSet(); put(l.songs, l.index.coerceIn(l.songs.indices), l.at); queue = queue.mapIndexed { i, q -> Queued(q.key, q.song, i in extra) }; repeat = l.repeat; exo.repeatMode = l.repeat; from = l.from; alone(l.lone); exo.playWhenReady = false }
     }
-    /** The app goes away altogether; the queue is there the next time. */
-    fun shut() { if (Party.guest || queue.isEmpty()) return close(); keep(); clear() }
+    /** It plays, or is about to */
+    val busy get() = queue.isNotEmpty() && exo.playWhenReady && exo.playbackState != Player.STATE_ENDED
 
     fun keep() { if (queue.isNotEmpty()) {
         // whole, as long as that's reasonable: it may be going round
@@ -661,6 +660,6 @@ class PlaybackService : MediaSessionService() {
     private var watching: Job? = null
 
     override fun onGetSession(info: MediaSession.ControllerInfo) = session
-    override fun onTaskRemoved(rootIntent: Intent?) { Now.keep(); if (!Now.exo.playWhenReady || !Store.settings.afterClose) { Now.exo.pause(); stopSelf() } }
+    override fun onTaskRemoved(rootIntent: Intent?) { if (Now.busy && Store.settings.afterClose) Now.keep() else { Now.close(); pauseAllPlayersAndStopSelf() } }
     override fun onDestroy() { watching?.cancel(); session?.release(); session = null; super.onDestroy() }
 }

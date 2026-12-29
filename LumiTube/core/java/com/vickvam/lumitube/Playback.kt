@@ -420,6 +420,9 @@ object Now {
         if (c != null) Store.scope.launch { runCatching { withContext(Dispatchers.IO) { loadSubtitles(c) } }.onSuccess { if (caption == c) cues = it }.onFailure { if (caption == c) caption = null } }
     }
 
+    /** It plays, or is about to */
+    val busy get() = clip != null && exo.playWhenReady && !ended
+
     fun close() {
         remember()
         job?.cancel()
@@ -455,7 +458,7 @@ class PlaybackService : MediaSessionService() {
 
     override fun onCreate() {
         super.onCreate()
-        val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java).putExtra("player", true), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         session = MediaSession.Builder(this, Buttons).setSessionActivity(open).build().also(::addSession)
     }
 

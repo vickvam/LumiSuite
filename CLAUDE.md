@@ -34,6 +34,7 @@ Versi terakhir ada di `version.properties` dan `CHANGELOG.md` tiap aplikasi.
 4. Cek update di dalam aplikasi, dari GitHub Releases repo ini.
 5. Bisa dipakai offline sejauh fungsinya memungkinkan, dengan keterangan yang jelas saat offline.
 6. Satu atau dua ciri khas yang kreatif dan sesuai fungsinya (`DESAIN.md`, bagian "Satu keluarga, dengan ciri sendiri").
+7. Setelah dibersihkan dari aplikasi terbaru, aplikasi terbuka bersih di halaman pertama paling atas, tanpa video atau lagu yang dijeda sebelumnya.
 
 Berlaku di semua platform: Android, TV, Windows, web, dan lainnya. Kalau salah satunya tidak masuk akal di platform tertentu, sebutkan alasannya di laporan.
 

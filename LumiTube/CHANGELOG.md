@@ -1,5 +1,10 @@
 # Perubahan
 
+## 1.3.4
+
+- Video yang dijeda tidak muncul lagi setelah LumiTube dibersihkan dari aplikasi terbaru lalu dibuka kembali; yang tampil adalah Beranda paling atas
+- Ombak di garis waktu tidak lagi mulai dari awal saat dijeda, diputar lagi, atau keluar dari layar penuh; ombaknya melandai lalu melanjutkan
+
 ## 1.3.3
 
 - Playlist lanjut sendiri ke video berikutnya, juga saat "Putar otomatis" dimatikan

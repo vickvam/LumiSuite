@@ -385,7 +385,7 @@ private fun ReelLine(slot: Reels.Slot, board: com.vickvam.lumitube.yt.Board?, mo
     var pick by remember { mutableStateOf<Float?>(null) }
     LaunchedEffect(slot) { while (isActive) { long = slot.exo.duration.takeIf { it > 0 }?.div(1000f) ?: 0f; at = slot.exo.currentPosition / 1000f; delay(if (Store.fast) 250 else 60) } }
     val moving = slot.playing && !Store.fast
-    val turn = if (moving) rememberInfiniteTransition(label = "sea").animateFloat(0f, (2 * PI).toFloat(), infiniteRepeatable(tween(1600, easing = LinearEasing)), label = "turn") else null
+    val force = Sea.force(moving)
     val path = remember { Path() }
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         pick?.let { t ->
@@ -409,7 +409,8 @@ private fun ReelLine(slot: Reels.Slot, board: com.vickvam.lumitube.yt.Board?, mo
             val x = if (long > 0) (t / long).coerceIn(0f, 1f) * size.width else 0f
             val s = (if (pick != null) 4 else 3).dp.toPx()
             drawLine(Color(0x59FFFFFF), Offset(x, y), Offset(size.width, y), s)
-            if (turn != null && x > 8) { wave(path, 0f, x, y, 2.6.dp.toPx(), 30.dp.toPx(), turn.value); drawPath(path, w.flow, style = Stroke(s, cap = StrokeCap.Round)) } else drawLine(Color(0xFF1FA8FF), Offset(0f, y), Offset(x, y), s)
+            val high = force.value
+            if (high > 0.01f && x > 8) { wave(path, 0f, x, y, 2.6.dp.toPx() * high, 30.dp.toPx(), Sea.turn); drawPath(path, w.flow, style = Stroke(s, cap = StrokeCap.Round)) } else if (Store.fast) drawLine(Color(0xFF1FA8FF), Offset(0f, y), Offset(x, y), s) else drawLine(w.flow, Offset(0f, y), Offset(x, y), s, StrokeCap.Round)
             drawCircle(Color(0xFFE9FBFF), (if (pick != null) 9 else 5).dp.toPx(), Offset(x, y))
             drawCircle(Color(0xFF1F9BFF), (if (pick != null) 5 else 2).dp.toPx(), Offset(x, y))
         }

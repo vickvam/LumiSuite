@@ -1,10 +1,6 @@
 package com.vickvam.lumitube.ui
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -22,7 +18,11 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -85,12 +85,37 @@ fun LumiTheme(dark: Boolean = isDark(), content: @Composable () -> Unit) {
     }
 }
 
+/** Moving water that goes on from where it was: stopped, covered or drawn elsewhere, it never starts over. `period`: one round, in milliseconds. */
+class Current(private val period: Int) {
+    var turn by mutableFloatStateOf(0f); private set
+    private var seen = 0L
+    /** Once for each picture drawn, however many places show it. After a time unseen it simply goes on. */
+    fun flow(now: Long, force: Float) {
+        val gap = ((now - seen) / 1e6f).coerceAtMost(60f)
+        if (gap <= 0f) return
+        seen = now
+        turn = (turn + gap / period * force * 2 * PI.toFloat()) % (2 * PI.toFloat())
+    }
+
+    /** How strong it is, 0 to 1: it calms down when stopped, and swells when it goes on. */
+    @Composable
+    fun force(on: Boolean): State<Float> {
+        val force = animateFloatAsState(if (on) 1f else 0f, tween(if (on) 450 else 350), label = "force")
+        val going by remember { derivedStateOf { force.value > 0.002f } }
+        LaunchedEffect(on || going) { if (on || going) while (true) withFrameNanos { flow(it, force.value) } }
+        return force
+    }
+}
+/** The water of the time line, of the home page */
+val Sea = Current(1600)
+private val Swell = Current(14_000)
+
 /** The gradient behind everything; with slow waves near the top in the balanced mode. */
 @Composable
 fun Modifier.backdrop(waves: Boolean = false): Modifier {
     val w = water
     if (!waves || Store.fast) return drawBehind { drawRect(w.backdrop) }
-    val turn = rememberInfiniteTransition(label = "waves").animateFloat(0f, (2 * PI).toFloat(), infiniteRepeatable(tween(14_000, easing = LinearEasing), RepeatMode.Restart), label = "turn")
+    Swell.force(true)
     return drawWithCache {
         val path = Path()
         val step = size.width / 24
@@ -100,7 +125,7 @@ fun Modifier.backdrop(waves: Boolean = false): Modifier {
                 val y0 = 120.dp.toPx() + i * 46.dp.toPx()
                 path.rewind()
                 path.moveTo(0f, y0)
-                for (k in 0..24) path.lineTo(k * step, y0 + sin(k / 24f * 2 * PI.toFloat() * (1f + i * 0.35f) + turn.value * (if (i == 1) -1 else 1) + i) * (10 + i * 5).dp.toPx())
+                for (k in 0..24) path.lineTo(k * step, y0 + sin(k / 24f * 2 * PI.toFloat() * (1f + i * 0.35f) + Swell.turn * (if (i == 1) -1 else 1) + i) * (10 + i * 5).dp.toPx())
                 path.lineTo(size.width, y0 + 260.dp.toPx()); path.lineTo(0f, y0 + 260.dp.toPx()); path.close()
                 drawPath(path, Brush.verticalGradient(listOf((if (w.dark) Color(0xFF3FB6FF) else Color.White).copy(alpha = if (w.dark) 0.10f else 0.34f), Color.Transparent), y0 - 20.dp.toPx(), y0 + 240.dp.toPx()))
             }

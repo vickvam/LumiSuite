@@ -145,7 +145,10 @@ class MainActivity : ComponentActivity() {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(SystemBarStyle.dark(0), SystemBarStyle.dark(0))
-        if (savedInstanceState == null) { handle(intent); intro = wanted == null }
+        // opened anew after it was cleared away: a paused video isn't brought back. The system may have stopped the service before, and then nobody was told of the clearing.
+        if (savedInstanceState == null && !Now.busy && !intent.hasExtra("player")) { Now.close(); stopService(Intent(this, PlaybackService::class.java)) }
+        // the home page from its top, not where it was left
+        if (savedInstanceState == null) { if (!intent.hasExtra("player")) { Now.expanded = false; com.vickvam.lumitube.ui.Feeds.top() }; handle(intent); intro = wanted == null }
         ContextCompat.registerReceiver(this, steps, IntentFilter(STEP), ContextCompat.RECEIVER_NOT_EXPORTED)
         Downloads.go()
         Gallery.go()

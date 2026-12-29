@@ -85,6 +85,7 @@ Plus Jakarta Sans, sudah ada di `res/font`.
 
 ## Gerak
 
+- Ombak tidak pernah mulai dari awal. Saat dijeda ia melandai, saat berjalan lagi ia naik dan melanjutkan dari posisi terakhir, juga setelah layar penuh atau panel ditutup (`Current` di `Theme.kt`).
 - **Setiap aplikasi Lumi wajib punya pembuka ini**, di platform apa pun, dengan logo aplikasinya sendiri dan gerakan yang sama.
 - **Pembuka** sekitar 1 detik, tanpa teks: logo muncul besar di tengah, meluncur ke kiri sambil mengecil, lalu gelombang mengalir keluar darinya sampai penuh. Beranda dimuat di belakangnya. Garis abu-abu tidak boleh tampak di bawah gelombang.
 - Panel naik atau turun sekitar 280 ms dengan `FastOutSlowInEasing`. Pemutar mengikuti jari, lalu mengendap ke posisi terdekat.
