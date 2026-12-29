@@ -6,6 +6,10 @@ Kumpulan aplikasi "Lumi" milik vickvam. Setiap aplikasi punya folder sendiri. Be
 
 **Wajib baca `DESAIN.md` sebelum membuat atau mengubah tampilan apa pun, termasuk di aplikasi baru.** Pemilik sangat menyukai desain yang ada dan ingin semua aplikasi Lumi terasa satu keluarga. Jangan mendesain ulang tanpa diminta.
 
+## Perilaku
+
+**Wajib baca `PERILAKU.md` sebelum membuat aplikasi atau fitur baru.** Isinya semua revisi pemilik yang tidak boleh terulang, dan daftar periksa sebelum rilis.
+
 ## Aplikasi
 
 | Folder | Isi | Tag rilis |
@@ -22,6 +26,7 @@ Versi terakhir ada di `version.properties` dan `CHANGELOG.md` tiap aplikasi.
 - Balas dalam bahasa Indonesia, ringkas, dan jujur tentang yang belum bisa diuji.
 - Perbaikan dan fitur LumiTube atau LumiMusic: kerjakan, uji, rilis, kirim APK di chat, lalu laporkan, tanpa bertanya dulu.
 - Aplikasi baru juga langsung dikerjakan sampai rilis. Kalau ada yang belum jelas, pilih sendiri yang paling sesuai dengan LumiTube dan LumiMusic, lalu laporkan pilihannya. Bertanya hanya untuk hal yang tidak bisa dibatalkan.
+- Revisi yang bisa terulang di aplikasi lain langsung dicatat di `PERILAKU.md` atau `DESAIN.md` dalam rilis yang sama, tanpa menunggu diminta.
 - Masukan biasanya berupa foto layar bernomor. "Seperti LumiTube" berarti samakan dengan perilaku LumiTube.
 - Aplikasi baru: folder baru di akar repo dengan `README.md`, `CHANGELOG.md`, `version.properties`, `brand/` untuk logo, dan `release/` untuk hasil jadinya, seperti `LumiMusic`. Tambahkan juga ke tabel di atas.
 - Kode dari proyek lain hanya untuk ide; tulis sendiri. Lisensi repo ini GPL-3.0.
@@ -35,6 +40,7 @@ Versi terakhir ada di `version.properties` dan `CHANGELOG.md` tiap aplikasi.
 5. Bisa dipakai offline sejauh fungsinya memungkinkan, dengan keterangan yang jelas saat offline.
 6. Satu atau dua ciri khas yang kreatif dan sesuai fungsinya (`DESAIN.md`, bagian "Satu keluarga, dengan ciri sendiri").
 7. Setelah dibersihkan dari aplikasi terbaru, aplikasi terbuka bersih di halaman pertama paling atas, tanpa video atau lagu yang dijeda sebelumnya.
+8. Semua aturan di `PERILAKU.md` yang sesuai dengan fungsinya, sejak versi pertama.
 
 Berlaku di semua platform: Android, TV, Windows, web, dan lainnya. Kalau salah satunya tidak masuk akal di platform tertentu, sebutkan alasannya di laporan.
 
