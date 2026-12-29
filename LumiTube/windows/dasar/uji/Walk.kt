@@ -5,7 +5,6 @@ import androidx.compose.ui.awt.ComposeWindow
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
 import com.sun.net.httpserver.HttpServer
 import java.awt.Robot
@@ -25,10 +24,11 @@ class Walk(private val shots: File) {
 
     val window: ComposeWindow get() = java.awt.Window.getWindows().filterIsInstance<ComposeWindow>().filter { it.isShowing }.maxBy { it.width * it.height }
     fun <T> ui(f: () -> T): T { var r: Result<T>? = null; SwingUtilities.invokeAndWait { r = runCatching(f) }; return r!!.getOrThrow() }
-    private fun nodes(w: ComposeWindow = window): List<SemanticsNode> = ui { w.semanticsOwners.flatMap { it.getAllSemanticsNodes(true) } }
+    private fun below(n: SemanticsNode): List<SemanticsNode> = listOf(n) + n.children.flatMap(::below)
+    private fun nodes(w: ComposeWindow = window): List<SemanticsNode> = ui { w.semanticsOwners.flatMap { below(it.rootSemanticsNode) } }
     private fun words(s: SemanticsNode) = (s.config.getOrNull(SemanticsProperties.Text)?.map { it.text }.orEmpty() + s.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() + listOfNotNull(s.config.getOrNull(SemanticsProperties.EditableText)?.text))
     private fun seen(s: SemanticsNode) = s.boundsInWindow.let { it.width > 0 && it.height > 0 }
-    fun all(w: ComposeWindow = window) = ui { w.semanticsOwners.flatMap { it.getAllSemanticsNodes(false) }.filter(::seen).flatMap(::words) }
+    fun all(w: ComposeWindow = window) = ui { w.semanticsOwners.flatMap { below(it.unmergedRootSemanticsNode) }.filter(::seen).flatMap(::words) }
     fun find(text: String, w: ComposeWindow = window): SemanticsNode? = nodes(w).filter(::seen).let { l -> l.lastOrNull { s -> words(s).any { it == text } } ?: l.lastOrNull { s -> words(s).any { it.startsWith(text) } } }
     fun wait(text: String, seconds: Int = 20): Boolean = until(seconds) { find(text) != null }
     fun until(seconds: Int, f: () -> Boolean): Boolean { val end = System.currentTimeMillis() + seconds * 1000L; while (System.currentTimeMillis() < end) { if (runCatching(f).getOrDefault(false)) return true; Thread.sleep(150) }; return false }
