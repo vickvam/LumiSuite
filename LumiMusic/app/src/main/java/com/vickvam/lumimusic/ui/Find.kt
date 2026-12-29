@@ -105,7 +105,7 @@ fun SearchPage(start: String, nav: Nav) {
             }
             if (typed.isNotBlank() && now != null) {
                 items(now.cards) { CardRow(it, nav) }
-                items(now.songs) { s -> SongRow(s, nav, swipe = false) { keys.clearFocus(); Now.radio(s) } }
+                items(now.songs) { s -> SongRow(s, nav, swipe = false) { keys.clearFocus(); Now.one(s) } }
             }
         } else {
             LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { items(Search.entries) { k -> Choice(k.label, k == kind) { kind = k } } }
@@ -119,8 +119,8 @@ fun SearchPage(start: String, nav: Nav) {
                     if (f.top != null || f.topSong != null) item { Top(f, nav) }
                     f.shelves.forEachIndexed { n, s ->
                         if (s.title.isNotEmpty() && f.shelves.size > 1 && n > 0) item { Text(s.title, Modifier.padding(start = 16.dp, top = 14.dp, bottom = 6.dp), water.text, style = Type.title) }
-                        if (kind == Search.Videos) items(s.songs.chunked(2)) { two -> Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), Arrangement.spacedBy(12.dp)) { two.forEach { v -> BoxWithConstraints(Modifier.weight(1f)) { VideoTile(v, nav, maxWidth) { Now.radio(v) } } }; if (two.size == 1) Spacer(Modifier.weight(1f)) } }
-                        else items(s.songs) { x -> SongRow(x, nav, sub = about(x, true)) { Now.radio(x) } }
+                        if (kind == Search.Videos) items(s.songs.chunked(2)) { two -> Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), Arrangement.spacedBy(12.dp)) { two.forEach { v -> BoxWithConstraints(Modifier.weight(1f)) { VideoTile(v, nav, maxWidth) { Now.one(v) } } }; if (two.size == 1) Spacer(Modifier.weight(1f)) } }
+                        else items(s.songs) { x -> SongRow(x, nav, sub = about(x, true)) { Now.one(x) } }
                         items(s.cards) { CardRow(it, nav) }
                     }
                     if (h.busy) item { Wait() } else if (f.top == null && f.topSong == null && f.shelves.isEmpty()) item { Empty("Tidak ada hasil", "Coba kata lain.") }
@@ -134,13 +134,13 @@ fun SearchPage(start: String, nav: Nav) {
 @Composable
 private fun Top(f: Found, nav: Nav) = Panel(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
     val c = f.top; val s = f.topSong
-    Column(Modifier.clickable { if (c != null) nav.open(c) else s?.let(Now::radio) }.padding(14.dp)) {
+    Column(Modifier.clickable { if (c != null) nav.open(c) else s?.let(Now::one) }.padding(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Cover(c?.cover ?: s?.cover, Modifier.size(84.dp), if (c?.kind == Kind.Artist) CircleShape else RoundedCornerShape(16.dp), 300)
             Column(Modifier.weight(1f).padding(start = 14.dp)) { Text(c?.title ?: s?.title.orEmpty(), color = water.text, style = Type.big, maxLines = 2, overflow = TextOverflow.Ellipsis); Text(c?.sub ?: s?.let { about(it, true) }.orEmpty(), color = water.soft, style = Type.small, maxLines = 2) }
         }
         Row(Modifier.padding(top = 12.dp), Arrangement.spacedBy(10.dp)) {
-            if (s != null) { Pill("Putar", Icons.Rounded.PlayArrow, true, Modifier.weight(1f)) { Now.radio(s) }; Pill("Simpan", Icons.AutoMirrored.Rounded.PlaylistAdd, modifier = Modifier.weight(1f)) { nav.save(listOf(s)) } }
+            if (s != null) { Pill("Putar", Icons.Rounded.PlayArrow, true, Modifier.weight(1f)) { Now.one(s) }; Pill("Simpan", Icons.AutoMirrored.Rounded.PlaylistAdd, modifier = Modifier.weight(1f)) { nav.save(listOf(s)) } }
             else if (c != null) { c.play?.let { id -> Pill(if (c.kind == Kind.Artist) "Acak" else "Putar", if (c.kind == Kind.Artist) Icons.Rounded.Shuffle else Icons.Rounded.PlayArrow, true, Modifier.weight(1f)) { Now.list(id, c.title, shuffle = c.kind == Kind.Artist) } }; Pill("Buka", modifier = Modifier.weight(1f)) { nav.open(c) } }
         }
     }
@@ -155,7 +155,7 @@ fun openLink(link: String, nav: Nav): Boolean {
     val list = u.getQueryParameter("list")
     val song = u.getQueryParameter("v") ?: seg.firstOrNull()?.takeIf { host == "youtu.be" } ?: seg.getOrNull(1)?.takeIf { seg[0] == "shorts" || seg[0] == "live" }
     when {
-        song != null && Regex("[\\w-]{11}").matches(song) -> { if (list != null) Now.list(list, "Tautan", song) else Now.radio(com.vickvam.lumimusic.Downloads.find(song)?.song ?: com.vickvam.lumimusic.Store.lib.history.firstOrNull { it.id == song } ?: Song(song, "Memuat…")); Now.expanded = true }
+        song != null && Regex("[\\w-]{11}").matches(song) -> { if (list != null) Now.list(list, "Tautan", song) else Now.one(com.vickvam.lumimusic.Downloads.find(song)?.song ?: com.vickvam.lumimusic.Store.lib.history.firstOrNull { it.id == song } ?: Song(song, "Memuat…")); Now.expanded = true }
         list != null -> nav.go(Place.Of(if (list.startsWith("VL")) list else "VL$list"))
         seg.firstOrNull() == "channel" && seg.size > 1 -> nav.go(Place.Who(seg[1]))
         seg.firstOrNull() == "browse" && seg.size > 1 -> nav.go(if (seg[1].startsWith("UC")) Place.Who(seg[1]) else Place.Of(seg[1]))

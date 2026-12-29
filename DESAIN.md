@@ -81,6 +81,7 @@ Plus Jakarta Sans, sudah ada di `res/font`.
 - **`Segments`:** beberapa pilihan dalam satu wadah, misalnya Lagu/Video.
 - **`Panel`:** kaca dengan garis tepi 1 dp, dipakai untuk kelompok pengaturan.
 - **`Sheet` dan `Line`:** semua menu berupa lembar dari bawah dengan baris minimal 50 dp; judul baris, keterangan kecil di bawahnya bila perlu.
+- **Menu di layar mendatar (layar penuh):** panel kecil 330 dp di sisi kanan, bukan lembar dari bawah. Baris 42 dp, nilainya di kanan, pilihan pendek dua kolom, dan semua isi terlihat tanpa menggulir. Digambar di atas isi, bukan jendela baru, supaya bilah HP tidak muncul (`LocalFloating` di `Parts.kt` LumiTube).
 - **`Ghosts`:** saat memuat, bentuk kartu yang akan muncul, bukan layar kosong.
 - **`Empty`:** logo, judul singkat, satu kalimat, dan satu tombol. Dipakai untuk kosong, galat, dan offline.
 - **Header** 56 dp. Jarak samping halaman 14 sampai 16 dp.

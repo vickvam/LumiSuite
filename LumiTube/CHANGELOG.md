@@ -1,5 +1,9 @@
 # Perubahan
 
+## 1.3.5
+
+- Layar penuh: menu pengaturan jadi kecil di sisi kanan. Semua isinya terlihat tanpa menggulir, dan bilah HP tidak ikut muncul. Pilihan kualitas, kecepatan, timer, dan unduh juga ringkas
+
 ## 1.3.4
 
 - Video yang dijeda tidak muncul lagi setelah LumiTube dibersihkan dari aplikasi terbaru lalu dibuka kembali; yang tampil adalah Beranda paling atas

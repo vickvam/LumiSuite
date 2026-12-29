@@ -72,7 +72,8 @@ fun SetupPage(nav: Nav) {
                 Toggle("Lewati bagian hening", null, s.skipSilence) { Now.skipSilence(it) }
             }
             Group("Pemutaran") {
-                Toggle("Radio otomatis", "Lagu serupa menyusul saat antrean habis", s.radio) { v -> Store.set { it.copy(radio = v) } }
+                Toggle("Radio setelah satu lagu", "Lagu serupa menyusul setelah lagu yang Anda pilih. Kalau mati, musik berhenti", s.radio) { v -> Store.set { it.copy(radio = v) }; Now.retune() }
+                Toggle("Radio setelah playlist", "Lagu serupa menyusul setelah lagu terakhir di playlist atau album. Kalau mati, musik berhenti", s.radioList) { v -> Store.set { it.copy(radioList = v) }; Now.retune() }
                 Toggle("Lirik mengambang (PiP)", "Saat Anda keluar dari aplikasi, animasi lirik berjalan di jendela kecil", s.floating) { v ->
                     Store.set { it.copy(floating = v) }
                     if (v && !mayFloat(ctx)) { Now.say("Izinkan jendela kecil untuk LumiMusic"); runCatching { ctx.startActivity(Intent("android.settings.PICTURE_IN_PICTURE_SETTINGS", android.net.Uri.parse("package:" + ctx.packageName))) } }

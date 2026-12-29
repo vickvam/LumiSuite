@@ -46,7 +46,7 @@ val BELOW = 190.dp
 fun home(mood: Mood? = null) = Pages.of("home:" + (mood?.params ?: "")) { more -> Music.home(mood?.params, more) }
 
 /** What a shelf's song starts: the shelf is no album, so from one song on it's a radio. */
-private fun start(s: Song, of: Shelf) { if (s.video) Now.play(of.songs, of.songs.indexOf(s), of.title) else Now.radio(s) }
+private fun start(s: Song, of: Shelf) { if (s.video) Now.play(of.songs, of.songs.indexOf(s), of.title) else Now.one(s) }
 
 /** One line of a page, its title above it. */
 @Composable
@@ -152,7 +152,7 @@ private fun SpeedDial(nav: Nav) {
         Text("Sering Anda putar", Modifier.padding(start = 16.dp, bottom = 10.dp), water.text, style = Type.title)
         HorizontalPager(pager, Modifier.own(), contentPadding = PaddingValues(horizontal = 16.dp), pageSpacing = 16.dp, verticalAlignment = Alignment.Top) { i ->
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { pages[i].chunked(3).forEach { three -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                three.forEach { s -> Box(Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(14.dp)).combinedClickable(onLongClick = { nav.menu(s, null) }) { Now.radio(s) }) {
+                three.forEach { s -> Box(Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(14.dp)).combinedClickable(onLongClick = { nav.menu(s, null) }) { Now.one(s) }) {
                     Cover(s.cover, Modifier.fillMaxSize(), RoundedCornerShape(14.dp), 300)
                     Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.45f to Color.Transparent, 1f to Color(0xD9020A1E))))
                     Text(s.title, Modifier.align(Alignment.BottomStart).padding(8.dp), Color.White, style = Type.tiny, maxLines = 1, overflow = TextOverflow.Ellipsis)

@@ -43,8 +43,10 @@ data class Settings(
     /** Seconds a song fades at its ends; 0: not */
     val fade: Int = 0,
     val skipSilence: Boolean = false,
-    /** Songs like it follow when the queue ends */
+    /** Songs like it follow after a song that was chosen by itself */
     val radio: Boolean = true,
+    /** They follow after the last one of a playlist or album too */
+    val radioList: Boolean = false,
     /** The words go on in a small window over other apps */
     val floating: Boolean = false,
     /** The cross of that window closes the whole app */

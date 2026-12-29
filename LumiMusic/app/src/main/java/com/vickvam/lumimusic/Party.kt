@@ -220,7 +220,7 @@ object Party {
                 "seek" -> { Now.seek(m.optDouble("to")); lastSent = "" }
                 "forward" -> Now.forward()
                 "back" -> Now.back()
-                "song" -> song(m)?.let { Now.radio(it) }
+                "song" -> song(m)?.let { Now.one(it) }
                 "next" -> song(m)?.let { Now.next(listOf(it)) }
                 "later" -> song(m)?.let { Now.later(listOf(it)) }
             }

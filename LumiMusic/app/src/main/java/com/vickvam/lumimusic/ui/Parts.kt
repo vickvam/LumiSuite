@@ -278,8 +278,9 @@ fun SongRow(s: Song, nav: Nav, within: String? = null, number: Int? = null, sub:
             Column(Modifier.weight(1f).padding(start = 12.dp)) {
                 Text(s.title, color = if (here) water.accent else water.text, style = Type.head, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (Downloads.find(s.id)?.done == true) Sym(Icons.Rounded.DownloadDone, "Terunduh", 14.dp, water.accent, Modifier.padding(end = 4.dp))
-                    else Downloads.progress[s.id]?.let { p -> CircularProgressIndicator({ p }, Modifier.padding(end = 5.dp).size(12.dp), water.accent, 2.dp) }
+                    val kept = Downloads.find(s.id)
+                    if (kept?.done == true) Sym(Icons.Rounded.DownloadDone, "Terunduh", 14.dp, water.accent, Modifier.padding(end = 4.dp))
+                    else if (kept != null && kept.problem == null) (Downloads.progress[s.id] ?: 0f).let { p -> CircularProgressIndicator({ p }, Modifier.padding(end = 5.dp).size(12.dp), water.accent, 2.dp) }
                     if (s.explicit) Text("E", Modifier.padding(end = 5.dp).clip(RoundedCornerShape(3.dp)).background(water.line).padding(horizontal = 4.dp), water.soft, style = Type.tiny)
                     Text(sub, color = water.soft, style = Type.small, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }

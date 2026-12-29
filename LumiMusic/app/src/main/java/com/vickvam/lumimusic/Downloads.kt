@@ -58,7 +58,8 @@ object Downloads {
     private val json = Json { ignoreUnknownKeys = true }
     lateinit var dir: File; private set
     var all by mutableStateOf<List<Download>>(emptyList()); private set
-    private var index = emptyMap<String, Download>()
+    /** Watched by what shows it, so a button knows at once that it's done or gone */
+    private var index by mutableStateOf(emptyMap<String, Download>())
     val progress = mutableStateMapOf<String, Float>()
     private var job: Job? = null
     private var current: String? = null
@@ -133,6 +134,11 @@ object Downloads {
     }
 
     private suspend fun fetch(d: Download): Long {
+        // the test build has a sample instead of YouTube, which refuses the test servers
+        if (BuildConfig.BUILD_TYPE == "smoke") File(dir, "uji.audio").takeIf { it.exists() }?.let { f ->
+            for (i in 1..20) { delay(500); withContext(Dispatchers.Main) { progress[d.song.id] = i / 20f; DownloadService.show(Store.ctx, d.song.title, i / 20f) } }
+            f.copyTo(d.audio(), true); return d.audio().length()
+        }
         val a = YouTube.video(d.song.id)
         val s = a.sound(Store.settings.download)
         if (s.size > 0 && dir.usableSpace < s.size + 50_000_000) throw IOException("Ruang penyimpanan tidak cukup")

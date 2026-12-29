@@ -44,6 +44,8 @@ Inti keinginan pemilik: aplikasi terasa akrab sejak pertama dibuka, halus, tidak
 - Tombol hanya menawarkan pilihan yang masuk akal saat itu. Contoh: "ulangi semua" tidak muncul bila isinya hanya satu.
 - Yang dihapus pengguna tidak muncul lagi setelah sinkronisasi atau dibuka ulang.
 - Tindakan yang tidak bisa dibatalkan meminta konfirmasi, atau memberi "Urungkan".
+- Satu pilihan ada di satu tempat. Yang sudah diatur di Pengaturan tidak diulang sebagai tombol di layar utama.
+- Mengubah setelan langsung berlaku, tetapi tidak memulai sesuatu yang tidak diminta (misalnya tiba-tiba memutar musik).
 - Fitur yang mengubah kebiasaan punya saklar di Pengaturan. Batas (ukuran, jumlah, waktu) bisa dipilih, bukan dipatok kecil tanpa penjelasan.
 
 ## Data dan file
@@ -68,6 +70,7 @@ Inti keinginan pemilik: aplikasi terasa akrab sejak pertama dibuka, halus, tidak
 - Perubahan keadaan melandai, tidak meloncat. Animasi halus di perangkat biasa.
 - Tidak ada sisa garis atau kotak abu-abu di belakang animasi, dan tidak ada kilatan saat halaman dibuka.
 - Bagian yang diam (tab, bilah kategori) menyatu dengan warna latar di belakangnya.
+- Tombol dan label selalu menunjukkan keadaan sebenarnya saat itu juga: kemajuan saat berjalan, selesai saat selesai, dan kembali semula saat dibatalkan atau dihapus, tanpa menutup halaman. Data yang ditampilkan harus berupa state yang diamati (Compose: `mutableStateOf`), bukan variabel biasa.
 - Setiap tombol yang tampak harus berfungsi. Kalau belum berfungsi, jangan ditampilkan.
 - Fitur yang namanya kurang jelas diberi keterangan singkat.
 
@@ -92,6 +95,8 @@ Inti keinginan pemilik: aplikasi terasa akrab sejak pertama dibuka, halus, tidak
 - Alamat yang ditolak (403) dicarikan jalur lain dan dilanjutkan dari posisi yang sama. Identitas pengunjung yang ditolak dibuang.
 - Batas simpanan lagu bisa dipilih sampai 20 GB.
 - Tautan dari layanan aslinya bisa dibuka di aplikasi Lumi lewat pengaturan.
+
+- Radio (isi serupa yang menyusul) punya dua setelan terpisah: setelah satu isi, dan setelah playlist. Kalau mati, pemutaran berhenti.
 
 # TV dan remote
 

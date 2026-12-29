@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -249,17 +250,44 @@ fun LazyListScope.clipsOf(p: Pager, big: Boolean, onMenu: (Clip) -> Unit, onChan
     if (p.clips.isNotEmpty() && p.busy) item { Wait() }
 }
 
+/** Over a video on the whole screen, lying on its side, menus are small and stand at its edge. 0: not so; 1: their rows are whole; 2: two in a row */
+val LocalFloating = androidx.compose.runtime.compositionLocalOf { 0 }
+
+/** A small menu on the picture itself. It's no window of its own, so the phone's bars stay away. */
+@Composable
+private fun Floating(onClose: () -> Unit, title: String?, content: @Composable () -> Unit) {
+    androidx.activity.compose.BackHandler(onBack = onClose)
+    val come = remember { androidx.compose.animation.core.Animatable(if (Store.fast) 1f else 0f) }
+    LaunchedEffect(Unit) { come.animateTo(1f, androidx.compose.animation.core.tween(180)) }
+    val still = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val shape = RoundedCornerShape(22.dp)
+    Box(Modifier.fillMaxSize().graphicsLayer { alpha = come.value }.background(androidx.compose.ui.graphics.Color(0x59000000)).clickable(still, null, onClickLabel = "Tutup menu", onClick = onClose).displayCutoutPadding().padding(horizontal = 16.dp, vertical = 10.dp), Alignment.CenterEnd) {
+        Column(Modifier.width(330.dp).graphicsLayer { translationX = (1 - come.value) * 24.dp.toPx() }.clip(shape).background(water.panel).border(1.dp, water.line, shape).clickable(still, null) {}.padding(vertical = 8.dp)) {
+            if (title != null) Text(title, Modifier.padding(start = 18.dp, end = 18.dp, top = 6.dp, bottom = 6.dp), water.text, style = Type.head)
+            androidx.compose.runtime.CompositionLocalProvider(LocalFloating provides 1, content = content)
+        }
+    }
+}
+
+/** Short choices: one under the other, or two in a row where there's little height. */
+@Composable
+fun <T> Choices(all: List<T>, one: @Composable (T) -> Unit) {
+    if (LocalFloating.current == 0) all.forEach { one(it) } else androidx.compose.runtime.CompositionLocalProvider(LocalFloating provides 2) {
+        Column { all.chunked(2).forEach { two -> Row(Modifier.fillMaxWidth()) { two.forEach { Box(Modifier.weight(1f)) { one(it) } }; if (two.size == 1) Spacer(Modifier.weight(1f)) } } }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Sheet(onClose: () -> Unit, title: String? = null, full: Boolean = false, content: @Composable () -> Unit) =
-    ModalBottomSheet(onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = water.panel, contentColor = water.text, shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)) {
+    if (LocalFloating.current > 0) Floating(onClose, title, content) else ModalBottomSheet(onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = water.panel, contentColor = water.text, shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)) {
         if (title != null) Text(title, Modifier.padding(start = 20.dp, end = 20.dp, bottom = 10.dp), water.text, style = Type.title)
         content()
         Spacer(Modifier.height(18.dp))
     }
 
 @Composable
-fun Line(icon: ImageVector?, text: String, sub: String? = null, on: Boolean = false, onClick: () -> Unit) = Row(
+fun Line(icon: ImageVector?, text: String, sub: String? = null, on: Boolean = false, onClick: () -> Unit) = if (LocalFloating.current > 0) Slim(icon, text, sub, on, onClick) else Row(
     Modifier.fillMaxWidth().clickable(onClick = onClick).heightIn(min = 50.dp).padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
 ) {
     if (icon != null) { Sym(icon, null, 22.dp, if (on) water.accent else water.text); Spacer(Modifier.width(16.dp)) }
@@ -268,6 +296,21 @@ fun Line(icon: ImageVector?, text: String, sub: String? = null, on: Boolean = fa
         if (sub != null) Text(sub, color = water.soft, style = Type.small)
     }
     if (on) Sym(Icons.Rounded.WaterDrop, "Dipilih", 18.dp, water.accent)
+}
+
+/** The same in a small menu: what is set now stands at the right. */
+@Composable
+private fun Slim(icon: ImageVector?, text: String, sub: String?, on: Boolean, onClick: () -> Unit) {
+    val half = LocalFloating.current == 2
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).heightIn(min = 42.dp).padding(horizontal = 18.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (icon != null && !half) { Sym(icon, null, 20.dp, if (on) water.accent else water.text); Spacer(Modifier.width(14.dp)) }
+        Column(Modifier.weight(1f)) {
+            Text(text, color = if (on) water.accent else water.text, style = if (on) Type.head else Type.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (sub != null && (half || sub.length > 22)) Text(sub, color = water.soft, style = Type.small, maxLines = 2)
+        }
+        if (sub != null && !half && sub.length <= 22) Text(sub, Modifier.padding(start = 10.dp), water.soft, style = Type.small, maxLines = 1)
+        if (on && (half || sub == null)) Sym(Icons.Rounded.WaterDrop, "Dipilih", 16.dp, water.accent)
+    }
 }
 
 /** What can be done with a video from a list. */
@@ -344,12 +387,12 @@ fun DownloadSheet(c: Clip, onClose: () -> Unit) {
             a == null -> Empty("Belum bisa diunduh", whyNot(got?.exceptionOrNull()))
             a.hls != null -> LiveChoice(c, onClose)
             else -> {
-                for (h in a.heights.filter { it >= 144 }) {
+                Choices(a.heights.filter { it >= 144 } + 0) { h ->
+                    if (h == 0) return@Choices Line(Icons.Rounded.WaterDrop, "Hanya suara", com.vickvam.lumitube.bytes(a.soundSize).ifEmpty { null }) { Downloads.add(c, 0); onClose() }
                     val p = a.pick(h, Store.fast)
                     val size = com.vickvam.lumitube.bytes(if (p.size > 0) p.size + a.soundSize else 0)
                     Line(Icons.Rounded.Download, "${p.label}${if (h >= 1080) "  ·  tajam" else if (h == 360) "  ·  hemat" else ""}", size.ifEmpty { null }, h == a.heights.firstOrNull { it <= Store.settings.downloadQuality }) { Downloads.add(c, h); onClose() }
                 }
-                Line(Icons.Rounded.WaterDrop, "Hanya suara", com.vickvam.lumitube.bytes(a.soundSize).ifEmpty { null }) { Downloads.add(c, 0); onClose() }
             }
         }
     }

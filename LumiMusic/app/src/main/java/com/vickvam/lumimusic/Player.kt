@@ -256,6 +256,14 @@ object Now {
     var repeat by mutableIntStateOf(Player.REPEAT_MODE_OFF); private set
     /** One song was chosen, not a list: what follows it is only like it, and there's no "all" to repeat */
     private var lone = false
+    /** That it was one song, though others were put behind it since; and that its radio was asked for outright */
+    private var single by mutableStateOf(false)
+    private var asked by mutableStateOf(false)
+    /** Whether songs like these follow at the end */
+    val followed get() = asked || if (single) Store.settings.radio else Store.settings.radioList
+    /** What's still to come of the list is a radio's, not the list's own */
+    private val similar get() = asked || list?.startsWith("RDAMVM") == true
+    private fun chosen(one: Boolean, radio: Boolean = false) { single = one; asked = radio; alone(one) }
     private fun alone(yes: Boolean) { lone = yes; if (yes && repeat == Player.REPEAT_MODE_ALL) { repeat = Player.REPEAT_MODE_OFF; exo.repeatMode = repeat } }
     var shuffled by mutableStateOf(false); private set
     var speed by mutableFloatStateOf(1f); private set
@@ -318,7 +326,7 @@ object Now {
             override fun onVideoSizeChanged(v: VideoSize) { if (v.height > 0) ratio = v.width * v.pixelWidthHeightRatio / v.height }
             override fun onPlayWhenReadyChanged(on: Boolean, reason: Int) = Party.turned(on)
             override fun onPlayerError(e: PlaybackException) = failed(e)
-            override fun onPlaybackStateChanged(s: Int) { if (s == Player.STATE_ENDED && queue.isNotEmpty() && Store.settings.radio) grow(true) }
+            override fun onPlaybackStateChanged(s: Int) { if (s == Player.STATE_ENDED && queue.isNotEmpty()) grow(true) }
         })
         equalize()
         Store.scope.launch {
@@ -368,7 +376,7 @@ object Now {
     fun restore() {
         if (queue.isNotEmpty()) return
         val l = Store.left()
-        if (l.songs.isNotEmpty()) { val extra = l.extra.toSet(); put(l.songs, l.index.coerceIn(l.songs.indices), l.at); queue = queue.mapIndexed { i, q -> Queued(q.key, q.song, i in extra) }; repeat = l.repeat; exo.repeatMode = l.repeat; from = l.from; alone(l.lone); exo.playWhenReady = false }
+        if (l.songs.isNotEmpty()) { val extra = l.extra.toSet(); put(l.songs, l.index.coerceIn(l.songs.indices), l.at); queue = queue.mapIndexed { i, q -> Queued(q.key, q.song, i in extra) }; repeat = l.repeat; exo.repeatMode = l.repeat; from = l.from; chosen(l.lone); exo.playWhenReady = false }
     }
     /** It plays, or is about to */
     val busy get() = queue.isNotEmpty() && exo.playWhenReady && exo.playbackState != Player.STATE_ENDED
@@ -400,25 +408,30 @@ object Now {
         growing?.cancel(); more = null; list = null
         from = name
         val all = if (shuffle) songs.shuffled() else songs
-        put(all, if (shuffle) 0 else start.coerceIn(all.indices)); alone(all.size == 1)
+        put(all, if (shuffle) 0 else start.coerceIn(all.indices)); chosen(all.size == 1)
         shuffled = false
         exo.play()
         if (rest != null) { growing?.cancel(); shuffleRest = shuffle; fill(rest) }
     }
 
     /** What the host of a room plays. */
-    fun follow(s: Song, at: Double, on: Boolean) { growing?.cancel(); more = null; list = null; from = "Dengar bersama"; put(listOf(s), 0, at); alone(true); exo.playWhenReady = on }
+    fun follow(s: Song, at: Double, on: Boolean) { growing?.cancel(); more = null; list = null; from = "Dengar bersama"; put(listOf(s), 0, at); chosen(true); exo.playWhenReady = on }
 
-    /** One song, and after it what goes with it. */
-    fun radio(s: Song) {
+    /** One song. What goes with it follows, if that's set. */
+    fun one(s: Song) = begin(s, false)
+    /** Its radio, asked for outright. */
+    fun radio(s: Song) = begin(s, true)
+    private fun begin(s: Song, radio: Boolean) {
         if (!Party.mayPick(listOf(s))) return
         if (s.local) return play(listOf(s), 0, "File di HP")
-        growing?.cancel(); more = null; list = "RDAMVM${s.id}"
-        from = "Radio ${s.title}"
+        val goes = radio || Store.settings.radio
+        growing?.cancel(); more = null; list = if (goes) "RDAMVM${s.id}" else null
+        from = if (goes) "Radio ${s.title}" else s.title
         if (song?.id == s.id && problem == null) { if (index + 1 < queue.size) cut(index + 1); if (exo.playbackState == Player.STATE_ENDED) exo.seekTo(index, 0) } else put(listOf(s), 0)
-        alone(true); exo.play()
-        growing = Store.scope.launch {
-            runCatching { withContext(Dispatchers.IO) { Music.radio(s.id) } }.onSuccess { f -> more = f.more; append(f.songs.filter { it.id != s.id }, true); if (s.length <= 0) f.songs.firstOrNull { it.id == s.id }?.let { known -> refresh(known) } }
+        chosen(true, radio); exo.play()
+        // a link gives no name, so that is asked for in any case
+        if (goes || s.length <= 0) growing = Store.scope.launch {
+            runCatching { withContext(Dispatchers.IO) { Music.radio(s.id) } }.onSuccess { f -> if (goes && followed) { more = f.more; append(f.songs.filter { it.id != s.id }, true) }; if (s.length <= 0) f.songs.firstOrNull { it.id == s.id }?.let { known -> refresh(known) } }
         }
     }
 
@@ -431,7 +444,7 @@ object Now {
             runCatching { withContext(Dispatchers.IO) { Music.follow(song, id, if (id.startsWith("RDAO")) "wAEB8gECGAE%3D" else "wAEB") } }.onSuccess { f ->
                 if (f.songs.isEmpty()) { loading = false; say("Daftar ini belum bisa diputar"); return@onSuccess }
                 more = f.more; from = name
-                put(if (shuffle) f.songs.shuffled() else f.songs, 0); alone(f.songs.size == 1); exo.play()
+                put(if (shuffle) f.songs.shuffled() else f.songs, 0); chosen(f.songs.size == 1, id.startsWith("RD") && !id.startsWith("RDCLAK")); exo.play()
             }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it; loading = false; say(whyNot(it)) }
         }
     }
@@ -472,10 +485,13 @@ object Now {
 
     /** More songs like these when the end is near. */
     private fun grow(ended: Boolean = false) {
-        if (growing?.isActive == true || !Store.online || Party.guest || repeat != Player.REPEAT_MODE_OFF) return
-        val token = more
+        if (growing?.isActive == true || !Store.online || Party.guest) return
+        val token = more.takeIf { followed || !similar }
+        // going round, only what the list itself still has
+        if (repeat != Player.REPEAT_MODE_OFF && (token == null || similar)) return
+        val own = token != null && !similar
         val last = queue.lastOrNull()?.song ?: return
-        if (token == null && (!Store.settings.radio || last.local)) return
+        if (token == null && (!followed || last.local)) return
         growing = Store.scope.launch {
             runCatching { withContext(Dispatchers.IO) { if (token != null) Music.followMore(token, list) else { list = "RDAMVM${last.id}"; Music.radio(last.id) } } }.onSuccess { f ->
                 val there = queue.takeLast(120).mapTo(HashSet()) { it.song.id }
@@ -484,11 +500,20 @@ object Now {
                 queue.firstOrNull { it.song.length <= 0 && it.song.artists.isEmpty() }?.let { q -> f.songs.firstOrNull { it.id == q.song.id }?.let(::refresh) }
                 val was = queue.size
                 // turned on while it was asked for
-                if (repeat != Player.REPEAT_MODE_OFF) return@onSuccess
-                append(f.songs.filter { it.id !in there }, true)
-                if (ended && queue.size > was) { exo.seekTo(was, 0); exo.prepare(); exo.play() }
+                if (!own && (repeat != Player.REPEAT_MODE_OFF || !followed)) return@onSuccess
+                append(f.songs.filter { it.id !in there }, !own)
+                if ((ended || exo.playbackState == Player.STATE_ENDED && exo.playWhenReady) && queue.size > was) { exo.seekTo(was, 0); exo.prepare(); exo.play() }
             }
         }
+    }
+
+    /** The radio was turned on or off while it plays. */
+    fun retune() {
+        if (queue.isEmpty()) return
+        // a setting never starts music that had come to its end
+        if (followed) { if (queue.size - index < 6 && exo.playbackState != Player.STATE_ENDED) grow(); return }
+        if (similar) { growing?.cancel(); more = null; list = null; if (single) from = song?.title.orEmpty() }
+        trim()
     }
 
     fun next(songs: List<Song>) { if (!Party.mayPick(songs, "next")) return; alone(false); if (queue.isEmpty()) return play(songs); val i = index + 1; queue = queue.take(i) + songs.map { Queued(counter++, it) } + queue.drop(i); exo.addMediaItems(i, songs.map { item(it) }); say(if (songs.size == 1) "Diputar setelah ini" else "${songs.size} lagu diputar setelah ini") }
@@ -533,7 +558,8 @@ object Now {
             // left behind, it's a mere song again
             queue.indexOfFirst { it.key == watched }.let { i -> if (i >= 0 && i != index) exo.replaceMediaItem(i, item(queue[i].song)) }
         }
-        if (repeat == Player.REPEAT_MODE_ALL) trim() else if (queue.size - index < 6 && exo.playWhenReady) grow()
+        if (repeat == Player.REPEAT_MODE_ALL) trim()
+        if (queue.size - index < 6 && exo.playWhenReady) grow()
         tick(); keep()
         if (s.local) return
         Store.scope.launch {
