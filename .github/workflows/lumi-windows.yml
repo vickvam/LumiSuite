@@ -1,0 +1,18 @@
+name: Windows
+on:
+  push:
+    branches: ["windows-*"]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults: { run: { shell: bash } }
+    steps:
+      - run: |
+          for a in org/jetbrains/compose/compose-gradle-plugin org/jetbrains/compose/material3/material3 org/jetbrains/compose/material/material-icons-extended org/jetbrains/compose/material/material-icons-extended-desktop org/jetbrains/kotlinx/kotlinx-coroutines-swing net/java/dev/jna/jna org/jetbrains/runtime/jbr-api org/mp4parser/isoparser com/squareup/okhttp3/okhttp io/coil-kt/coil3/coil-compose; do echo "$a $(curl -s https://repo.maven.apache.org/maven2/$a/maven-metadata.xml | grep -oE '<version>[^<]*' | sed 's/<version>//' | grep -vE 'dev|SNAPSHOT' | tail -5 | tr '\n' ' ')"; done
+          curl -s "https://api.github.com/repos/zhongfly/mpv-winbuild/releases/latest" | grep -E '"(name|tag_name|size|digest)"' | head -60
+          systeminfo | head -4; where iscc makensis candle 7z dotnet; ls "/c/Program Files (x86)/Inno Setup 6" | head -40; ls "/c/Program Files (x86)/Microsoft/EdgeWebView/Application" ; dotnet --list-sdks
+          ls "/c/Program Files (x86)/Reference Assemblies/Microsoft/Framework/.NETFramework"; ls "/c/Program Files (x86)/Windows Kits/10/UnionMetadata"
+          powershell -c "Add-Type -A System.Windows.Forms;[System.Windows.Forms.Screen]::PrimaryScreen.Bounds"
