@@ -32,6 +32,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.window.WindowDraggableArea
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Close
@@ -473,7 +474,7 @@ private fun Small(icon: androidx.compose.ui.graphics.painter.Painter, done: (Boo
             var over by remember { mutableStateOf(false) }
             Box(Modifier.fillMaxSize().background(Color.Black).onPointerEvent(PointerEventType.Enter) { over = true }.onPointerEvent(PointerEventType.Exit) { over = false }, Alignment.Center) {
                 Picture(Now.exo, Modifier.shaped { Now.ratio })
-                androidx.compose.foundation.window.WindowDraggableArea(Modifier.fillMaxSize()) { Box(Modifier.fillMaxSize()) }
+                WindowDraggableArea(Modifier.fillMaxSize()) { Box(Modifier.fillMaxSize()) }
                 if (over || !Now.playing) Box(Modifier.fillMaxSize().background(Color(0x73020C24))) {
                     Box(Modifier.align(Alignment.TopStart)) { Tap(Icons.Rounded.OpenInFull, "Buka besar", Color.White, 20.dp) { done(false) } }
                     Box(Modifier.align(Alignment.TopEnd)) { Tap(Icons.Rounded.Close, "Tutup", Color.White, 22.dp) { done(true) } }

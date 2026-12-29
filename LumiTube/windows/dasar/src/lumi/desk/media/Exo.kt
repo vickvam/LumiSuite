@@ -85,6 +85,7 @@ object Loud {
 
 /** `buttons`: the media keys and Windows' own media panel steer this one. `find`: what an item of a queue is played from. */
 class ExoPlayer(name: String, light: Boolean, small: Boolean = false, private val buttons: Boolean = false, private val find: ((MediaItem) -> MediaSource)? = null) : Player {
+    val audioSessionId = 0
     private val listeners = java.util.concurrent.CopyOnWriteArrayList<Player.Listener>()
     private val watchers = java.util.concurrent.CopyOnWriteArrayList<AnalyticsListener>()
     fun addListener(l: Player.Listener) { listeners += l }

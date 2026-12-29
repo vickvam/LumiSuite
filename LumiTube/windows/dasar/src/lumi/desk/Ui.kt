@@ -143,6 +143,21 @@ fun LazyRow(modifier: Modifier = Modifier, state: LazyListState = rememberLazyLi
         }
     }
 }
+/** Pages beside each other inside a page, with the same arrows. */
+@Composable
+fun Turning(state: androidx.compose.foundation.pager.PagerState, modifier: Modifier = Modifier, contentPadding: PaddingValues = PaddingValues(0.dp), pageSize: androidx.compose.foundation.pager.PageSize = androidx.compose.foundation.pager.PageSize.Fill, beyondViewportPageCount: Int = 0, pageSpacing: androidx.compose.ui.unit.Dp = 0.dp,
+    verticalAlignment: Alignment.Vertical = Alignment.Top, flingBehavior: androidx.compose.foundation.gestures.TargetedFlingBehavior = androidx.compose.foundation.pager.PagerDefaults.flingBehavior(state), page: @Composable (Int) -> Unit) {
+    val over = remember { MutableInteractionSource() }
+    val here by over.collectIsHoveredAsState()
+    val scope = rememberCoroutineScope()
+    Box(modifier.hoverable(over)) {
+        androidx.compose.foundation.pager.HorizontalPager(state, Modifier.fillMaxWidth(), contentPadding, pageSize, beyondViewportPageCount, pageSpacing, verticalAlignment, flingBehavior) { page(it) }
+        val many = state.layoutInfo.visiblePagesInfo.size.coerceAtLeast(2) - 1
+        fun go(by: Int) { scope.launch { state.animateScrollToPage((state.currentPage + by).coerceIn(0, state.pageCount - 1)) } }
+        if (here && state.canScrollBackward) Arrow(Modifier.align(Alignment.CenterStart), false) { go(-many) }
+        if (here && state.canScrollForward) Arrow(Modifier.align(Alignment.CenterEnd), true) { go(many) }
+    }
+}
 @Composable
 private fun Arrow(m: Modifier, on: Boolean, go: () -> Unit) = Box(m.padding(horizontal = 6.dp).shadow(8.dp, CircleShape).size(34.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surface).border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape).clickable(onClick = go), Alignment.Center) {
     Icon(if (on) Icons.Rounded.ChevronRight else Icons.Rounded.ChevronLeft, if (on) "Geser ke kanan" else "Geser ke kiri", Modifier.size(24.dp), MaterialTheme.colorScheme.onSurface)
