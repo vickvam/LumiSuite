@@ -8,7 +8,7 @@ Kumpulan aplikasi "Lumi" milik vickvam. Setiap aplikasi punya folder sendiri. Be
 
 ## Perilaku
 
-**Wajib baca `PERILAKU.md` sebelum membuat aplikasi atau fitur baru.** Isinya semua revisi pemilik yang tidak boleh terulang, dan daftar periksa sebelum rilis.
+**Wajib baca `PERILAKU.md` sebelum membuat aplikasi atau fitur baru.** Isinya revisi pemilik yang dijadikan aturan umum, dan daftar periksa sebelum rilis. Bagian A berlaku untuk aplikasi tentang apa pun; bagian B khusus video dan audio.
 
 ## Aplikasi
 
@@ -39,7 +39,7 @@ Versi terakhir ada di `version.properties` dan `CHANGELOG.md` tiap aplikasi.
 4. Cek update di dalam aplikasi, dari GitHub Releases repo ini.
 5. Bisa dipakai offline sejauh fungsinya memungkinkan, dengan keterangan yang jelas saat offline.
 6. Satu atau dua ciri khas yang kreatif dan sesuai fungsinya (`DESAIN.md`, bagian "Satu keluarga, dengan ciri sendiri").
-7. Setelah dibersihkan dari aplikasi terbaru, aplikasi terbuka bersih di halaman pertama paling atas, tanpa video atau lagu yang dijeda sebelumnya.
+7. Setelah dibersihkan dari aplikasi terbaru, aplikasi terbuka bersih di halaman pertama paling atas. Data dan pekerjaan pengguna tidak pernah ikut hilang.
 8. Semua aturan di `PERILAKU.md` yang sesuai dengan fungsinya, sejak versi pertama.
 
 Berlaku di semua platform: Android, TV, Windows, web, dan lainnya. Kalau salah satunya tidak masuk akal di platform tertentu, sebutkan alasannya di laporan.

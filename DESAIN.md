@@ -28,6 +28,18 @@ Apa pun tujuan dan platformnya, setiap aplikasi Lumi harus langsung terasa satu 
 - Memakai warna yang sudah ada, dan tidak mengganggu isi atau keterbacaan.
 - Tenang saat tidak ada yang berjalan, dan mati di mode Performa.
 
+**Gagasan air di luar video dan musik.** Pakai arti yang sama untuk fungsi yang berbeda:
+
+| Arti | Contoh |
+| --- | --- |
+| Terisi | target tabungan, penyimpanan, tugas yang selesai |
+| Mengalir | proses yang sedang berjalan: menyalin, menyinkronkan, merekam |
+| Tenang | dijeda, selesai, atau tidak ada yang berjalan |
+| Riak | satu tindakan berhasil: tersimpan, terkirim |
+| Tetes | pilihan yang aktif, penanda |
+
+Contoh di atas adalah ide, bukan daftar wajib. Pilih yang paling cocok dengan fungsinya.
+
 ## Warna
 
 Semua aplikasi Lumi memakai warna biru yang sama di bawah ini. Jangan membuat warna khas per aplikasi; pembedanya adalah logo dan isinya.
@@ -128,7 +140,7 @@ Indonesia yang singkat dan sehari-hari: "Belum bisa dimuat", "Anda sedang offlin
 - Animasi lirik yang patah-patah atau bercahaya lonjong.
 - Sampul buram karena gambar kecil diperbesar. Minta gambar sesuai ukuran tampilnya.
 - Daftar samping yang berhenti di tengah kartu.
-- Tampilan atau gerakan yang berbeda dari kebiasaan YouTube dan YouTube Music. Tata letak dan gestur mengikuti aplikasi aslinya; warna, bentuk, dan geraknya milik LumiSuite.
+- Tata letak atau gestur yang berbeda dari kebiasaan aplikasi acuannya (YouTube untuk LumiTube, YouTube Music untuk LumiMusic). Aplikasi lain mengikuti acuan yang diberikan pemilik, atau aplikasi sejenis yang lazim. Warna, bentuk, dan geraknya tetap milik LumiSuite.
 
 ## Sumber kode
 
