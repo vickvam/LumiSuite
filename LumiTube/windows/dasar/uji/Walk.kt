@@ -24,11 +24,12 @@ class Walk(private val shots: File) {
 
     val window: ComposeWindow get() = java.awt.Window.getWindows().filterIsInstance<ComposeWindow>().filter { it.isShowing }.maxBy { it.width * it.height }
     fun <T> ui(f: () -> T): T { var r: Result<T>? = null; SwingUtilities.invokeAndWait { r = runCatching(f) }; return r!!.getOrThrow() }
+    @Suppress("UNCHECKED_CAST") private fun owners(w: ComposeWindow) = (w.javaClass.methods.first { it.name == "getSemanticsOwners" }.invoke(w) as Collection<androidx.compose.ui.semantics.SemanticsOwner>)
     private fun below(n: SemanticsNode): List<SemanticsNode> = listOf(n) + n.children.flatMap(::below)
-    private fun nodes(w: ComposeWindow = window): List<SemanticsNode> = ui { w.semanticsOwners.flatMap { below(it.rootSemanticsNode) } }
+    private fun nodes(w: ComposeWindow = window): List<SemanticsNode> = ui { owners(w).flatMap { below(it.rootSemanticsNode) } }
     private fun words(s: SemanticsNode) = (s.config.getOrNull(SemanticsProperties.Text)?.map { it.text }.orEmpty() + s.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() + listOfNotNull(s.config.getOrNull(SemanticsProperties.EditableText)?.text))
     private fun seen(s: SemanticsNode) = s.boundsInWindow.let { it.width > 0 && it.height > 0 }
-    fun all(w: ComposeWindow = window) = ui { w.semanticsOwners.flatMap { below(it.unmergedRootSemanticsNode) }.filter(::seen).flatMap(::words) }
+    fun all(w: ComposeWindow = window) = ui { owners(w).flatMap { below(it.unmergedRootSemanticsNode) }.filter(::seen).flatMap(::words) }
     fun find(text: String, w: ComposeWindow = window): SemanticsNode? = nodes(w).filter(::seen).let { l -> l.lastOrNull { s -> words(s).any { it == text } } ?: l.lastOrNull { s -> words(s).any { it.startsWith(text) } } }
     fun wait(text: String, seconds: Int = 20): Boolean = until(seconds) { find(text) != null }
     fun until(seconds: Int, f: () -> Boolean): Boolean { val end = System.currentTimeMillis() + seconds * 1000L; while (System.currentTimeMillis() < end) { if (runCatching(f).getOrDefault(false)) return true; Thread.sleep(150) }; return false }
