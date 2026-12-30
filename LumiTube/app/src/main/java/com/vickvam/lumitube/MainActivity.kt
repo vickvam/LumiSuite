@@ -236,10 +236,15 @@ class MainActivity : ComponentActivity() {
     private val recents = object : BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
             if (i.getStringExtra("reason") !in listOf("recentapps", "fs_gesture")) return
-            window.decorView.removeCallbacks(late); window.decorView.postDelayed(late, 450)
+            tries = 0; window.decorView.removeCallbacks(late); window.decorView.postDelayed(late, 400)
         }
     }
-    private val late = Runnable { if (!hasWindowFocus() && !isInMultiWindowMode && lifecycle.currentState == androidx.lifecycle.Lifecycle.State.RESUMED) shrink("terbaru") }
+    private var tries = 0
+    private val late: Runnable = Runnable {
+        if (isInMultiWindowMode || isInPictureInPictureMode || lifecycle.currentState != androidx.lifecycle.Lifecycle.State.RESUMED) return@Runnable
+        // a slow phone is still on its way there
+        if (!hasWindowFocus()) shrink("terbaru") else if (tries++ < 14) window.decorView.postDelayed(late, 120)
+    }
     /** Home lets the system make the small window by itself. Straight to another app, by a swipe along the edge, it doesn't:
      *  then it has to be asked for, while the app is being left. It refuses where that isn't to another app. */
     private fun shrink(why: String) {
