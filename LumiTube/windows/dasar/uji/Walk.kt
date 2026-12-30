@@ -18,7 +18,7 @@ import kotlin.system.exitProcess
 
 /** Walks through an app with a real mouse and keyboard, on a real window. */
 class Walk(private val shots: File) {
-    private val robot = Robot().apply { autoDelay = 25 }
+    val robot = Robot().apply { autoDelay = 25 }
     private var n = 0; private var bad = 0
     init { shots.mkdirs() }
 
