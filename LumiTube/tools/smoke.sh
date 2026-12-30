@@ -61,7 +61,7 @@ echo '{"previews":true,"closeWithPip":true}' > s.json; adb push s.json /data/dat
 adb shell am start -W -n $P/.MainActivity; sleep 6
 S=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); W=${S%x*}; H=${S#*x}
 # only the way to another app, while working on it
-[ -f tools/fokus ] && { tap Koleksi; sleep 1; tap Unduhan; sleep 1; tap "Uji pemutaran offline LumiTube"; shot putar 5; ganti video; adb logcat -d | grep -iE "Lumi  |jendela kecil|enterPictureInPicture|PipTask" | tail -120; adb logcat -d -b crash > shots/crash.txt; exit 0; }
+[ -f tools/fokus ] && { tap Koleksi; sleep 1; tap Unduhan; sleep 1; tap "Uji pemutaran offline LumiTube"; shot putar 5; ganti video; tap Koleksi; sleep 1; tap Pengaturan; sleep 1; for i in 1 2 3 4; do adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 300; done; shot catatan 1; tap "Salin catatan PiP"; shot tersalin 1; adb logcat -d | grep -iE "Lumi  |jendela kecil|enterPictureInPicture|PipTask" | tail -120; adb logcat -d -b crash > shots/crash.txt; exit 0; }
 tap Koleksi; shot koleksi
 adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/2)) 300; sleep 1; tap "Daftar uji"; shot daftar 8
 R=$(ui | grep -oE 'content-desc="Geser untuk mengubah urutan"[^>]*bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | tr '[],' '   '); set -- $R

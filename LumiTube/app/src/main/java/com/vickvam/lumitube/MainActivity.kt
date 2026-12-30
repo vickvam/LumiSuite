@@ -150,7 +150,8 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null && !Now.busy && !intent.hasExtra("player")) { Now.close(); stopService(Intent(this, PlaybackService::class.java)) }
         // the home page from its top, not where it was left
         if (savedInstanceState == null) { if (!intent.hasExtra("player")) { Now.expanded = false; com.vickvam.lumitube.ui.Feeds.top() }; handle(intent); intro = wanted == null }
-        ContextCompat.registerReceiver(this, recents, IntentFilter("android.intent.action.CLOSE_SYSTEM_DIALOGS"), ContextCompat.RECEIVER_EXPORTED)
+        Notes.add("navigasi=${android.provider.Settings.Secure.getInt(contentResolver, "navigation_mode", -1)} gestur=${android.provider.Settings.Global.getInt(contentResolver, "force_fsg_nav_bar", -1)} izin pip=${runCatching { @Suppress("DEPRECATION") getSystemService(android.app.AppOpsManager::class.java).checkOpNoThrow("android:picture_in_picture", android.os.Process.myUid(), packageName) }.getOrNull()}")
+        ContextCompat.registerReceiver(this, recents, IntentFilter("android.intent.action.CLOSE_SYSTEM_DIALOGS").apply { addAction("com.miui.fullscreen_state_change"); addAction("com.android.systemui.fsgesture") }, ContextCompat.RECEIVER_EXPORTED)
         ContextCompat.registerReceiver(this, steps, IntentFilter(STEP), ContextCompat.RECEIVER_NOT_EXPORTED)
         Downloads.go()
         Gallery.go()
@@ -200,10 +201,10 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); handle(intent) }
     override fun onStart() { super.onStart(); Sync.check(); Updater.opened(); turner?.enable() }
     override fun onResume() { super.onResume(); Previews.resumed(true) }
-    override fun onPause() { super.onPause(); Previews.resumed(false); if (Build.VERSION.SDK_INT >= 31 && !hasWindowFocus()) shrink("jeda") }
+    override fun onPause() { super.onPause(); see("jeda:"); Previews.resumed(false); if (Build.VERSION.SDK_INT >= 31 && !hasWindowFocus()) shrink("jeda") }
 
     override fun onStop() {
-        super.onStop()
+        super.onStop(); Notes.add("berhenti")
         turner?.disable()
         Now.remember()
         Store.scope.launch { Store.save() }
@@ -238,10 +239,27 @@ class MainActivity : ComponentActivity() {
     /** The recent apps are opened. Once another one is chosen there it's too late, the system refuses: so the small window comes as soon as they stand there.
      *  Since Android 12 the app is told it's no longer in front; before, only this message of the system comes early enough, and not every phone sends it. */
     private val recents = object : BroadcastReceiver() {
-        override fun onReceive(c: Context, i: Intent) { val why = i.getStringExtra("reason"); android.util.Log.i("Lumi", "sistem: $why"); if (why == "recentapps" || why == "fs_gesture") look() }
+        override fun onReceive(c: Context, i: Intent) {
+            val why = i.getStringExtra("reason") ?: i.getStringExtra("state")
+            Notes.add("sistem: ${i.action?.substringAfterLast('.')} ${runCatching { i.extras?.keySet()?.joinToString { k -> "$k=" + @Suppress("DEPRECATION") i.extras?.get(k) } }.getOrNull()}")
+            if (why == "recentapps" || why == "fs_gesture" || why == "toRecents") look()
+        }
     }
-    override fun onTopResumedActivityChanged(top: Boolean) { super.onTopResumedActivityChanged(top); android.util.Log.i("Lumi", "di depan: $top"); first = top; if (!top && Build.VERSION.SDK_INT >= 31) look() }
+    override fun onTopResumedActivityChanged(top: Boolean) { super.onTopResumedActivityChanged(top); com.vickvam.lumitube.Notes.add("di depan: $top"); first = top; if (!top && Build.VERSION.SDK_INT >= 31) look() }
     private var first = true
+    private fun see(w: String) {
+        val r = window.decorView.rootWindowInsets
+        val bars = if (Build.VERSION.SDK_INT >= 30 && r != null) "status=${r.isVisible(android.view.WindowInsets.Type.statusBars())} nav=${r.isVisible(android.view.WindowInsets.Type.navigationBars())}" else ""
+        val at = IntArray(2).also { window.decorView.getLocationOnScreen(it) }.joinToString("x")
+        @Suppress("DEPRECATION") val task = runCatching { getSystemService(android.app.ActivityManager::class.java).getRunningTasks(5).joinToString(" | ") { t -> "${t.topActivity?.className?.substringAfterLast('.')} " + Regex("(isFocused|isVisible|isVisibleRequested|windowingMode|mWindowingMode)=\\w+").findAll(t.toString()).joinToString(" ") { m -> m.value } } }.getOrNull()
+        Notes.add("$w fokus=${hasWindowFocus()} ${lifecycle.currentState} pip=$isInPictureInPictureMode putar=${Now.playing} $bars letak=$at $task")
+    }
+    override fun onWindowFocusChanged(f: Boolean) {
+        super.onWindowFocusChanged(f); see("fokus:"); if (f) return
+        window.decorView.postDelayed({ see("sesudah 0,3 dtk:") }, 300)
+        // UJI: every way the focus is lost counts, the notification panel too
+        look()
+    }
     private var since = 0L
     private fun look() {
         val v = window.decorView
@@ -264,7 +282,7 @@ class MainActivity : ComponentActivity() {
     private fun shrink(why: String): Boolean {
         if (!leaves || isInPictureInPictureMode || isFinishing) return false
         if (!getSystemService(android.os.PowerManager::class.java).isInteractive || getSystemService(android.app.KeyguardManager::class.java).isKeyguardLocked) return false
-        val r = runCatching { enterPictureInPictureMode(pip().build()) }; android.util.Log.i("Lumi", "jendela kecil $why: $r"); return r.getOrDefault(false)
+        val r = runCatching { enterPictureInPictureMode(pip().build()) }; com.vickvam.lumitube.Notes.add("jendela kecil $why: $r"); return r.getOrDefault(false)
     }
     override fun onUserLeaveHint() { super.onUserLeaveHint(); shrink("tinggalkan") }
 
