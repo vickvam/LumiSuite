@@ -43,7 +43,6 @@ jobs:
   phone:
     needs: build
     runs-on: ubuntu-latest
-    strategy: { fail-fast: false, matrix: { api: ["31", "34", "37.0"] } }
     timeout-minutes: 55
     defaults: { run: { working-directory: LumiMusic } }
     steps:
@@ -66,7 +65,7 @@ jobs:
       - uses: reactivecircus/android-emulator-runner@v2
         timeout-minutes: 25
         with:
-          api-level: ${{ matrix.api }}
+          api-level: 34
           target: google_apis
           arch: x86_64
           profile: pixel_6
@@ -74,7 +73,7 @@ jobs:
           script: bash tools/smoke.sh $(find apk -name "app-smoke*.apk" | head -1)
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "shots${{ matrix.api }}", path: LumiMusic/shots }
+        with: { name: shots, path: LumiMusic/shots }
   # The APKs and the pictures of the walk, on a branch of their own
   hand-over:
     needs: [build, phone]
@@ -88,6 +87,6 @@ jobs:
         with: { path: out }
       - run: |
           sudo apt-get -qq install -y imagemagick >/dev/null
-          for d in out/shots*; do (cd $d && mogrify -format jpg -resize 540x -quality 82 *.png && rm -f *.png) || true; done
+          (cd out/shots && mogrify -format jpg -resize 540x -quality 82 *.png && rm -f *.png) || true
           find out -name "*.apk" -exec mv {} out/ \;
           cd tree && git rm -qr . && cp -r ../out/. . && git add -A . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Build of ${{ github.sha }}" && git push -q

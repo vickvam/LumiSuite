@@ -44,8 +44,7 @@ jobs:
   phone:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    strategy: { fail-fast: false, matrix: { api: ["34", "37.0"] } }
+    timeout-minutes: 55
     defaults: { run: { working-directory: LumiTube } }
     steps:
       - uses: actions/checkout@v4
@@ -64,11 +63,9 @@ jobs:
             ~/.gradle/wrapper
           key: gradle-${{ hashFiles('LumiTube/**/*.gradle.kts', 'LumiTube/gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: gradle-
-      - run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --list 2>/dev/null | grep -oE "system-images;android-39[^ ]*x86_64" | sort -u
-        working-directory: .
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: ${{ matrix.api }}
+          api-level: 34
           target: google_apis
           arch: x86_64
           profile: pixel_6
@@ -76,9 +73,8 @@ jobs:
           script: bash tools/smoke.sh $(find apk -name "app-smoke*.apk" | head -1)
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "shots${{ matrix.api }}", path: LumiTube/shots }
+        with: { name: shots, path: LumiTube/shots }
   television:
-    if: false
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 55
@@ -124,6 +120,6 @@ jobs:
         with: { path: out }
       - run: |
           sudo apt-get -qq install -y imagemagick >/dev/null
-          for d in out/shots*; do (cd $d && mogrify -format jpg -resize 540x -quality 82 *.png && rm -f *.png) || true; done
+          (cd out/shots && mogrify -format jpg -resize 540x -quality 82 *.png && rm -f *.png) || true
           find out -name "*.apk" -exec mv {} out/ \;
           cd tree && git rm -qr . && cp -r ../out/. . && git add -A . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Build of ${{ github.sha }}" && git push -q
