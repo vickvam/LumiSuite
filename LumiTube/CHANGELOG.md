@@ -1,5 +1,10 @@
 # Perubahan
 
+## 1.3.8
+
+- Gambar dalam gambar muncul begitu aplikasi terbaru dibuka, di lebih banyak merek HP
+- Gambar dalam gambar juga muncul saat keluar dengan tombol Kembali, dan saat video ada di pemutar kecil
+
 ## 1.3.7
 
 - Layar HP tetap menyala selama video atau Shorts diputar, juga di jendela kecil. Kalau dijeda, HP kembali memakai waktu layarnya sendiri. Bisa dimatikan di Pengaturan: "Layar tetap menyala"

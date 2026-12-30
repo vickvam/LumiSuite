@@ -30,7 +30,8 @@ ganti() { # what plays
   nav threebutton
   adb shell input keyevent APP_SWITCH; shot "terkini_$1" 2.5; adb shell input tap $((W/2)) $((H/3)); shot "pindah_terkini_$1" 3; echo "PINDAH $1, dari aplikasi terbaru: $(pinned) $(atas)"; back
   adb shell input keyevent APP_SWITCH; sleep 1; adb shell input keyevent APP_SWITCH; sleep 3; echo "PINDAH $1, tombol dua kali: $(pinned) $(atas)"; back
-  adb shell input keyevent HOME; sleep 3; echo "PINDAH $1, Home: $(pinned)"; back; }
+  adb shell input keyevent HOME; sleep 3; echo "PINDAH $1, Home: $(pinned)"; back
+  for k in 1 2 3 4 5 6; do [ "$(pinned)" = 0 ] && { adb shell input keyevent BACK; sleep 1.5; }; done; shot "pindah_kembali_$1" 1; echo "PINDAH $1, Kembali sampai keluar: $(pinned) $(atas)"; back; }
 adb shell settings put global hide_error_dialogs 1; sleep 25; tap Wait; tap "Close app"
 adb install -r "$1"; adb root; sleep 3; adb wait-for-device
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS
@@ -60,7 +61,7 @@ echo '{"previews":true,"closeWithPip":true}' > s.json; adb push s.json /data/dat
 adb shell am start -W -n $P/.MainActivity; sleep 6
 S=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); W=${S%x*}; H=${S#*x}
 # only the way to another app, while working on it
-[ -f tools/fokus ] && { tap Koleksi; sleep 1; tap Unduhan; sleep 1; tap "Uji pemutaran offline LumiTube"; shot putar 5; layar video; adb logcat -d | grep -iE "jendela kecil|enterPictureInPicture|PipTask" | tail -120; adb logcat -d -b crash > shots/crash.txt; exit 0; }
+[ -f tools/fokus ] && { tap Koleksi; sleep 1; tap Unduhan; sleep 1; tap "Uji pemutaran offline LumiTube"; shot putar 5; ganti video; adb logcat -d | grep -iE "Lumi  |jendela kecil|enterPictureInPicture|PipTask" | tail -120; adb logcat -d -b crash > shots/crash.txt; exit 0; }
 tap Koleksi; shot koleksi
 adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/2)) 300; sleep 1; tap "Daftar uji"; shot daftar 8
 R=$(ui | grep -oE 'content-desc="Geser untuk mengubah urutan"[^>]*bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | tr '[],' '   '); set -- $R

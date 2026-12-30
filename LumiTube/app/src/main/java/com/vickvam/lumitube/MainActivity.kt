@@ -213,7 +213,7 @@ class MainActivity : ComponentActivity() {
 
     /** A Short is what the small window shows, not a video */
     private val short get() = Shown.slot.takeIf { !Now.expanded }
-    private val leaves get() = if (short != null) Shown.leaves else Store.settings.pip && Now.playing && Now.expanded
+    private val leaves get() = if (short != null) Shown.leaves else Store.settings.pip && Now.playing
 
     private fun pip(): PictureInPictureParams.Builder {
         val s = short
@@ -235,28 +235,36 @@ class MainActivity : ComponentActivity() {
     }
     override fun onDestroy() { runCatching { unregisterReceiver(steps); unregisterReceiver(recents) }; super.onDestroy() }
 
-    /** The recent apps are opened. Once another one is chosen there it's too late, the system refuses: so the small window comes as soon as they stand there. */
+    /** The recent apps are opened. Once another one is chosen there it's too late, the system refuses: so the small window comes as soon as they stand there.
+     *  Since Android 12 the app is told it's no longer in front; before, only this message of the system comes early enough, and not every phone sends it. */
     private val recents = object : BroadcastReceiver() {
-        override fun onReceive(c: Context, i: Intent) {
-            if (i.getStringExtra("reason") !in listOf("recentapps", "fs_gesture")) return
-            tries = 0; window.decorView.removeCallbacks(late); window.decorView.postDelayed(late, if (swiping) 1100 else 400)
-        }
+        override fun onReceive(c: Context, i: Intent) { val why = i.getStringExtra("reason"); android.util.Log.i("Lumi", "sistem: $why"); if (why == "recentapps" || why == "fs_gesture") look() }
     }
-    private var tries = 0
+    override fun onTopResumedActivityChanged(top: Boolean) { super.onTopResumedActivityChanged(top); android.util.Log.i("Lumi", "di depan: $top"); first = top; if (!top && Build.VERSION.SDK_INT >= 31) look() }
+    private var first = true
+    private var since = 0L
+    private fun look() {
+        val v = window.decorView
+        since = android.os.SystemClock.uptimeMillis(); v.removeCallbacks(late); v.postDelayed(late, if (Build.VERSION.SDK_INT < 31) 0 else if (swiping) 800 else 100)
+    }
     /** With gestures the finger still holds the recent apps when they come; taken away from under it, the phone would go Home */
     private val swiping get() = android.provider.Settings.Secure.getInt(contentResolver, "navigation_mode", 0) == 2
     private val late: Runnable = Runnable {
         if (isInMultiWindowMode || isInPictureInPictureMode || lifecycle.currentState != androidx.lifecycle.Lifecycle.State.RESUMED) return@Runnable
+        val gone = android.os.SystemClock.uptimeMillis() - since
+        if (!hasWindowFocus() || !first && gone > 600 || Build.VERSION.SDK_INT < 31) shrink("terbaru")
         // a slow phone is still on its way there
-        if (!hasWindowFocus()) shrink("terbaru") else if (tries++ < 14) window.decorView.postDelayed(late, 120)
+        if (!isInPictureInPictureMode && gone < 3000) window.decorView.postDelayed(late, 120)
     }
+    /** Back, where there's nothing left to go back to */
+    private fun leave() { if (!shrink("kembali")) moveTaskToBack(true) }
     /** Home lets the system make the small window by itself. Straight to another app, by a swipe along the edge, it doesn't:
      *  then it has to be asked for, while the app is being left. It refuses where that isn't to another app.
      *  A link or a tap on the notification pauses it for a moment too, without anyone leaving: then it still has the focus. */
-    private fun shrink(why: String) {
-        if (!leaves || isInPictureInPictureMode || isFinishing) return
-        if (!getSystemService(android.os.PowerManager::class.java).isInteractive || getSystemService(android.app.KeyguardManager::class.java).isKeyguardLocked) return
-        val r = runCatching { enterPictureInPictureMode(pip().build()) }; android.util.Log.i("Lumi", "jendela kecil $why: $r")
+    private fun shrink(why: String): Boolean {
+        if (!leaves || isInPictureInPictureMode || isFinishing) return false
+        if (!getSystemService(android.os.PowerManager::class.java).isInteractive || getSystemService(android.app.KeyguardManager::class.java).isKeyguardLocked) return false
+        val r = runCatching { enterPictureInPictureMode(pip().build()) }; android.util.Log.i("Lumi", "jendela kecil $why: $r"); return r.getOrDefault(false)
     }
     override fun onUserLeaveHint() { super.onUserLeaveHint(); shrink("tinggalkan") }
 
@@ -293,6 +301,7 @@ class MainActivity : ComponentActivity() {
         }
         LaunchedEffect(deck != null, tab, full, inPip, Now.expanded) { Previews.covered(deck != null || tab == 1 && places.isEmpty() || full || inPip || Now.expanded) }
         LaunchedEffect(wanted) { wanted?.let { wanted = null; openTarget(it, nav) } }
+        BackHandler(leaves) { leave() }
         BackHandler(deck != null) { deck = null }
         BackHandler(deck == null && (places.isNotEmpty() || tab != 0)) { if (places.isNotEmpty()) places.removeAt(places.lastIndex) else tab = 0 }
         val navTall = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()

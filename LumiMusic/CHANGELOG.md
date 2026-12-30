@@ -1,5 +1,10 @@
 # Perubahan
 
+## 1.1.8
+
+- Lirik mengambang muncul begitu aplikasi terbaru dibuka, di lebih banyak merek HP
+- Lirik mengambang juga muncul saat keluar dengan tombol Kembali
+
 ## 1.1.7
 
 - Layar HP tetap menyala selama lagu diputar, juga di jendela kecil. Kalau dijeda, HP kembali memakai waktu layarnya sendiri. Bisa dimatikan di Pengaturan: "Layar tetap menyala"
