@@ -1,5 +1,13 @@
 # Perubahan
 
+## 1.0.6
+
+- Lirik mengambang juga muncul saat Anda membuka aplikasi lain, tidak hanya saat LumiMusic dikecilkan, dan hilang saat Anda kembali
+- Mengeklik jendela lirik tidak lagi mengambil papan ketik dari aplikasi yang sedang Anda pakai
+- Tombol "Atur ke default" di Pengaturan, dengan daftar yang akan berubah. Akun, koleksi, histori, dan unduhan tidak ikut berubah
+- Pemasangan baru memakai pengaturan bawaan yang baru; pengaturan yang sudah ada tidak berubah
+- "Tutup aplikasi bersama jendela kecil" dan "Tetap memutar saat jendela ditutup" bergantian: salah satu selalu aktif
+
 ## 1.0.5
 
 - Slider volume di aplikasi sama dengan volume komputer: diubah di salah satu, yang lain ikut

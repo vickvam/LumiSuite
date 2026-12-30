@@ -124,6 +124,8 @@ object Stage {
     var wide by mutableStateOf(false)
     /** In a small window of its own, over everything */
     var floating by mutableStateOf(false)
+    /** The Short you're at in that window instead */
+    var reel by mutableStateOf(false)
     /** What a key just did, shown on the picture for a moment */
     var note by mutableStateOf<String?>(null); private set
     var noted by mutableLongStateOf(0L); private set
@@ -165,7 +167,7 @@ fun WatchPage(nav: Nav) {
 }
 
 @Composable
-private fun Away() = Column(Modifier.fillMaxSize(), Arrangement.Center, Alignment.CenterHorizontally) {
+internal fun Away() = Column(Modifier.fillMaxSize(), Arrangement.Center, Alignment.CenterHorizontally) {
     Text("Diputar di jendela kecil", color = Color.White, style = Type.head)
     Pill("Kembalikan ke sini", Icons.Rounded.OpenInFull, true, Modifier.padding(top = 12.dp)) { Stage.floating = false }
 }

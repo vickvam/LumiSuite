@@ -19,7 +19,8 @@ val adapt by tasks.registering(Adapt::class) {
     rules.set(mapOf(
         "ui/Theme.kt" to WATER,
         "Store.kt" to listOf(
-            put("val wifiQuality: Int = if (BuildConfig.TV) 1080 else 720", "val wifiQuality: Int = 1080"),
+            put("val wifiQuality: Int = if (BuildConfig.TV) 1080 else 720", "val wifiQuality: Int = 720"), put("val background: Boolean = true", "val background: Boolean = false"),
+            put("\"mobileQuality\" to JsonPrimitive(480), ", "\"wifiQuality\" to JsonPrimitive(1080), \"background\" to JsonPrimitive(true), "),
             put("val downloadQuality: Int = 720", "val downloadQuality: Int = 1080"),
             put("if (fast) minOf(it, 480) else it", "if (fast) minOf(it, 720) else it"),
         ),

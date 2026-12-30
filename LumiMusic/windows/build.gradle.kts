@@ -17,6 +17,10 @@ val adapt by tasks.registering(Adapt::class) {
         "ui/Theme.kt", "ui/Intro.kt", "ui/Parts.kt", "ui/Verses.kt", "ui/Home.kt", "ui/Library.kt", "ui/Detail.kt", "ui/Find.kt", "ui/Pick.kt", "ui/PartyPage.kt", "ui/Setup.kt", "ui/PlayerView.kt"))
     rules.set(mapOf(
         "ui/Theme.kt" to WATER,
+        "Store.kt" to listOf(
+            put("val even: Boolean = true", "val even: Boolean = false"), put("val afterClose: Boolean = true", "val afterClose: Boolean = false"),
+            put("mapOf(\"radioList\"", "mapOf(\"even\" to JsonPrimitive(true), \"afterClose\" to JsonPrimitive(true), \"radioList\""),
+        ),
         "Player.kt" to listOf(
             cut("/** YouTube slows a file down", "/** A song in the queue; the same one"),
             cut("/** Keeps the music going in the background"),

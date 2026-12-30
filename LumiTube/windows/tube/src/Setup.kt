@@ -66,9 +66,9 @@ fun SettingsPage(nav: Nav) {
             Group("Pemutaran") {
                 Pick("Kualitas video", "${s.wifiQuality}p, turun sendiri kalau jaringan lambat") { pick = Triple("Kualitas video", heights.map { "${it}p" to s.copy(wifiQuality = it) }, s) }
                 Toggle("Putar otomatis", "Lanjut ke video berikutnya. Playlist selalu lanjut", s.autoplay) { v -> Store.set { it.copy(autoplay = v) } }
-                Toggle("Jendela kecil saat diminimalkan", "Video pindah ke jendela kecil di atas aplikasi lain", s.pip) { v -> Store.set { it.copy(pip = v) } }
-                Toggle("Tetap putar suara saat diminimalkan", "Berlaku kalau jendela kecil mati. Kalau ini juga mati, video dijeda", s.background) { v -> Store.set { it.copy(background = v) } }
-                Toggle("Tutup aplikasi bersama jendela kecil", "Menutup jendela kecil juga menutup LumiTube", s.closeWithPip) { v -> Store.set { it.copy(closeWithPip = v) } }
+                Toggle("Jendela kecil saat berpindah aplikasi", "Video dan Shorts pindah ke jendela kecil saat Anda membuka aplikasi lain atau mengecilkan LumiTube", s.pip) { v -> Store.set { it.copy(pip = v) } }
+                Toggle("Tetap putar suara saat diminimalkan", "Berlaku kalau jendela kecil mati. Kalau ini juga mati, video dijeda. Bergantian dengan pilihan di bawah: salah satu selalu aktif", s.background) { v -> Store.set { it.copy(background = v, closeWithPip = !v) } }
+                Toggle("Tutup aplikasi bersama jendela kecil", "Menutup jendela kecil juga menutup LumiTube. Bergantian dengan pilihan di atas", s.closeWithPip) { v -> Store.set { it.copy(closeWithPip = v, background = !v) } }
                 Toggle("Pratinjau saat ditunjuk", "Video diputar tanpa suara di kartunya selama mouse berada di atasnya", Store.previews) { v -> Store.set { it.copy(previews = v) }; if (!v) Previews.stop() }
             }
             Group("Unduhan") {
@@ -81,6 +81,12 @@ fun SettingsPage(nav: Nav) {
                 if (Store.lib.hidden.isNotEmpty()) Pick("Yang disembunyikan", "${Store.lib.hidden.size} video dan channel. Klik untuk menampilkan semua lagi") { Store.update { it.copy(hidden = emptyList()) } }
                 val regions = listOf("ID" to "Indonesia", "MY" to "Malaysia", "SG" to "Singapura", "US" to "Amerika Serikat", "GB" to "Inggris", "JP" to "Jepang", "KR" to "Korea Selatan", "IN" to "India")
                 Pick("Wilayah konten", regions.firstOrNull { it.first == s.region }?.second ?: s.region) { pick = Triple("Wilayah konten", regions.map { it.second to s.copy(region = it.first) }, s) }
+            }
+            Group("Pengaturan bawaan") {
+                fun told(s: Settings) = listOf("Mode" to if ((s.mode ?: Store.usual) == Mode.Performance) "Performa" else "Seimbang", "Cek pembaruan otomatis" to onOff(s.updateOnStart), "Tema" to when (s.look) { Look.Dark -> "Laut dalam (gelap)"; Look.Light -> "Permukaan (terang)"; Look.System -> "Ikuti Windows" },
+                    "Kualitas video" to "${s.wifiQuality}p", "Putar otomatis" to onOff(s.autoplay), "Jendela kecil saat berpindah aplikasi" to onOff(s.pip), "Tetap putar suara saat diminimalkan" to onOff(s.background), "Tutup aplikasi bersama jendela kecil" to onOff(s.closeWithPip), "Pratinjau saat ditunjuk" to onOff(s.previews ?: ((s.mode ?: Store.usual) != Mode.Performance)),
+                    "Kualitas unduhan" to "${s.downloadQuality}p", "Simpan juga sebagai file biasa" to onOff(s.toGallery), "Simpan riwayat tontonan" to onOff(s.keepHistory), "Wilayah konten" to s.region)
+                ResetRow(told(s), told(Settings()), null) { Store.reset(); if (!Store.previews) Previews.stop(); Gallery.go() }
             }
             Group("Pintasan keyboard") { Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), Arrangement.spacedBy(7.dp)) { KEYS.forEach { (k, what) -> Row { Text(k, Modifier.weight(0.4f), water.accent, style = Type.action); Text(what, Modifier.weight(0.6f), water.text, style = Type.body) } } } }
             Group("Tentang") {

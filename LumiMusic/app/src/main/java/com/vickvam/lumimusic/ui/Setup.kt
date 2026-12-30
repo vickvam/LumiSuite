@@ -107,6 +107,12 @@ fun SetupPage(nav: Nav) {
                 UpdateRow()
                 Toggle("Cek otomatis saat dibuka", "Rilis baru di GitHub ditanyakan dulu sebelum diunduh", s.updateOnStart) { v -> Store.set { it.copy(updateOnStart = v) } }
             }
+            Group("Pengaturan bawaan") {
+                fun told(s: Settings) = listOf("Mode" to if ((s.mode ?: Store.usual) == Mode.Performance) "Performa" else "Seimbang", "Tema" to when (s.look) { Look.Dark -> "Laut dalam (gelap)"; Look.Light -> "Permukaan (terang)"; else -> "Ikuti HP" },
+                    "Kualitas di Wi-Fi" to s.wifi.label, "Kualitas di data seluler" to s.mobile.label, "Equalizer" to if (s.equalizer) s.preset else "Mati", "Samakan volume" to onOff(s.even), "Transisi halus" to if (s.fade == 0) "Mati" else "${s.fade} detik", "Lewati bagian hening" to onOff(s.skipSilence), "Radio setelah satu lagu" to onOff(s.radio), "Radio setelah playlist" to onOff(s.radioList), "Lirik mengambang (PiP)" to onOff(s.floating), "Tutup aplikasi saat PiP ditutup" to onOff(s.closeWithPip), "Tetap memutar saat aplikasi ditutup" to onOff(s.afterClose), "Simpan histori" to onOff(s.keepHistory),
+                    "Wilayah musik" to (REGIONS.firstOrNull { it.first == s.region }?.second ?: s.region), "Kualitas unduhan" to s.download.label, "Unduh hanya lewat Wi-Fi" to onOff(s.downloadWifiOnly), "Simpan juga ke folder Musik" to onOff(s.copyToMusic), "Batas simpanan" to room(s.cache), "Cek pembaruan otomatis" to onOff(s.updateOnStart))
+                ResetRow(told(s), told(Settings()), lets(s)) { afresh() }
+            }
             Group("Tentang") {
                 Ask("Kode sumber", "github.com/vickvam/LumiSuite") { runCatching { uri.openUri("https://github.com/${Updater.REPO}") } }
                 Text("LumiMusic tidak dibuat atau didukung oleh Google. Lirik bertempo dari BetterLyrics dan LRCLIB.", Modifier.padding(start = 14.dp, end = 14.dp, bottom = 12.dp), water.soft, style = Type.small)
@@ -148,6 +154,40 @@ private fun mayFloat(ctx: android.content.Context) = runCatching {
     @Suppress("DEPRECATION")
     ctx.getSystemService(android.app.AppOpsManager::class.java).checkOpNoThrow(android.app.AppOpsManager.OPSTR_PICTURE_IN_PICTURE, android.os.Process.myUid(), ctx.packageName) == android.app.AppOpsManager.MODE_ALLOWED
 }.getOrDefault(true)
+
+/** Every setting back to how a new installation has it, after showing which ones that changes. */
+@Composable
+internal fun ResetRow(now: List<Pair<String, String>>, then: List<Pair<String, String>>, note: String?, reset: () -> Unit) {
+    var asking by remember { mutableStateOf(false) }
+    Ask("Atur ke default", "Kembalikan semua pengaturan seperti saat aplikasi baru dipasang") { asking = true }
+    if (!asking) return
+    val other = now.zip(then).filter { (a, b) -> a.second != b.second }
+    AlertDialog({ asking = false }, title = { Text(if (other.isEmpty()) "Sudah sesuai default" else "Atur ke default?") }, text = {
+        Column(Modifier.heightIn(max = 380.dp).verticalScroll(rememberScrollState())) {
+            if (other.isEmpty()) Text("Semua pengaturan sama seperti saat aplikasi baru dipasang.", color = water.text, style = Type.body)
+            else {
+                Text("Yang akan berubah:", color = water.text, style = Type.body)
+                other.forEach { (a, b) -> Column(Modifier.padding(top = 10.dp)) { Text(a.first, color = water.text, style = Type.action); Text("${a.second}  →  ${b.second}", color = water.accent, style = Type.small) } }
+                Text("Akun, koleksi, histori, dan unduhan tidak berubah." + note?.let { " $it" }.orEmpty(), Modifier.padding(top = 14.dp), water.soft, style = Type.small)
+            }
+        }
+    }, confirmButton = { TextButton({ asking = false; if (other.isNotEmpty()) reset() }) { Text(if (other.isEmpty()) "Tutup" else "Atur ke default") } },
+        dismissButton = { if (other.isNotEmpty()) TextButton({ asking = false }) { Text("Batal") } }, containerColor = water.panel)
+}
+internal fun onOff(on: Boolean) = if (on) "Aktif" else "Mati"
+
+/** What has to hear of it when all settings changed at once. */
+internal fun afresh() {
+    val was = Store.settings
+    Store.reset()
+    val s = Store.settings
+    Now.equalize(); Now.retune(); Now.skipSilence(s.skipSilence); Sources.resized()
+    if (was.region != s.region) { Pages.forget(); Load.forget() }
+    if (!was.copyToMusic && !Copies.needsLeave) Downloads.copyAgain()
+    Downloads.again()
+}
+/** The songs heard that no longer fit are let go. */
+internal fun lets(s: Settings) = if (Sources.kept > Settings().cache * 1_000_000L) "Lagu yang baru didengar di atas ${room(Settings().cache)} terhapus dari simpanan." else null
 
 /** Presets by how high a band is: low, low-mid, mid, high-mid, high; in thousandths of what the phone allows. */
 private val PRESETS = linkedMapOf("Datar" to listOf(0, 0, 0, 0, 0), "Bass" to listOf(500, 350, 0, 0, 100), "Pop" to listOf(-100, 150, 350, 150, -100), "Rock" to listOf(350, 150, -100, 200, 350), "Akustik" to listOf(250, 100, 100, 200, 200), "Vokal" to listOf(-200, 0, 350, 300, 50), "Dangdut" to listOf(400, 250, 100, 200, 250), "Elektronik" to listOf(400, 200, -50, 200, 350), "Malam" to listOf(-300, -100, 100, 50, -150))

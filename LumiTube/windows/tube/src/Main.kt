@@ -170,7 +170,10 @@ object App {
         if (BuildConfig.BUILD_TYPE == "smoke") ConnectivityManager.pretend = File(data, "offline")
         val prefs = ctx.getSharedPreferences("jendela", 0)
         Loud.start((prefs.getLong("volume", 100) / 100f).coerceIn(0f, 1f)); Loud.keep = { prefs.edit().putLong("volume", (it * 100).toLong()).apply() }
-        Store.start(ctx); Downloads.start(ctx); Now.start(ctx); Store.followNetwork()
+        Store.start(ctx)
+        // one of these two, never both and never neither
+        Store.settings.let { s -> if (s.background == s.closeWithPip) Store.set { it.copy(background = false, closeWithPip = true) } }
+        Downloads.start(ctx); Now.start(ctx); Store.followNetwork()
         lumi.desk.still = { Store.fast }
         com.vickvam.lumitube.yt.Solver.start(ctx)
         SingletonImageLoader.setSafe { c -> ImageLoader.Builder(c).decoderCoroutineContext(Dispatchers.IO.limitedParallelism(2)).fetcherCoroutineContext(Dispatchers.IO.limitedParallelism(8)).memoryCache { MemoryCache.Builder().maxSizeBytes(if (Store.fast) 60L shl 20 else 160L shl 20).build() }.crossfade(!Store.fast).build() }
@@ -221,7 +224,7 @@ fun ApplicationScope.Application() {
     LaunchedEffect(Unit) { Installer.leave = exit }
     // closed is over; only what still has to be fetched goes on, and says so beside the clock
     val close = {
-        if (DownloadService.line != null) { Now.close(); Stage.floating = false; Shown.slot?.exo?.pause(); App.deck = null; App.hidden = true } else exit()
+        if (DownloadService.line != null) { Now.close(); Stage.floating = false; Stage.reel = false; Shown.slot?.exo?.pause(); App.deck = null; App.hidden = true } else exit()
     }
     LaunchedEffect(App.hidden, DownloadService.line == null) { if (App.hidden && DownloadService.line == null) { delay(1500); if (App.hidden && DownloadService.line == null) exit() } }
     if (App.hidden) Tray(icon, tooltip = DownloadService.line ?: "LumiTube", onAction = { App.hidden = false; App.front++ }, menu = { Item(DownloadService.line ?: "LumiTube", enabled = false) {}; Item("Buka LumiTube") { App.hidden = false; App.front++ }; Item("Hentikan dan keluar") { exit() } })
@@ -235,16 +238,20 @@ fun ApplicationScope.Application() {
         var was by remember { mutableStateOf(WindowPlacement.Floating) }
         LaunchedEffect(Stage.full) { if (Stage.full) { was = state.placement; state.placement = WindowPlacement.Fullscreen; delay(120); repeat(3) { if (Stage.full) window.cover(); delay(80) } } else if (state.placement == WindowPlacement.Fullscreen) state.placement = was }
         LaunchedEffect(Now.open) { if (!Now.open) { Stage.full = false; Stage.floating = false } }
-        // minimized: a small window over the others, or the sound alone, or a pause
+        // you went to another program, or made the window small: what plays goes on in a small window over the others. Without that window, minimized is the sound alone, or a pause
+        lumi.desk.Elsewhere.Follow(window)
         LaunchedEffect(Unit) {
-            var halted = false
-            snapshotFlow { state.isMinimized }.collect { min ->
-                Previews.resumed(!min)
-                if (min) {
-                    place.keep(); Now.remember()
-                    Shown.slot?.exo?.let { if (it.playWhenReady) { it.pause(); halted = true } }
-                    if (Now.busy && Store.settings.pip && Now.expanded) Stage.floating = true else if (Now.busy && !Store.settings.background) Now.exo.pause()
-                } else { if (halted) { Shown.slot?.exo?.play(); halted = false }; if (Stage.floating && Now.expanded) Stage.floating = false }
+            var halted = false; var mine = false; var out = false; var low = false
+            snapshotFlow { state.isMinimized to (!App.hidden && (state.isMinimized || lumi.desk.Elsewhere.out)) }.collect { (min, left) ->
+                if (left && !out && !Stage.floating && !Stage.reel) { if (Shown.leaves) { Stage.reel = true; mine = true } else if (Now.busy && Now.problem == null && Store.settings.pip) { Stage.floating = true; mine = true } }
+                if (!left && out && mine) { mine = false; Stage.floating = false; Stage.reel = false }
+                if (min && !low) {
+                    Previews.resumed(false); place.keep(); Now.remember()
+                    if (!Stage.reel) Shown.slot?.exo?.let { if (it.playWhenReady) { it.pause(); halted = true } }
+                    if (Now.busy && !Stage.floating && !Store.settings.background) Now.exo.pause()
+                }
+                if (!min && low) { Previews.resumed(true); if (halted) { Shown.slot?.exo?.play(); halted = false } }
+                out = left; low = min
             }
         }
         LumiTheme {
@@ -256,7 +263,16 @@ fun ApplicationScope.Application() {
             }
         }
     }
-    if (Stage.floating && Now.open) Small(icon) { gone -> Stage.floating = false; if (gone) { Now.exo.pause(); Now.remember(); if (Store.settings.closeWithPip) exit() else Now.close() } else { state.isMinimized = false; App.hidden = false; Now.expanded = true; App.front++ } }
+    LaunchedEffect(Shown.slot == null) { if (Shown.slot == null) Stage.reel = false }
+    if (Stage.reel || Stage.floating && Now.open) androidx.compose.runtime.key(Stage.reel) { Small(icon, Stage.reel) { gone ->
+        val reel = Stage.reel
+        // opened by yourself beside the app you're still in, its cross closes only the small window's video
+        val over = Store.settings.closeWithPip && (state.isMinimized || lumi.desk.Elsewhere.out)
+        Stage.floating = false; Stage.reel = false
+        if (!gone) { state.isMinimized = false; App.hidden = false; if (!reel) Now.expanded = true; App.front++ }
+        else if (reel) { Shown.slot?.exo?.pause(); if (over) exit() }
+        else { Now.exo.pause(); Now.remember(); if (over) exit() else Now.close() }
+    } }
 }
 
 fun back() { if (Back.over > 0) { Back.go(); return }; if (Stage.full) Stage.full = false else if (App.deck != null && !Now.expanded && !Back.go()) App.deck = null else if (!Back.go()) { if (App.places.isNotEmpty()) App.places.removeAt(App.places.lastIndex) else if (App.tab != 0) App.open(0) } }
@@ -279,6 +295,7 @@ fun keys(e: KeyEvent): Boolean {
         Key.DirectionUp, Key.PageUp, Key.K -> { Shown.step(-1); return true }
         Key.Spacebar -> { reel.exo.playWhenReady = !reel.exo.playWhenReady; return true }
         Key.M -> { Loud.mute(); return true }
+        Key.P -> { Stage.reel = !Stage.reel; return true }
     }
     if (!Now.open) return false
     when (e.key) {
@@ -359,7 +376,7 @@ private fun FrameWindowScope.Shell(bar: TitleBar, opening: Boolean) {
             Box(Modifier.fillMaxSize().backdropHere().onBare { focus.clearFocus() }) { WatchPage(nav) }
         }
         if (!Stage.full) Top(bar, nav)
-        if (Stage.full && watching) Screen(nav)
+        if (Stage.full && watching) { if (Stage.floating) Box(Modifier.fillMaxSize().background(Color.Black)) { Away() } else Screen(nav) }
         line?.let { on -> if (!Stage.full) Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(24.dp).background(if (on) Color(0xFF1F7BFF) else Color(0xFF26364F)), Arrangement.spacedBy(7.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) { Sym(if (on) Icons.Rounded.CloudDone else Icons.Rounded.CloudOff, null, 14.dp, Color.White); Text(if (on) "Kembali online" else "Anda sedang offline", color = Color.White, style = Type.tiny) } }
         val said = Toast.text
         var last by remember { mutableStateOf("") }
@@ -477,26 +494,34 @@ private fun SearchBox(nav: Nav) {
     }
 }
 
-/** The video in a small window over all others. Closed, it's over; made large, it goes back where it was. */
+/** The video, or the Short, in a small window over all others. It never takes the keyboard from the program you're in. Closed, it's over; made large, it goes back where it was. */
 @Composable
-private fun Small(icon: androidx.compose.ui.graphics.painter.Painter, done: (Boolean) -> Unit) {
-    val r = Now.ratio.coerceIn(0.5f, 2.4f)
+private fun Small(icon: androidx.compose.ui.graphics.painter.Painter, reel: Boolean, done: (Boolean) -> Unit) {
+    val slot = if (reel) Shown.slot else null
+    val r = (if (reel) slot?.ratio ?: (9f / 16) else Now.ratio).coerceIn(0.5f, 2.4f)
+    val toggle = { if (reel) Shown.slot?.exo?.let { it.playWhenReady = !it.playWhenReady } else Now.toggle() }
     val s = java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().maximumWindowBounds
     val wide = if (r > 1) 420 else 250
     val state = rememberWindowState(size = DpSize(wide.dp, (wide / r).dp), position = WindowPosition((s.x + s.width - wide - 24).dp, (s.y + s.height - wide / r - 24).dp))
     LaunchedEffect(r) { state.size = DpSize(state.size.width, state.size.width / r) }
-    Window({ done(true) }, state, title = "LumiTube", icon = icon, undecorated = true, resizable = true, alwaysOnTop = true, onKeyEvent = { e -> if (e.type == KeyEventType.KeyDown && e.key == Key.Spacebar) { Now.toggle(); true } else false }) {
+    Window({ done(true) }, state, title = "LumiTube", icon = icon, undecorated = true, resizable = true, focusable = false, alwaysOnTop = true) {
         LumiTheme(true) {
             var over by remember { mutableStateOf(false) }
             Box(Modifier.fillMaxSize().background(Color.Black).onPointerEvent(PointerEventType.Enter) { over = true }.onPointerEvent(PointerEventType.Exit) { over = false }, Alignment.Center) {
-                Picture(Now.exo, Modifier.shaped { Now.ratio })
+                val exo = if (reel) slot?.exo else Now.exo
+                if (exo != null) Picture(exo, Modifier.shaped { if (reel) slot?.ratio ?: (9f / 16) else Now.ratio })
                 WindowDraggableArea(Modifier.fillMaxSize()) { Box(Modifier.fillMaxSize()) }
-                if (over || !Now.playing) Box(Modifier.fillMaxSize().background(Color(0x73020C24))) {
+                if (over || !(if (reel) slot?.playing == true else Now.playing)) Box(Modifier.fillMaxSize().background(Color(0x73020C24))) {
                     Box(Modifier.align(Alignment.TopStart)) { Tap(Icons.Rounded.OpenInFull, "Buka besar", Color.White, 20.dp) { done(false) } }
                     Box(Modifier.align(Alignment.TopEnd)) { Tap(Icons.Rounded.Close, "Tutup", Color.White, 22.dp) { done(true) } }
-                    Box(Modifier.align(Alignment.Center)) { Tap(if (Now.busy) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, "Putar atau jeda", Color.White, 42.dp) { Now.toggle() } }
+                    val on = if (reel) slot?.going == true else Now.busy
+                    Row(Modifier.align(Alignment.Center), verticalAlignment = Alignment.CenterVertically) {
+                        if (reel) Tap(Icons.Rounded.SkipPrevious, "Shorts sebelumnya", Color.White, 30.dp) { Shown.step(-1) }
+                        Tap(if (on) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, "Putar atau jeda", Color.White, 42.dp) { toggle() }
+                        if (reel) Tap(Icons.Rounded.SkipNext, "Shorts berikutnya", Color.White, 30.dp) { Shown.step(1) }
+                    }
                     val w = water
-                    androidx.compose.foundation.Canvas(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(4.dp)) { drawRect(Color(0x59FFFFFF)); if (Now.length > 0) drawRect(w.flow, size = size.copy(width = size.width * (Now.at / Now.length).toFloat().coerceIn(0f, 1f))) }
+                    if (!reel) androidx.compose.foundation.Canvas(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(4.dp)) { drawRect(Color(0x59FFFFFF)); if (Now.length > 0) drawRect(w.flow, size = size.copy(width = size.width * (Now.at / Now.length).toFloat().coerceIn(0f, 1f))) }
                 }
             }
         }

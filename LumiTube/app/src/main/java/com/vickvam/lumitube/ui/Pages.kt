@@ -379,6 +379,12 @@ fun SettingsPage(nav: Nav) {
                 val regions = listOf("ID" to "Indonesia", "MY" to "Malaysia", "SG" to "Singapura", "US" to "Amerika Serikat", "GB" to "Inggris", "JP" to "Jepang", "KR" to "Korea Selatan", "IN" to "India")
                 Pick("Wilayah konten", regions.firstOrNull { it.first == s.region }?.second ?: s.region) { pick = Triple("Wilayah konten", regions.map { it.second to s.copy(region = it.first) }, s) }
             }
+            Group("Pengaturan bawaan") {
+                fun told(s: Settings) = listOf("Mode" to if ((s.mode ?: Store.usual) == Mode.Performance) "Performa" else "Seimbang", "Cek pembaruan otomatis" to onOff(s.updateOnStart), "Tema" to when (s.look) { Look.Dark -> "Laut dalam (gelap)"; Look.Light -> "Permukaan (terang)"; Look.System -> "Ikuti sistem" },
+                    "Kualitas di Wi-Fi" to "${s.wifiQuality}p", "Kualitas di data seluler" to "${s.mobileQuality}p", "Ketuk dua kali untuk melompat" to "${s.skip} detik", "Putar otomatis" to onOff(s.autoplay), "Putar di latar belakang" to onOff(s.background), "Gambar dalam gambar" to onOff(s.pip), "Tutup aplikasi bersama jendela kecil" to onOff(s.closeWithPip),
+                    "Putar otomatis di beranda" to onOff(s.previews ?: ((s.mode ?: Store.usual) != Mode.Performance)), "Kualitas unduhan" to "${s.downloadQuality}p", "Unduh hanya lewat Wi-Fi" to onOff(s.downloadWifiOnly), "Simpan juga ke galeri" to onOff(s.toGallery), "Simpan riwayat tontonan" to onOff(s.keepHistory), "Wilayah konten" to s.region)
+                ResetRow(told(s), told(Settings()), null) { Store.reset(); if (!Store.previews) com.vickvam.lumitube.Previews.stop(); Downloads.go(); com.vickvam.lumitube.Gallery.go() }
+            }
             Group("Tentang") {
                 Pick("LumiTube ${BuildConfig.VERSION_NAME}", "Mengalir seperti air. Aplikasi tidak resmi, tidak terkait dengan YouTube atau Google") {}
                 Pick("Kode sumber dan lisensi", "GPL-3.0  ·  github.com/${Updater.REPO}") { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/${Updater.REPO}/tree/main/LumiTube"))) } }
@@ -463,3 +469,24 @@ private fun Toggle(title: String, sub: String?, on: Boolean, change: (Boolean) -
     Column(Modifier.weight(1f).padding(end = 12.dp)) { Text(title, color = water.text, style = Type.head); if (sub != null) Text(sub, color = water.soft, style = Type.small) }
     Switch(on, change)
 }
+
+/** Every setting back to how a new installation has it, after showing which ones that changes. */
+@Composable
+internal fun ResetRow(now: List<Pair<String, String>>, then: List<Pair<String, String>>, note: String?, reset: () -> Unit) {
+    var asking by remember { mutableStateOf(false) }
+    Pick("Atur ke default", "Kembalikan semua pengaturan seperti saat aplikasi baru dipasang") { asking = true }
+    if (!asking) return
+    val other = now.zip(then).filter { (a, b) -> a.second != b.second }
+    AlertDialog({ asking = false }, title = { Text(if (other.isEmpty()) "Sudah sesuai default" else "Atur ke default?") }, text = {
+        Column(Modifier.heightIn(max = 380.dp).verticalScroll(rememberScrollState())) {
+            if (other.isEmpty()) Text("Semua pengaturan sama seperti saat aplikasi baru dipasang.", color = water.text, style = Type.body)
+            else {
+                Text("Yang akan berubah:", color = water.text, style = Type.body)
+                other.forEach { (a, b) -> Column(Modifier.padding(top = 10.dp)) { Text(a.first, color = water.text, style = Type.action); Text("${a.second}  →  ${b.second}", color = water.accent, style = Type.small) } }
+                Text("Akun, koleksi, histori, dan unduhan tidak berubah." + note?.let { " $it" }.orEmpty(), Modifier.padding(top = 14.dp), water.soft, style = Type.small)
+            }
+        }
+    }, confirmButton = { TextButton({ asking = false; if (other.isNotEmpty()) reset() }) { Text(if (other.isEmpty()) "Tutup" else "Atur ke default") } },
+        dismissButton = { if (other.isNotEmpty()) TextButton({ asking = false }) { Text("Batal") } }, containerColor = water.panel)
+}
+internal fun onOff(on: Boolean) = if (on) "Aktif" else "Mati"

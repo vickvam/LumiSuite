@@ -164,7 +164,10 @@ object App {
         if (BuildConfig.BUILD_TYPE == "smoke") ConnectivityManager.pretend = File(data, "offline")
         val prefs = ctx.getSharedPreferences("jendela", 0)
         Loud.start((prefs.getLong("volume", 100) / 100f).coerceIn(0f, 1f)); Loud.keep = { prefs.edit().putLong("volume", (it * 100).toLong()).apply() }
-        Store.start(ctx); Sources.start(ctx); Downloads.start(ctx); Now.start(ctx); Store.followNetwork()
+        Store.start(ctx)
+        // one of these two, never both and never neither
+        Store.settings.let { s -> if (s.afterClose == s.closeWithPip) Store.set { it.copy(afterClose = false, closeWithPip = true) } }
+        Sources.start(ctx); Downloads.start(ctx); Now.start(ctx); Store.followNetwork()
         lumi.desk.still = { Store.fast }
         com.vickvam.lumimusic.yt.Solver.start(ctx)
         SingletonImageLoader.setSafe { c -> ImageLoader.Builder(c).decoderCoroutineContext(Dispatchers.IO.limitedParallelism(2)).fetcherCoroutineContext(Dispatchers.IO.limitedParallelism(8)).memoryCache { MemoryCache.Builder().maxSizeBytes(if (Store.fast) 50L shl 20 else 130L shl 20).build() }.crossfade(!Store.fast).build() }
@@ -229,7 +232,17 @@ fun ApplicationScope.Application() {
         LaunchedEffect(Unit) { window.rise() }
         LaunchedEffect(Unit) { window.minimumSize = java.awt.Dimension(760, 560) }
         LaunchedEffect(Now.song == null) { if (Now.song == null) Stage.floating = false }
-        LaunchedEffect(Unit) { var mine = false; snapshotFlow { state.isMinimized }.collect { min -> if (min) { place.keep(); Now.keep(); if (Now.busy && Store.settings.floating && !Stage.floating) { Stage.floating = true; mine = true } } else if (mine) { mine = false; Stage.floating = false } } }
+        // you went to another program, or made the window small: the words go on in a small window over the others
+        lumi.desk.Elsewhere.Follow(window)
+        LaunchedEffect(Unit) {
+            var mine = false; var out = false
+            snapshotFlow { state.isMinimized to (!App.hidden && (state.isMinimized || lumi.desk.Elsewhere.out)) }.collect { (min, left) ->
+                if (min) place.keep()
+                if (left && !out) { Now.keep(); if (Now.busy && Store.settings.floating && !Stage.floating) { Stage.floating = true; mine = true } }
+                if (!left && out && mine) { mine = false; Stage.floating = false }
+                out = left
+            }
+        }
         LumiTheme {
             val dark = isDark()
             LaunchedEffect(dark) { bar.show(56f, dark, true) }
@@ -239,7 +252,7 @@ fun ApplicationScope.Application() {
             }
         }
     }
-    if (Stage.floating && Now.song != null) Small(icon) { gone -> Stage.floating = false; if (gone) { if (Store.settings.closeWithPip && (state.isMinimized || App.hidden)) { Now.close(); exit() } } else { state.isMinimized = false; App.hidden = false; App.front++ } }
+    if (Stage.floating && Now.song != null) Small(icon) { gone -> Stage.floating = false; if (gone) { if (Store.settings.closeWithPip && (state.isMinimized || lumi.desk.Elsewhere.out || App.hidden)) { Now.close(); exit() } } else { state.isMinimized = false; App.hidden = false; App.front++ } }
 }
 
 fun back() { if (Back.over > 0) { Back.go(); return }; if (!Back.go()) { if (App.places.isNotEmpty()) App.places.removeAt(App.places.lastIndex) else if (App.tab != 0) App.open(0) } }
@@ -420,12 +433,12 @@ private fun SearchBox(nav: Nav) {
     }
 }
 
-/** The words in a small window over all others. */
+/** The words in a small window over all others. It never takes the keyboard from the program you're in. */
 @Composable
 private fun Small(icon: androidx.compose.ui.graphics.painter.Painter, done: (Boolean) -> Unit) {
     val s = java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().maximumWindowBounds
     val state = rememberWindowState(size = DpSize(400.dp, 250.dp), position = WindowPosition((s.x + s.width - 424).dp, (s.y + s.height - 274).dp))
-    Window({ done(true) }, state, title = "Lirik LumiMusic", icon = icon, undecorated = true, resizable = true, alwaysOnTop = true, onKeyEvent = { keys(it) }) {
+    Window({ done(true) }, state, title = "Lirik LumiMusic", icon = icon, undecorated = true, resizable = true, focusable = false, alwaysOnTop = true) {
         LumiTheme {
             var over by remember { mutableStateOf(false) }
             Box(Modifier.fillMaxSize().onPointerEvent(PointerEventType.Enter) { over = true }.onPointerEvent(PointerEventType.Exit) { over = false }) {

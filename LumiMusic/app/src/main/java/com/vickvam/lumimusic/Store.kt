@@ -23,6 +23,9 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonObject
 import java.io.File
 
 enum class Mode { Performance, Balance }
@@ -46,9 +49,9 @@ data class Settings(
     /** Songs like it follow after a song that was chosen by itself */
     val radio: Boolean = true,
     /** They follow after the last one of a playlist or album too */
-    val radioList: Boolean = false,
+    val radioList: Boolean = true,
     /** The words go on in a small window over other apps */
-    val floating: Boolean = false,
+    val floating: Boolean = true,
     /** The cross of that window closes the whole app */
     val closeWithPip: Boolean = true,
     /** Goes on when the app is swiped away from the recent ones */
@@ -92,6 +95,13 @@ data class Library(
 
 object Store {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
+    /** The first value of a setting can change with a version. Files from before left out whatever stood at its first value,
+     *  so what isn't in one stood at the value of then; from now on every setting is written down. */
+    private val before = JsonObject(mapOf("radioList" to JsonPrimitive(false), "floating" to JsonPrimitive(false)))
+    private val whole = Json { encodeDefaults = true }
+    fun settingsOf(text: String): Settings = json.decodeFromJsonElement(Settings.serializer(), JsonObject(before + json.parseToJsonElement(text).jsonObject))
+    /** Every setting as on a new installation. Your account, library, history and downloads aren't settings. */
+    fun reset() = set { Settings(ran = it.ran, partyName = it.partyName) }
     lateinit var ctx: Context; private set
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     var lib by mutableStateOf(Library()); private set
@@ -100,13 +110,15 @@ object Store {
     private var saving: Job? = null
 
     /** Performance: nothing moves in the background, and pictures are light. */
-    val fast get() = (settings.mode ?: if (weak) Mode.Performance else Mode.Balance) == Mode.Performance
+    val fast get() = (settings.mode ?: usual) == Mode.Performance
+    /** What suits this device when nothing was chosen */
+    val usual get() = if (weak) Mode.Performance else Mode.Balance
 
     fun start(context: Context) {
         ctx = context.applicationContext
         val am = ctx.getSystemService(ActivityManager::class.java)
         weak = am.isLowRamDevice || ActivityManager.MemoryInfo().also(am::getMemoryInfo).totalMem < 3_600_000_000L
-        settings = read("settings.json", Settings())
+        settings = File(ctx.filesDir, "settings.json").let { f -> if (!f.exists()) Settings() else runCatching { settingsOf(f.readText()) }.getOrElse { f.renameTo(File(ctx.filesDir, "settings.json.rusak")); Settings() } }
         lib = read("library.json", Library())
         Music.region = settings.region
     }
@@ -125,7 +137,7 @@ object Store {
         settings = change(settings)
         Music.region = settings.region
         val now = settings
-        scope.launch(Dispatchers.IO) { synchronized(this@Store) { write("settings.json", json.encodeToString(now)) } }
+        scope.launch(Dispatchers.IO) { synchronized(this@Store) { write("settings.json", whole.encodeToString(Settings.serializer(), now)) } }
     }
     fun update(change: (Library) -> Library) { lib = change(lib); saving?.cancel(); saving = scope.launch { delay(600); save() } }
     suspend fun save() { val now = lib; withContext(Dispatchers.IO) { synchronized(this@Store) { write("library.json", json.encodeToString(now)) } } }

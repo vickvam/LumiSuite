@@ -25,6 +25,9 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonObject
 import java.io.File
 
 enum class Mode { Performance, Balance }
@@ -36,7 +39,7 @@ data class Settings(
     val mode: Mode? = null,
     val look: Look = Look.Dark,
     val wifiQuality: Int = if (BuildConfig.TV) 1080 else 720,
-    val mobileQuality: Int = 480,
+    val mobileQuality: Int = 720,
     val skip: Int = 10,
     val autoplay: Boolean = true,
     val background: Boolean = true,
@@ -48,7 +51,7 @@ data class Settings(
     val updateOnStart: Boolean = true,
     val region: String = "ID",
     /** Closing the small window closes the app too */
-    val closeWithPip: Boolean = false,
+    val closeWithPip: Boolean = true,
     /** Videos on the home page play by themselves, without sound, when you stop scrolling. Null: not in the performance mode. */
     val previews: Boolean? = null,
     val partyName: String = "",
@@ -140,6 +143,13 @@ object Store {
     fun kept(id: String) = isLater(id) || lib.playlists.any { p -> p.clips.any { it.id == id } }
 
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
+    /** The first value of a setting can change with a version. Files from before left out whatever stood at its first value,
+     *  so what isn't in one stood at the value of then; from now on every setting is written down. */
+    private val before = JsonObject(mapOf("mobileQuality" to JsonPrimitive(480), "closeWithPip" to JsonPrimitive(false)))
+    private val whole = Json { encodeDefaults = true }
+    fun settingsOf(text: String): Settings = json.decodeFromJsonElement(Settings.serializer(), JsonObject(before + json.parseToJsonElement(text).jsonObject))
+    /** Every setting as on a new installation. Your account, library, history and downloads aren't settings. */
+    fun reset() = set { Settings(ran = it.ran, partyName = it.partyName) }
     lateinit var ctx: Context; private set
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     var lib by mutableStateOf(Library()); private set
@@ -148,13 +158,15 @@ object Store {
     private var saving: Job? = null
 
     /** Performance: no moving backgrounds, light pictures, H.264 and smaller buffers. */
-    val fast get() = (settings.mode ?: if (weak) Mode.Performance else Mode.Balance) == Mode.Performance
+    val fast get() = (settings.mode ?: usual) == Mode.Performance
+    /** What suits this device when nothing was chosen */
+    val usual get() = if (weak) Mode.Performance else Mode.Balance
 
     fun start(context: Context) {
         ctx = context.applicationContext
         val am = ctx.getSystemService(ActivityManager::class.java)
         weak = ActivityManager.MemoryInfo().also(am::getMemoryInfo).totalMem.let { if (BuildConfig.TV) it < 1_400_000_000L else am.isLowRamDevice || it < 3_600_000_000L }
-        settings = read("settings.json", Settings())
+        settings = File(ctx.filesDir, "settings.json").let { f -> if (!f.exists()) Settings() else runCatching { settingsOf(f.readText()) }.getOrElse { f.renameTo(File(ctx.filesDir, "settings.json.rusak")); Settings() } }
         lib = read("library.json", Library())
         // where the last video stood when the app was closed all of a sudden
         runCatching { File(ctx.filesDir, "place.json").takeIf { it.exists() }?.let { f -> val c = json.decodeFromString<Clip>(f.readText()); f.delete(); watched(c, c.stopped) } }
@@ -182,7 +194,7 @@ object Store {
         settings = change(settings)
         Videos.region = settings.region
         val now = settings
-        scope.launch(Dispatchers.IO) { synchronized(this@Store) { write("settings.json", json.encodeToString(now)) } }
+        scope.launch(Dispatchers.IO) { synchronized(this@Store) { write("settings.json", whole.encodeToString(Settings.serializer(), now)) } }
     }
 
     /** A change you made yourself: what it takes out stays out. */

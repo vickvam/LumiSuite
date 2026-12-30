@@ -150,9 +150,9 @@ fun SetupPage(nav: Nav) {
         Group("Pemutaran") {
             Toggle("Radio setelah satu lagu", "Lagu serupa menyusul setelah lagu yang Anda pilih. Kalau mati, musik berhenti", s.radio) { v -> Store.set { it.copy(radio = v) }; Now.retune() }
             Toggle("Radio setelah playlist", "Lagu serupa menyusul setelah lagu terakhir di playlist atau album. Kalau mati, musik berhenti", s.radioList) { v -> Store.set { it.copy(radioList = v) }; Now.retune() }
-            Toggle("Lirik mengambang saat diminimalkan", "Lirik berjalan di jendela kecil di atas aplikasi lain", s.floating) { v -> Store.set { it.copy(floating = v) } }
-            Toggle("Tutup aplikasi bersama jendela kecil", "Tanda silang di jendela lirik menghentikan musik dan menutup LumiMusic", s.closeWithPip) { v -> Store.set { it.copy(closeWithPip = v) } }
-            Toggle("Tetap memutar saat jendela ditutup", "Musik berlanjut, dan LumiMusic ada di sebelah jam. Kalau dijeda, menutup jendela mengakhiri semuanya", s.afterClose) { v -> Store.set { it.copy(afterClose = v) } }
+            Toggle("Lirik mengambang saat berpindah aplikasi", "Lirik berjalan di jendela kecil saat Anda membuka aplikasi lain atau mengecilkan LumiMusic", s.floating) { v -> Store.set { it.copy(floating = v) } }
+            Toggle("Tutup aplikasi bersama jendela kecil", "Tanda silang di jendela lirik menghentikan musik dan menutup LumiMusic. Bergantian dengan pilihan di bawah: salah satu selalu aktif", s.closeWithPip) { v -> Store.set { it.copy(closeWithPip = v, afterClose = !v) } }
+            Toggle("Tetap memutar saat jendela ditutup", "Musik berlanjut, dan LumiMusic ada di sebelah jam. Kalau dijeda, menutup jendela mengakhiri semuanya. Bergantian dengan pilihan di atas", s.afterClose) { v -> Store.set { it.copy(afterClose = v, closeWithPip = !v) } }
             Toggle("Simpan histori", "Hanya di komputer ini, untuk Sering diputar dan beranda", s.keepHistory) { v -> Store.set { it.copy(keepHistory = v) } }
             Ask("Wilayah musik", REGIONS.firstOrNull { it.first == s.region }?.second ?: s.region) { choosing = "region" }
         }
@@ -172,6 +172,12 @@ fun SetupPage(nav: Nav) {
             Text("Unduhan memakai ${bytes(Downloads.used)}", Modifier.padding(start = 14.dp, bottom = 12.dp), water.soft, style = Type.small)
         }
         Group("Pembaruan") { UpdateRow(); Toggle("Cek otomatis saat dibuka", "Rilis baru di GitHub ditanyakan dulu sebelum diunduh", s.updateOnStart) { v -> Store.set { it.copy(updateOnStart = v) } } }
+        Group("Pengaturan bawaan") {
+                fun told(s: Settings) = listOf("Mode" to if ((s.mode ?: Store.usual) == Mode.Performance) "Performa" else "Seimbang", "Tema" to when (s.look) { Look.Dark -> "Laut dalam (gelap)"; Look.Light -> "Permukaan (terang)"; else -> "Ikuti Windows" },
+                    "Kualitas suara" to s.wifi.label, "Equalizer" to if (s.equalizer) s.preset else "Mati", "Samakan volume" to onOff(s.even), "Transisi halus" to if (s.fade == 0) "Mati" else "${s.fade} detik", "Radio setelah satu lagu" to onOff(s.radio), "Radio setelah playlist" to onOff(s.radioList), "Lirik mengambang saat berpindah aplikasi" to onOff(s.floating), "Tutup aplikasi bersama jendela kecil" to onOff(s.closeWithPip), "Tetap memutar saat jendela ditutup" to onOff(s.afterClose), "Simpan histori" to onOff(s.keepHistory),
+                    "Wilayah musik" to (REGIONS.firstOrNull { it.first == s.region }?.second ?: s.region), "Kualitas unduhan" to s.download.label, "Simpan juga sebagai file biasa" to onOff(s.copyToMusic), "Batas simpanan" to room(s.cache), "Cek pembaruan otomatis" to onOff(s.updateOnStart))
+                ResetRow(told(s), told(Settings()), lets(s)) { afresh() }
+        }
         Group("Pintasan keyboard") { Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), Arrangement.spacedBy(7.dp)) { KEYS.forEach { (k, what) -> Row { Text(k, Modifier.weight(0.4f), water.accent, style = Type.action); Text(what, Modifier.weight(0.6f), water.text, style = Type.body) } } } }
         Group("Tentang") {
             Ask("LumiMusic ${BuildConfig.VERSION_NAME} untuk Windows", "Kode sumber: github.com/${Updater.REPO}") { openWeb("https://github.com/${Updater.REPO}/tree/main/LumiMusic/windows") }

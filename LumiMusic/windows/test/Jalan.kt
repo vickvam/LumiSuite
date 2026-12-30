@@ -58,6 +58,24 @@ fun main(args: Array<String>) {
         w.key(KeyEvent.VK_ESCAPE); Thread.sleep(600); w.check("mengecil", w.ui { !Now.expanded })
     }
     w.step("lirik mengambang") { w.key(KeyEvent.VK_P); Thread.sleep(2000); w.shot("mengambang"); w.check("jendela lirik", w.ui { Stage.floating } && java.awt.Window.getWindows().count { it.isShowing && it is java.awt.Frame } >= 2); w.key(KeyEvent.VK_P); Thread.sleep(500) }
+    fun other(f: () -> Unit) { val p = ProcessBuilder("notepad.exe").start(); try { Thread.sleep(2500); f() } finally { p.destroyForcibly(); runCatching { ProcessBuilder("taskkill", "/F", "/IM", "notepad.exe").start().waitFor() }; Thread.sleep(500) } }
+    fun small() = java.awt.Window.getWindows().filterIsInstance<androidx.compose.ui.awt.ComposeWindow>().filter { it.isShowing }.minByOrNull { it.width * it.height }!!
+    fun back() { w.ui { (w.window as androidx.compose.ui.awt.ComposeWindow).rise() }; Thread.sleep(900) }
+    w.step("pindah aplikasi") {
+        w.check("lagu berjalan sebelum pindah", w.until(10) { w.ui { Now.playing } })
+        other { w.check("lirik mengambang saat pindah aplikasi", w.until(4) { w.ui { Stage.floating } }, w.ui { "${lumi.desk.Elsewhere.out}" }); Thread.sleep(700); w.shot("pindah-aplikasi"); w.at(0.5, 0.5); w.click("Putar atau jeda", w = small()); w.check("dijeda dari jendela kecil", w.until(3) { w.ui { !Now.busy } }); w.check("tetap di aplikasi lain", w.ui { lumi.desk.Elsewhere.out && Stage.floating }); w.click("Putar atau jeda", w = small()) }
+        back(); w.check("hilang saat kembali", w.until(4) { w.ui { !Stage.floating && Now.playing } })
+        w.click("Kecilkan"); w.check("muncul saat diminimalkan", w.until(4) { w.ui { Stage.floating } }); Thread.sleep(500); w.click("Buka LumiMusic", w = small()); w.check("jendela besar kembali", w.until(4) { w.ui { !Stage.floating } }); Thread.sleep(900)
+    }
+    w.step("pengaturan bawaan") {
+        val new = Settings(); w.check("bawaan LumiMusic", new.wifi == Quality.High && !new.equalizer && !new.even && new.fade == 0 && new.radio && new.radioList && new.floating && new.closeWithPip && !new.afterClose && new.keepHistory && new.region == "ID" && w.ui { !Store.settings.even && Store.settings.floating && !Store.settings.afterClose }, "$new")
+        val old = w.ui { Store.settingsOf("{\"ran\":\"1.0.5\"}") }; w.check("pilihan lama tidak berubah", old.even && old.afterClose && !old.radioList && !old.floating, "$old")
+        w.ui { App.places.clear(); App.go(Place.Setup) }; Thread.sleep(900); w.at(0.5, 0.5)
+        fun reach(t: String) { for (i in 1..14) { if (w.find(t)?.let { it.boundsInWindow.bottom < w.window.height - 170 } == true) break; w.wheel(4) } }
+        reach("Tetap memutar saat jendela ditutup"); w.shot("pasangan-saklar"); w.click("Tetap memutar saat jendela ditutup"); w.check("yang lain ikut mati", w.until(3) { w.ui { Store.settings.afterClose && !Store.settings.closeWithPip } })
+        reach("Atur ke default"); w.click("Atur ke default"); Thread.sleep(500); w.shot("atur-default"); w.check("perubahan disebut", w.find("Aktif  →  Mati") != null); w.click("Atur ke default"); w.check("kembali ke bawaan", w.until(3) { w.ui { !Store.settings.afterClose && Store.settings.closeWithPip && Store.settings.radioList } }); w.check("musik tidak terganggu", w.ui { Now.playing })
+        w.ui { Store.set { it.copy(radio = false, radioList = false) }; App.open(0) }; Thread.sleep(500)
+    }
     w.step("equalizer") { w.ui { App.go(Place.Tone) }; Thread.sleep(700); w.click("Rock"); Thread.sleep(700); w.shot("equalizer"); w.check("saringan suara terpasang", w.ui { "equalizer" in Now.exo.hears("af").orEmpty() }, w.ui { Now.exo.hears("af").orEmpty().take(200) }); w.check("tetap berjalan", w.ui { Now.playing }) }
     w.step("tempo") { w.ui { Now.go(1.5f, 1.2f) }; Thread.sleep(500); w.check("tempo dan nada", w.ui { Now.exo.hears("speed")!!.startsWith("1.5") && Now.exo.hears("pitch")!!.startsWith("1.2") }, w.ui { "${Now.exo.hears("speed")} ${Now.exo.hears("pitch")}" }); w.ui { Now.go(1f, 1f) } }
     w.step("cari") { w.key(KeyEvent.VK_CONTROL, KeyEvent.VK_F); w.type("bunga"); Thread.sleep(2500); w.shot("saran"); w.key(KeyEvent.VK_ENTER); w.check("halaman hasil", w.until(5) { w.ui { App.places.lastOrNull() is Place.Find } }); Thread.sleep(6000); w.shot("hasil"); w.check("musik tidak terganggu", w.ui { Now.playing }) }

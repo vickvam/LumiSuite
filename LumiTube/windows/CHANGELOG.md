@@ -1,5 +1,13 @@
 # Perubahan
 
+## 1.0.6
+
+- Jendela kecil juga muncul saat Anda membuka aplikasi lain, tidak hanya saat LumiTube dikecilkan, dan hilang saat Anda kembali
+- Shorts berlanjut di jendela kecil, dengan tombol Shorts sebelumnya dan berikutnya
+- Tombol "Atur ke default" di Pengaturan, dengan daftar yang akan berubah. Akun, koleksi, histori, dan unduhan tidak ikut berubah
+- Pemasangan baru memakai pengaturan bawaan yang baru; pengaturan yang sudah ada tidak berubah
+- "Tetap putar suara saat diminimalkan" dan "Tutup aplikasi bersama jendela kecil" bergantian: salah satu selalu aktif
+
 ## 1.0.5
 
 - Slider volume di aplikasi sama dengan volume komputer: diubah di salah satu, yang lain ikut
