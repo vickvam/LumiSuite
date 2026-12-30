@@ -1,16 +1,14 @@
-16:38:18 host 9444MB qemu 5262MB app 
-16:38:26 host 9441MB qemu 5262MB app 
-16:38:35 host 9440MB qemu 5261MB app Graphics: 0 TOTAL PSS: 85624 
-16:38:42 host 9442MB qemu 5262MB app Graphics: 0 TOTAL PSS: 97805 
-16:38:49 host 9431MB qemu 5262MB app 
-16:38:57 host 9705MB qemu 5329MB app Graphics: 0 TOTAL PSS: 96489 
-16:39:05 host 9715MB qemu 5328MB app Graphics: 0 TOTAL PSS: 96287 
-16:39:13 host 9602MB qemu 5438MB app Graphics: 0 TOTAL PSS: 98240 
-16:39:20 host 9572MB qemu 5478MB app Graphics: 0 TOTAL PSS: 73024 
-16:39:27 host 9571MB qemu 5478MB app 
-16:39:36 host 9569MB qemu 5478MB app 
-16:39:44 host 9538MB qemu 5497MB app 
-16:39:52 host 9540MB qemu 5499MB app Graphics: 0 TOTAL PSS: 71605 
-16:39:59 host 9505MB qemu 5532MB app Graphics: 0 TOTAL PSS: 75164 
-16:40:06 host 9529MB qemu 5539MB app Graphics: 0 TOTAL PSS: 77635 
-16:40:12 host 9515MB qemu 5545MB app Graphics: 0 TOTAL PSS: 78113 
+16:53:20 host 9365MB qemu 5348MB app Graphics: 0 TOTAL PSS: 99148 
+16:53:26 host 9364MB qemu 5348MB app 
+16:53:34 host 9359MB qemu 5348MB app 
+16:53:42 host 9355MB qemu 5348MB app Graphics: 0 TOTAL PSS: 91932 
+16:53:48 host 9365MB qemu 5348MB app Graphics: 0 TOTAL PSS: 97813 
+16:53:54 host 9364MB qemu 5348MB app Graphics: 0 TOTAL PSS: 97559 
+16:54:02 host 9352MB qemu 5349MB app Graphics: 0 TOTAL PSS: 97683 
+16:54:09 host 9352MB qemu 5351MB app Graphics: 0 TOTAL PSS: 99507 
+16:54:17 host 9644MB qemu 5359MB app 
+16:54:25 host 9668MB qemu 5359MB app 
+16:54:33 host 9577MB qemu 5498MB app Graphics: 0 TOTAL PSS: 69044 
+16:54:40 host 9471MB qemu 5587MB app Graphics: 0 TOTAL PSS: 70561 
+16:54:47 host 9468MB qemu 5587MB app Graphics: 0 TOTAL PSS: 71111 
+16:54:51 host 9492MB qemu 5589MB app Graphics: 0 TOTAL PSS: 71733 
