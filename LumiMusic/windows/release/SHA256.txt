@@ -1,1 +1,1 @@
-470f02a24dd69dad4017e91839eccb5def51b0a40af95854d5f23a6a3872b76b  LumiMusic-Windows-1.0.0.exe
+a2e424eb9539663ab4f0850938ca066fa2e2265c1446b6b59a9d42c5db6a9972  LumiMusic-Windows-1.0.1.exe
