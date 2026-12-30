@@ -1,5 +1,9 @@
 # Perubahan
 
+## 1.0.4
+
+- Tombol kecilkan, perbesar, dan tutup di bilah biru bisa diklik di semua versi Windows
+
 ## 1.0.3
 
 - Bilah judul putih Windows tidak lagi muncul di atas bilah biru aplikasi

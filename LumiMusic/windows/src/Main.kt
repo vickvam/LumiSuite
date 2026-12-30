@@ -363,7 +363,7 @@ private fun One(d: Door, names: Boolean) {
 
 /** The title bar: a piece of the page, with the search in its middle. Held anywhere else, it moves the window. */
 @Composable
-private fun Top(bar: TitleBar, nav: Nav) = Row(Modifier.fillMaxWidth().height(56.dp).grip(bar).padding(start = 14.dp, end = bar.right.dp + 6.dp), verticalAlignment = Alignment.CenterVertically) {
+private fun FrameWindowScope.Top(bar: TitleBar, nav: Nav) = Row(Modifier.fillMaxWidth().height(56.dp).grip(bar).padding(start = 14.dp, end = if (bar.own) 0.dp else 6.dp), verticalAlignment = Alignment.CenterVertically) {
     Row(Modifier.width(216.dp), verticalAlignment = Alignment.CenterVertically) {
         val may = Now.expanded || App.places.isNotEmpty() || App.tab != 0
         Box(Modifier.client(bar)) { Tap(Icons.AutoMirrored.Rounded.ArrowBack, "Kembali (Esc)", if (may) water.text else water.line, 22.dp) { back() } }
@@ -375,6 +375,7 @@ private fun Top(bar: TitleBar, nav: Nav) = Row(Modifier.fillMaxWidth().height(56
         val me = Store.lib.me
         if (Sync.signedIn && me != null) Box(Modifier.padding(horizontal = 8.dp).clip(CircleShape).clickable { nav.go(Place.Setup) }) { Cover(me.picture, Modifier.size(32.dp), CircleShape) } else Tap(Icons.Rounded.Settings, "Pengaturan") { nav.go(Place.Setup) }
     }
+    if (bar.own) lumi.desk.WindowButtons(bar, window, water.text, Modifier.padding(start = 10.dp))
 }
 
 @Composable

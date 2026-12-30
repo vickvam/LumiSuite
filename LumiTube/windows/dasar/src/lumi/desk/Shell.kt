@@ -1,10 +1,24 @@
 package lumi.desk
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -31,12 +45,10 @@ import java.net.ServerSocket
 import java.net.Socket
 import kotlin.concurrent.thread
 
-/** The title bar is a piece of the page; only Windows' own three buttons stay, drawn by the system. */
+/** The title bar is a piece of the page, its three buttons too: the ones the runtime would draw can be seen on every Windows, but not pressed on every one. */
 class TitleBar(private val w: ComposeWindow) {
     private val bar: WindowDecorations.CustomTitleBar? = runCatching { JBR.getWindowDecorations()!!.createCustomTitleBar() }
         .onFailure { Log.w("jendela", "memakai bilah judul Windows: $it ${it.cause ?: ""}; ${System.getProperty("os.name")} ${System.getProperty("os.version")}, java ${System.getProperty("java.vm.version")}, jbr ${runCatching { JBR.isAvailable() }.getOrElse { e -> e.toString() }}") }.getOrNull()
-    /** Room for the system's buttons, in dp */
-    var right by mutableFloatStateOf(0f); private set
     internal val spots = mutableStateMapOf<Any, Rect>()
     val own get() = bar != null
 
@@ -44,12 +56,36 @@ class TitleBar(private val w: ComposeWindow) {
         val b = bar ?: return
         runCatching {
             b.height = if (on) tall else 1f
-            b.putProperty("controls.dark", dark); b.putProperty("controls.visible", on)
+            b.putProperty("controls.dark", dark); b.putProperty("controls.visible", false)
             JBR.getWindowDecorations().setCustomTitleBar(w, b)
-            if (on) right = b.rightInset.takeIf { it > 0 } ?: 138f
         }.onFailure { Log.w("jendela", "bilah judul", it) }
     }
-    internal fun over(x: Float, y: Float) { bar?.forceHitTest(spots.values.any { it.contains(androidx.compose.ui.geometry.Offset(x, y)) }) }
+    internal fun over(x: Float, y: Float) { bar?.forceHitTest(spots.values.any { it.contains(Offset(x, y)) }) }
+}
+
+/** Smaller, larger, closed: at the right end of the title bar, up to the window's very corner. Nothing where Windows still shows its own. */
+@Composable
+fun WindowButtons(bar: TitleBar, w: ComposeWindow, ink: Color, modifier: Modifier = Modifier) {
+    if (!bar.own) return
+    var large by remember { mutableStateOf(w.placement == WindowPlacement.Maximized) }
+    DisposableEffect(w) { val l = java.awt.event.WindowStateListener { large = it.newState and java.awt.Frame.MAXIMIZED_BOTH != 0 }; w.addWindowStateListener(l); onDispose { w.removeWindowStateListener(l) } }
+    Row(modifier.client(bar)) {
+        WindowButton("Kecilkan", ink, false, { w.isMinimized = true }) { m, s, t -> drawLine(ink, Offset(m.x - s, m.y), Offset(m.x + s, m.y), t) }
+        WindowButton(if (large) "Kembalikan ukuran" else "Perbesar", ink, false, { w.placement = if (large) WindowPlacement.Floating else WindowPlacement.Maximized }) { m, s, t ->
+            if (large) { drawRect(ink, Offset(m.x - s, m.y - s + 2 * t), Size(2 * s - 2 * t, 2 * s - 2 * t), style = Stroke(t)); drawLine(ink, Offset(m.x - s + 2 * t, m.y - s), Offset(m.x + s, m.y - s), t); drawLine(ink, Offset(m.x + s, m.y - s), Offset(m.x + s, m.y + s - 2 * t), t) }
+            else drawRect(ink, Offset(m.x - s, m.y - s), Size(2 * s, 2 * s), style = Stroke(t))
+        }
+        WindowButton("Tutup jendela", ink, true, { w.dispatchEvent(java.awt.event.WindowEvent(w, java.awt.event.WindowEvent.WINDOW_CLOSING)) }) { m, s, t -> drawLine(ink, Offset(m.x - s, m.y - s), Offset(m.x + s, m.y + s), t); drawLine(ink, Offset(m.x + s, m.y - s), Offset(m.x - s, m.y + s), t) }
+    }
+}
+@Composable
+private fun WindowButton(name: String, ink: Color, red: Boolean, go: () -> Unit, sign: DrawScope.(Offset, Float, Float) -> Unit) {
+    val at = remember { MutableInteractionSource() }
+    val over by at.collectIsHoveredAsState(); val down by at.collectIsPressedAsState()
+    Canvas(Modifier.width(46.dp).fillMaxHeight().hoverable(at).semantics { contentDescription = name }.clickable(at, null, onClick = go)) {
+        if (over || down) drawRect(if (red) Color(0xFFE5384F) else ink, alpha = if (red) (if (down) 0.8f else 1f) else if (down) 0.2f else 0.12f)
+        sign(center, 5.dp.toPx(), 1.dp.toPx())
+    }
 }
 
 /** On the title bar: the mouse there moves the window, except over what `client` marks. */

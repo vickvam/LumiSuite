@@ -38,6 +38,10 @@ class Walk(private val shots: File) {
     fun point(text: String, w: ComposeWindow = window, first: Boolean = false) { val (x, y) = place((if (first) nodes(w).filter(::seen).firstOrNull { s -> words(s).any { it == text } } else find(text, w)) ?: error("tidak ada: $text"), w); robot.mouseMove(x - 3, y - 2); robot.mouseMove(x, y); Thread.sleep(120) }
     fun click(text: String, right: Boolean = false, w: ComposeWindow = window, first: Boolean = false) { point(text, w, first); val b = if (right) InputEvent.BUTTON3_DOWN_MASK else InputEvent.BUTTON1_DOWN_MASK; robot.mousePress(b); robot.mouseRelease(b); Thread.sleep(350) }
     fun at(fx: Double, fy: Double, click: Boolean = false) { val w = window; val o = w.contentPane.locationOnScreen; robot.mouseMove(o.x + (w.contentPane.width * fx).toInt() - 2, o.y + (w.contentPane.height * fy).toInt()); robot.mouseMove(o.x + (w.contentPane.width * fx).toInt(), o.y + (w.contentPane.height * fy).toInt()); if (click) { robot.mousePress(InputEvent.BUTTON1_DOWN_MASK); robot.mouseRelease(InputEvent.BUTTON1_DOWN_MASK) }; Thread.sleep(300) }
+    fun drag(fx: Double, fy: Double, dx: Int, dy: Int) {
+        at(fx, fy); val p = java.awt.MouseInfo.getPointerInfo().location
+        robot.mousePress(InputEvent.BUTTON1_DOWN_MASK); for (i in 1..12) robot.mouseMove(p.x + dx * i / 12, p.y + dy * i / 12); robot.mouseRelease(InputEvent.BUTTON1_DOWN_MASK)
+    }
     fun wheel(n: Int) { robot.mouseWheel(n); Thread.sleep(500) }
     fun key(vararg k: Int) { k.forEach(robot::keyPress); k.reversed().forEach(robot::keyRelease); Thread.sleep(300) }
     fun type(s: String) { s.forEach { c -> val k = KeyEvent.getExtendedKeyCodeForChar(c.code); robot.keyPress(k); robot.keyRelease(k) }; Thread.sleep(300) }

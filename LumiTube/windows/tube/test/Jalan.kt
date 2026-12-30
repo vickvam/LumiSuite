@@ -1,5 +1,6 @@
 package com.vickvam.lumitube
 
+import androidx.compose.ui.window.WindowPlacement
 import com.vickvam.lumitube.ui.Feeds
 import com.vickvam.lumitube.ui.Place
 import com.vickvam.lumitube.ui.Shown
@@ -35,6 +36,15 @@ fun main(args: Array<String>) {
         w.point("Koleksi"); Thread.sleep(300); w.check("tangan di atas menu", now() == java.awt.Cursor.HAND_CURSOR, "${now()}")
         w.at(0.5, 0.034); Thread.sleep(300); w.check("garis tulis di kolom cari", now() == java.awt.Cursor.TEXT_CURSOR, "${now()}")
         w.at(0.6, 0.45); Thread.sleep(300); w.check("tangan di atas video", now() == java.awt.Cursor.HAND_CURSOR, "${now()}")
+    }
+    w.step("tombol jendela") {
+        val win = w.window; fun up(p: WindowPlacement) = w.until(4) { w.ui { win.placement == p } }
+        val x = w.ui { win.x }
+        w.drag(0.2, 0.034, -60, 30); Thread.sleep(700); w.check("jendela digeser lewat bilahnya", w.ui { win.x } in x - 75..x - 45, "$x ${w.ui { win.x }}")
+        w.click("Perbesar"); w.check("diperbesar", up(WindowPlacement.Maximized)); Thread.sleep(900); w.shot("diperbesar")
+        w.click("Kembalikan ukuran"); w.check("dikembalikan", up(WindowPlacement.Floating)); Thread.sleep(700)
+        w.click("Kecilkan"); w.check("dikecilkan", w.until(4) { w.ui { win.isMinimized } }); w.ui { win.isMinimized = false }; Thread.sleep(900)
+        w.point("Tutup jendela"); Thread.sleep(300); w.shot("tombol-tutup")
     }
     val clips = w.ui { Feeds.of("Untuk Anda").clips }.ifEmpty { listOf(Clip("aqz-KE-bpKQ", "Big Buck Bunny", "Blender"), Clip("jNQXAc9IVRw", "Me at the zoo", "jawed"), Clip("dQw4w9WgXcQ", "Lagu", "Rick")) }
     w.step("putar") {

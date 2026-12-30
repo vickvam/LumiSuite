@@ -108,6 +108,7 @@ Inti keinginan pemilik: aplikasi terasa akrab sejak pertama dibuka, halus, tidak
 # Windows dan desktop
 
 - Menutup jendela berarti selesai: tidak ada proses, suara, atau ikon yang tertinggal. Kalau unduhan masih berjalan, aplikasi pindah ke ikon di samping jam sampai selesai, lalu berhenti sendiri.
+- Kecilkan, perbesar, tutup, dan geser jendela diuji dengan mouse sungguhan, bukan lewat perintah. Tombolnya digambar sendiri (`Shell.kt`), karena tombol bawaan komponennya tidak bisa diklik di Windows 10.
 - Aplikasi tidak terbuka dua kali; membukanya lagi memunculkan jendela yang sudah ada. Ukuran dan letak jendela diingat.
 - Pintasan mengikuti aplikasi acuannya, dan tidak pernah bekerja saat pengguna sedang mengetik.
 - Esc hanya menutup yang paling atas: menu dulu, lalu layar penuh, lalu halaman.
