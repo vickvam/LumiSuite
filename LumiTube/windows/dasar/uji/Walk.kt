@@ -19,7 +19,7 @@ import kotlin.system.exitProcess
 /** Walks through an app with a real mouse and keyboard, on a real window. */
 class Walk(private val shots: File) {
     val robot = Robot().apply { autoDelay = 25 }
-    private var n = 0; private var bad = 0
+    private var n = 0; var bad = 0; private set
     init { shots.mkdirs() }
 
     val window: ComposeWindow get() = java.awt.Window.getWindows().filterIsInstance<ComposeWindow>().filter { it.isShowing }.maxBy { it.width * it.height }
