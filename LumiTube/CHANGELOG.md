@@ -1,5 +1,9 @@
 # Perubahan
 
+## 1.3.7
+
+- Layar HP tetap menyala selama video atau Shorts diputar, juga di jendela kecil. Kalau dijeda, HP kembali memakai waktu layarnya sendiri. Bisa dimatikan di Pengaturan: "Layar tetap menyala"
+
 ## 1.3.6
 
 - Gambar dalam gambar muncul juga saat pindah langsung ke aplikasi lain, lewat aplikasi terbaru atau geseran di tepi bawah, tanpa menekan Home dulu

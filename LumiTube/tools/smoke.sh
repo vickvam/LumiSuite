@@ -14,6 +14,11 @@ tabs() { # the tab with this name: the lowest place it stands
 # straight to another app, without Home: by the recent ones, twice their button, and a swipe along the edge
 pinned() { adb shell dumpsys activity activities | grep -c "mode=pinned" ; }
 atas() { adb shell dumpsys activity activities | grep -m1 topResumedActivity | grep -oE "com\.[a-z.]+/" ; }
+layar() { # the screen's own time is 10 seconds: on while it plays, large and small, and off again once it's paused
+  bangun() { echo "LAYAR $1, $2: $(adb shell dumpsys power | grep -m1 -oE 'mWakefulness=[A-Za-z]+')"; }
+  adb shell svc power stayon false; T0=$(adb shell settings get system screen_off_timeout | tr -d '\r'); adb shell settings put system screen_off_timeout 10000; adb shell am start -n $P/.MainActivity >/dev/null; sleep 28; bangun $1 "diputar, harus Awake"
+  adb shell input keyevent HOME; sleep 28; bangun $1 "jendela kecil, harus Awake"; adb shell am start -n $P/.MainActivity >/dev/null; sleep 3
+  adb shell cmd media_session dispatch pause; sleep 28; bangun $1 "dijeda, harus Asleep"; adb shell settings put system screen_off_timeout ${T0:-1800000}; adb shell input keyevent WAKEUP; sleep 1; adb shell wm dismiss-keyguard; sleep 2; adb shell am start -n $P/.MainActivity >/dev/null; sleep 2; adb shell cmd media_session dispatch play; sleep 3; bangun $1 "selesai"; }
 ganti() { # what plays
   back() { adb shell am start -n $P/.MainActivity >/dev/null; sleep 3; adb shell "input tap $((W/8)) $((W*9/32+80)) & sleep 0.12; input tap $((W/8)) $((W*9/32+80))"; sleep 2; [ "$(pinned)" = 0 ] || echo "PINDAH $1: masih kecil"; }
   nav() { adb shell cmd overlay enable com.android.internal.systemui.navbar.$1; sleep 5; }
@@ -55,7 +60,7 @@ echo '{"previews":true,"closeWithPip":true}' > s.json; adb push s.json /data/dat
 adb shell am start -W -n $P/.MainActivity; sleep 6
 S=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); W=${S%x*}; H=${S#*x}
 # only the way to another app, while working on it
-[ -f tools/fokus ] && { tap Koleksi; sleep 1; tap Unduhan; sleep 1; tap "Uji pemutaran offline LumiTube"; shot putar 5; ganti video; adb logcat -d | grep -iE "jendela kecil|enterPictureInPicture|PipTask" | tail -120; adb logcat -d -b crash > shots/crash.txt; exit 0; }
+[ -f tools/fokus ] && { tap Koleksi; sleep 1; tap Unduhan; sleep 1; tap "Uji pemutaran offline LumiTube"; shot putar 5; layar video; adb logcat -d | grep -iE "jendela kecil|enterPictureInPicture|PipTask" | tail -120; adb logcat -d -b crash > shots/crash.txt; exit 0; }
 tap Koleksi; shot koleksi
 adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/2)) 300; sleep 1; tap "Daftar uji"; shot daftar 8
 R=$(ui | grep -oE 'content-desc="Geser untuk mengubah urutan"[^>]*bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | tr '[],' '   '); set -- $R
@@ -155,7 +160,7 @@ adb shell input swipe $((W/4)) $((W*9/16+80)) $((W*6/10)) $((W*9/16+80)) 2500 & 
 adb shell input keyevent BACK; sleep 1; tap "Tutup player"
 tap Beranda; sleep 2; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 300; sleep 1; tap Koleksi; sleep 1; tap Beranda; shot kembali_atas 1; adb shell svc wifi disable; adb shell svc data disable; sleep 5; tap Beranda; shot offline 2; tap Musik; shot offline_topik 4; adb shell svc wifi enable; adb shell svc data enable; shot online 9
 tap Koleksi; sleep 1; tap Pengaturan; sleep 1; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/3)) 400; sleep 2; shot opsi_pip 1; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 400; shot opsi2 2; echo "LAMA $(adb shell cat /data/data/$P/files/settings.json)"; for i in 1 2 3 4 5; do adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 300; done; sleep 1; tap "Atur ke default"; shot atur_default 1; tap "Atur ke default"; sleep 1; echo "DIATUR $(adb shell cat /data/data/$P/files/settings.json)"; tap "Atur ke default"; shot sudah_default 1; tap Tutup; sleep 1; adb shell input keyevent BACK; sleep 1
-tap Unduhan; sleep 1; tap "Uji pemutaran offline LumiTube"; sleep 4; ganti video; adb shell input keyevent HOME; sleep 4
+tap Unduhan; sleep 1; tap "Uji pemutaran offline LumiTube"; sleep 4; ganti video; layar video; adb shell input keyevent HOME; sleep 4
 B=$(adb shell dumpsys activity activities | grep -oE "mode=pinned.*" | head -1); echo "PIP: $B"
 R=$(adb shell dumpsys activity activities | grep -oE "Bounds=Rect\([0-9]+, [0-9]+ - [0-9]+, [0-9]+\)|mBounds=Rect\([0-9]+, [0-9]+ - [0-9]+, [0-9]+\)" | grep -v "(0, 0" | head -1 | grep -oE "[0-9]+" | tr "\n" " "); : $(adb shell dumpsys window | grep -A40 "$P/.*MainActivity" | grep -oE "mFrame=\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]|frame=\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]" | head -1 | grep -oE '[0-9]+' | tr '\n' ' '); set -- $R; echo "BINGKAI $R"
 X=$((($1+$3)/2)); Y=$((($2+$4)/2)); adb shell input draganddrop $X $Y $((W/2)) $((H-60)) 1500; shot pip_tutup 4

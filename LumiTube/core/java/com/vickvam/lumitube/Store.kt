@@ -52,6 +52,8 @@ data class Settings(
     val region: String = "ID",
     /** Closing the small window closes the app too */
     val closeWithPip: Boolean = true,
+    /** The screen stays on while something plays in sight, in the small window too */
+    val awake: Boolean = true,
     /** Videos on the home page play by themselves, without sound, when you stop scrolling. Null: not in the performance mode. */
     val previews: Boolean? = null,
     val partyName: String = "",

@@ -360,6 +360,7 @@ fun SettingsPage(nav: Nav) {
                 Pick("Kualitas di data seluler", "${s.mobileQuality}p") { pick = Triple("Kualitas di data seluler", heights.map { "${it}p" to s.copy(mobileQuality = it) }, s) }
                 Pick("Ketuk dua kali untuk melompat", "${s.skip} detik") { pick = Triple("Lompat berapa detik?", listOf(5, 10, 15, 20, 30, 60).map { "$it detik" to s.copy(skip = it) }, s) }
                 Toggle("Putar otomatis", "Lanjut ke video berikutnya", s.autoplay) { v -> Store.set { it.copy(autoplay = v) } }
+                Toggle("Layar tetap menyala", "Selama video diputar di layar atau di jendela kecil, HP tidak meredup dan tidak terkunci sendiri", s.awake) { v -> Store.set { it.copy(awake = v) } }
                 Toggle("Putar di latar belakang", "Suara tetap jalan saat layar mati", s.background) { v -> Store.set { it.copy(background = v) } }
                 Toggle("Gambar dalam gambar", "Video mengecil saat Anda membuka aplikasi lain", s.pip) { v -> Store.set { it.copy(pip = v) } }
                 if (s.pip) Toggle("Tutup aplikasi bersama jendela kecil", "Menutup gambar dalam gambar juga menutup LumiTube", s.closeWithPip) { v -> Store.set { it.copy(closeWithPip = v) } }
@@ -381,7 +382,7 @@ fun SettingsPage(nav: Nav) {
             }
             Group("Pengaturan bawaan") {
                 fun told(s: Settings) = listOf("Mode" to if ((s.mode ?: Store.usual) == Mode.Performance) "Performa" else "Seimbang", "Cek pembaruan otomatis" to onOff(s.updateOnStart), "Tema" to when (s.look) { Look.Dark -> "Laut dalam (gelap)"; Look.Light -> "Permukaan (terang)"; Look.System -> "Ikuti sistem" },
-                    "Kualitas di Wi-Fi" to "${s.wifiQuality}p", "Kualitas di data seluler" to "${s.mobileQuality}p", "Ketuk dua kali untuk melompat" to "${s.skip} detik", "Putar otomatis" to onOff(s.autoplay), "Putar di latar belakang" to onOff(s.background), "Gambar dalam gambar" to onOff(s.pip), "Tutup aplikasi bersama jendela kecil" to onOff(s.closeWithPip),
+                    "Kualitas di Wi-Fi" to "${s.wifiQuality}p", "Kualitas di data seluler" to "${s.mobileQuality}p", "Ketuk dua kali untuk melompat" to "${s.skip} detik", "Putar otomatis" to onOff(s.autoplay), "Layar tetap menyala" to onOff(s.awake), "Putar di latar belakang" to onOff(s.background), "Gambar dalam gambar" to onOff(s.pip), "Tutup aplikasi bersama jendela kecil" to onOff(s.closeWithPip),
                     "Putar otomatis di beranda" to onOff(s.previews ?: ((s.mode ?: Store.usual) != Mode.Performance)), "Kualitas unduhan" to "${s.downloadQuality}p", "Unduh hanya lewat Wi-Fi" to onOff(s.downloadWifiOnly), "Simpan juga ke galeri" to onOff(s.toGallery), "Simpan riwayat tontonan" to onOff(s.keepHistory), "Wilayah konten" to s.region)
                 ResetRow(told(s), told(Settings()), null) { Store.reset(); if (!Store.previews) com.vickvam.lumitube.Previews.stop(); Downloads.go(); com.vickvam.lumitube.Gallery.go() }
             }

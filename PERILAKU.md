@@ -87,6 +87,7 @@ Inti keinginan pemilik: aplikasi terasa akrab sejak pertama dibuka, halus, tidak
 - Menutup jendela kecil (PiP) menghentikan pemutaran dan menutup aplikasi, dengan pengaturan untuk mematikannya.
 - Jendela kecil muncul setiap kali pengguna meninggalkan aplikasi: lewat Home, aplikasi terbaru, geseran antaraplikasi, atau membuka aplikasi lain. *Android 12 ke atas:* `setAutoEnterEnabled` hanya menangani Home, jadi minta sendiri di `onPause`, dan saat layar aplikasi terbaru terbuka (siaran `CLOSE_SYSTEM_DIALOGS`, alasan `recentapps`): sesudah aplikasi lain dipilih, Android menolaknya.
 - Di komputer, jendela kecil muncul saat pengguna membuka aplikasi lain, tidak hanya saat jendela dikecilkan, dan hilang saat ia kembali. Berlaku untuk semua yang diputar, termasuk Shorts. Mengklik bilah tugas atau menu Mulai belum dihitung berpindah, dan jendela kecil tidak pernah mengambil papan ketik dari aplikasi yang sedang dipakai.
+- Layar tidak meredup atau terkunci sendiri selama video atau musik diputar di layar, juga di jendela kecil. Saat dijeda, waktu layar kembali mengikuti perangkat. Ada saklarnya, bawaannya aktif.
 - Tidak boleh ada dua suara bersamaan. Suara pratinjau berhenti saat hal lain dibuka.
 - Saat playlist diputar, yang muncul hanya isi playlist itu. Rekomendasi atau radio tidak pernah menyelinap masuk.
 - Playlist lanjut sendiri ke isi berikutnya, apa pun setelan "Putar otomatis". Setelan itu hanya untuk yang diputar satuan.

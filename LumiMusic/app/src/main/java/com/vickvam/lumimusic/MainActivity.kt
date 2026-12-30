@@ -54,6 +54,7 @@ import com.vickvam.lumimusic.ui.*
 import com.vickvam.lumimusic.yt.Account
 import com.vickvam.lumimusic.yt.Card
 import com.vickvam.lumimusic.yt.Song
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -79,6 +80,8 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState != null) Now.restore() else if (!Now.busy && !intent.hasExtra("player")) { Now.close(); stopService(Intent(this, PlaybackService::class.java)) }
         ContextCompat.registerReceiver(this, recents, IntentFilter("android.intent.action.CLOSE_SYSTEM_DIALOGS"), ContextCompat.RECEIVER_EXPORTED)
         setContent {
+            // out of sight the system lets the screen go by itself; a short gap, as between two of them, changes nothing
+            LaunchedEffect(Unit) { snapshotFlow { Store.settings.awake && (Now.playing) }.collectLatest { on -> if (on) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else { delay(5000); window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) } } }
             LumiTheme {
                 val dark = isDark()
                 LaunchedEffect(floats) { if (Build.VERSION.SDK_INT >= 31) runCatching { setPictureInPictureParams(window().build()) } }

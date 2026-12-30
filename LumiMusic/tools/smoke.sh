@@ -13,6 +13,11 @@ bunyi() { echo "SUARA $1: $(adb shell dumpsys audio | grep -E "u/pid:$U/" | grep
 # straight to another app, without Home: by the recent ones, twice their button, and a swipe along the edge
 pinned() { adb shell dumpsys activity activities | grep -c "mode=pinned" ; }
 atas() { adb shell dumpsys activity activities | grep -m1 topResumedActivity | grep -oE "com\.[a-z.]+/" ; }
+layar() { # the screen's own time is 10 seconds: on while it plays, large and small, and off again once it's paused
+  bangun() { echo "LAYAR $1, $2: $(adb shell dumpsys power | grep -m1 -oE 'mWakefulness=[A-Za-z]+')"; }
+  adb shell svc power stayon false; T0=$(adb shell settings get system screen_off_timeout | tr -d '\r'); adb shell settings put system screen_off_timeout 10000; adb shell am start -n $P/.MainActivity >/dev/null; sleep 28; bangun $1 "diputar, harus Awake"
+  adb shell input keyevent HOME; sleep 28; bangun $1 "jendela kecil, harus Awake"; adb shell am start -n $P/.MainActivity >/dev/null; sleep 3
+  adb shell cmd media_session dispatch pause; sleep 28; bangun $1 "dijeda, harus Asleep"; adb shell settings put system screen_off_timeout ${T0:-1800000}; adb shell input keyevent WAKEUP; sleep 1; adb shell wm dismiss-keyguard; sleep 2; adb shell am start -n $P/.MainActivity >/dev/null; sleep 2; adb shell cmd media_session dispatch play; sleep 3; bangun $1 "selesai"; }
 ganti() { # what plays
   back() { adb shell am start -n $P/.MainActivity >/dev/null; sleep 3; [ "$(pinned)" = 0 ] || echo "PINDAH $1: masih kecil"; }
   nav() { adb shell cmd overlay enable com.android.internal.systemui.navbar.$1; sleep 5; }
@@ -53,7 +58,7 @@ adb push l.json /data/data/$P/files/library.json; adb shell chown $U:$U /data/da
 echo '{"mode":"Balance","floating":true}' > s.json; adb push s.json /data/data/$P/files/settings.json; adb shell chown $U:$U /data/data/$P/files/settings.json
 adb shell am start -W -n $P/.MainActivity; sleep 9
 # only the way to another app, while working on it
-[ -f tools/fokus ] && { tap Koleksi; sleep 1; tap Unduhan; sleep 1; tap "Teh Hijau"; shot putar 5; ganti lagu; adb logcat -d | grep -iE "jendela kecil|enterPictureInPicture|PipTask" | tail -40; adb logcat -d -b crash > shots/crash.txt; exit 0; }
+[ -f tools/fokus ] && { tap Koleksi; sleep 1; tap Unduhan; sleep 1; tap "Teh Hijau"; shot putar 5; layar lagu; adb logcat -d | grep -iE "jendela kecil|enterPictureInPicture|PipTask" | tail -40; adb logcat -d -b crash > shots/crash.txt; kill $PANTAU; exit 0; }
 shot beranda_seimbang 1; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 400; shot beranda2 3; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 400; shot beranda3 4; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 400; shot beranda4 5
 tap Koleksi; shot koleksi 2; tap "Sore di tepi pantai"; shot playlist_sendiri 2; adb shell input keyevent BACK; sleep 1; tap Unduhan; shot unduhan 2
 tap "Teh Hijau"; shot mini 4; bunyi "putar unduhan"
@@ -79,7 +84,7 @@ adb shell svc wifi disable; adb shell svc data disable; sleep 5; adb shell am st
 adb shell input swipe $((W/2)) $((H-330)) $((W/2)) $((H-60)) 120; shot tutup 2; bunyi "ditutup"
 for x in audio video; do adb push tools/sample.$x $D/uji.$x; done; adb shell chown -R $U:ext_data_rw $D
 tap Koleksi; sleep 1; tap Unduhan; tap "Hati-Hati di Jalan"; sleep 3; adb shell input swipe $((W/2)) $((H-330)) $((W/2)) $((H/5)) 250; sleep 2; tap Video; shot video 8; bunyi "video"; tap Lagu; shot lagu_lagi 4
-tap "Ulangi semua"; ganti lagu; adb shell input keyevent HOME; shot pip 3; shot pip2 1; bunyi "dalam pip"
+tap "Ulangi semua"; ganti lagu; layar lagu; adb shell input keyevent HOME; shot pip 3; shot pip2 1; bunyi "dalam pip"
 B=$(adb shell dumpsys activity activities | tr -d '\r' | grep -A12 'mode=pinned' | grep -oE 'mBounds=Rect\([0-9]+, [0-9]+ - [0-9]+, [0-9]+' | head -1 | grep -oE '[0-9]+' | tr '\n' ' '); [ -z "$B" ] && B=$(adb shell dumpsys activity activities | grep -oE 'pinned.*[Bb]ounds=.?Rect\([0-9]+, [0-9]+ - [0-9]+, [0-9]+|mBounds=Rect\([1-9][0-9]*, [0-9]+ - [0-9]+, [0-9]+' | head -1 | grep -oE '[0-9]+, [0-9]+ - [0-9]+, [0-9]+' | grep -oE '[0-9]+' | tr '\n' ' '); echo "UKUR pip $B"
 set -- $B; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); sleep 1; adb shell input tap $(($3-64)) $(($2+64)); shot pip_tutup 3; bunyi "pip ditutup"; echo "UKUR tugas $(adb shell dumpsys activity recents | grep -c "A=.*$P")"
 adb shell am start -n $P/.MainActivity; shot buka_lagi 6; bunyi "buka lagi, diam"; tap Putar tail; sleep 4; bunyi "buka lagi"

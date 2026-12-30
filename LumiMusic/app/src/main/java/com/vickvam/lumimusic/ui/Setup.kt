@@ -74,6 +74,7 @@ fun SetupPage(nav: Nav) {
             Group("Pemutaran") {
                 Toggle("Radio setelah satu lagu", "Lagu serupa menyusul setelah lagu yang Anda pilih. Kalau mati, musik berhenti", s.radio) { v -> Store.set { it.copy(radio = v) }; Now.retune() }
                 Toggle("Radio setelah playlist", "Lagu serupa menyusul setelah lagu terakhir di playlist atau album. Kalau mati, musik berhenti", s.radioList) { v -> Store.set { it.copy(radioList = v) }; Now.retune() }
+                Toggle("Layar tetap menyala", "Selama lagu diputar di layar atau di jendela kecil, HP tidak meredup dan tidak terkunci sendiri", s.awake) { v -> Store.set { it.copy(awake = v) } }
                 Toggle("Lirik mengambang (PiP)", "Saat Anda keluar dari aplikasi, animasi lirik berjalan di jendela kecil", s.floating) { v ->
                     Store.set { it.copy(floating = v) }
                     if (v && !mayFloat(ctx)) { Now.say("Izinkan jendela kecil untuk LumiMusic"); runCatching { ctx.startActivity(Intent("android.settings.PICTURE_IN_PICTURE_SETTINGS", android.net.Uri.parse("package:" + ctx.packageName))) } }
@@ -109,7 +110,7 @@ fun SetupPage(nav: Nav) {
             }
             Group("Pengaturan bawaan") {
                 fun told(s: Settings) = listOf("Mode" to if ((s.mode ?: Store.usual) == Mode.Performance) "Performa" else "Seimbang", "Tema" to when (s.look) { Look.Dark -> "Laut dalam (gelap)"; Look.Light -> "Permukaan (terang)"; else -> "Ikuti HP" },
-                    "Kualitas di Wi-Fi" to s.wifi.label, "Kualitas di data seluler" to s.mobile.label, "Equalizer" to if (s.equalizer) s.preset else "Mati", "Samakan volume" to onOff(s.even), "Transisi halus" to if (s.fade == 0) "Mati" else "${s.fade} detik", "Lewati bagian hening" to onOff(s.skipSilence), "Radio setelah satu lagu" to onOff(s.radio), "Radio setelah playlist" to onOff(s.radioList), "Lirik mengambang (PiP)" to onOff(s.floating), "Tutup aplikasi saat PiP ditutup" to onOff(s.closeWithPip), "Tetap memutar saat aplikasi ditutup" to onOff(s.afterClose), "Simpan histori" to onOff(s.keepHistory),
+                    "Kualitas di Wi-Fi" to s.wifi.label, "Kualitas di data seluler" to s.mobile.label, "Equalizer" to if (s.equalizer) s.preset else "Mati", "Samakan volume" to onOff(s.even), "Transisi halus" to if (s.fade == 0) "Mati" else "${s.fade} detik", "Lewati bagian hening" to onOff(s.skipSilence), "Radio setelah satu lagu" to onOff(s.radio), "Radio setelah playlist" to onOff(s.radioList), "Layar tetap menyala" to onOff(s.awake), "Lirik mengambang (PiP)" to onOff(s.floating), "Tutup aplikasi saat PiP ditutup" to onOff(s.closeWithPip), "Tetap memutar saat aplikasi ditutup" to onOff(s.afterClose), "Simpan histori" to onOff(s.keepHistory),
                     "Wilayah musik" to (REGIONS.firstOrNull { it.first == s.region }?.second ?: s.region), "Kualitas unduhan" to s.download.label, "Unduh hanya lewat Wi-Fi" to onOff(s.downloadWifiOnly), "Simpan juga ke folder Musik" to onOff(s.copyToMusic), "Batas simpanan" to room(s.cache), "Cek pembaruan otomatis" to onOff(s.updateOnStart))
                 ResetRow(told(s), told(Settings()), lets(s)) { afresh() }
             }

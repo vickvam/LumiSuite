@@ -54,6 +54,8 @@ data class Settings(
     val floating: Boolean = true,
     /** The cross of that window closes the whole app */
     val closeWithPip: Boolean = true,
+    /** The screen stays on while something plays in sight, in the small window too */
+    val awake: Boolean = true,
     /** Goes on when the app is swiped away from the recent ones */
     val afterClose: Boolean = true,
     val keepHistory: Boolean = true,

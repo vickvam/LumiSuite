@@ -115,6 +115,7 @@ import com.vickvam.lumitube.ui.isDark
 import com.vickvam.lumitube.ui.water
 import com.vickvam.lumitube.yt.Account
 import com.vickvam.lumitube.yt.Clip
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -161,6 +162,8 @@ class MainActivity : ComponentActivity() {
                 if (intro) Intro({ built = true }) { intro = false }
             }
             LaunchedEffect(full, Now.ratio, Now.open) { applyFull() }
+            // out of sight the system lets the screen go by itself; a short gap, as between two of them, changes nothing
+            LaunchedEffect(Unit) { snapshotFlow { Store.settings.awake && (Now.playing || Shown.slot?.playing == true) }.collectLatest { on -> if (on) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else { delay(5000); window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) } } }
             LaunchedEffect(Unit) { snapshotFlow { listOf(Now.playing, Now.ratio, Now.expanded, Shown.slot?.going, Shown.slot?.ratio, Shown.leaves) }.collect { pipParams() } }
         }
         turner = object : OrientationEventListener(this) {
