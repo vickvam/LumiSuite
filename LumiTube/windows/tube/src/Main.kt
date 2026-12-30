@@ -258,7 +258,7 @@ fun ApplicationScope.Application() {
         }
         LumiTheme {
             val dark = isDark()
-            LaunchedEffect(dark, Stage.full) { bar.show(56f, dark, !Stage.full) }
+            LaunchedEffect(dark, Stage.full) { bar.show(TOP.value, dark, !Stage.full) }
             Box(Modifier.fillMaxSize().followed().onPointerEvent(PointerEventType.Press) { if (it.button == PointerButton.Back) back() }) {
                 if (built) Shell(bar, intro)
                 if (intro) Intro({ lumi.desk.Calm.opened(window, "pembuka selesai meluncur"); built = true }) { intro = false; lumi.desk.Calm.opened(window, "beranda tampil") }
@@ -352,7 +352,7 @@ private fun FrameWindowScope.Shell(bar: TitleBar, opening: Boolean) {
         // once the watch page stands over it, the page below needn't be drawn with every picture of the video
         var covered by remember { mutableStateOf(false) }
         LaunchedEffect(watching) { if (watching) { delay(360); covered = true } else covered = false }
-        Row(Modifier.fillMaxSize().padding(top = 56.dp).unseen { covered }) {
+        Row(Modifier.fillMaxSize().padding(top = TOP).unseen { covered }) {
             if (!Stage.full) Rail(nav)
             val d = LocalDensity.current
             Box(Modifier.weight(1f).fillMaxHeight().onSizeChanged { Grid.fit(it.width / d.density) }) {
@@ -374,7 +374,7 @@ private fun FrameWindowScope.Shell(bar: TitleBar, opening: Boolean) {
         }
         // the watch page comes up from the small player
         val quick = Store.fast
-        AnimatedVisibility(watching && !Stage.full, Modifier.fillMaxSize().padding(top = 56.dp), slideInVertically(tween(if (quick) 0 else 300, easing = FastOutSlowInEasing)) { it }, slideOutVertically(tween(if (quick) 0 else 280, easing = FastOutSlowInEasing)) { it }) {
+        AnimatedVisibility(watching && !Stage.full, Modifier.fillMaxSize().padding(top = TOP), slideInVertically(tween(if (quick) 0 else 300, easing = FastOutSlowInEasing)) { it }, slideOutVertically(tween(if (quick) 0 else 280, easing = FastOutSlowInEasing)) { it }) {
             Box(Modifier.fillMaxSize().backdropHere().onBare { focus.clearFocus() }) { WatchPage(nav) }
         }
         if (!Stage.full) Top(bar, nav)
@@ -438,8 +438,11 @@ private fun One(d: Door, names: Boolean) {
 }
 
 /** The title bar: a piece of the page, with the search in its middle. Held anywhere else, it moves the window. */
+/** How tall the bar with the search field is */
+private val TOP = 68.dp
+
 @Composable
-private fun FrameWindowScope.Top(bar: TitleBar, nav: Nav) = Row(Modifier.fillMaxWidth().height(56.dp).grip(bar).padding(start = 14.dp, end = if (bar.own) 0.dp else 6.dp), verticalAlignment = Alignment.CenterVertically) {
+private fun FrameWindowScope.Top(bar: TitleBar, nav: Nav) = Row(Modifier.fillMaxWidth().height(TOP).grip(bar).padding(start = 14.dp, end = if (bar.own) 0.dp else 6.dp), verticalAlignment = Alignment.CenterVertically) {
     Row(Modifier.width(216.dp), verticalAlignment = Alignment.CenterVertically) {
         val may = Now.expanded || App.deck != null || App.places.isNotEmpty() || App.tab != 0
         Box(Modifier.client(bar)) { Tap(Icons.AutoMirrored.Rounded.ArrowBack, "Kembali (Esc)", if (may) water.text else water.line, 22.dp) { back() } }

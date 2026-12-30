@@ -94,6 +94,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
 import com.vickvam.lumitube.Downloads
 import com.vickvam.lumitube.Now
@@ -156,7 +157,9 @@ fun WatchPage(nav: Nav) {
         val videoWide = if (beside) maxWidth - right - 30.dp else maxWidth
         // room for the title and the buttons below
         val videoTall = minOf(videoWide / Now.ratio.coerceIn(1f, 2.4f), maxHeight - if (Stage.wide) 96.dp else 168.dp)
-        Row(Modifier.fillMaxSize().padding(start = if (beside) 14.dp else 0.dp)) {
+        // what is left over below is shared out, so the video doesn't stick to the top
+        val down = if (beside) ((maxHeight - videoTall - 168.dp) / 3).coerceIn(0.dp, 28.dp) else 0.dp
+        Row(Modifier.fillMaxSize().padding(start = if (beside) 14.dp else 0.dp, top = down)) {
             Column(Modifier.width(videoWide).fillMaxHeight()) {
                 Box(Modifier.fillMaxWidth().height(videoTall).clip(RoundedCornerShape(if (beside) 18.dp else 0.dp)).background(Color.Black)) { if (Stage.floating) Away() else Screen(nav) }
                 Beneath(c, nav, !beside, talk)
