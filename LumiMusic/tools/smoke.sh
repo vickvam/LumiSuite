@@ -10,6 +10,14 @@ tap() { # by text or description
   [ -z "$b" ] && { echo "TIDAK KETEMU: $1"; return; }
   set -- $b; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); }
 bunyi() { echo "SUARA $1: $(adb shell dumpsys audio | grep -E "u/pid:$U/" | grep -c "state:started") $(adb shell dumpsys media_session | grep -A12 "$P" | grep -oE 'state=[A-Z]+\([0-9]\), position=[0-9]+|description=[^,]*' | head -2 | tr '\n' ' ')"; }
+# straight to another app, without Home: by the recent ones, twice their button, and a swipe along the edge
+pinned() { adb shell dumpsys activity activities | grep -E "mode=pinned" | grep -c "" ; }
+ganti() { # what plays
+  local c
+  adb shell am start -n com.android.settings/.Settings >/dev/null; sleep 4; echo "PINDAH $1, aplikasi lain dibuka: $(pinned)"; adb shell am start -n $P/.MainActivity >/dev/null; sleep 4
+  adb shell input keyevent APP_SWITCH; sleep 1; adb shell input keyevent APP_SWITCH; shot "pindah_$1" 4; echo "PINDAH $1, tombol dua kali: $(pinned)"; adb shell am start -n $P/.MainActivity >/dev/null; sleep 4
+  adb shell input keyevent APP_SWITCH; sleep 3; adb shell input swipe $((W/4)) $((H/2)) $((W*3/4)) $((H/2)) 300; shot "terkini_$1" 2; adb shell input tap $((W/2)) $((H/2)); shot "pindah_terkini_$1" 4; echo "PINDAH $1, dari aplikasi terbaru: $(pinned) $(adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity' | tr -d '\r')"; adb shell am start -n $P/.MainActivity >/dev/null; sleep 4
+  adb shell cmd overlay enable com.android.internal.systemui.navbar.gestural; sleep 5; adb shell input swipe $((W/5)) $((H-12)) $((W*9/10)) $((H-12)) 200; shot "pindah_gestur_$1" 4; echo "PINDAH $1, geser di tepi: $(pinned) $(adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity' | tr -d '\r')"; adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton; sleep 4; adb shell am start -n $P/.MainActivity >/dev/null; sleep 4; }
 adb shell settings put global hide_error_dialogs 1; sleep 20; tap Wait; tap "Close app"
 adb install -r "$1"; adb root; sleep 3; adb wait-for-device
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS; adb logcat -c
@@ -62,7 +70,7 @@ adb shell svc wifi disable; adb shell svc data disable; sleep 5; adb shell am st
 adb shell input swipe $((W/2)) $((H-330)) $((W/2)) $((H-60)) 120; shot tutup 2; bunyi "ditutup"
 for x in audio video; do adb push tools/sample.$x $D/uji.$x; done; adb shell chown -R $U:ext_data_rw $D
 tap Koleksi; sleep 1; tap Unduhan; tap "Hati-Hati di Jalan"; sleep 3; adb shell input swipe $((W/2)) $((H-330)) $((W/2)) $((H/5)) 250; sleep 2; tap Video; shot video 8; bunyi "video"; tap Lagu; shot lagu_lagi 4
-adb shell input keyevent HOME; shot pip 3; shot pip2 1; bunyi "dalam pip"
+tap "Ulangi semua"; ganti lagu; adb shell input keyevent HOME; shot pip 3; shot pip2 1; bunyi "dalam pip"
 B=$(adb shell dumpsys activity activities | tr -d '\r' | grep -A12 'mode=pinned' | grep -oE 'mBounds=Rect\([0-9]+, [0-9]+ - [0-9]+, [0-9]+' | head -1 | grep -oE '[0-9]+' | tr '\n' ' '); [ -z "$B" ] && B=$(adb shell dumpsys activity activities | grep -oE 'pinned.*[Bb]ounds=.?Rect\([0-9]+, [0-9]+ - [0-9]+, [0-9]+|mBounds=Rect\([1-9][0-9]*, [0-9]+ - [0-9]+, [0-9]+' | head -1 | grep -oE '[0-9]+, [0-9]+ - [0-9]+, [0-9]+' | grep -oE '[0-9]+' | tr '\n' ' '); echo "UKUR pip $B"
 set -- $B; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); sleep 1; adb shell input tap $(($3-64)) $(($2+64)); shot pip_tutup 3; bunyi "pip ditutup"; echo "UKUR tugas $(adb shell dumpsys activity recents | grep -c "A=.*$P")"
 adb shell am start -n $P/.MainActivity; shot buka_lagi 6; bunyi "buka lagi, diam"; tap Putar tail; sleep 4; bunyi "buka lagi"

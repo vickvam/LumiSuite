@@ -196,7 +196,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); handle(intent) }
     override fun onStart() { super.onStart(); Sync.check(); Updater.opened(); turner?.enable() }
     override fun onResume() { super.onResume(); Previews.resumed(true) }
-    override fun onPause() { super.onPause(); Previews.resumed(false) }
+    override fun onPause() { super.onPause(); Previews.resumed(false); if (Build.VERSION.SDK_INT >= 31) shrink() }
 
     override fun onStop() {
         super.onStop()
@@ -231,10 +231,14 @@ class MainActivity : ComponentActivity() {
     }
     override fun onDestroy() { runCatching { unregisterReceiver(steps) }; super.onDestroy() }
 
-    override fun onUserLeaveHint() {
-        super.onUserLeaveHint()
-        if (Build.VERSION.SDK_INT < 31 && leaves) runCatching { enterPictureInPictureMode(pip().build()) }
+    /** Home lets the system make the small window by itself. Straight to another app, by the recent ones or a swipe along the edge, it doesn't:
+     *  then it has to be asked for, while the app is being left. It refuses where that isn't to another app. */
+    private fun shrink() {
+        if (!leaves || isInPictureInPictureMode || isFinishing) return
+        if (!getSystemService(android.os.PowerManager::class.java).isInteractive || getSystemService(android.app.KeyguardManager::class.java).isKeyguardLocked) return
+        runCatching { enterPictureInPictureMode(pip().build()) }
     }
+    override fun onUserLeaveHint() { super.onUserLeaveHint(); shrink() }
 
     override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) { super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
         val was = inPip

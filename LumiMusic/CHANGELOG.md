@@ -2,6 +2,7 @@
 
 ## 1.1.6
 
+- Lirik mengambang muncul juga saat pindah langsung ke aplikasi lain, lewat aplikasi terbaru atau geseran di tepi bawah, tanpa menekan Home dulu
 - Pengaturan bawaan baru untuk pemasangan baru: radio setelah playlist dan lirik mengambang aktif. Pengaturan yang sudah ada tidak berubah
 - Tombol "Atur ke default" di Pengaturan, dengan daftar yang akan berubah. Akun, koleksi, histori, dan unduhan tidak ikut berubah
 

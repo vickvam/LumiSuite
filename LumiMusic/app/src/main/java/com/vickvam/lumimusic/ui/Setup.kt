@@ -155,6 +155,9 @@ private fun mayFloat(ctx: android.content.Context) = runCatching {
     ctx.getSystemService(android.app.AppOpsManager::class.java).checkOpNoThrow(android.app.AppOpsManager.OPSTR_PICTURE_IN_PICTURE, android.os.Process.myUid(), ctx.packageName) == android.app.AppOpsManager.MODE_ALLOWED
 }.getOrDefault(true)
 
+/** Presets by how high a band is: low, low-mid, mid, high-mid, high; in thousandths of what the phone allows. */
+private val PRESETS = linkedMapOf("Datar" to listOf(0, 0, 0, 0, 0), "Bass" to listOf(500, 350, 0, 0, 100), "Pop" to listOf(-100, 150, 350, 150, -100), "Rock" to listOf(350, 150, -100, 200, 350), "Akustik" to listOf(250, 100, 100, 200, 200), "Vokal" to listOf(-200, 0, 350, 300, 50), "Dangdut" to listOf(400, 250, 100, 200, 250), "Elektronik" to listOf(400, 200, -50, 200, 350), "Malam" to listOf(-300, -100, 100, 50, -150))
+
 /** Every setting back to how a new installation has it, after showing which ones that changes. */
 @Composable
 internal fun ResetRow(now: List<Pair<String, String>>, then: List<Pair<String, String>>, note: String?, reset: () -> Unit) {
@@ -188,9 +191,6 @@ internal fun afresh() {
 }
 /** The songs heard that no longer fit are let go. */
 internal fun lets(s: Settings) = if (Sources.kept > Settings().cache * 1_000_000L) "Lagu yang baru didengar di atas ${room(Settings().cache)} terhapus dari simpanan." else null
-
-/** Presets by how high a band is: low, low-mid, mid, high-mid, high; in thousandths of what the phone allows. */
-private val PRESETS = linkedMapOf("Datar" to listOf(0, 0, 0, 0, 0), "Bass" to listOf(500, 350, 0, 0, 100), "Pop" to listOf(-100, 150, 350, 150, -100), "Rock" to listOf(350, 150, -100, 200, 350), "Akustik" to listOf(250, 100, 100, 200, 200), "Vokal" to listOf(-200, 0, 350, 300, 50), "Dangdut" to listOf(400, 250, 100, 200, 250), "Elektronik" to listOf(400, 200, -50, 200, 350), "Malam" to listOf(-300, -100, 100, 50, -150))
 
 @Composable
 fun TonePage(nav: Nav) {

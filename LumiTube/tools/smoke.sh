@@ -11,6 +11,14 @@ tap() { # by text or description
   set -- $b; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); }
 tabs() { # the tab with this name: the lowest place it stands
   local b=$(ui | grep -oE "text=\"$1\"[^>]*bounds=\"\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]\"" | tail -1 | grep -oE '[0-9]+' | tail -4 | tr '\n' ' '); [ -z "$b" ] && { echo "TIDAK KETEMU tab: $1"; return; }; set -- $b; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); }
+# straight to another app, without Home: by the recent ones, twice their button, and a swipe along the edge
+pinned() { adb shell dumpsys activity activities | grep -E "mode=pinned" | grep -c "" ; }
+ganti() { # what plays
+  local c
+  adb shell am start -n com.android.settings/.Settings >/dev/null; sleep 4; echo "PINDAH $1, aplikasi lain dibuka: $(pinned)"; adb shell am start -n $P/.MainActivity >/dev/null; sleep 4
+  adb shell input keyevent APP_SWITCH; sleep 1; adb shell input keyevent APP_SWITCH; shot "pindah_$1" 4; echo "PINDAH $1, tombol dua kali: $(pinned)"; adb shell am start -n $P/.MainActivity >/dev/null; sleep 4
+  adb shell input keyevent APP_SWITCH; sleep 3; adb shell input swipe $((W/4)) $((H/2)) $((W*3/4)) $((H/2)) 300; shot "terkini_$1" 2; adb shell input tap $((W/2)) $((H/2)); shot "pindah_terkini_$1" 4; echo "PINDAH $1, dari aplikasi terbaru: $(pinned) $(adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity' | tr -d '\r')"; adb shell am start -n $P/.MainActivity >/dev/null; sleep 4
+  adb shell cmd overlay enable com.android.internal.systemui.navbar.gestural; sleep 5; adb shell input swipe $((W/5)) $((H-12)) $((W*9/10)) $((H-12)) 200; shot "pindah_gestur_$1" 4; echo "PINDAH $1, geser di tepi: $(pinned) $(adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity' | tr -d '\r')"; adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton; sleep 4; adb shell am start -n $P/.MainActivity >/dev/null; sleep 4; }
 adb shell settings put global hide_error_dialogs 1; sleep 25; tap Wait; tap "Close app"
 adb install -r "$1"; adb root; sleep 3; adb wait-for-device
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS
@@ -138,7 +146,7 @@ adb shell input swipe $((W/4)) $((W*9/16+80)) $((W*6/10)) $((W*9/16+80)) 2500 & 
 adb shell input keyevent BACK; sleep 1; tap "Tutup player"
 tap Beranda; sleep 2; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 300; sleep 1; tap Koleksi; sleep 1; tap Beranda; shot kembali_atas 1; adb shell svc wifi disable; adb shell svc data disable; sleep 5; tap Beranda; shot offline 2; tap Musik; shot offline_topik 4; adb shell svc wifi enable; adb shell svc data enable; shot online 9
 tap Koleksi; sleep 1; tap Pengaturan; sleep 1; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/3)) 400; sleep 2; shot opsi_pip 1; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 400; shot opsi2 2; echo "LAMA $(adb shell cat /data/data/$P/files/settings.json)"; for i in 1 2 3 4 5; do adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 300; done; sleep 1; tap "Atur ke default"; shot atur_default 1; tap "Atur ke default"; sleep 1; echo "DIATUR $(adb shell cat /data/data/$P/files/settings.json)"; tap "Atur ke default"; shot sudah_default 1; tap Tutup; adb shell input keyevent BACK; sleep 1
-tap Unduhan; sleep 1; tap "Uji pemutaran offline LumiTube"; sleep 4; adb shell input keyevent HOME; sleep 4
+tap Unduhan; sleep 1; tap "Uji pemutaran offline LumiTube"; sleep 4; ganti video; adb shell input keyevent HOME; sleep 4
 B=$(adb shell dumpsys activity activities | grep -oE "mode=pinned.*" | head -1); echo "PIP: $B"
 R=$(adb shell dumpsys activity activities | grep -oE "Bounds=Rect\([0-9]+, [0-9]+ - [0-9]+, [0-9]+\)|mBounds=Rect\([0-9]+, [0-9]+ - [0-9]+, [0-9]+\)" | grep -v "(0, 0" | head -1 | grep -oE "[0-9]+" | tr "\n" " "); : $(adb shell dumpsys window | grep -A40 "$P/.*MainActivity" | grep -oE "mFrame=\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]|frame=\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]" | head -1 | grep -oE '[0-9]+' | tr '\n' ' '); set -- $R; echo "BINGKAI $R"
 X=$((($1+$3)/2)); Y=$((($2+$4)/2)); adb shell input draganddrop $X $Y $((W/2)) $((H-60)) 1500; shot pip_tutup 4
