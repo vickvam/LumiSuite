@@ -15,12 +15,13 @@ tabs() { # the tab with this name: the lowest place it stands
 pinned() { adb shell dumpsys activity activities | grep -c "mode=pinned" ; }
 atas() { adb shell dumpsys activity activities | grep -m1 topResumedActivity | grep -oE "com\.[a-z.]+/" ; }
 ganti() { # what plays
+  T() { adb shell log -t Lumi "'== $1 jendela kecil'"; }
   local c
   adb shell am start -n com.android.settings/.Settings >/dev/null; sleep 4; echo "PINDAH $1, aplikasi lain dibuka: $(pinned)"; adb shell am start -n $P/.MainActivity >/dev/null; sleep 4
   adb shell input keyevent HOME; sleep 4; echo "PINDAH $1, Home: $(pinned)"; adb shell am start -n $P/.MainActivity >/dev/null; sleep 4
   adb shell input keyevent APP_SWITCH; sleep 1; adb shell input keyevent APP_SWITCH; shot "pindah_$1" 4; echo "PINDAH $1, tombol dua kali: $(pinned) $(atas)"; adb shell am start -n $P/.MainActivity >/dev/null; sleep 4
-  adb shell input keyevent APP_SWITCH; sleep 3; shot "terkini_$1" 1; adb shell input tap $((W/20)) $((H/2)); shot "pindah_terkini_$1" 4; echo "PINDAH $1, dari aplikasi terbaru: $(pinned) $(atas)"; adb shell am start -n $P/.MainActivity >/dev/null; sleep 4
-  adb shell cmd overlay enable com.android.internal.systemui.navbar.gestural; sleep 5; adb shell input swipe $((W/5)) $((H-12)) $((W*9/10)) $((H-12)) 200; shot "pindah_gestur_$1" 4; echo "PINDAH $1, geser di tepi: $(pinned) $(atas)"; adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton; sleep 4; adb shell am start -n $P/.MainActivity >/dev/null; sleep 4; }
+  T "buka terbaru"; adb shell input keyevent APP_SWITCH; sleep 3; shot "terkini_$1" 1; T "pilih"; adb shell input tap $((W/20)) $((H/2)); shot "pindah_terkini_$1" 4; echo "PINDAH $1, dari aplikasi terbaru: $(pinned) $(atas)"; adb shell am start -n $P/.MainActivity >/dev/null; sleep 4
+  adb shell cmd overlay enable com.android.internal.systemui.navbar.gestural; sleep 5; T "geser tahan"; adb shell "input motionevent DOWN $((W/2)) $((H-8)); input motionevent MOVE $((W/2)) $((H-200)); input motionevent MOVE $((W/2)) $((H-500)); input motionevent MOVE $((W/2)) $((H-700)); sleep 1; input motionevent MOVE $((W/2)) $((H-702)); sleep 1; input motionevent UP $((W/2)) $((H-702))"; shot "tahan_$1" 3; T "pilih"; adb shell input tap $((W/20)) $((H/2)); shot "pindah_tahan_$1" 4; echo "PINDAH $1, geser tahan lalu pilih: $(pinned) $(atas)"; adb shell am start -n $P/.MainActivity >/dev/null; sleep 4; T "geser di tepi"; adb shell input swipe $((W/5)) $((H-12)) $((W*9/10)) $((H-12)) 200; shot "pindah_gestur_$1" 4; echo "PINDAH $1, geser di tepi: $(pinned) $(atas)"; adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton; sleep 4; adb shell am start -n $P/.MainActivity >/dev/null; sleep 4; }
 adb shell settings put global hide_error_dialogs 1; sleep 25; tap Wait; tap "Close app"
 adb install -r "$1"; adb root; sleep 3; adb wait-for-device
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS
@@ -50,7 +51,7 @@ echo '{"previews":true,"closeWithPip":true}' > s.json; adb push s.json /data/dat
 adb shell am start -W -n $P/.MainActivity; sleep 6
 S=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); W=${S%x*}; H=${S#*x}
 # only the way to another app, while working on it
-[ -f tools/fokus ] && { tap Koleksi; sleep 1; tap Unduhan; sleep 1; tap "Uji pemutaran offline LumiTube"; shot putar 5; ganti video; adb logcat -d | grep -iE "jendela kecil|enterPictureInPicture|PipTask" | tail -40; adb logcat -d -b crash > shots/crash.txt; exit 0; }
+[ -f tools/fokus ] && { tap Koleksi; sleep 1; tap Unduhan; sleep 1; tap "Uji pemutaran offline LumiTube"; shot putar 5; ganti video; adb logcat -d | grep -iE "jendela kecil|enterPictureInPicture|PipTask" | tail -120; adb logcat -d -b crash > shots/crash.txt; exit 0; }
 tap Koleksi; shot koleksi
 adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/2)) 300; sleep 1; tap "Daftar uji"; shot daftar 8
 R=$(ui | grep -oE 'content-desc="Geser untuk mengubah urutan"[^>]*bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | tr '[],' '   '); set -- $R

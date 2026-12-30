@@ -149,6 +149,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null && !Now.busy && !intent.hasExtra("player")) { Now.close(); stopService(Intent(this, PlaybackService::class.java)) }
         // the home page from its top, not where it was left
         if (savedInstanceState == null) { if (!intent.hasExtra("player")) { Now.expanded = false; com.vickvam.lumitube.ui.Feeds.top() }; handle(intent); intro = wanted == null }
+        ContextCompat.registerReceiver(this, dialogs, IntentFilter("android.intent.action.CLOSE_SYSTEM_DIALOGS"), ContextCompat.RECEIVER_EXPORTED)
         ContextCompat.registerReceiver(this, steps, IntentFilter(STEP), ContextCompat.RECEIVER_NOT_EXPORTED)
         Downloads.go()
         Gallery.go()
@@ -195,11 +196,11 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); handle(intent) }
     override fun onStart() { super.onStart(); Sync.check(); Updater.opened(); turner?.enable() }
-    override fun onResume() { super.onResume(); Previews.resumed(true) }
-    override fun onPause() { super.onPause(); Previews.resumed(false); if (Build.VERSION.SDK_INT >= 31) shrink("jeda") }
+    override fun onResume() { super.onResume(); tell("lanjut"); Previews.resumed(true) }
+    override fun onPause() { super.onPause(); tell("jeda"); Previews.resumed(false); if (Build.VERSION.SDK_INT >= 31) shrink("jeda") }
 
     override fun onStop() {
-        super.onStop()
+        super.onStop(); tell("berhenti"); shrink("berhenti")
         turner?.disable()
         Now.remember()
         Store.scope.launch { Store.save() }
@@ -233,6 +234,11 @@ class MainActivity : ComponentActivity() {
 
     /** Home lets the system make the small window by itself. Straight to another app, by the recent ones or a swipe along the edge, it doesn't:
      *  then it has to be asked for, while the app is being left. It refuses where that isn't to another app. */
+    // UJI
+    private fun tell(s: String) { android.util.Log.i("Lumi", "uji jendela kecil $s ${lifecycle.currentState} pip=$isInPictureInPictureMode") }
+    override fun onTopResumedActivityChanged(top: Boolean) { super.onTopResumedActivityChanged(top); tell("teratas=$top") }
+    override fun onWindowFocusChanged(f: Boolean) { super.onWindowFocusChanged(f); tell("fokus=$f") }
+    private val dialogs = object : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { tell("sistem ${i.getStringExtra("reason")}") } }
     private fun shrink(why: String) {
         if (!leaves || isInPictureInPictureMode || isFinishing) return
         if (!getSystemService(android.os.PowerManager::class.java).isInteractive || getSystemService(android.app.KeyguardManager::class.java).isKeyguardLocked) return
