@@ -4,6 +4,7 @@ import com.vickvam.lumimusic.*
 import com.vickvam.lumimusic.yt.*
 import lumi.desk.media.Ears
 import lumi.desk.media.Loud
+import lumi.desk.media.Master
 import lumi.uji.Samples
 import lumi.uji.Walk
 import java.io.File
@@ -17,7 +18,13 @@ fun main(args: Array<String>) {
     thread { begin(emptyArray()) }; w.until(40) { w.window.isShowing }; Thread.sleep(4000)
     w.ui { Now.play(listOf(Song("lYBUbBu4W08", "Lagu", listOf(Link("Artis")), length = 60.0)), 0, "Uji") }; w.check("berjalan", w.until(25) { w.ui { Now.playing && Now.at > 1 } }, w.ui { "${Now.problem}" })
     val a = Ears.listen(2500); w.check("terdengar", a.first > 0.01f, "$a")
-    w.ui { Loud.set(0.5f) }; Thread.sleep(700); val b = Ears.listen(1500); w.check("volume setengah lebih pelan", b.first in 0.0005f..a.first * 0.6f, "$b")
+    // one volume for the app and for Windows, both ways
+    w.check("volume milik Windows", w.until(4) { w.ui { Loud.shared } })
+    fun windows(v: Float) { Master.ask(v) }
+    windows(0.3f); w.check("slider ikut volume Windows", w.until(3) { w.ui { Loud.level in 0.27f..0.33f } }, w.ui { "${Loud.level}" }); w.shot("volume-30")
+    w.ui { Loud.set(0.5f) }; Thread.sleep(900); w.check("tetap di tempat yang digeser", w.ui { Loud.level in 0.48f..0.52f }, w.ui { "${Loud.level}" })
+    Master.ask(mute = true); w.check("bisu dari Windows terlihat", w.until(3) { w.ui { Loud.off == 1 } }); w.ui { Loud.mute() }; w.check("dibunyikan lagi", w.until(3) { w.ui { Loud.off == 0 } }); Thread.sleep(700); w.check("tetap berbunyi", w.ui { Loud.off == 0 })
+    windows(1f); w.until(3) { w.ui { Loud.level > 0.98f } }
     w.ui { Loud.mute() }; Thread.sleep(700); val c = Ears.listen(1500); w.check("bisu", c.first < 0.0005f, "$c"); w.ui { Loud.mute(); Loud.set(1f) }
     w.ui { Store.set { it.copy(equalizer = true, bass = 600) } }; Thread.sleep(1500); val d = Ears.listen(1500); w.check("terdengar dengan equalizer", d.first > 0.01f, "$d")
     Thread.sleep(4000); println("LAJU   selesai"); Runtime.getRuntime().halt(if (w.bad > 0) 1 else 0)

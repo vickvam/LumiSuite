@@ -1,5 +1,10 @@
 # Perubahan
 
+## 1.0.5
+
+- Slider volume di aplikasi sama dengan volume komputer: diubah di salah satu, yang lain ikut
+- Tanda muat ulang tidak lagi muncul saat menggulir sampai paling atas; pakai F5 atau tombol muat ulang
+
 ## 1.0.4
 
 - Tombol kecilkan, perbesar, dan tutup di bilah biru bisa diklik di semua versi Windows

@@ -72,15 +72,34 @@ interface Player {
 }
 interface AnalyticsListener { class EventTime; fun onDroppedVideoFrames(t: EventTime, dropped: Int, elapsedMs: Long) {} }
 
-/** How loud the app is, for all its players; kept by the app. */
+/** How loud it is. On Windows this is the computer's own volume: made softer there, it's softer here, and the other way round.
+ *  Without a sound device, and in the silent tests, it's the app's own. */
 object Loud {
     var level by mutableFloatStateOf(1f); private set
+    /** 1: silent, by the app or by Windows */
     var off by mutableIntStateOf(0); private set
     internal val players = java.util.concurrent.CopyOnWriteArrayList<ExoPlayer>()
     var keep: (Float) -> Unit = {}
-    fun set(v: Float) { level = v.coerceIn(0f, 1f); off = 0; players.forEach { it.loud() }; keep(level) }
-    fun start(v: Float) { level = v }
-    fun mute() { off = 1 - off; players.forEach { it.loud() } }
+    /** The level is Windows' own */
+    var shared = false; private set
+    private var mine = false; private var theirs = false; private var own = 1f; private var moved = 0L
+    internal val part get() = if (mine) 0f else if (shared) 1f else level
+    private fun change() { off = if (mine || theirs) 1 else 0; players.forEach { it.loud() } }
+
+    fun set(v: Float) {
+        level = v.coerceIn(0f, 1f); mine = false; moved = System.currentTimeMillis()
+        if (shared) { Master.ask(level, false); theirs = false } else { own = level; keep(level) }
+        change()
+    }
+    fun start(v: Float) {
+        level = v; own = v
+        if (lumi.desk.isWindows && System.getProperty("lumi.diam") == null) Master.follow({ l, m -> SwingUtilities.invokeLater {
+            // while it's being dragged here, what Windows says is already old
+            if (System.currentTimeMillis() - moved > 350 || !shared) level = l
+            theirs = m; shared = true; change()
+        } }) { SwingUtilities.invokeLater { if (shared) { shared = false; theirs = false; level = own; change() } } }
+    }
+    fun mute() { if (off == 1) { mine = false; if (theirs) { theirs = false; Master.ask(mute = false) } } else mine = true; change() }
 }
 
 /** `buttons`: the media keys and Windows' own media panel steer this one. `find`: what an item of a queue is played from. */
@@ -141,7 +160,7 @@ class ExoPlayer(name: String, light: Boolean, small: Boolean = false, private va
     val totalBufferedDuration get() = bufferedPosition - (pos * 1000).toLong()
 
     var repeatMode = Player.REPEAT_MODE_OFF; set(v) { field = v; mpv.set("loop-file", if (v == Player.REPEAT_MODE_ONE) "inf" else "no"); look() }
-    internal fun loud() { mpv.set("volume", "%.2f".format(java.util.Locale.ROOT, if (Loud.off == 1) 0f else 100 * cbrt(volume.coerceIn(0f, 1f)) * Loud.level)) }
+    internal fun loud() { mpv.set("volume", "%.2f".format(java.util.Locale.ROOT, 100 * cbrt(volume.coerceIn(0f, 1f)) * Loud.part)) }
     var playbackParameters = PlaybackParameters(1f); set(v) { mark(); field = v; rate = v.speed; mpv.set("speed", "${v.speed}"); mpv.set("pitch", "${v.pitch}") }
     fun setPlaybackSpeed(s: Float) { playbackParameters = PlaybackParameters(s) }
     /** Bands and bass, as mpv's own filters */

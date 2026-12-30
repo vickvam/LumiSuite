@@ -146,6 +146,9 @@ fun Modifier.clickable(interactionSource: MutableInteractionSource?, indication:
 
 @Composable fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, valueRange: ClosedFloatingPointRange<Float> = 0f..1f) = androidx.compose.material3.Slider(value, onValueChange, modifier.hand(enabled), enabled, valueRange)
 
+/** Pulled down to load anew: that's for fingers. Here it's F5 and the button, and the wheel at the top brings up no sign. */
+@Composable fun PullToRefreshBox(isRefreshing: Boolean, onRefresh: () -> Unit, modifier: Modifier = Modifier, content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit) = Box(modifier, content = content)
+
 /** On a phone something held opens its menu; here it's the right button. */
 fun Modifier.combinedClickable(enabled: Boolean = true, onClickLabel: String? = null, onLongClickLabel: String? = null, onLongClick: (() -> Unit)? = null, onDoubleClick: (() -> Unit)? = null, onClick: () -> Unit): Modifier =
     clickable(enabled, onClickLabel, onClick = onClick).then(if (onLongClick != null) Modifier.onClick(matcher = PointerMatcher.mouse(PointerButton.Secondary), onClick = onLongClick) else Modifier)

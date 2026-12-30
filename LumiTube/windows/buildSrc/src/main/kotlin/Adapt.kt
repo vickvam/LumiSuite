@@ -94,6 +94,7 @@ val COMMON = listOf(
     put("Sym(Icons.Rounded.DragHandle, \"Geser untuk mengubah urutan\", 22.dp, water.soft)", "Sym(Icons.Rounded.DragHandle, \"Geser untuk mengubah urutan\", 22.dp, water.soft, Modifier.hand())"),
     // as large as a card on a computer needs: the large one takes three times as long to unpack
     put("else listOf(\"hq720\", \"hqdefault\")", "else listOf(\"sddefault\", \"hq720\", \"hqdefault\")"),
+    sub("""androidx\.compose\.material3\.pulltorefresh\.PullToRefreshBox""", "lumi.desk.PullToRefreshBox"),
     // words
     sub("""\bHP-nya\b""", "komputernya"), sub("""\bHP\b""", "komputer"), sub("""\bKetuk\b""", "Klik"), sub("""\bketuk\b""", "klik"),
     sub("""Tarik ke bawah untuk memuat ulang""", "Tekan F5 untuk memuat ulang"),

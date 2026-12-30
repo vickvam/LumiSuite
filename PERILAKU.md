@@ -115,6 +115,8 @@ Inti keinginan pemilik: aplikasi terasa akrab sejak pertama dibuka, halus, tidak
 - Klik kanan membuka menu yang sama dengan titik tiga, di semua daftar.
 - Penunjuk mouse menjadi tangan di atas semua yang bisa diklik atau digeser, dan garis tulis di kolom teks.
 - **Ringan:** saat tidak disentuh, aplikasi tidak menggambar apa pun. Animasi yang berjalan terus dibatasi, tidak mengikuti laju layar, dan berhenti saat jendela tertutup, diperkecil, atau tidak dipakai. Yang tertutup halaman lain tidak digambar. Kelancaran diukur dengan `Laju.kt` sebelum rilis, bukan dikira-kira.
+- Slider volume aplikasi adalah volume komputernya, dua arah, jadi angkanya selalu sama. Aplikasi tidak pernah mengubah volume sendiri; hanya saat pengguna menggesernya.
+- Gerakan khusus jari (tarik untuk memuat ulang, geser ke samping) tidak dibawa ke desktop; gantinya tombol dan pintasan.
 - Suara diuji sungguhan sebelum rilis: diputar tanpa dibisukan dan diukur di pengukur suara Windows (`Suara.kt`). Posisi lagu yang berjalan bukan bukti suaranya keluar.
 - Pemasang tidak meminta izin administrator, menunggu aplikasi lama benar-benar berhenti sebelum mengganti berkasnya, lalu membukanya lagi. Menghapus aplikasi menanyakan dulu apakah datanya ikut dihapus.
 
