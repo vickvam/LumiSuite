@@ -187,7 +187,7 @@ object App {
     fun link(args: List<String>) { args.firstOrNull { "youtu" in it }?.let { wanted = it.replace(Regex("^lumitube:/*"), "").let { l -> if (l.startsWith("http")) l else "https://$l" } }; hidden = false; front++ }
 
     /** Everything is written down, then it's over: no sound, no process, no sign. */
-    fun leave() { runCatching { Now.remember(); runBlocking(Dispatchers.IO) { withTimeoutOrNull(3000) { Store.save() } } }; Web.close(); exitProcess(0) }
+    fun leave() { runCatching { Now.remember(); runBlocking(Dispatchers.IO) { withTimeoutOrNull(3000) { Store.save() } } }; Web.close(); lumi.desk.vanish(); exitProcess(0) }
     fun go(p: Place) { if (p is Place.Of) freshChannel(p.channel); if (places.lastOrNull() != p) places += p; Now.expanded = false; Stage.full = false; deck = null }
     fun open(i: Int) { if (i == 1 && tab == 1 && places.isEmpty() && !Now.expanded) stream.refresh(); places.clear(); deck = null; Feeds.top(); tab = i; turn++; Now.expanded = false; Stage.full = false }
 }
@@ -195,6 +195,7 @@ object App {
 fun main(args: Array<String>) = begin(args)
 
 fun begin(args: Array<String>) {
+    if (args.firstOrNull() == "--siapkan") { System.setProperty("lumi.data", args[1]); lumi.desk.rehearse(listOf({ App.open(1) }, { App.open(2) }, { App.open(3) }, { App.go(Place.Setup) }, { App.go(Place.Search("musik")) }, { Feeds.of("Untuk Anda").clips.firstOrNull()?.let { Now.play(it) } }, { Now.expanded = true }, { Now.close(); App.open(0) }), App::leave) }
     val data = File(System.getProperty("lumi.data") ?: (System.getenv("LOCALAPPDATA")?.let { "$it/LumiTube" } ?: (System.getProperty("user.home") + "/.lumitube")))
     if (!Single.start(data, args) { App.link(it) }) exitProcess(0)
     System.setProperty("compose.swing.render.on.graphics", "false")
@@ -210,6 +211,9 @@ fun ApplicationScope.Application() {
     val state = place.state
     val icon = androidx.compose.ui.res.painterResource("lumitube.png")
     var intro by remember { mutableStateOf(App.wanted == null) }
+    // the page is built when the opening has come to rest, so it glides evenly
+    var built by remember { mutableStateOf(!intro) }
+    LaunchedEffect(Unit) { snapshotFlow { state.isMinimized || App.hidden }.collect { lumi.desk.Calm.away = it } }
     val exit = { place.keep(); App.leave() }
     LaunchedEffect(Unit) { Installer.leave = exit }
     // closed is over; only what still has to be fetched goes on, and says so beside the clock
@@ -244,8 +248,8 @@ fun ApplicationScope.Application() {
             val dark = isDark()
             LaunchedEffect(dark, Stage.full) { bar.show(56f, dark, !Stage.full) }
             Box(Modifier.fillMaxSize().followed().onPointerEvent(PointerEventType.Press) { if (it.button == PointerButton.Back) back() }) {
-                Shell(bar, intro)
-                if (intro) Intro({}) { intro = false }
+                if (built) Shell(bar, intro)
+                if (intro) Intro({ lumi.desk.Calm.opened(window, "pembuka selesai meluncur"); built = true }) { intro = false; lumi.desk.Calm.opened(window, "beranda tampil") }
             }
         }
     }

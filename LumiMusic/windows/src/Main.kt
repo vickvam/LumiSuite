@@ -180,7 +180,7 @@ object App {
 
     fun link(args: List<String>) { args.firstOrNull { "youtu" in it }?.let { wanted = it.replace(Regex("^lumimusic:/*"), "").let { l -> if (l.startsWith("http")) l else "https://$l" } }; hidden = false; front++ }
     /** Everything is written down, then it's over: no sound, no process, no sign. */
-    fun leave() { runCatching { runBlocking(Dispatchers.IO) { withTimeoutOrNull(3000) { Store.save() } } }; Web.close(); exitProcess(0) }
+    fun leave() { runCatching { runBlocking(Dispatchers.IO) { withTimeoutOrNull(3000) { Store.save() } } }; Web.close(); lumi.desk.vanish(); exitProcess(0) }
     fun go(p: Place) { if (p is Place.Find) { find.requestFocus(); if (p.words.isEmpty()) return }; if (places.lastOrNull() != p) places += p; Now.expanded = false }
     fun open(i: Int) { places.clear(); if (i == tab) Pages.top(); tab = i; turn++; Now.expanded = false }
 }
@@ -188,6 +188,7 @@ object App {
 fun main(args: Array<String>) = begin(args)
 
 fun begin(args: Array<String>) {
+    if (args.firstOrNull() == "--siapkan") { System.setProperty("lumi.data", args[1]); lumi.desk.rehearse(listOf({ App.open(1) }, { App.open(2) }, { App.go(Place.Setup) }, { App.go(Place.Find("musik")) }, { Now.play(listOf(com.vickvam.lumimusic.yt.Song("lYBUbBu4W08", "Never Gonna Give You Up", listOf(com.vickvam.lumimusic.yt.Link("Rick Astley")))), 0, "") }, { Now.expanded = true }, { Now.close(); App.open(0) }), App::leave) }
     val data = File(System.getProperty("lumi.data") ?: (System.getenv("LOCALAPPDATA")?.let { "$it/LumiMusic" } ?: (System.getProperty("user.home") + "/.lumimusic")))
     if (!Single.start(data, args) { App.link(it) }) exitProcess(0)
     Thread.setDefaultUncaughtExceptionHandler { t, e -> Log.w("LumiMusic", "galat di ${t.name}: ${e.stackTraceToString().take(1500)}") }
@@ -202,6 +203,9 @@ fun ApplicationScope.Application() {
     val state = place.state
     val icon = androidx.compose.ui.res.painterResource("lumimusic.png")
     var intro by remember { mutableStateOf(App.wanted == null) }
+    // the page is built when the opening has come to rest, so it glides evenly
+    var built by remember { mutableStateOf(!intro) }
+    LaunchedEffect(Unit) { snapshotFlow { state.isMinimized || App.hidden }.collect { lumi.desk.Calm.away = it } }
     val exit = { place.keep(); App.leave() }
     LaunchedEffect(Unit) { Installer.leave = exit }
     // music that plays may go on without the window, and says so beside the clock; halted, it's over
@@ -227,8 +231,8 @@ fun ApplicationScope.Application() {
             val dark = isDark()
             LaunchedEffect(dark) { bar.show(56f, dark, true) }
             Box(Modifier.fillMaxSize().followed().onPointerEvent(PointerEventType.Press) { if (it.button == PointerButton.Back) back() }) {
-                Shell(bar, intro)
-                if (intro) Intro({}) { intro = false }
+                if (built) Shell(bar, intro)
+                if (intro) Intro({ lumi.desk.Calm.opened(window, "pembuka selesai meluncur"); built = true }) { intro = false; lumi.desk.Calm.opened(window, "beranda tampil") }
             }
         }
     }

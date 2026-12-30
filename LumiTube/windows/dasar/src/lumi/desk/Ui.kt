@@ -144,6 +144,8 @@ fun Modifier.clickable(interactionSource: MutableInteractionSource?, indication:
 @Composable fun IconButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, content: @Composable () -> Unit) = androidx.compose.material3.IconButton(onClick, modifier.hand(enabled), enabled, content = content)
 @Composable fun Switch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier: Modifier = Modifier, enabled: Boolean = true) = androidx.compose.material3.Switch(checked, onCheckedChange, modifier.hand(enabled && onCheckedChange != null), enabled = enabled)
 
+@Composable fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, valueRange: ClosedFloatingPointRange<Float> = 0f..1f) = androidx.compose.material3.Slider(value, onValueChange, modifier.hand(enabled), enabled, valueRange)
+
 /** On a phone something held opens its menu; here it's the right button. */
 fun Modifier.combinedClickable(enabled: Boolean = true, onClickLabel: String? = null, onLongClickLabel: String? = null, onLongClick: (() -> Unit)? = null, onDoubleClick: (() -> Unit)? = null, onClick: () -> Unit): Modifier =
     clickable(enabled, onClickLabel, onClick = onClick).then(if (onLongClick != null) Modifier.onClick(matcher = PointerMatcher.mouse(PointerButton.Secondary), onClick = onLongClick) else Modifier)

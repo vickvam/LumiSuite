@@ -281,7 +281,7 @@ private fun Seek(busy: (Boolean) -> Unit) {
                 Text(clock(t), color = Color.White, style = Type.action)
             }
         }
-        Canvas(Modifier.fillMaxWidth().height(24.dp).semantics { contentDescription = "Garis waktu" }
+        Canvas(Modifier.fillMaxWidth().height(24.dp).semantics { contentDescription = "Garis waktu" }.hand()
             .onPointerEvent(PointerEventType.Move) { point = (it.changes.first().position.x / size.width).coerceIn(0f, 1f) * Now.length }.onPointerEvent(PointerEventType.Exit) { point = null }
             .pointerInput(Unit) {
                 awaitEachGesture {

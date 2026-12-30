@@ -16,6 +16,7 @@ val adapt by tasks.registering(Adapt::class) {
     take.set(listOf("Store.kt", "Player.kt", "Party.kt", "Downloads.kt", "Copies.kt", "Updater.kt", "yt/Lyrics.kt", "yt/Music.kt", "yt/Solver.kt", "yt/YouTube.kt",
         "ui/Theme.kt", "ui/Intro.kt", "ui/Parts.kt", "ui/Verses.kt", "ui/Home.kt", "ui/Library.kt", "ui/Detail.kt", "ui/Find.kt", "ui/Pick.kt", "ui/PartyPage.kt", "ui/Setup.kt", "ui/PlayerView.kt"))
     rules.set(mapOf(
+        "ui/Theme.kt" to WATER,
         "Player.kt" to listOf(
             cut("/** YouTube slows a file down", "/** A song in the queue; the same one"),
             cut("/** Keeps the music going in the background"),
@@ -85,7 +86,9 @@ dependencies { implementation(project(":dasar")); implementation(compose.desktop
 
 compose.desktop.application {
     mainClass = "com.vickvam.lumimusic.MainKt"
-    jvmArgs += listOf("-Xmx700m", "-Dfile.encoding=UTF-8", "-Dsun.stdout.encoding=UTF-8", "--enable-native-access=ALL-UNNAMED", "-XX:+UseStringDeduplication")
+    jvmArgs += listOf("-Xmx700m", "-Dfile.encoding=UTF-8", "-Dsun.stdout.encoding=UTF-8", "--enable-native-access=ALL-UNNAMED", "-Xms160m",
+        // the classes as they were when it was packed (tools/kemas.sh); made anew at the end where they no longer fit
+        "-XX:+AutoCreateSharedArchive", "-XX:SharedArchiveFile=\$APPDIR/kelas.jsa")
     nativeDistributions {
         packageName = "LumiMusic"; packageVersion = v; vendor = "vickvam"; description = "LumiMusic"
         appResourcesRootDir.set(layout.projectDirectory.dir("alat"))
@@ -107,6 +110,6 @@ tasks.register<JavaExec>("jalan") {
 tasks.register<JavaExec>("laju") {
     dependsOn("testClasses"); classpath = sourceSets.test.get().runtimeClasspath; mainClass.set("com.vickvam.lumimusic.laju.LajuKt")
     javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(21)) })
-    jvmArgs("-Xmx900m", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Dcompose.application.resources.dir=" + file("alat/windows-x64").path, "-Dlumi.uji=1", "-Dlumi.diam=1", "-Dlumi.data=" + layout.buildDirectory.dir("uji-data").get().asFile.path, "-Dlumi.media=" + layout.buildDirectory.dir("uji-media").get().asFile.path, "--enable-native-access=ALL-UNNAMED", "--add-opens=java.desktop/java.awt=ALL-UNNAMED")
+    jvmArgs("-Dskiko.fps.enabled=true", "-Dskiko.fps.periodSeconds=2.0", "-Xmx900m", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Dcompose.application.resources.dir=" + file("alat/windows-x64").path, "-Dlumi.uji=1", "-Dlumi.diam=1", "-Dlumi.data=" + layout.buildDirectory.dir("uji-data").get().asFile.path, "-Dlumi.media=" + layout.buildDirectory.dir("uji-media").get().asFile.path, "--enable-native-access=ALL-UNNAMED", "--add-opens=java.desktop/java.awt=ALL-UNNAMED")
     args(layout.buildDirectory.dir("foto-laju").get().asFile.path)
 }

@@ -58,7 +58,7 @@ jobs:
           ./gradlew --console=plain testClasses 2>&1 | grep -vE '^(> Task|w: )' ; exit ${PIPESTATUS[0]}
       - name: How smooth it is
         continue-on-error: true
-        run: for A in tube music; do timeout 300 ./gradlew --console=plain :$A:laju 2>&1 | grep -aE 'LAJU|^       |Exception' | cut -c1-1500; done
+        run: for A in tube music; do timeout 300 ./gradlew --console=plain :$A:laju 2>&1 | grep -aE 'LAJU|^       |Exception|FPS|laju' | cut -c1-1500; done
       # a commit marked [laju] on a working branch only measures; main always runs everything
       - name: Walk through LumiTube
         if: ${{ github.ref == 'refs/heads/main' || !contains(github.event.head_commit.message, '[laju]') }}

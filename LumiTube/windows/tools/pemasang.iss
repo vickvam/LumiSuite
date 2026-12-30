@@ -25,6 +25,9 @@ LZMAUseSeparateProcess=yes
 WizardStyle=modern
 CloseApplications=force
 RestartApplications=no
+; the classes kept beside the app count only as long as the times of its files stay exactly the same
+TimeStampsInUTC=yes
+TimeStampRounding=0
 OutputDir={#Out}
 OutputBaseFilename={#App}-Windows
 

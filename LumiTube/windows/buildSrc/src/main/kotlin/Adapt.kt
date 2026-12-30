@@ -51,6 +51,12 @@ abstract class Adapt : DefaultTask() {
 
 fun cut(from: String, to: String = "") = "cut¦$from¦$to"
 fun sub(regex: String, new: String) = "sub¦$regex¦$new"
+/** What moves costs more on a computer, where the whole window is drawn for it: see Calm.kt */
+val WATER = listOf(
+    put("while (true) withFrameNanos { flow(it, force.value) }", "lumi.desk.Calm.each { flow(it, force.value) }"),
+    cut("private val Swell = ", "/** The gradient behind everything"),
+    sub("""(?s)(fun Modifier\.backdrop\(waves: Boolean = false\): Modifier \{\n    val w = water\n).*?\n\}\n""", "$1    val plain = drawBehind { drawRect(w.backdrop) }\n    return if (!waves || Store.fast) plain else plain.then(Modifier.swell(if (w.dark) Color(0xFF3FB6FF) else Color.White, if (w.dark) 0.10f else 0.34f))\n}\n"),
+)
 fun put(old: String, new: String) = "put¦$old¦$new"
 
 /** What is called otherwise on Windows, in every file. */
@@ -72,16 +78,19 @@ val COMMON = listOf(
     // a twin has to be named where everything of a package is imported
     sub("""(?m)^import androidx\.compose\.foundation\.\*$""", "import androidx.compose.foundation.*\nimport lumi.desk.clickable\nimport lumi.desk.combinedClickable"),
     sub("""(?m)^import androidx\.compose\.foundation\.lazy\.\*$""", "import androidx.compose.foundation.lazy.*\nimport lumi.desk.LazyRow"),
-    sub("""(?m)^import androidx\.compose\.material3\.\*$""", "import androidx.compose.material3.*\nimport lumi.desk.AlertDialog\nimport lumi.desk.ModalBottomSheet\nimport lumi.desk.rememberModalBottomSheetState\nimport lumi.desk.TextButton\nimport lumi.desk.IconButton\nimport lumi.desk.Switch"),
+    sub("""(?m)^import androidx\.compose\.material3\.\*$""", "import androidx.compose.material3.*\nimport lumi.desk.AlertDialog\nimport lumi.desk.ModalBottomSheet\nimport lumi.desk.rememberModalBottomSheetState\nimport lumi.desk.TextButton\nimport lumi.desk.IconButton\nimport lumi.desk.Switch\nimport lumi.desk.Slider"),
     sub("""import androidx\.annotation\.OptIn\n""", ""),
     sub("""@OptIn\(UnstableApi::class\)\s*\n""", ""),
     // on Windows a file isn't renamed over another one
     sub("""\.renameTo\(""", ".moveOver("),
-    sub("""(?m)^(package .*)$""", "$1\n\nimport lumi.desk.moveOver\nimport lumi.desk.hand"),
+    sub("""(?m)^(package .*)$""", "$1\n\nimport lumi.desk.moveOver\nimport lumi.desk.hand\nimport lumi.desk.swell"),
     // a menu beside the mouse needs less height than one for fingers
     put("heightIn(min = 50.dp).padding(horizontal = 20.dp, vertical = 8.dp)", "heightIn(min = 42.dp).padding(horizontal = 18.dp, vertical = 6.dp)"),
     // the time lines, and the "=" that is dragged, can be taken hold of too
     put("contentDescription = \"Garis waktu\" }.pointerInput(", "contentDescription = \"Garis waktu\" }.hand().pointerInput("),
+    sub("""(?<![\w.])LazyListState\(\)""", "lumi.desk.listState()"),
+    put("Sym(Icons.Rounded.DragHandle, null, 24.dp, if (held) water.accent else water.soft)", "Sym(Icons.Rounded.DragHandle, null, 24.dp, if (held) water.accent else water.soft, Modifier.hand())"),
+    put("Sym(Icons.Rounded.DragHandle, \"Geser untuk mengubah urutan\", 22.dp, water.soft)", "Sym(Icons.Rounded.DragHandle, \"Geser untuk mengubah urutan\", 22.dp, water.soft, Modifier.hand())"),
     // words
     sub("""\bHP-nya\b""", "komputernya"), sub("""\bHP\b""", "komputer"), sub("""\bKetuk\b""", "Klik"), sub("""\bketuk\b""", "klik"),
     sub("""Tarik ke bawah untuk memuat ulang""", "Tekan F5 untuk memuat ulang"),
