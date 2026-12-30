@@ -197,7 +197,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); handle(intent) }
     override fun onStart() { super.onStart(); Sync.check(); Updater.opened(); turner?.enable() }
     override fun onResume() { super.onResume(); Previews.resumed(true) }
-    override fun onPause() { super.onPause(); Previews.resumed(false); if (Build.VERSION.SDK_INT >= 31 && !first) shrink("jeda") }
+    override fun onPause() { super.onPause(); Previews.resumed(false); if (Build.VERSION.SDK_INT >= 31 && !hasWindowFocus()) shrink("jeda") }
 
     override fun onStop() {
         super.onStop()
@@ -239,9 +239,6 @@ class MainActivity : ComponentActivity() {
             tries = 0; window.decorView.removeCallbacks(late); window.decorView.postDelayed(late, if (swiping) 1100 else 400)
         }
     }
-    /** Nothing is in front of it. A link or a tap on the notification pauses it for a moment too, without anyone leaving. */
-    private var first = true
-    override fun onTopResumedActivityChanged(top: Boolean) { super.onTopResumedActivityChanged(top); first = top }
     private var tries = 0
     /** With gestures the finger still holds the recent apps when they come; taken away from under it, the phone would go Home */
     private val swiping get() = android.provider.Settings.Secure.getInt(contentResolver, "navigation_mode", 0) == 2
@@ -251,7 +248,8 @@ class MainActivity : ComponentActivity() {
         if (!hasWindowFocus()) shrink("terbaru") else if (tries++ < 14) window.decorView.postDelayed(late, 120)
     }
     /** Home lets the system make the small window by itself. Straight to another app, by a swipe along the edge, it doesn't:
-     *  then it has to be asked for, while the app is being left. It refuses where that isn't to another app. */
+     *  then it has to be asked for, while the app is being left. It refuses where that isn't to another app.
+     *  A link or a tap on the notification pauses it for a moment too, without anyone leaving: then it still has the focus. */
     private fun shrink(why: String) {
         if (!leaves || isInPictureInPictureMode || isFinishing) return
         if (!getSystemService(android.os.PowerManager::class.java).isInteractive || getSystemService(android.app.KeyguardManager::class.java).isKeyguardLocked) return
