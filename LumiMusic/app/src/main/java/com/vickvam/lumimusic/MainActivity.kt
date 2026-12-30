@@ -100,7 +100,7 @@ class MainActivity : ComponentActivity() {
     private fun shrink() {
         if (!floats || opening || isInPictureInPictureMode || isFinishing) return
         if (!getSystemService(android.os.PowerManager::class.java).isInteractive || getSystemService(android.app.KeyguardManager::class.java).isKeyguardLocked) return
-        runCatching { enterPictureInPictureMode(window().build()) }
+        val r = runCatching { enterPictureInPictureMode(window().build()) }; android.util.Log.i("Lumi", "jendela kecil: $r")
     }
     override fun onUserLeaveHint() { super.onUserLeaveHint(); shrink() }
     override fun onPause() { super.onPause(); if (Build.VERSION.SDK_INT >= 31) shrink() }

@@ -118,9 +118,12 @@ object Store {
         ctx = context.applicationContext
         val am = ctx.getSystemService(ActivityManager::class.java)
         weak = am.isLowRamDevice || ActivityManager.MemoryInfo().also(am::getMemoryInfo).totalMem < 3_600_000_000L
-        settings = File(ctx.filesDir, "settings.json").let { f -> if (!f.exists()) Settings() else runCatching { settingsOf(f.readText()) }.getOrElse { f.renameTo(File(ctx.filesDir, "settings.json.rusak")); Settings() } }
+        val fresh = !File(ctx.filesDir, "settings.json").exists()
+        // a library without settings: from before, when nothing was written down until you changed something
+        settings = File(ctx.filesDir, "settings.json").let { f -> if (fresh) (if (File(ctx.filesDir, "library.json").exists()) settingsOf("{}") else Settings()) else runCatching { settingsOf(f.readText()) }.getOrElse { f.renameTo(File(ctx.filesDir, "settings.json.rusak")); Settings() } }
         lib = read("library.json", Library())
         Music.region = settings.region
+        if (fresh) set { it }
     }
 
     private inline fun <reified T> read(name: String, none: T): T {

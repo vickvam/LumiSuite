@@ -111,22 +111,23 @@ fun main(args: Array<String>) {
     }
     fun other(f: () -> Unit) { val p = ProcessBuilder("notepad.exe").start(); try { Thread.sleep(2500); f() } finally { p.destroyForcibly(); runCatching { ProcessBuilder("taskkill", "/F", "/IM", "notepad.exe").start().waitFor() }; Thread.sleep(500) } }
     fun small() = java.awt.Window.getWindows().filterIsInstance<androidx.compose.ui.awt.ComposeWindow>().filter { it.isShowing }.minByOrNull { it.width * it.height }!!
+    fun hover() { Thread.sleep(400); val s = small(); val p = w.ui { s.locationOnScreen }; for (i in 0..6) w.robot.mouseMove(p.x + s.width / 2 - 12 + i * 2, p.y + s.height / 2 + 30); Thread.sleep(500) }
     fun back() { w.ui { (w.window as androidx.compose.ui.awt.ComposeWindow).rise() }; Thread.sleep(900) }
     w.step("pindah aplikasi") {
         w.at(0.6, 0.034, true); w.key(KeyEvent.VK_ESCAPE); w.ui { Now.play(clips[0]) }; w.check("video berjalan sebelum pindah", w.until(12) { w.ui { Now.playing } })
         other {
             w.check("jendela kecil muncul saat pindah aplikasi", w.until(4) { w.ui { Stage.floating } }, w.ui { "${lumi.desk.Elsewhere.out}" }); Thread.sleep(700); w.shot("pindah-aplikasi"); w.check("video tetap jalan", w.ui { Now.playing })
-            w.point("Buka besar", small()); w.click("Putar atau jeda", w = small()); w.check("dijeda dari jendela kecil", w.until(3) { w.ui { !Now.busy } }); w.check("tetap di aplikasi lain", w.ui { lumi.desk.Elsewhere.out && Stage.floating }); w.click("Putar atau jeda", w = small())
+            hover(); w.click("Putar atau jeda", w = small()); w.check("dijeda dari jendela kecil", w.until(3) { w.ui { !Now.busy } }); w.check("tetap di aplikasi lain", w.ui { lumi.desk.Elsewhere.out && Stage.floating }); w.click("Putar atau jeda", w = small())
         }
         back(); w.check("jendela kecil hilang saat kembali", w.until(4) { w.ui { !Stage.floating && Now.playing } })
-        w.click("Kecilkan"); w.check("jendela kecil saat diminimalkan", w.until(4) { w.ui { Stage.floating } }); w.click("Buka besar", w = small()); w.check("kembali ke jendela besar", w.until(4) { w.ui { !Stage.floating && !(w.window as androidx.compose.ui.awt.ComposeWindow).isMinimized } }); Thread.sleep(900)
+        w.click("Kecilkan"); w.check("jendela kecil saat diminimalkan", w.until(4) { w.ui { Stage.floating } }); hover(); w.click("Buka besar", w = small()); w.check("kembali ke jendela besar", w.until(4) { w.ui { !Stage.floating && !(w.window as androidx.compose.ui.awt.ComposeWindow).isMinimized } }); Thread.sleep(900)
         w.ui { Store.set { it.copy(pip = false) } }; w.click("Kecilkan"); w.check("tanpa jendela kecil video dijeda", w.until(4) { w.ui { !Now.busy && !Stage.floating } }); w.ui { App.front++ }; Thread.sleep(900); w.ui { Store.set { it.copy(pip = true) }; Now.close() }
     }
     w.step("shorts di jendela kecil") {
         w.click("Shorts", first = true); w.check("short berjalan lagi", w.until(25) { w.ui { Shown.slot?.playing == true } }); Thread.sleep(800)
         w.click("Kecilkan"); w.check("short di jendela kecil", w.until(4) { w.ui { Stage.reel && Shown.slot?.going == true } }); Thread.sleep(1200); w.shot("shorts-kecil")
-        val one = w.ui { Shown.slot?.id }; w.at(0.5, 0.5); w.shot("shorts-kecil-tombol"); w.click("Shorts berikutnya", w = small()); w.check("short berikutnya dari jendela kecil", w.until(8) { w.ui { Shown.slot?.id.let { it != null && it != one } && Shown.slot?.playing == true } }, w.ui { "${Shown.slot?.id}" })
-        w.click("Buka besar", w = small()); w.check("short kembali ke jendela besar", w.until(4) { w.ui { !Stage.reel && Shown.slot?.going == true } }); Thread.sleep(900)
+        val one = w.ui { Shown.slot?.id }; hover(); w.shot("shorts-kecil-tombol"); w.click("Shorts berikutnya", w = small()); w.check("short berikutnya dari jendela kecil", w.until(8) { w.ui { Shown.slot?.id.let { it != null && it != one } && Shown.slot?.playing == true } }, w.ui { "${Shown.slot?.id}" })
+        hover(); w.click("Buka besar", w = small()); w.check("short kembali ke jendela besar", w.until(4) { w.ui { !Stage.reel && Shown.slot?.going == true } }); Thread.sleep(900)
         other { w.check("short di jendela kecil saat pindah aplikasi", w.until(4) { w.ui { Stage.reel } }); w.shot("shorts-pindah") }
         back(); w.check("short tetap jalan saat kembali", w.until(4) { w.ui { !Stage.reel && Shown.slot?.going == true } }); w.click("Beranda", first = true); Thread.sleep(700)
     }

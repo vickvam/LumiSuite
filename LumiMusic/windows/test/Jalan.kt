@@ -60,12 +60,13 @@ fun main(args: Array<String>) {
     w.step("lirik mengambang") { w.key(KeyEvent.VK_P); Thread.sleep(2000); w.shot("mengambang"); w.check("jendela lirik", w.ui { Stage.floating } && java.awt.Window.getWindows().count { it.isShowing && it is java.awt.Frame } >= 2); w.key(KeyEvent.VK_P); Thread.sleep(500) }
     fun other(f: () -> Unit) { val p = ProcessBuilder("notepad.exe").start(); try { Thread.sleep(2500); f() } finally { p.destroyForcibly(); runCatching { ProcessBuilder("taskkill", "/F", "/IM", "notepad.exe").start().waitFor() }; Thread.sleep(500) } }
     fun small() = java.awt.Window.getWindows().filterIsInstance<androidx.compose.ui.awt.ComposeWindow>().filter { it.isShowing }.minByOrNull { it.width * it.height }!!
+    fun hover() { Thread.sleep(400); val s = small(); val p = w.ui { s.locationOnScreen }; for (i in 0..6) w.robot.mouseMove(p.x + s.width / 2 - 12 + i * 2, p.y + s.height / 2 + 30); Thread.sleep(500) }
     fun back() { w.ui { (w.window as androidx.compose.ui.awt.ComposeWindow).rise() }; Thread.sleep(900) }
     w.step("pindah aplikasi") {
         w.check("lagu berjalan sebelum pindah", w.until(10) { w.ui { Now.playing } })
-        other { w.check("lirik mengambang saat pindah aplikasi", w.until(4) { w.ui { Stage.floating } }, w.ui { "${lumi.desk.Elsewhere.out}" }); Thread.sleep(700); w.shot("pindah-aplikasi"); w.at(0.5, 0.5); w.click("Putar atau jeda", w = small()); w.check("dijeda dari jendela kecil", w.until(3) { w.ui { !Now.busy } }); w.check("tetap di aplikasi lain", w.ui { lumi.desk.Elsewhere.out && Stage.floating }); w.click("Putar atau jeda", w = small()) }
+        other { w.check("lirik mengambang saat pindah aplikasi", w.until(4) { w.ui { Stage.floating } }, w.ui { "${lumi.desk.Elsewhere.out}" }); Thread.sleep(700); w.shot("pindah-aplikasi"); hover(); w.click("Putar atau jeda", w = small()); w.check("dijeda dari jendela kecil", w.until(3) { w.ui { !Now.busy } }); w.check("tetap di aplikasi lain", w.ui { lumi.desk.Elsewhere.out && Stage.floating }); w.click("Putar atau jeda", w = small()) }
         back(); w.check("hilang saat kembali", w.until(4) { w.ui { !Stage.floating && Now.playing } })
-        w.click("Kecilkan"); w.check("muncul saat diminimalkan", w.until(4) { w.ui { Stage.floating } }); Thread.sleep(500); w.click("Buka LumiMusic", w = small()); w.check("jendela besar kembali", w.until(4) { w.ui { !Stage.floating } }); Thread.sleep(900)
+        w.click("Kecilkan"); w.check("muncul saat diminimalkan", w.until(4) { w.ui { Stage.floating } }); hover(); w.click("Buka LumiMusic", w = small()); w.check("jendela besar kembali", w.until(4) { w.ui { !Stage.floating } }); Thread.sleep(900)
     }
     w.step("pengaturan bawaan") {
         val new = Settings(); w.check("bawaan LumiMusic", new.wifi == Quality.High && !new.equalizer && !new.even && new.fade == 0 && new.radio && new.radioList && new.floating && new.closeWithPip && !new.afterClose && new.keepHistory && new.region == "ID" && w.ui { !Store.settings.even && Store.settings.floating && !Store.settings.afterClose }, "$new")

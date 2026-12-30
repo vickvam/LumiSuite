@@ -236,7 +236,7 @@ class MainActivity : ComponentActivity() {
     private fun shrink() {
         if (!leaves || isInPictureInPictureMode || isFinishing) return
         if (!getSystemService(android.os.PowerManager::class.java).isInteractive || getSystemService(android.app.KeyguardManager::class.java).isKeyguardLocked) return
-        runCatching { enterPictureInPictureMode(pip().build()) }
+        val r = runCatching { enterPictureInPictureMode(pip().build()) }; android.util.Log.i("Lumi", "jendela kecil: $r")
     }
     override fun onUserLeaveHint() { super.onUserLeaveHint(); shrink() }
 

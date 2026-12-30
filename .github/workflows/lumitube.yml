@@ -107,3 +107,19 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: tv, path: LumiTube/shots }
+  # The APKs and the pictures of the walk, on a branch of their own
+  hand-over:
+    needs: [build, phone]
+    if: always() && needs.build.result == 'success' && github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: lumitube-build, path: tree }
+      - uses: actions/download-artifact@v4
+        with: { path: out }
+      - run: |
+          sudo apt-get -qq install -y imagemagick >/dev/null
+          (cd out/shots && mogrify -format jpg -resize 540x -quality 82 *.png && rm -f *.png) || true
+          find out -name "*.apk" -exec mv {} out/ \;
+          cd tree && git rm -qr . && cp -r ../out/. . && git add -A . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Build of ${{ github.sha }}" && git push -q
