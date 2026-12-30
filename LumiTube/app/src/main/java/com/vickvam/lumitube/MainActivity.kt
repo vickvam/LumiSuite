@@ -196,7 +196,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); handle(intent) }
     override fun onStart() { super.onStart(); Sync.check(); Updater.opened(); turner?.enable() }
     override fun onResume() { super.onResume(); Previews.resumed(true) }
-    override fun onPause() { super.onPause(); Previews.resumed(false); if (Build.VERSION.SDK_INT >= 31) shrink() }
+    override fun onPause() { super.onPause(); Previews.resumed(false); if (Build.VERSION.SDK_INT >= 31) shrink("jeda") }
 
     override fun onStop() {
         super.onStop()
@@ -222,7 +222,7 @@ class MainActivity : ComponentActivity() {
 
     private fun pipParams() {
         val b = pip()
-        if (Build.VERSION.SDK_INT >= 31) b.setAutoEnterEnabled(leaves)
+        if (Build.VERSION.SDK_INT >= 31) b.setAutoEnterEnabled(false)
         runCatching { setPictureInPictureParams(b.build()) }
     }
 
@@ -233,12 +233,12 @@ class MainActivity : ComponentActivity() {
 
     /** Home lets the system make the small window by itself. Straight to another app, by the recent ones or a swipe along the edge, it doesn't:
      *  then it has to be asked for, while the app is being left. It refuses where that isn't to another app. */
-    private fun shrink() {
+    private fun shrink(why: String) {
         if (!leaves || isInPictureInPictureMode || isFinishing) return
         if (!getSystemService(android.os.PowerManager::class.java).isInteractive || getSystemService(android.app.KeyguardManager::class.java).isKeyguardLocked) return
-        val r = runCatching { enterPictureInPictureMode(pip().build()) }; android.util.Log.i("Lumi", "jendela kecil: $r")
+        val r = runCatching { enterPictureInPictureMode(pip().build()) }; android.util.Log.i("Lumi", "jendela kecil $why: $r")
     }
-    override fun onUserLeaveHint() { super.onUserLeaveHint(); shrink() }
+    override fun onUserLeaveHint() { super.onUserLeaveHint(); shrink("tinggalkan") }
 
     override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) { super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
         val was = inPip

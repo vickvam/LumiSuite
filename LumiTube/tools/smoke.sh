@@ -17,6 +17,7 @@ atas() { adb shell dumpsys activity activities | grep -m1 topResumedActivity | g
 ganti() { # what plays
   local c
   adb shell am start -n com.android.settings/.Settings >/dev/null; sleep 4; echo "PINDAH $1, aplikasi lain dibuka: $(pinned)"; adb shell am start -n $P/.MainActivity >/dev/null; sleep 4
+  adb shell input keyevent HOME; sleep 4; echo "PINDAH $1, Home: $(pinned)"; adb shell am start -n $P/.MainActivity >/dev/null; sleep 4
   adb shell input keyevent APP_SWITCH; sleep 1; adb shell input keyevent APP_SWITCH; shot "pindah_$1" 4; echo "PINDAH $1, tombol dua kali: $(pinned) $(atas)"; adb shell am start -n $P/.MainActivity >/dev/null; sleep 4
   adb shell input keyevent APP_SWITCH; sleep 3; adb shell input swipe $((W/4)) $((H/2)) $((W*3/4)) $((H/2)) 300; shot "terkini_$1" 2; adb shell input tap $((W/2)) $((H/2)); shot "pindah_terkini_$1" 4; echo "PINDAH $1, dari aplikasi terbaru: $(pinned) $(atas)"; adb shell am start -n $P/.MainActivity >/dev/null; sleep 4
   adb shell cmd overlay enable com.android.internal.systemui.navbar.gestural; sleep 5; adb shell input swipe $((W/5)) $((H-12)) $((W*9/10)) $((H-12)) 200; shot "pindah_gestur_$1" 4; echo "PINDAH $1, geser di tepi: $(pinned) $(atas)"; adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton; sleep 4; adb shell am start -n $P/.MainActivity >/dev/null; sleep 4; }

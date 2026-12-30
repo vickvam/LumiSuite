@@ -89,7 +89,7 @@ class MainActivity : ComponentActivity() {
     private var small by mutableStateOf(false)
     private val floats get() = Store.settings.floating && Now.playing
     /** Its buttons are those of the player's notification */
-    private fun window() = PictureInPictureParams.Builder().setAspectRatio(Rational(16, 10)).also { if (Build.VERSION.SDK_INT >= 31) it.setAutoEnterEnabled(floats).setSeamlessResizeEnabled(false) }
+    private fun window() = PictureInPictureParams.Builder().setAspectRatio(Rational(16, 10)).also { if (Build.VERSION.SDK_INT >= 31) it.setAutoEnterEnabled(false).setSeamlessResizeEnabled(false) }
     /** A page of the phone opened from here isn't leaving */
     private var opening = false
     @Suppress("DEPRECATION")
@@ -97,13 +97,13 @@ class MainActivity : ComponentActivity() {
     override fun onResume() { super.onResume(); opening = false }
     /** Home lets the system make the small window by itself. Straight to another app, by the recent ones or a swipe along the edge, it doesn't:
      *  then it has to be asked for, while the app is being left. It refuses where that isn't to another app. */
-    private fun shrink() {
+    private fun shrink(why: String) {
         if (!floats || opening || isInPictureInPictureMode || isFinishing) return
         if (!getSystemService(android.os.PowerManager::class.java).isInteractive || getSystemService(android.app.KeyguardManager::class.java).isKeyguardLocked) return
-        val r = runCatching { enterPictureInPictureMode(window().build()) }; android.util.Log.i("Lumi", "jendela kecil: $r")
+        val r = runCatching { enterPictureInPictureMode(window().build()) }; android.util.Log.i("Lumi", "jendela kecil $why: $r")
     }
-    override fun onUserLeaveHint() { super.onUserLeaveHint(); shrink() }
-    override fun onPause() { super.onPause(); if (Build.VERSION.SDK_INT >= 31) shrink() }
+    override fun onUserLeaveHint() { super.onUserLeaveHint(); shrink("tinggalkan") }
+    override fun onPause() { super.onPause(); if (Build.VERSION.SDK_INT >= 31) shrink("jeda") }
     override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) { super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
         val was = small
         small = isInPictureInPictureMode
