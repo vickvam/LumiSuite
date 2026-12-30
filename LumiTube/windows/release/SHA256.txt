@@ -1,1 +1,1 @@
-f5848f28c10002ea58ae0f765c318e884c021fb6b4a0122a8aa2c46bb1a391fa  LumiTube-Windows-1.0.1.exe
+cfa9635d4e31ba7d3f4432eae88d829f804ce56ee2f815f086d78a21d5506b8a  LumiTube-Windows-1.0.2.exe
