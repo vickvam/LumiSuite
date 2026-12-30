@@ -129,6 +129,7 @@ import lumi.desk.TitleBar
 import lumi.desk.Toast
 import lumi.desk.Web
 import lumi.desk.client
+import lumi.desk.unseen
 import lumi.desk.cover
 import lumi.desk.followed
 import lumi.desk.grip
@@ -172,7 +173,7 @@ object App {
         Store.start(ctx); Downloads.start(ctx); Now.start(ctx); Store.followNetwork()
         lumi.desk.still = { Store.fast }
         com.vickvam.lumitube.yt.Solver.start(ctx)
-        SingletonImageLoader.setSafe { c -> ImageLoader.Builder(c).memoryCache { MemoryCache.Builder().maxSizeBytes(if (Store.fast) 60L shl 20 else 160L shl 20).build() }.crossfade(!Store.fast).build() }
+        SingletonImageLoader.setSafe { c -> ImageLoader.Builder(c).decoderCoroutineContext(Dispatchers.IO.limitedParallelism(2)).fetcherCoroutineContext(Dispatchers.IO.limitedParallelism(8)).memoryCache { MemoryCache.Builder().maxSizeBytes(if (Store.fast) 60L shl 20 else 160L shl 20).build() }.crossfade(!Store.fast).build() }
         Store.scope.launch(Dispatchers.IO) { YouTube.warm() }
         Awake.wanted = { Now.playing && Now.ratio > 0 && !hidden || Shown.slot?.playing == true }; Awake.start()
         Downloads.go(); Gallery.go()
@@ -326,7 +327,10 @@ private fun FrameWindowScope.Shell(bar: TitleBar, opening: Boolean) {
     LaunchedEffect(Store.online) { if (!Store.online) { delay(1200); line = false } else if (line == false) { line = true; delay(2500); line = null } }
     val watching = Now.expanded && Now.open
     Box(Modifier.fillMaxSize().backdrop(App.tab == 0 && places.isEmpty() && !watching && App.deck == null).onBare { focus.clearFocus() }) {
-        Row(Modifier.fillMaxSize().padding(top = 56.dp)) {
+        // once the watch page stands over it, the page below needn't be drawn with every picture of the video
+        var covered by remember { mutableStateOf(false) }
+        LaunchedEffect(watching) { if (watching) { delay(360); covered = true } else covered = false }
+        Row(Modifier.fillMaxSize().padding(top = 56.dp).unseen { covered }) {
             if (!Stage.full) Rail(nav)
             val d = LocalDensity.current
             Box(Modifier.weight(1f).fillMaxHeight().onSizeChanged { Grid.fit(it.width / d.density) }) {

@@ -128,6 +128,7 @@ import lumi.desk.TitleBar
 import lumi.desk.Toast
 import lumi.desk.Web
 import lumi.desk.client
+import lumi.desk.unseen
 import lumi.desk.followed
 import lumi.desk.grip
 import lumi.desk.media.Loud
@@ -166,7 +167,7 @@ object App {
         Store.start(ctx); Sources.start(ctx); Downloads.start(ctx); Now.start(ctx); Store.followNetwork()
         lumi.desk.still = { Store.fast }
         com.vickvam.lumimusic.yt.Solver.start(ctx)
-        SingletonImageLoader.setSafe { c -> ImageLoader.Builder(c).memoryCache { MemoryCache.Builder().maxSizeBytes(if (Store.fast) 50L shl 20 else 130L shl 20).build() }.crossfade(!Store.fast).build() }
+        SingletonImageLoader.setSafe { c -> ImageLoader.Builder(c).decoderCoroutineContext(Dispatchers.IO.limitedParallelism(2)).fetcherCoroutineContext(Dispatchers.IO.limitedParallelism(8)).memoryCache { MemoryCache.Builder().maxSizeBytes(if (Store.fast) 50L shl 20 else 130L shl 20).build() }.crossfade(!Store.fast).build() }
         Store.scope.launch(Dispatchers.IO) { YouTube.warm() }
         Awake.wanted = { Now.watching && Now.playing && !hidden }; Awake.start()
         Downloads.go(); Copies.go()
@@ -280,9 +281,12 @@ private fun FrameWindowScope.Shell(bar: TitleBar, opening: Boolean) {
     LaunchedEffect(Store.online) { if (!Store.online) { delay(1200); line = false } else if (line == false) { line = true; delay(2500); line = null } }
     val large = Now.expanded && Now.song != null
     val quick = Store.fast
+    // once the large player stands over it, the page below needn't be drawn
+    var covered by remember { mutableStateOf(false) }
+    LaunchedEffect(large) { if (large) { delay(380); covered = true } else covered = false }
     Column(Modifier.fillMaxSize().backdrop(App.tab == 0 && places.isEmpty() && !large).onBare { focus.clearFocus() }) {
         Box(Modifier.weight(1f)) {
-            Row(Modifier.fillMaxSize().padding(top = 56.dp)) {
+            Row(Modifier.fillMaxSize().padding(top = 56.dp).unseen { covered }) {
                 Rail()
                 val d = LocalDensity.current
                 var wide by remember { mutableIntStateOf(1000) }

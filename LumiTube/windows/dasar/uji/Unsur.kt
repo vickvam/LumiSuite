@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import java.lang.management.ManagementFactory
 import javax.swing.SwingUtilities
+import lumi.desk.depth
 import lumi.desk.swell
 
 /** What each part of a page costs to draw, all else being equal: frames a second when everything is drawn again and again. */
@@ -38,7 +39,7 @@ fun parts() {
         win = ComposeWindow(); win.setSize(1320, 840); win.setLocation(20, 20)
         win.setContent {
             LaunchedEffect(Unit) { while (true) withFrameNanos { turn = (turn + 0.01f) % 1f; frames++ } }
-            Box(Modifier.fillMaxSize().then(when { "gradasi" in what -> Modifier.drawBehind { drawRect(grad) }; else -> Modifier.background(Color(0xFF061748)) }).then(if ("ombak" in what) Modifier.swell(Color(0xFF3FB6FF), 0.1f) else Modifier)) {
+            Box(Modifier.fillMaxSize().then(when { "gradasi" in what -> Modifier.drawBehind { drawRect(grad) }; "latar" in what -> Modifier.depth(grad); "laut" in what -> Modifier.swell(grad, Color(0xFF3FB6FF), 0.1f); else -> Modifier.background(Color(0xFF061748)) })) {
                 Canvas(Modifier.size(4.dp)) { drawRect(Color.White, alpha = turn) }
                 if ("gambar" in what || "tulisan" in what) Column { repeat(3) { r -> Row { repeat(4) { c -> Column(Modifier.weight(1f).padding(8.dp)) {
                     val m = Modifier.fillMaxWidth().aspectRatio(16f / 9); val i = (if ("besar" in what) big else small)[r * 4 + c]
@@ -50,7 +51,7 @@ fun parts() {
         win.isVisible = true; win.toFront()
     }
     Thread.sleep(2500)
-    for (w in listOf("polos", "gradasi", "gradasi ombak", "gradasi gambar kecil", "gradasi gambar besar", "gradasi gambar kecil klip", "gradasi gambar besar klip", "gradasi gambar kecil kuas", "gradasi tulisan", "gradasi ombak gambar besar klip tulisan", "polos")) {
+    for (w in listOf("polos", "gradasi", "latar", "laut", "polos gambar kecil", "polos gambar kecil klip", "polos gambar kecil kuas", "polos tulisan", "laut gambar kecil klip tulisan", "polos")) {
         SwingUtilities.invokeAndWait { what = w }; Thread.sleep(700); val f = frames; val p = os.processCpuTime; val t = System.nanoTime(); Thread.sleep(3000)
         val n = frames - f; val s = (System.nanoTime() - t) / 1e9; println("LAJU   unsur %-42s %5.1f gambar/detik, %6.1f ms prosesor tiap gambar".format(w, n / s, (os.processCpuTime - p) / 1e6 / n.coerceAtLeast(1)))
     }

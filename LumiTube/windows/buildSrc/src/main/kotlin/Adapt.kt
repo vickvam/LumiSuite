@@ -55,7 +55,8 @@ fun sub(regex: String, new: String) = "sub¦$regex¦$new"
 val WATER = listOf(
     put("while (true) withFrameNanos { flow(it, force.value) }", "lumi.desk.Calm.each { flow(it, force.value) }"),
     cut("private val Swell = ", "/** The gradient behind everything"),
-    sub("""(?s)(fun Modifier\.backdrop\(waves: Boolean = false\): Modifier \{\n    val w = water\n).*?\n\}\n""", "$1    val plain = drawBehind { drawRect(w.backdrop) }\n    return if (!waves || Store.fast) plain else plain.then(Modifier.swell(if (w.dark) Color(0xFF3FB6FF) else Color.White, if (w.dark) 0.10f else 0.34f))\n}\n"),
+    sub("""(?s)(fun Modifier\.backdrop\(waves: Boolean = false\): Modifier \{\n    val w = water\n).*?\n\}\n""", "$1    return if (!waves || Store.fast) depth(w.backdrop) else swell(w.backdrop, if (w.dark) Color(0xFF3FB6FF) else Color.White, if (w.dark) 0.10f else 0.34f)\n}\n"),
+    put(".drawBehind { drawRect(Brush.verticalGradient(listOf(w.top, w.mid, w.deep), -y, tall - y)) }", ".depth(w.backdrop, { y }, { tall })"),
 )
 fun put(old: String, new: String) = "put¦$old¦$new"
 
@@ -83,7 +84,7 @@ val COMMON = listOf(
     sub("""@OptIn\(UnstableApi::class\)\s*\n""", ""),
     // on Windows a file isn't renamed over another one
     sub("""\.renameTo\(""", ".moveOver("),
-    sub("""(?m)^(package .*)$""", "$1\n\nimport lumi.desk.moveOver\nimport lumi.desk.hand\nimport lumi.desk.swell"),
+    sub("""(?m)^(package .*)$""", "$1\n\nimport lumi.desk.moveOver\nimport lumi.desk.hand\nimport lumi.desk.depth\nimport lumi.desk.swell"),
     // a menu beside the mouse needs less height than one for fingers
     put("heightIn(min = 50.dp).padding(horizontal = 20.dp, vertical = 8.dp)", "heightIn(min = 42.dp).padding(horizontal = 18.dp, vertical = 6.dp)"),
     // the time lines, and the "=" that is dragged, can be taken hold of too
@@ -91,6 +92,8 @@ val COMMON = listOf(
     sub("""(?<![\w.])LazyListState\(\)""", "lumi.desk.listState()"),
     put("Sym(Icons.Rounded.DragHandle, null, 24.dp, if (held) water.accent else water.soft)", "Sym(Icons.Rounded.DragHandle, null, 24.dp, if (held) water.accent else water.soft, Modifier.hand())"),
     put("Sym(Icons.Rounded.DragHandle, \"Geser untuk mengubah urutan\", 22.dp, water.soft)", "Sym(Icons.Rounded.DragHandle, \"Geser untuk mengubah urutan\", 22.dp, water.soft, Modifier.hand())"),
+    // as large as a card on a computer needs: the large one takes three times as long to unpack
+    put("else listOf(\"hq720\", \"hqdefault\")", "else listOf(\"sddefault\", \"hq720\", \"hqdefault\")"),
     // words
     sub("""\bHP-nya\b""", "komputernya"), sub("""\bHP\b""", "komputer"), sub("""\bKetuk\b""", "Klik"), sub("""\bketuk\b""", "klik"),
     sub("""Tarik ke bawah untuk memuat ulang""", "Tekan F5 untuk memuat ulang"),
