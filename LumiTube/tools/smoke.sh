@@ -18,7 +18,7 @@ adb shell settings put global hide_error_dialogs 1
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
 adb shell am start -W -n $P/.MainActivity
-shot beranda 14
+shot beranda 14; echo "BAWAAN $(adb shell cat /data/data/$P/files/settings.json)"
 adb shell am force-stop $P; U=$(adb shell stat -c %u /data/data/$P); echo '{"mode":"Balance"}' > s.json; adb push s.json /data/data/$P/files/settings.json; adb shell chown $U:$U /data/data/$P/files/settings.json; (adb shell screenrecord --time-limit 22 --bit-rate 6000000 /sdcard/buka.mp4 &) ; sleep 1.5; adb shell am start -n $P/.MainActivity; sleep 24; adb pull /sdcard/buka.mp4 shots/buka.mp4
 # a finished download, to test offline playback without YouTube
 D=/sdcard/Android/data/$P/files/unduhan
@@ -137,7 +137,7 @@ tap Koleksi; sleep 1; tap Unduhan; sleep 1; tap "Uji pemutaran offline LumiTube"
 adb shell input swipe $((W/4)) $((W*9/16+80)) $((W*6/10)) $((W*9/16+80)) 2500 & shot geser 1.3; wait
 adb shell input keyevent BACK; sleep 1; tap "Tutup player"
 tap Beranda; sleep 2; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 300; sleep 1; tap Koleksi; sleep 1; tap Beranda; shot kembali_atas 1; adb shell svc wifi disable; adb shell svc data disable; sleep 5; tap Beranda; shot offline 2; tap Musik; shot offline_topik 4; adb shell svc wifi enable; adb shell svc data enable; shot online 9
-tap Koleksi; sleep 1; tap Pengaturan; sleep 1; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/3)) 400; sleep 2; shot opsi_pip 1; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 400; shot opsi2 2; adb shell input keyevent BACK; sleep 1
+tap Koleksi; sleep 1; tap Pengaturan; sleep 1; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/3)) 400; sleep 2; shot opsi_pip 1; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 400; shot opsi2 2; echo "LAMA $(adb shell cat /data/data/$P/files/settings.json)"; for i in 1 2 3 4 5; do adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 300; done; sleep 1; tap "Atur ke default"; shot atur_default 1; tap "Atur ke default"; sleep 1; echo "DIATUR $(adb shell cat /data/data/$P/files/settings.json)"; tap "Atur ke default"; shot sudah_default 1; tap Tutup; adb shell input keyevent BACK; sleep 1
 tap Unduhan; sleep 1; tap "Uji pemutaran offline LumiTube"; sleep 4; adb shell input keyevent HOME; sleep 4
 B=$(adb shell dumpsys activity activities | grep -oE "mode=pinned.*" | head -1); echo "PIP: $B"
 R=$(adb shell dumpsys activity activities | grep -oE "Bounds=Rect\([0-9]+, [0-9]+ - [0-9]+, [0-9]+\)|mBounds=Rect\([0-9]+, [0-9]+ - [0-9]+, [0-9]+\)" | grep -v "(0, 0" | head -1 | grep -oE "[0-9]+" | tr "\n" " "); : $(adb shell dumpsys window | grep -A40 "$P/.*MainActivity" | grep -oE "mFrame=\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]|frame=\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]" | head -1 | grep -oE '[0-9]+' | tr '\n' ' '); set -- $R; echo "BINGKAI $R"

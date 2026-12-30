@@ -51,6 +51,7 @@ import com.vickvam.lumimusic.Look
 import com.vickvam.lumimusic.Mode
 import com.vickvam.lumimusic.Now
 import com.vickvam.lumimusic.Quality
+import com.vickvam.lumimusic.Settings
 import com.vickvam.lumimusic.Sources
 import com.vickvam.lumimusic.Store
 import com.vickvam.lumimusic.Sync

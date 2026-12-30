@@ -1,7 +1,9 @@
 # Perubahan
 
-## Berikutnya
+## 1.3.6
 
+- Pengaturan bawaan baru untuk pemasangan baru: 720p juga di data seluler, dan menutup jendela kecil ikut menutup aplikasi. Pengaturan yang sudah ada tidak berubah
+- Tombol "Atur ke default" di Pengaturan, dengan daftar yang akan berubah. Akun, koleksi, histori, dan unduhan tidak ikut berubah
 - Aplikasi tidak lagi bisa tertutup sendiri saat pindah ke mode Performa sementara gambar pengganti sedang tampil
 
 ## 1.3.5

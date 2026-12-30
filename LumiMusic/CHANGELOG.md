@@ -1,5 +1,10 @@
 # Perubahan
 
+## 1.1.6
+
+- Pengaturan bawaan baru untuk pemasangan baru: radio setelah playlist dan lirik mengambang aktif. Pengaturan yang sudah ada tidak berubah
+- Tombol "Atur ke default" di Pengaturan, dengan daftar yang akan berubah. Akun, koleksi, histori, dan unduhan tidak ikut berubah
+
 ## 1.1.5
 
 - Radio diatur dari Pengaturan saja, dengan dua pilihan: setelah satu lagu, dan setelah playlist atau album. Kalau mati, musik berhenti setelah lagu terakhir. Tombol Radio di pemutar dihapus

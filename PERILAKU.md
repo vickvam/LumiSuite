@@ -45,6 +45,9 @@ Inti keinginan pemilik: aplikasi terasa akrab sejak pertama dibuka, halus, tidak
 - Yang dihapus pengguna tidak muncul lagi setelah sinkronisasi atau dibuka ulang.
 - Tindakan yang tidak bisa dibatalkan meminta konfirmasi, atau memberi "Urungkan".
 - Satu pilihan ada di satu tempat. Yang sudah diatur di Pengaturan tidak diulang sebagai tombol di layar utama.
+- Pengaturan punya tombol "Atur ke default" yang menyebut dulu apa saja yang akan berubah, dari nilai apa ke nilai apa. Akun, koleksi, histori, dan unduhan tidak ikut.
+- Nilai bawaan yang diganti di versi baru hanya berlaku untuk pemasangan baru. Pilihan pengguna lama tidak berubah diam-diam (tulis semua nilai ke berkas, dan isi yang tidak tertulis dengan bawaan versi lama).
+- Dua saklar yang saling meniadakan bergantian sendiri: satu dinyalakan, yang lain mati. Keterangannya menyebut hal itu.
 - Mengubah setelan langsung berlaku, tetapi tidak memulai sesuatu yang tidak diminta (misalnya tiba-tiba memutar musik).
 - Fitur yang mengubah kebiasaan punya saklar di Pengaturan. Batas (ukuran, jumlah, waktu) bisa dipilih, bukan dipatok kecil tanpa penjelasan.
 
@@ -82,6 +85,7 @@ Inti keinginan pemilik: aplikasi terasa akrab sejak pertama dibuka, halus, tidak
 
 - Video berhenti saat aplikasi dibersihkan. Musik yang sedang berputar boleh lanjut, dengan pengaturan untuk mematikannya. Yang dijeda selalu ikut hilang.
 - Menutup jendela kecil (PiP) menghentikan pemutaran dan menutup aplikasi, dengan pengaturan untuk mematikannya.
+- Di komputer, jendela kecil muncul saat pengguna membuka aplikasi lain, tidak hanya saat jendela dikecilkan, dan hilang saat ia kembali. Berlaku untuk semua yang diputar, termasuk Shorts. Mengklik bilah tugas atau menu Mulai belum dihitung berpindah, dan jendela kecil tidak pernah mengambil papan ketik dari aplikasi yang sedang dipakai.
 - Tidak boleh ada dua suara bersamaan. Suara pratinjau berhenti saat hal lain dibuka.
 - Saat playlist diputar, yang muncul hanya isi playlist itu. Rekomendasi atau radio tidak pernah menyelinap masuk.
 - Playlist lanjut sendiri ke isi berikutnya, apa pun setelan "Putar otomatis". Setelan itu hanya untuk yang diputar satuan.
