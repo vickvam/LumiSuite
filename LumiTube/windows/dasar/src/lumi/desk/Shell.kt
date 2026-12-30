@@ -33,7 +33,8 @@ import kotlin.concurrent.thread
 
 /** The title bar is a piece of the page; only Windows' own three buttons stay, drawn by the system. */
 class TitleBar(private val w: ComposeWindow) {
-    private val bar: WindowDecorations.CustomTitleBar? = runCatching { if (JBR.isWindowDecorationsSupported()) JBR.getWindowDecorations().createCustomTitleBar() else null }.getOrNull()
+    private val bar: WindowDecorations.CustomTitleBar? = runCatching { JBR.getWindowDecorations()!!.createCustomTitleBar() }
+        .onFailure { Log.w("jendela", "memakai bilah judul Windows: $it ${it.cause ?: ""}; ${System.getProperty("os.name")} ${System.getProperty("os.version")}, java ${System.getProperty("java.vm.version")}, jbr ${runCatching { JBR.isAvailable() }.getOrElse { e -> e.toString() }}") }.getOrNull()
     /** Room for the system's buttons, in dp */
     var right by mutableFloatStateOf(0f); private set
     internal val spots = mutableStateMapOf<Any, Rect>()

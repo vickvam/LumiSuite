@@ -1,5 +1,10 @@
 # Perubahan
 
+## 1.0.2
+
+- Suara langsung keluar saat diputar. Sebelumnya pemutar mulai dari volume nol sampai slider volumenya digeser
+- Kalau suara tidak sampai ke Windows, alat suaranya dibuka ulang sendiri
+
 ## 1.0.1
 
 - Penunjuk mouse berubah menjadi tangan di atas semua yang bisa diklik

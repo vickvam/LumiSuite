@@ -104,6 +104,8 @@ class ExoPlayer(name: String, light: Boolean, small: Boolean = false, private va
         if (!lumi.desk.isWindows || System.getProperty("lumi.diam") != null) put("ao", "null")
     }, { s -> SwingUtilities.invokeLater { heard(s) } }, ::arrived)
 
+    /** Next to the loudness of the app: for songs louder than others, and soft ends. Stands before the first use of it below, or that would find nothing here and make the player silent. */
+    var volume = 1f; set(v) { field = v; loud() }
     init { Loud.players += this; loud(); if (buttons) for ((k, w) in listOf("NEXT" to "next", "PREV" to "previous", "PLAY" to "play", "PAUSE" to "pause", "PLAYPAUSE" to "toggle", "PLAYONLY" to "play", "PAUSEONLY" to "pause", "STOP" to "pause")) mpv.run("keybind", k, "script-message lumi $w") }
 
     // ---------- what it plays ----------
@@ -139,8 +141,6 @@ class ExoPlayer(name: String, light: Boolean, small: Boolean = false, private va
     val totalBufferedDuration get() = bufferedPosition - (pos * 1000).toLong()
 
     var repeatMode = Player.REPEAT_MODE_OFF; set(v) { field = v; mpv.set("loop-file", if (v == Player.REPEAT_MODE_ONE) "inf" else "no"); look() }
-    /** Next to the loudness of the app: for songs louder than others, and soft ends */
-    var volume = 1f; set(v) { field = v; loud() }
     internal fun loud() { mpv.set("volume", "%.2f".format(java.util.Locale.ROOT, if (Loud.off == 1) 0f else 100 * cbrt(volume.coerceIn(0f, 1f)) * Loud.level)) }
     var playbackParameters = PlaybackParameters(1f); set(v) { mark(); field = v; rate = v.speed; mpv.set("speed", "${v.speed}"); mpv.set("pitch", "${v.pitch}") }
     fun setPlaybackSpeed(s: Float) { playbackParameters = PlaybackParameters(s) }
