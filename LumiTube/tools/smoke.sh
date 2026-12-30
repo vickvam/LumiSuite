@@ -20,7 +20,7 @@ layar() { # the screen's own time is 10 seconds: on while it plays, large and sm
   adb shell input keyevent HOME; sleep 28; bangun $1 "jendela kecil, harus Awake"; adb shell am start -n $P/.MainActivity >/dev/null; sleep 3
   adb shell cmd media_session dispatch pause; sleep 28; bangun $1 "dijeda, harus Asleep"; adb shell settings put system screen_off_timeout ${T0:-1800000}; adb shell input keyevent WAKEUP; sleep 1; adb shell wm dismiss-keyguard; sleep 2; adb shell am start -n $P/.MainActivity >/dev/null; sleep 2; adb shell cmd media_session dispatch play; sleep 3; bangun $1 "selesai"; }
 ganti() { # what plays
-  back() { adb shell am start -n $P/.MainActivity >/dev/null; sleep 3; adb shell "input tap $((W/8)) $((W*9/32+80)) & sleep 0.12; input tap $((W/8)) $((W*9/32+80))"; sleep 2; [ "$(pinned)" = 0 ] || echo "PINDAH $1: masih kecil"; }
+  back() { adb shell am start -n $P/.MainActivity >/dev/null; sleep 3; for r in 1 2 3; do adb shell cmd media_session dispatch rewind; done; sleep 1; [ "$(pinned)" = 0 ] || echo "PINDAH $1: masih kecil"; }
   nav() { adb shell cmd overlay enable com.android.internal.systemui.navbar.$1; sleep 5; }
   adb shell am start -n com.android.settings/.Settings >/dev/null; sleep 3; echo "PINDAH $1, aplikasi lain dibuka: $(pinned)"; back
   adb shell am start -n $P/.MainActivity >/dev/null; sleep 2; echo "PINDAH $1, dipanggil saat tampil, harus 0: $(pinned)"

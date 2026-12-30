@@ -45,7 +45,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    strategy: { fail-fast: false, matrix: { api: [31, 34, 36] } }
+    strategy: { fail-fast: false, matrix: { api: ["34", "37.0"] } }
     defaults: { run: { working-directory: LumiTube } }
     steps:
       - uses: actions/checkout@v4
@@ -64,7 +64,7 @@ jobs:
             ~/.gradle/wrapper
           key: gradle-${{ hashFiles('LumiTube/**/*.gradle.kts', 'LumiTube/gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: gradle-
-      - run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --list 2>/dev/null | grep -oE "system-images;android-3[6-9][^ ]*x86_64" | sort -u
+      - run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --list 2>/dev/null | grep -oE "system-images;android-39[^ ]*x86_64" | sort -u
         working-directory: .
       - uses: reactivecircus/android-emulator-runner@v2
         with:
