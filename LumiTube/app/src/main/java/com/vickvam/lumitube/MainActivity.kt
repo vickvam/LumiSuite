@@ -196,7 +196,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); handle(intent) }
     override fun onStart() { super.onStart(); Sync.check(); Updater.opened(); turner?.enable() }
-    override fun onResume() { super.onResume(); Previews.resumed(true) }
+    override fun onResume() { super.onResume(); pipParams(); Previews.resumed(true) }
     override fun onPause() { super.onPause(); Previews.resumed(false); if (Build.VERSION.SDK_INT >= 31) shrink("jeda") }
 
     override fun onStop() {
@@ -223,7 +223,7 @@ class MainActivity : ComponentActivity() {
 
     private fun pipParams() {
         val b = pip()
-        if (Build.VERSION.SDK_INT >= 31) b.setAutoEnterEnabled(leaves)
+        if (Build.VERSION.SDK_INT >= 31) b.setAutoEnterEnabled(leaves && uji("lumi_lama", 0) == 0)
         runCatching { setPictureInPictureParams(b.build()) }
     }
 
@@ -236,9 +236,10 @@ class MainActivity : ComponentActivity() {
     private val recents = object : BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
             if (i.getStringExtra("reason") !in listOf("recentapps", "fs_gesture")) return
-            tries = 0; window.decorView.removeCallbacks(late); window.decorView.postDelayed(late, if (swiping) 1100 else 400)
+            android.util.Log.i("Lumi", "jendela kecil: siaran"); tries = 0; window.decorView.removeCallbacks(late); window.decorView.postDelayed(late, uji("lumi_tunda", 1100))
         }
     }
+    private fun uji(k: String, d: Int) = android.provider.Settings.Global.getInt(contentResolver, k, d)
     private var tries = 0
     /** With gestures the finger still holds the recent apps when they come; taken away from under it, the phone would go Home */
     private val swiping get() = android.provider.Settings.Secure.getInt(contentResolver, "navigation_mode", 0) == 2
