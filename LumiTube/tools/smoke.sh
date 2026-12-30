@@ -15,15 +15,17 @@ tabs() { # the tab with this name: the lowest place it stands
 pinned() { adb shell dumpsys activity activities | grep -c "mode=pinned" ; }
 atas() { adb shell dumpsys activity activities | grep -m1 topResumedActivity | grep -oE "com\.[a-z.]+/" ; }
 ganti() { # what plays
-  back() { adb shell am start -n $P/.MainActivity >/dev/null; sleep 3; for k in 1 2; do adb shell "input tap $((W/8)) $((W*9/32+80)) & sleep 0.12; input tap $((W/8)) $((W*9/32+80))"; sleep 1; done; sleep 1; }
-  nav() { adb shell cmd overlay enable com.android.internal.systemui.navbar.$1; sleep 4; }
-  T() { adb shell log -t Lumi "'== jendela kecil $*'"; }
-  adb shell am start -n com.android.settings/.Settings >/dev/null; sleep 3; back; nav gestural
-  tepi() { back; T tepi $1; adb shell input swipe $((W/5)) $((H-12)) $((W*9/10)) $((H-12)) 200; sleep 4; echo "PINDAH $1, geser di tepi: $(pinned) $(atas)"; back; }
-  tahan() { back; T tahan $1; adb shell "cmd input motionevent DOWN $((W/2)) $((H-8)); for y in 100 250 400 550 650 700 702; do cmd input motionevent MOVE $((W/2)) \$(($H-y)); done; sleep 0.4; cmd input motionevent MOVE $((W/2)) $((H-703)); cmd input motionevent UP $((W/2)) $((H-703)); log -t Lumi '== jendela kecil lepas'"; shot "tahan1_$1" 0.3; shot "tahan2_$1" 3
-    adb shell input tap $((W/20)) $((H/2)); shot "pilih_$1" 3; echo "PINDAH $1, geser tahan lalu pilih: $(pinned) $(atas)"; back; }
-  for l in 0 1; do adb shell settings put global lumi_lama $l; back; for i in 1 2 3; do tepi lama$l-$i; done; done
-  for t in 1100 2500; do adb shell settings put global lumi_tunda $t; tahan tunda$t-a; tahan tunda$t-b; done; }
+  back() { adb shell am start -n $P/.MainActivity >/dev/null; sleep 3; adb shell "input tap $((W/8)) $((W*9/32+80)) & sleep 0.12; input tap $((W/8)) $((W*9/32+80))"; sleep 2; [ "$(pinned)" = 0 ] || echo "PINDAH $1: masih kecil"; }
+  nav() { adb shell cmd overlay enable com.android.internal.systemui.navbar.$1; sleep 5; }
+  adb shell am start -n com.android.settings/.Settings >/dev/null; sleep 3; echo "PINDAH $1, aplikasi lain dibuka: $(pinned)"; back
+  adb shell am start -n $P/.MainActivity >/dev/null; sleep 2; echo "PINDAH $1, dipanggil saat tampil, harus 0: $(pinned)"
+  nav gestural; adb shell "cmd input motionevent DOWN $((W/2)) $((H-8)); for y in 100 250 400 550 650 700 702; do cmd input motionevent MOVE $((W/2)) \$(($H-y)); done; sleep 0.4; cmd input motionevent MOVE $((W/2)) $((H-703)); cmd input motionevent UP $((W/2)) $((H-703))"; shot "tahan1_$1" 0.3; shot "tahan2_$1" 2
+  adb shell input tap $((W/20)) $((H/2)); shot "pindah_tahan_$1" 3; echo "PINDAH $1, geser tahan lalu pilih: $(pinned) $(atas)"; back
+  adb shell input swipe $((W/5)) $((H-12)) $((W*9/10)) $((H-12)) 200; shot "pindah_gestur_$1" 3; echo "PINDAH $1, geser di tepi: $(pinned) $(atas)"; back
+  adb shell input swipe $((W/2)) $((H-8)) $((W/2)) $((H/3)) 150; sleep 3; echo "PINDAH $1, geser ke Home: $(pinned) $(atas)"; back; nav threebutton
+  adb shell input keyevent APP_SWITCH; shot "terkini_$1" 2.5; adb shell input tap $((W/20)) $((H/2)); shot "pindah_terkini_$1" 3; echo "PINDAH $1, dari aplikasi terbaru: $(pinned) $(atas)"; back
+  adb shell input keyevent APP_SWITCH; sleep 1; adb shell input keyevent APP_SWITCH; sleep 3; echo "PINDAH $1, tombol dua kali: $(pinned) $(atas)"; back
+  adb shell input keyevent HOME; sleep 3; echo "PINDAH $1, Home: $(pinned)"; back; }
 adb shell settings put global hide_error_dialogs 1; sleep 25; tap Wait; tap "Close app"
 adb install -r "$1"; adb root; sleep 3; adb wait-for-device
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS

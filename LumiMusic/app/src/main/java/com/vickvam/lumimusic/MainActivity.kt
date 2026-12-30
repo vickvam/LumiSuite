@@ -107,6 +107,9 @@ class MainActivity : ComponentActivity() {
             tries = 0; window.decorView.removeCallbacks(late); window.decorView.postDelayed(late, if (swiping) 1100 else 400)
         }
     }
+    /** Nothing is in front of it. A link or a tap on the notification pauses it for a moment too, without anyone leaving. */
+    private var first = true
+    override fun onTopResumedActivityChanged(top: Boolean) { super.onTopResumedActivityChanged(top); first = top }
     private var tries = 0
     /** With gestures the finger still holds the recent apps when they come; taken away from under it, the phone would go Home */
     private val swiping get() = android.provider.Settings.Secure.getInt(contentResolver, "navigation_mode", 0) == 2
@@ -124,7 +127,7 @@ class MainActivity : ComponentActivity() {
     }
     override fun onDestroy() { runCatching { unregisterReceiver(recents) }; super.onDestroy() }
     override fun onUserLeaveHint() { super.onUserLeaveHint(); shrink("tinggalkan") }
-    override fun onPause() { super.onPause(); if (Build.VERSION.SDK_INT >= 31) shrink("jeda") }
+    override fun onPause() { super.onPause(); if (Build.VERSION.SDK_INT >= 31 && !first) shrink("jeda") }
     override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) { super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
         val was = small
         small = isInPictureInPictureMode
