@@ -59,7 +59,7 @@ adb push l.json /data/data/$P/files/library.json; adb shell chown $U:$U /data/da
 echo '{"mode":"Balance","floating":true}' > s.json; adb push s.json /data/data/$P/files/settings.json; adb shell chown $U:$U /data/data/$P/files/settings.json
 adb shell am start -W -n $P/.MainActivity; sleep 9
 # only the way to another app, while working on it
-[ -f tools/fokus ] && { tap Koleksi; sleep 1; tap Unduhan; sleep 1; tap "Teh Hijau"; shot putar 5; ganti lagu; adb logcat -d | grep -iE "Lumi  |jendela kecil|enterPictureInPicture|PipTask" | tail -40; adb logcat -d -b crash > shots/crash.txt; kill $PANTAU; exit 0; }
+[ -f tools/fokus ] && { tap Koleksi; sleep 1; tap Unduhan; sleep 1; tap "Teh Hijau"; shot putar 5; ganti lagu; adb shell settings put global lumi_uji 1; ganti lagu-tanpa-pesan; adb shell cmd statusbar expand-notifications; sleep 4; echo "PINDAH panel notifikasi, harus 0: $(pinned)"; adb shell cmd statusbar collapse; sleep 2; adb shell cmd statusbar expand-settings; sleep 4; echo "PINDAH panel kontrol, harus 0: $(pinned)"; adb shell cmd statusbar collapse; sleep 2; adb logcat -d | grep -iE "Lumi  |jendela kecil|enterPictureInPicture|PipTask" | tail -40; adb logcat -d -b crash > shots/crash.txt; kill $PANTAU; exit 0; }
 shot beranda_seimbang 1; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 400; shot beranda2 3; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 400; shot beranda3 4; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 400; shot beranda4 5
 tap Koleksi; shot koleksi 2; tap "Sore di tepi pantai"; shot playlist_sendiri 2; adb shell input keyevent BACK; sleep 1; tap Unduhan; shot unduhan 2
 tap "Teh Hijau"; shot mini 4; bunyi "putar unduhan"

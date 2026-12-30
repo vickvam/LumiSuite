@@ -380,7 +380,6 @@ fun SettingsPage(nav: Nav) {
                 val regions = listOf("ID" to "Indonesia", "MY" to "Malaysia", "SG" to "Singapura", "US" to "Amerika Serikat", "GB" to "Inggris", "JP" to "Jepang", "KR" to "Korea Selatan", "IN" to "India")
                 Pick("Wilayah konten", regions.firstOrNull { it.first == s.region }?.second ?: s.region) { pick = Triple("Wilayah konten", regions.map { it.second to s.copy(region = it.first) }, s) }
             }
-            Group("Uji PiP") { Pick("Salin catatan PiP", "Lalu tempel di chat. Isinya hanya tanda dari sistem HP, bukan data Anda") { ctx.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("PiP", com.vickvam.lumitube.Notes.text())); android.widget.Toast.makeText(ctx, "Tersalin", android.widget.Toast.LENGTH_SHORT).show() } }
             Group("Pengaturan bawaan") {
                 fun told(s: Settings) = listOf("Mode" to if ((s.mode ?: Store.usual) == Mode.Performance) "Performa" else "Seimbang", "Cek pembaruan otomatis" to onOff(s.updateOnStart), "Tema" to when (s.look) { Look.Dark -> "Laut dalam (gelap)"; Look.Light -> "Permukaan (terang)"; Look.System -> "Ikuti sistem" },
                     "Kualitas di Wi-Fi" to "${s.wifiQuality}p", "Kualitas di data seluler" to "${s.mobileQuality}p", "Ketuk dua kali untuk melompat" to "${s.skip} detik", "Putar otomatis" to onOff(s.autoplay), "Layar tetap menyala" to onOff(s.awake), "Putar di latar belakang" to onOff(s.background), "Gambar dalam gambar" to onOff(s.pip), "Tutup aplikasi bersama jendela kecil" to onOff(s.closeWithPip),
@@ -389,6 +388,7 @@ fun SettingsPage(nav: Nav) {
             }
             Group("Tentang") {
                 Pick("LumiTube ${BuildConfig.VERSION_NAME}", "Mengalir seperti air. Aplikasi tidak resmi, tidak terkait dengan YouTube atau Google") {}
+                Pick("Catatan PiP", "Kalau jendela kecil tidak muncul di HP Anda: ketuk untuk menyalin, lalu kirim. Isinya hanya tanda dari sistem HP") { ctx.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("PiP", com.vickvam.lumitube.Notes.text())); android.widget.Toast.makeText(ctx, "Tersalin", android.widget.Toast.LENGTH_SHORT).show() }
                 Pick("Kode sumber dan lisensi", "GPL-3.0  ·  github.com/${Updater.REPO}") { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/${Updater.REPO}/tree/main/LumiTube"))) } }
             }
             Spacer(Modifier.height(168.dp))

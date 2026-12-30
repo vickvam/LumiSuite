@@ -115,6 +115,7 @@ fun SetupPage(nav: Nav) {
                 ResetRow(told(s), told(Settings()), lets(s)) { afresh() }
             }
             Group("Tentang") {
+                Ask("Catatan PiP", "Kalau jendela kecil tidak muncul di HP Anda: ketuk untuk menyalin, lalu kirim. Isinya hanya tanda dari sistem HP") { ctx.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("PiP", Notes.text())); Now.say("Tersalin") }
                 Ask("Kode sumber", "github.com/vickvam/LumiSuite") { runCatching { uri.openUri("https://github.com/${Updater.REPO}") } }
                 Text("LumiMusic tidak dibuat atau didukung oleh Google. Lirik bertempo dari BetterLyrics dan LRCLIB.", Modifier.padding(start = 14.dp, end = 14.dp, bottom = 12.dp), water.soft, style = Type.small)
             }

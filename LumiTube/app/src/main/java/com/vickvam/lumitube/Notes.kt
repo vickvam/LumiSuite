@@ -1,6 +1,6 @@
 package com.vickvam.lumitube
 
-/** UJI: what the phone tells on the way to another app. Nothing about you, only names of events. */
+/** What the phone told on the way to another app, for when the small window doesn't come. Nothing about you, only names of events. Kept nowhere. */
 object Notes {
     private val all = ArrayDeque<String>()
     private val time = java.text.SimpleDateFormat("HH:mm:ss.SSS", java.util.Locale.ROOT)

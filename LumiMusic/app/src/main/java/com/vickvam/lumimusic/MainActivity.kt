@@ -78,7 +78,7 @@ class MainActivity : ComponentActivity() {
         Downloads.go(); Copies.go()
         // only the system closed it: the queue is there again. Cleared away by hand, it starts empty, unless something plays.
         if (savedInstanceState != null) Now.restore() else if (!Now.busy && !intent.hasExtra("player")) { Now.close(); stopService(Intent(this, PlaybackService::class.java)) }
-        ContextCompat.registerReceiver(this, recents, IntentFilter("android.intent.action.CLOSE_SYSTEM_DIALOGS"), ContextCompat.RECEIVER_EXPORTED)
+        ContextCompat.registerReceiver(this, recents, IntentFilter("android.intent.action.CLOSE_SYSTEM_DIALOGS").apply { addAction("com.miui.fullscreen_state_change") }, ContextCompat.RECEIVER_EXPORTED)
         setContent {
             // out of sight the system lets the screen go by itself; a short gap, as between two of them, changes nothing
             LaunchedEffect(Unit) { snapshotFlow { Store.settings.awake && (Now.playing) }.collectLatest { on -> if (on) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else { delay(5000); window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) } } }
@@ -104,14 +104,24 @@ class MainActivity : ComponentActivity() {
     override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) { opening = true; super.startActivityForResult(intent, requestCode, options) }
     override fun onResume() { super.onResume(); opening = false }
     /** The recent apps are opened. Once another one is chosen there it's too late, the system refuses: so the small window comes as soon as they stand there.
-     *  Since Android 12 the app is told it's no longer in front; before, only this message of the system comes early enough, and not every phone sends it. */
+     *  Not every phone sends this message, so it's looked for too: see `behind`. */
     private val recents = object : BroadcastReceiver() {
-        override fun onReceive(c: Context, i: Intent) { val why = i.getStringExtra("reason"); android.util.Log.i("Lumi", "sistem: $why"); if (why == "recentapps" || why == "fs_gesture") look() }
+        override fun onReceive(c: Context, i: Intent) {
+            val why = i.getStringExtra("reason") ?: i.getStringExtra("state")
+            Notes.add("sistem: ${i.action?.substringAfterLast('.')} $why")
+            if (android.provider.Settings.Global.getInt(contentResolver, "lumi_uji", 0) == 0 && (why == "recentapps" || why == "fs_gesture" || why == "toRecents")) { told = true; look() }
+        }
     }
-    override fun onTopResumedActivityChanged(top: Boolean) { super.onTopResumedActivityChanged(top); android.util.Log.i("Lumi", "di depan: $top"); first = top; if (!top && Build.VERSION.SDK_INT >= 31) look() }
+    private var told = false
     private var first = true
     private var since = 0L
+    override fun onTopResumedActivityChanged(top: Boolean) { super.onTopResumedActivityChanged(top); Notes.add("di depan: $top"); first = top; if (!top) look() }
+    override fun onWindowFocusChanged(f: Boolean) { super.onWindowFocusChanged(f); Notes.add("fokus: $f, tugas di belakang: ${behind()}"); if (f) told = false else look() }
+    /** Another task has the phone's attention though this one is still on screen: the recent apps. Not so under the notifications, the volume or a dialog.
+     *  Android has it only in words. */
+    private fun behind() = runCatching { @Suppress("DEPRECATION") getSystemService(android.app.ActivityManager::class.java).getRunningTasks(5).firstOrNull { it.taskId == taskId }?.toString()?.contains("isFocused=false") }.getOrNull() == true
     private fun look() {
+        if (Build.VERSION.SDK_INT < 31 && !told) return
         val v = window.decorView
         since = android.os.SystemClock.uptimeMillis(); v.removeCallbacks(late); v.postDelayed(late, if (Build.VERSION.SDK_INT < 31) 0 else if (swiping) 800 else 100)
     }
@@ -120,7 +130,7 @@ class MainActivity : ComponentActivity() {
     private val late: Runnable = Runnable {
         if (isInMultiWindowMode || isInPictureInPictureMode || lifecycle.currentState != androidx.lifecycle.Lifecycle.State.RESUMED) return@Runnable
         val gone = android.os.SystemClock.uptimeMillis() - since
-        if (!hasWindowFocus() || !first && gone > 600 || Build.VERSION.SDK_INT < 31) shrink("terbaru")
+        if (Build.VERSION.SDK_INT < 31 || !hasWindowFocus() && (told || !first || behind()) || !first && gone > 600) shrink("terbaru")
         // a slow phone is still on its way there
         if (!isInPictureInPictureMode && gone < 3000) window.decorView.postDelayed(late, 120)
     }
@@ -132,11 +142,11 @@ class MainActivity : ComponentActivity() {
     private fun shrink(why: String): Boolean {
         if (!floats || opening || isInPictureInPictureMode || isFinishing) return false
         if (!getSystemService(android.os.PowerManager::class.java).isInteractive || getSystemService(android.app.KeyguardManager::class.java).isKeyguardLocked) return false
-        val r = runCatching { enterPictureInPictureMode(window().build()) }; android.util.Log.i("Lumi", "jendela kecil $why: $r"); return r.getOrDefault(false)
+        val r = runCatching { enterPictureInPictureMode(window().build()) }; Notes.add("jendela kecil $why: $r"); return r.getOrDefault(false)
     }
     override fun onDestroy() { runCatching { unregisterReceiver(recents) }; super.onDestroy() }
     override fun onUserLeaveHint() { super.onUserLeaveHint(); shrink("tinggalkan") }
-    override fun onPause() { super.onPause(); if (Build.VERSION.SDK_INT >= 31 && !hasWindowFocus()) shrink("jeda") }
+    override fun onPause() { super.onPause(); Notes.add("jeda, tugas di belakang: ${behind()}"); if (Build.VERSION.SDK_INT >= 31 && !hasWindowFocus()) shrink("jeda") }
     override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) { super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
         val was = small
         small = isInPictureInPictureMode
