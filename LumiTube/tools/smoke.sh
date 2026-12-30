@@ -15,7 +15,7 @@ tabs() { # the tab with this name: the lowest place it stands
 pinned() { adb shell dumpsys activity activities | grep -c "mode=pinned" ; }
 atas() { adb shell dumpsys activity activities | grep -m1 topResumedActivity | grep -oE "com\.[a-z.]+/" ; }
 ganti() { # what plays
-  back() { adb shell am start -n $P/.MainActivity >/dev/null; sleep 4; }
+  back() { adb shell am start -n $P/.MainActivity >/dev/null; sleep 3; for k in 1 2; do adb shell "input tap $((W/8)) $((W*9/32+80)) & sleep 0.12; input tap $((W/8)) $((W*9/32+80))"; sleep 1; done; sleep 1; }
   nav() { adb shell cmd overlay enable com.android.internal.systemui.navbar.$1; sleep 4; }
   T() { adb shell log -t Lumi "'== jendela kecil $*'"; }
   adb shell am start -n com.android.settings/.Settings >/dev/null; sleep 3; back; nav gestural
@@ -33,7 +33,6 @@ adb logcat -c
 adb shell am start -W -n $P/.MainActivity
 shot beranda 14; echo "BAWAAN $(adb shell cat /data/data/$P/files/settings.json)"
 adb shell am force-stop $P; U=$(adb shell stat -c %u /data/data/$P); echo '{"mode":"Balance"}' > s.json; adb push s.json /data/data/$P/files/settings.json; adb shell chown $U:$U /data/data/$P/files/settings.json; (adb shell screenrecord --time-limit 22 --bit-rate 6000000 /sdcard/buka.mp4 &) ; sleep 1.5; adb shell am start -n $P/.MainActivity; sleep 24; adb pull /sdcard/buka.mp4 shots/buka.mp4
-sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1; for x in video audio; do ffmpeg -v error -y -stream_loop 14 -i tools/sample.$x -c copy -f $([ $x = video ] && ffprobe -v error -show_entries format=format_name -of csv=p=0 tools/sample.$x | grep -q mp4 && echo mp4 || echo webm) panjang.$x && mv panjang.$x tools/sample.$x; done; ls -la tools/sample.*
 # a finished download, to test offline playback without YouTube
 D=/sdcard/Android/data/$P/files/unduhan
 adb shell am force-stop $P
@@ -43,7 +42,7 @@ U=$(adb shell stat -c %u /data/data/$P); adb shell chown -R $U:ext_data_rw $D
 # plays from the phone, but its page is that of a broadcast going on now: the chat without YouTube's player
 LV=$(curl -s -X POST 'https://www.youtube.com/youtubei/v1/search?prettyPrint=false' -H 'Content-Type: application/json' -d '{"context":{"client":{"clientName":"WEB","clientVersion":"2.20261201.00.00","hl":"en","gl":"ID"}},"query":"live cricket","params":"EgJAAQ=="}' | grep -oE '"videoRenderer":\{"videoId":"[^"]{11}' | head -1 | tail -c 12); echo "SIARAN $LV"
 adb push tools/sample.video $D/$LV.video; adb push tools/sample.audio $D/$LV.audio; adb shell chown -R $U:ext_data_rw $D
-echo '[{"clip":{"id":"'$LV'","title":"Siaran uji","channel":"LumiTube","length":60.0},"height":720,"done":true,"bytes":6400000},{"clip":{"id":"aqz-KE-bpKQ","title":"Uji pemutaran offline LumiTube","channel":"LumiTube","length":900.0,"views":"1.2M views","age":"3 days ago"},"height":720,"done":true,"bytes":6400000},{"clip":{"id":"tPEE9ZwTmy0","title":"Shorts satu","channel":"A","length":20.0,"short":true},"height":720,"done":true,"bytes":6400000},{"clip":{"id":"dQw4w9WgXcQ","title":"Shorts dua","channel":"B","length":20.0,"short":true},"height":720,"done":true,"bytes":6400000}]' > d.json
+echo '[{"clip":{"id":"'$LV'","title":"Siaran uji","channel":"LumiTube","length":60.0},"height":720,"done":true,"bytes":6400000},{"clip":{"id":"aqz-KE-bpKQ","title":"Uji pemutaran offline LumiTube","channel":"LumiTube","length":60.0,"views":"1.2M views","age":"3 days ago"},"height":720,"done":true,"bytes":6400000},{"clip":{"id":"tPEE9ZwTmy0","title":"Shorts satu","channel":"A","length":20.0,"short":true},"height":720,"done":true,"bytes":6400000},{"clip":{"id":"dQw4w9WgXcQ","title":"Shorts dua","channel":"B","length":20.0,"short":true},"height":720,"done":true,"bytes":6400000}]' > d.json
 adb push d.json /data/data/$P/files/downloads.json; adb shell chown $U:$U /data/data/$P/files/downloads.json
 NOW=$(date +%s)
 cat > l.json <<J
