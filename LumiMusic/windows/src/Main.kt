@@ -193,7 +193,9 @@ fun begin(args: Array<String>) {
     val data = File(System.getProperty("lumi.data") ?: (System.getenv("LOCALAPPDATA")?.let { "$it/LumiMusic" } ?: (System.getProperty("user.home") + "/.lumimusic")))
     if (!Single.start(data, args) { App.link(it) }) exitProcess(0)
     Thread.setDefaultUncaughtExceptionHandler { t, e -> Log.w("LumiMusic", "galat di ${t.name}: ${e.stackTraceToString().take(1500)}") }
+    lumi.desk.Calm.ahead()
     App.start(data, System.getProperty("compose.application.resources.dir")?.let(::File))
+    lumi.desk.Calm.mark("data siap")
     if (args.isNotEmpty()) App.link(args.toList())
     application { CompositionLocalProvider(androidx.compose.ui.window.LocalWindowExceptionHandlerFactory provides androidx.compose.ui.window.WindowExceptionHandlerFactory { androidx.compose.ui.window.WindowExceptionHandler { lumi.desk.oops("LumiMusic", it, App::leave) } }) { Application() } }
 }
@@ -244,6 +246,7 @@ fun back() { if (Back.over > 0) { Back.go(); return }; if (!Back.go()) { if (App
 
 /** None of them while something is typed. */
 fun keys(e: KeyEvent): Boolean {
+    lumi.desk.Calm.touched = System.nanoTime()
     if (e.type != KeyEventType.KeyDown) return false
     val typing = KeyboardFocusManager.getCurrentKeyboardFocusManager().focusOwner?.inputMethodRequests != null
     if (e.key == Key.Escape || e.isAltPressed && e.key == Key.DirectionLeft) { if (typing) return false; back(); return true }

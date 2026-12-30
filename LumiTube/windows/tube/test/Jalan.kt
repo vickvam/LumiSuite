@@ -30,6 +30,12 @@ fun main(args: Array<String>) {
         w.check("beranda berisi video", w.until(45) { w.ui { Feeds.of("Untuk Anda").clips.size > 4 } }, w.ui { Feeds.of("Untuk Anda").problem.orEmpty() })
         Thread.sleep(5000); w.shot("beranda")
     }
+    w.step("penunjuk") {
+        fun now(): Int = w.ui { val p = java.awt.MouseInfo.getPointerInfo().location; val c = w.window; val q = java.awt.Point(p).also { javax.swing.SwingUtilities.convertPointFromScreen(it, c) }; var at: java.awt.Component? = javax.swing.SwingUtilities.getDeepestComponentAt(c, q.x, q.y); while (at != null && !at.isCursorSet) at = at.parent; at?.cursor?.type ?: -1 }
+        w.point("Koleksi"); Thread.sleep(300); w.check("tangan di atas menu", now() == java.awt.Cursor.HAND_CURSOR, "${now()}")
+        w.at(0.5, 0.034); Thread.sleep(300); w.check("garis tulis di kolom cari", now() == java.awt.Cursor.TEXT_CURSOR, "${now()}")
+        w.at(0.6, 0.45); Thread.sleep(300); w.check("tangan di atas video", now() == java.awt.Cursor.HAND_CURSOR, "${now()}")
+    }
     val clips = w.ui { Feeds.of("Untuk Anda").clips }.ifEmpty { listOf(Clip("aqz-KE-bpKQ", "Big Buck Bunny", "Blender"), Clip("jNQXAc9IVRw", "Me at the zoo", "jawed"), Clip("dQw4w9WgXcQ", "Lagu", "Rick")) }
     w.step("putar") {
         if (w.find(clips[0].title) != null) w.click(clips[0].title) else w.ui { Now.play(clips[0]) }

@@ -133,7 +133,7 @@ fun Modifier.onBare(go: () -> Unit = {}) = pointerInput(Unit) { detectTapGesture
 
 /** Where the mouse last was, for menus to stand beside it */
 object Mouse { var at = Offset.Zero; internal var held = false }
-fun Modifier.followed() = pointerInput(Unit) { awaitPointerEventScope { while (true) { val e = awaitPointerEvent(PointerEventPass.Initial); e.changes.firstOrNull()?.let { if (e.type == PointerEventType.Press) Mouse.at = it.position } } } }
+fun Modifier.followed() = pointerInput(Unit) { awaitPointerEventScope { while (true) { val e = awaitPointerEvent(PointerEventPass.Initial); Calm.touched = System.nanoTime(); e.changes.firstOrNull()?.let { if (e.type == PointerEventType.Press) Mouse.at = it.position } } } }
 
 /** The mouse shows a hand on whatever can be pressed. What only keeps clicks from what lies under it has no indication, and no hand. */
 fun Modifier.hand(on: Boolean = true) = if (on) pointerHoverIcon(PointerIcon.Hand) else this

@@ -11,6 +11,8 @@ foreach ($a in 'LumiTube', 'LumiMusic') {
   $dir = "$env:LOCALAPPDATA\Programs\$a"; $exe = "$dir\$a.exe"; $data = "$env:LOCALAPPDATA\$a"
   Run ".\kemasan\$a-Windows.exe" ('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART')
   Check "$a terpasang" (Test-Path $exe)
+  # the classes kept beside the app have to fit where it was installed: then the app leaves them as they are
+  $jsa = Get-Item "$dir\app\kelas.jsa" -ErrorAction SilentlyContinue; $made = $jsa.LastWriteTimeUtc; "   kelas $([int]($jsa.Length / 1MB)) MB"
   $t = Get-Date; Start-Process $exe
   $p = $null; for ($i = 0; $i -lt 60 -and -not $p; $i++) { Start-Sleep -Milliseconds 500; $p = Get-Process $a -ErrorAction SilentlyContinue | Where-Object MainWindowHandle -ne 0 }
   Check "$a membuka jendela" ($null -ne $p); "   dalam $([int]((Get-Date) - $t).TotalMilliseconds) ms"
@@ -20,6 +22,7 @@ foreach ($a in 'LumiTube', 'LumiMusic') {
   Get-Process $a | Where-Object MainWindowHandle -ne 0 | ForEach-Object { $_.CloseMainWindow() | Out-Null }
   for ($i = 0; $i -lt 30 -and (Get-Process $a -ErrorAction SilentlyContinue); $i++) { Start-Sleep -Milliseconds 500 }
   Check "$a benar-benar berhenti saat ditutup" (-not (Get-Process $a -ErrorAction SilentlyContinue))
+  Check "$a memakai kelas yang disiapkan" ($jsa -and (Get-Item "$dir\app\kelas.jsa").LastWriteTimeUtc -eq $made)
   Check "$a menyimpan data" (Test-Path "$data\data")
   Set-Content "$data\data\tanda.txt" 'ada'
   # an update while it's open: closed, renewed and opened again

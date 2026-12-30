@@ -201,7 +201,9 @@ fun begin(args: Array<String>) {
     if (!Single.start(data, args) { App.link(it) }) exitProcess(0)
     System.setProperty("compose.swing.render.on.graphics", "false")
     Thread.setDefaultUncaughtExceptionHandler { t, e -> Log.w("LumiTube", "galat di ${t.name}: ${e.stackTraceToString().take(1500)}") }
+    lumi.desk.Calm.ahead()
     App.start(data, System.getProperty("compose.application.resources.dir")?.let(::File))
+    lumi.desk.Calm.mark("data siap")
     if (args.isNotEmpty()) App.link(args.toList())
     application { CompositionLocalProvider(androidx.compose.ui.window.LocalWindowExceptionHandlerFactory provides androidx.compose.ui.window.WindowExceptionHandlerFactory { androidx.compose.ui.window.WindowExceptionHandler { lumi.desk.oops("LumiTube", it, App::leave) } }) { Application() } }
 }
@@ -261,6 +263,7 @@ fun back() { if (Back.over > 0) { Back.go(); return }; if (Stage.full) Stage.ful
 
 /** YouTube's own keys. None of them while something is typed. */
 fun keys(e: KeyEvent): Boolean {
+    lumi.desk.Calm.touched = System.nanoTime()
     if (e.type != KeyEventType.KeyDown) return false
     val typing = KeyboardFocusManager.getCurrentKeyboardFocusManager().focusOwner?.inputMethodRequests != null
     if (e.key == Key.Escape || e.isAltPressed && e.key == Key.DirectionLeft) { if (typing) return false; back(); return true }

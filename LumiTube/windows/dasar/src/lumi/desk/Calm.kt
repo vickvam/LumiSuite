@@ -47,6 +47,7 @@ import org.jetbrains.skia.Rect
 import org.jetbrains.skia.Surface
 import kotlin.math.PI
 import kotlin.math.ceil
+import kotlin.math.round
 import kotlin.math.sin
 
 /** On a computer whatever moves has the whole window drawn anew, so water that never stops may cost only a little:
@@ -54,16 +55,22 @@ import kotlin.math.sin
 object Calm {
     /** Minimized, or only a sign beside the clock */
     @Volatile var away = false
+    /** When the mouse or the keyboard was last used: left alone, the large waves come to rest, and then nothing is drawn at all */
+    @Volatile var touched = System.nanoTime()
+    internal fun rested() = (System.nanoTime() - touched) / 1e9f
     /** This computer can't keep up: the large waves lie still, everything else goes on */
     var slow by mutableStateOf(false)
 
     suspend fun each(f: (Long) -> Unit) { while (true) { delay(30); if (!away) withFrameNanos(f) } }
 
     /** How long opening took and what draws, for when somebody finds it slow */
+    fun mark(what: String) { Log.w("laju", "$what setelah ${age()} ms") }
+    private fun age() = ProcessHandle.current().info().startInstant().map { java.time.Duration.between(it, java.time.Instant.now()).toMillis() }.orElse(-1)
+    /** The window's own machinery is made ready while the app reads its data */
+    fun ahead() { kotlin.concurrent.thread(isDaemon = true, name = "siap") { runCatching { java.awt.Toolkit.getDefaultToolkit().screenSize; org.jetbrains.skiko.Library.load(); org.jetbrains.skia.FontMgr.default.familiesCount } } }
     fun opened(w: ComposeWindow, what: String) = runCatching {
-        val since = ProcessHandle.current().info().startInstant().map { java.time.Duration.between(it, java.time.Instant.now()).toMillis() }.orElse(-1)
         val g = w.graphicsConfiguration; val m = g.device.displayMode
-        Log.w("laju", "$what setelah $since ms; ${w.renderApi}, layar ${m.width}x${m.height} ${m.refreshRate} Hz ${(g.defaultTransform.scaleX * 100).toInt()}%, ${Runtime.getRuntime().availableProcessors()} inti")
+        Log.w("laju", "$what setelah ${age()} ms; ${w.renderApi}, layar ${m.width}x${m.height} ${m.refreshRate} Hz ${(g.defaultTransform.scaleX * 100).toInt()}%, ${Runtime.getRuntime().availableProcessors()} inti")
     }
 }
 
@@ -104,8 +111,8 @@ fun Modifier.swell(brush: Brush, color: Color, alpha: Float): Modifier {
             withFrameNanos { val old = shown; shown = i; old?.close() }
             sum += (System.nanoTime() - t).coerceAtMost(400_000_000)
             if (++n == 60) { if (sum / n > 80_000_000) { Calm.slow = true; Log.w("laju", "ombak latar diistirahatkan: menunggu ${sum / n / 1_000_000} ms tiap gambar") }; n = 0; sum = 0 }
-            delay(36); while (Calm.away) delay(300)
-            val now = System.nanoTime(); Sea.turn = (Sea.turn + ((now - last) / 1e6f).coerceAtMost(120f) / 14_000) % 1f; last = now
+            delay(36); while (Calm.away || Calm.rested() > 12f) { delay(120); last = System.nanoTime() }
+            val now = System.nanoTime(); Sea.turn = (Sea.turn + ((now - last) / 1e6f).coerceAtMost(120f) / 14_000 * ((12f - Calm.rested()) / 2).coerceIn(0f, 1f)) % 1f; last = now
         } while (seen && !Calm.slow)
     }
     return onSizeChanged { size = it }.depth(brush).drawBehind { shown?.let { put(it, 0f, 0f, this.size.width, this.size.height) } }
@@ -113,7 +120,7 @@ fun Modifier.swell(brush: Brush, color: Color, alpha: Float): Modifier {
 private class Sea(brush: Brush, color: Color, alpha: Float, size: IntSize, dp: Float) {
     private class Strip(val image: Image, val top: Float, val period: Float)
     private val wide = size.width / 2; private val tall = size.height / 2
-    private val ground = drawn(2, 512) { drawRect(brush) }
+    private val ground = drawn(wide, tall) { drawRect(brush) }
     // each wave is drawn once, longer than the window by one of its lengths, and then only pushed along
     private val strips = (0..2).map { i ->
         val high = (10 + i * 5) * dp / 2; val lead = high + 1; val period = wide / (1f + i * 0.35f)
@@ -127,9 +134,9 @@ private class Sea(brush: Brush, color: Color, alpha: Float, size: IntSize, dp: F
     }
     fun at(turn: Float): Image {
         val s = Surface.makeRaster(ImageInfo.makeN32(wide.coerceAtLeast(1), tall.coerceAtLeast(1), ColorAlphaType.OPAQUE))
-        val all = Rect.makeWH(ground.width.toFloat(), ground.height.toFloat())
-        s.canvas.drawImageRect(ground, all, Rect.makeWH(wide.toFloat(), tall.toFloat()), soft, null, true)
-        strips.forEachIndexed { i, w -> s.canvas.drawImageRect(w.image, Rect.makeWH(w.image.width.toFloat(), w.image.height.toFloat()), Rect.makeXYWH(-w.period * (if (i == 1) 1 - turn else turn), w.top, w.image.width.toFloat(), w.image.height.toFloat()), soft, null, true) }
+        // on whole points, so everything is only copied
+        s.canvas.drawImage(ground, 0f, 0f)
+        strips.forEachIndexed { i, w -> s.canvas.drawImage(w.image, -round(w.period * (if (i == 1) 1 - turn else turn)), round(w.top)) }
         return s.makeImageSnapshot().also { s.close() }
     }
     companion object { @Volatile var turn = 0f }
