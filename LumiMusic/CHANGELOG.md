@@ -2,8 +2,9 @@
 
 ## 1.1.8
 
-- Lirik mengambang muncul begitu aplikasi terbaru dibuka, di lebih banyak merek HP
+- Lirik mengambang muncul begitu aplikasi terbaru dibuka, juga di Android 17 dan merek HP yang tidak mengirim tandanya
 - Lirik mengambang juga muncul saat keluar dengan tombol Kembali
+- "Catatan PiP" di Pengaturan, bagian Tentang: salin dan kirim kalau jendela kecil tidak muncul di HP Anda
 
 ## 1.1.7
 

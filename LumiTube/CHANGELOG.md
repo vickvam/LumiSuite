@@ -2,8 +2,9 @@
 
 ## 1.3.8
 
-- Gambar dalam gambar muncul begitu aplikasi terbaru dibuka, di lebih banyak merek HP
+- Gambar dalam gambar muncul begitu aplikasi terbaru dibuka, juga di Android 17 dan merek HP yang tidak mengirim tandanya
 - Gambar dalam gambar juga muncul saat keluar dengan tombol Kembali, dan saat video ada di pemutar kecil
+- "Catatan PiP" di Pengaturan, bagian Tentang: salin dan kirim kalau jendela kecil tidak muncul di HP Anda
 
 ## 1.3.7
 
