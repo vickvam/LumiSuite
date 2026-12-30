@@ -231,12 +231,30 @@ class ExoPlayer(name: String, light: Boolean, small: Boolean = false, private va
 
     // ---------- what mpv says ----------
 
+    // the first time something plays, it's looked at whether it can be heard, and written down: a silent player looks just like one that sounds
+    private var checked = false
+    private fun check() {
+        checked = true
+        if (!lumi.desk.isWindows || System.getProperty("lumi.diam") != null) return
+        Ears.aside {
+            Thread.sleep(4000)
+            if (!alive || !isPlaying || Loud.off == 1 || Loud.level < 0.05f || volume < 0.05f) { checked = false; return@aside }
+            fun about() = listOf("current-ao", "audio-device", "volume", "mute", "ao-volume", "ao-mute", "af", "audio-params/format", "audio-params/samplerate", "audio-out-params/format", "audio-out-params/samplerate", "audio-out-params/channels", "audio-codec-name").joinToString(" ") { "${it.substringAfterLast("audio-")}=${mpv.get(it)}" }
+            var (mine, all) = Ears.listen(3000)
+            Log.w("suara", "aplikasi %.4f, perangkat %.4f; ${about()}".format(java.util.Locale.ROOT, mine, all))
+            if (mine < 0.0003f && alive && isPlaying) {
+                mpv.run("ao-reload"); Thread.sleep(2500)
+                val again = Ears.listen(3000); Log.w("suara", "senyap, alat suara dibuka ulang: aplikasi %.4f, perangkat %.4f; ${about()}".format(java.util.Locale.ROOT, again.first, again.second))
+            }
+        }
+    }
     private var tries = 0
     private var state = Player.STATE_IDLE
     private var was = false
     private fun tell() {
         val s = playbackState; val p = isPlaying
         if (s != state) { state = s; posAt = System.nanoTime(); listeners.forEach { it.onPlaybackStateChanged(s) } }
+        if (p && !checked) check()
         if (p != was) { was = p; posAt = System.nanoTime(); listeners.forEach { it.onIsPlayingChanged(p) } }
         listeners.forEach { it.onEvents(this, Player.Events()) }
     }
