@@ -15,6 +15,9 @@ for j in jars:
         kept = 0
         for i in z.infolist():
             if i.is_dir() or icons and i.filename.endswith('.class') and i.filename not in used: continue
-            n = zipfile.ZipInfo(i.filename, (2026, 1, 1, 0, 0, 0)); o.writestr(n, z.read(i)); kept += 1
+            data = z.read(i)
+            # a sealed package can't come partly from the classes kept beside the app and partly from its jar: Java then refuses it
+            if i.filename == 'META-INF/MANIFEST.MF' and re.search(rb'(?im)^Sealed:', data): data = re.sub(rb'(?im)^Sealed:.*\r?\n', b'', data); print(os.path.basename(j), 'segel dilepas')
+            n = zipfile.ZipInfo(i.filename, (2026, 1, 1, 0, 0, 0)); o.writestr(n, data); kept += 1
         if icons: print(os.path.basename(j), kept, 'berkas tersisa')
     os.replace(j + '.new', j)

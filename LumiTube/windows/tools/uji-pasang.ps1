@@ -8,8 +8,9 @@ function Shot($name) { $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds;
 # -Wait would wait for the app the installer opens too
 function Run($f, $with) { $x = Start-Process $f $with -PassThru; if (-not $x.WaitForExit(180000)) { $x.Kill() } }
 foreach ($a in 'LumiTube', 'LumiMusic') {
-  $dir = "$env:LOCALAPPDATA\Programs\$a"; $exe = "$dir\$a.exe"; $data = "$env:LOCALAPPDATA\$a"
-  Run ".\kemasan\$a-Windows.exe" ('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART')
+  # the second one goes somewhere else, as people do
+  $dir = if ($a -eq 'LumiMusic') { "D:\$a" } else { "$env:LOCALAPPDATA\Programs\$a" }; $exe = "$dir\$a.exe"; $data = "$env:LOCALAPPDATA\$a"
+  Run ".\kemasan\$a-Windows.exe" ('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=$dir")
   Check "$a terpasang" (Test-Path $exe)
   # the classes kept beside the app have to fit where it was installed: then the app leaves them as they are
   $jsa = Get-Item "$dir\app\kelas.jsa" -ErrorAction SilentlyContinue; $made = $jsa.LastWriteTimeUtc; "   kelas $([int]($jsa.Length / 1MB)) MB"
@@ -23,6 +24,7 @@ foreach ($a in 'LumiTube', 'LumiMusic') {
   for ($i = 0; $i -lt 30 -and (Get-Process $a -ErrorAction SilentlyContinue); $i++) { Start-Sleep -Milliseconds 500 }
   Check "$a benar-benar berhenti saat ditutup" (-not (Get-Process $a -ErrorAction SilentlyContinue))
   Check "$a memakai kelas yang disiapkan" ($jsa -and (Get-Item "$dir\app\kelas.jsa").LastWriteTimeUtc -eq $made)
+  Check "$a memakai bilah judulnya sendiri" (-not (Select-String -Path "$data\catatan.txt" -Pattern "bilah judul" -Quiet))
   Check "$a menyimpan data" (Test-Path "$data\data")
   Set-Content "$data\data\tanda.txt" 'ada'
   # an update while it's open: closed, renewed and opened again

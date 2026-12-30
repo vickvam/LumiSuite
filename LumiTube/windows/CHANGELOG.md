@@ -1,5 +1,9 @@
 # Perubahan
 
+## 1.0.3
+
+- Bilah judul putih Windows tidak lagi muncul di atas bilah biru aplikasi
+
 ## 1.0.2
 
 - Suara langsung keluar saat diputar. Sebelumnya pemutar mulai dari volume nol sampai slider volumenya digeser
