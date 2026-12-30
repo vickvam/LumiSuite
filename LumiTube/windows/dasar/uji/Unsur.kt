@@ -12,10 +12,11 @@ import androidx.compose.ui.awt.ComposeWindow
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
-import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
@@ -41,7 +42,7 @@ fun parts() {
                 Canvas(Modifier.size(4.dp)) { drawRect(Color.White, alpha = turn) }
                 if ("gambar" in what || "tulisan" in what) Column { repeat(3) { r -> Row { repeat(4) { c -> Column(Modifier.weight(1f).padding(8.dp)) {
                     val m = Modifier.fillMaxWidth().aspectRatio(16f / 9); val i = (if ("besar" in what) big else small)[r * 4 + c]
-                    if ("gambar" in what) when { "klip" in what -> Image(i, null, m.clip(RoundedCornerShape(18.dp)), contentScale = ContentScale.Crop); "kuas" in what -> Canvas(m) { val s = ShaderBrush(ImageShader(i)); val k = size.width / i.width; drawIntoCanvas { it.save(); it.scale(k, k); it.nativeCanvas.apply { }; }; drawRoundRect(s, size = Size(size.width / k, size.height / k), cornerRadius = CornerRadius(18.dp.toPx() / k)); drawIntoCanvas { it.restore() } }; else -> Image(i, null, m, contentScale = ContentScale.Crop) }
+                    if ("gambar" in what) when { "klip" in what -> Image(i, null, m.clip(RoundedCornerShape(18.dp)), contentScale = ContentScale.Crop); "kuas" in what -> Canvas(m) { val k = size.width / i.width; scale(k, Offset.Zero) { drawRoundRect(ShaderBrush(ImageShader(i)), size = Size(size.width / k, size.height / k), cornerRadius = CornerRadius(18.dp.toPx() / k)) } }; else -> Image(i, null, m, contentScale = ContentScale.Crop) }
                     if ("tulisan" in what) repeat(4) { Text("Judul video yang cukup panjang untuk satu baris $it", color = Color.White, maxLines = 1) }
                 } } } } }
             }
