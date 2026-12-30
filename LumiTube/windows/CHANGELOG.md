@@ -4,6 +4,7 @@
 
 - Jendela kecil juga muncul saat Anda membuka aplikasi lain, tidak hanya saat LumiTube dikecilkan, dan hilang saat Anda kembali
 - Shorts berlanjut di jendela kecil, dengan tombol Shorts sebelumnya dan berikutnya
+- Deretan segmen di bawah video dihapus; segmen ada di Deskripsi
 - Tombol "Atur ke default" di Pengaturan, dengan daftar yang akan berubah. Akun, koleksi, histori, dan unduhan tidak ikut berubah
 - Pemasangan baru memakai pengaturan bawaan yang baru; pengaturan yang sudah ada tidak berubah
 - "Tetap putar suara saat diminimalkan" dan "Tutup aplikasi bersama jendela kecil" bergantian: salah satu selalu aktif

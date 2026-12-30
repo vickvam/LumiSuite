@@ -44,7 +44,7 @@ Inti keinginan pemilik: aplikasi terasa akrab sejak pertama dibuka, halus, tidak
 - Tombol hanya menawarkan pilihan yang masuk akal saat itu. Contoh: "ulangi semua" tidak muncul bila isinya hanya satu.
 - Yang dihapus pengguna tidak muncul lagi setelah sinkronisasi atau dibuka ulang.
 - Tindakan yang tidak bisa dibatalkan meminta konfirmasi, atau memberi "Urungkan".
-- Satu pilihan ada di satu tempat. Yang sudah diatur di Pengaturan tidak diulang sebagai tombol di layar utama.
+- Satu pilihan ada di satu tempat. Isi yang sudah ada di panel lain (misalnya segmen video di Deskripsi) juga tidak ditampilkan dua kali. Yang sudah diatur di Pengaturan tidak diulang sebagai tombol di layar utama.
 - Pengaturan punya tombol "Atur ke default" yang menyebut dulu apa saja yang akan berubah, dari nilai apa ke nilai apa. Akun, koleksi, histori, dan unduhan tidak ikut.
 - Nilai bawaan yang diganti di versi baru hanya berlaku untuk pemasangan baru. Pilihan pengguna lama tidak berubah diam-diam (tulis semua nilai ke berkas, dan isi yang tidak tertulis dengan bawaan versi lama).
 - Dua saklar yang saling meniadakan bergantian sendiri: satu dinyalakan, yang lain mati. Keterangannya menyebut hal itu.

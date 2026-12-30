@@ -339,7 +339,7 @@ private fun Beneath(c: Clip, nav: Nav, alone: Boolean, talk: LiveTalk?) {
             }
         }
     }
-    if (!alone) { inner(); if (page != null && page.chapters.isNotEmpty()) Column(Modifier.verticalScroll(rememberScrollState())) { Segs(page.chapters, c.id) } }
+    if (!alone) inner()
     else Column(Modifier.fillMaxSize()) { inner(); if (!Stage.wide) Box(Modifier.padding(horizontal = 14.dp).fillMaxSize()) { Side(c, nav, talk) } }
 }
 
