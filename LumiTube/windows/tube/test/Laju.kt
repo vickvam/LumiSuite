@@ -4,6 +4,7 @@ import com.vickvam.lumitube.*
 import com.vickvam.lumitube.yt.*
 import com.vickvam.lumitube.ui.Feeds
 import lumi.uji.Laju
+import lumi.uji.parts
 import lumi.uji.Walk
 import lumi.desk.rise
 import java.io.File
@@ -24,5 +25,6 @@ fun main(args: Array<String>) {
     l.measure("gulir ketiga ke atas") { l.wheel(60, 50, false) }
     w.ui { App.open(3) }; Thread.sleep(1500); l.measure("diam di koleksi") { Thread.sleep(4000) }
     l.measure("berpindah halaman") { repeat(3) { for (i in listOf(0, 2, 3)) { w.ui { App.open(i) }; Thread.sleep(700) } } }
+    runCatching { parts() }.onFailure { println("LAJU   unsur gagal: $it") }
     println("LAJU   selesai"); Runtime.getRuntime().halt(0)
 }
