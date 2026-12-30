@@ -82,7 +82,7 @@ Type: filesandordirs; Name: "{app}\app"
 Type: filesandordirs; Name: "{app}\runtime"
 
 [Files]
-Source: "{#Source}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#Source}\*"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly uninsremovereadonly recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{autoprograms}\{#App}"; Filename: "{app}\{#App}.exe"

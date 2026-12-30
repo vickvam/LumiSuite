@@ -1,5 +1,13 @@
 # Perubahan
 
+## 1.0.1
+
+- Penunjuk mouse berubah menjadi tangan di atas semua yang bisa diklik
+- Menggulir dan berpindah halaman lebih ringan: latar dan ombak digambar sekali lalu ditempel, daftar disiapkan sebelum terlihat, dan gambar dimuat bergiliran
+- Aplikasi terbuka lebih cepat, dan pembukanya meluncur tanpa terpotong
+- Ombak di Beranda tenang sendiri saat aplikasi tidak dipakai, jadi komputer ikut istirahat
+- Saat video ditonton, halaman di belakangnya tidak ikut digambar
+
 ## 1.0.0
 
 Versi pertama LumiTube untuk Windows 10 dan 11.

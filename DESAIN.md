@@ -127,6 +127,7 @@ Plus Jakarta Sans, sudah ada di `res/font`.
 - **Halaman pemutar:** isi utama di kiri, panel bertab di kanan (Berikutnya, Lirik, Komentar). Di jendela sempit panelnya turun ke bawah.
 - **Kepala daftar** (playlist, album, unduhan): sampul di kiri, judul dan tombol di sampingnya, bukan ditumpuk di tengah seperti di HP.
 - Deretan ke samping punya panah di tepi saat ditunjuk mouse. Volume dan garis waktu bisa digeser dan diputar dengan roda mouse.
+- Latar dan ombak dipakai lewat `Calm.kt`, yang menggabungkannya menjadi satu gambar jadi. Jangan menggambar gradasi atau ombak selebar jendela langsung di tiap gambar.
 - Layar penuh menutup seluruh layar tanpa sisa tepi; kendali dan penunjuk mouse hilang saat diam.
 - Contoh jadinya: `LumiTube/windows/dasar` (bilah judul, menu, dialog) dan `tube/src`, `LumiMusic/windows/src`.
 

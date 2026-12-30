@@ -9,6 +9,7 @@ ready() { # app folder
   T=$(mktemp -d); MSYS2_ARG_CONV_EXCL='*' timeout 120 "$2/$1.exe" --siapkan "$(cygpath -wa "$T")" || true
   tail -4 "$T/catatan.txt" || true
   for i in $(seq 30); do tasklist | grep -q "$1.exe" || break; sleep 1; done
+  attrib -R "$(cygpath -wa "$2/app/kelas.jsa")"; attrib -R "$(cygpath -wa "$2/runtime/bin/server/classes.jsa")"; attrib -R "$(cygpath -wa "$2/runtime/bin/server/classes_nocoops.jsa")" || true
   ls -la "$2/app/kelas.jsa" "$2/runtime/bin/server/"*.jsa
 }
 one() { # app version folder icon guid

@@ -112,6 +112,8 @@ Inti keinginan pemilik: aplikasi terasa akrab sejak pertama dibuka, halus, tidak
 - Pintasan mengikuti aplikasi acuannya, dan tidak pernah bekerja saat pengguna sedang mengetik.
 - Esc hanya menutup yang paling atas: menu dulu, lalu layar penuh, lalu halaman.
 - Klik kanan membuka menu yang sama dengan titik tiga, di semua daftar.
+- Penunjuk mouse menjadi tangan di atas semua yang bisa diklik atau digeser, dan garis tulis di kolom teks.
+- **Ringan:** saat tidak disentuh, aplikasi tidak menggambar apa pun. Animasi yang berjalan terus dibatasi, tidak mengikuti laju layar, dan berhenti saat jendela tertutup, diperkecil, atau tidak dipakai. Yang tertutup halaman lain tidak digambar. Kelancaran diukur dengan `Laju.kt` sebelum rilis, bukan dikira-kira.
 - Pemasang tidak meminta izin administrator, menunggu aplikasi lama benar-benar berhenti sebelum mengganti berkasnya, lalu membukanya lagi. Menghapus aplikasi menanyakan dulu apakah datanya ikut dihapus.
 
 # Periksa sebelum rilis
