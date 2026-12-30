@@ -4,6 +4,10 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.app.PictureInPictureParams
 import android.content.Intent
+import androidx.core.content.ContextCompat
+import android.content.IntentFilter
+import android.content.Context
+import android.content.BroadcastReceiver
 import android.content.res.Configuration
 import android.content.pm.ActivityInfo
 import android.graphics.Bitmap
@@ -73,6 +77,7 @@ class MainActivity : ComponentActivity() {
         Downloads.go(); Copies.go()
         // only the system closed it: the queue is there again. Cleared away by hand, it starts empty, unless something plays.
         if (savedInstanceState != null) Now.restore() else if (!Now.busy && !intent.hasExtra("player")) { Now.close(); stopService(Intent(this, PlaybackService::class.java)) }
+        ContextCompat.registerReceiver(this, recents, IntentFilter("android.intent.action.CLOSE_SYSTEM_DIALOGS"), ContextCompat.RECEIVER_EXPORTED)
         setContent {
             LumiTheme {
                 val dark = isDark()
@@ -89,19 +94,28 @@ class MainActivity : ComponentActivity() {
     private var small by mutableStateOf(false)
     private val floats get() = Store.settings.floating && Now.playing
     /** Its buttons are those of the player's notification */
-    private fun window() = PictureInPictureParams.Builder().setAspectRatio(Rational(16, 10)).also { if (Build.VERSION.SDK_INT >= 31) it.setAutoEnterEnabled(false).setSeamlessResizeEnabled(false) }
+    private fun window() = PictureInPictureParams.Builder().setAspectRatio(Rational(16, 10)).also { if (Build.VERSION.SDK_INT >= 31) it.setAutoEnterEnabled(floats).setSeamlessResizeEnabled(false) }
     /** A page of the phone opened from here isn't leaving */
     private var opening = false
     @Suppress("DEPRECATION")
     override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) { opening = true; super.startActivityForResult(intent, requestCode, options) }
     override fun onResume() { super.onResume(); opening = false }
-    /** Home lets the system make the small window by itself. Straight to another app, by the recent ones or a swipe along the edge, it doesn't:
+    /** The recent apps are opened. Once another one is chosen there it's too late, the system refuses: so the small window comes as soon as they stand there. */
+    private val recents = object : BroadcastReceiver() {
+        override fun onReceive(c: Context, i: Intent) {
+            if (i.getStringExtra("reason") !in listOf("recentapps", "fs_gesture")) return
+            window.decorView.removeCallbacks(late); window.decorView.postDelayed(late, 450)
+        }
+    }
+    private val late = Runnable { if (!hasWindowFocus() && !isInMultiWindowMode && lifecycle.currentState == androidx.lifecycle.Lifecycle.State.RESUMED) shrink("terbaru") }
+    /** Home lets the system make the small window by itself. Straight to another app, by a swipe along the edge, it doesn't:
      *  then it has to be asked for, while the app is being left. It refuses where that isn't to another app. */
     private fun shrink(why: String) {
         if (!floats || opening || isInPictureInPictureMode || isFinishing) return
         if (!getSystemService(android.os.PowerManager::class.java).isInteractive || getSystemService(android.app.KeyguardManager::class.java).isKeyguardLocked) return
         val r = runCatching { enterPictureInPictureMode(window().build()) }; android.util.Log.i("Lumi", "jendela kecil $why: $r")
     }
+    override fun onDestroy() { runCatching { unregisterReceiver(recents) }; super.onDestroy() }
     override fun onUserLeaveHint() { super.onUserLeaveHint(); shrink("tinggalkan") }
     override fun onPause() { super.onPause(); if (Build.VERSION.SDK_INT >= 31) shrink("jeda") }
     override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) { super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
