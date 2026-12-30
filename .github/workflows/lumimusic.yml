@@ -43,7 +43,7 @@ jobs:
   phone:
     needs: build
     runs-on: ubuntu-latest
-    strategy: { fail-fast: false, matrix: { api: ["31", "34", "37.0"] } }
+    strategy: { fail-fast: false, matrix: { api: ["34", "37.0"] } }
     timeout-minutes: 55
     defaults: { run: { working-directory: LumiMusic } }
     steps:

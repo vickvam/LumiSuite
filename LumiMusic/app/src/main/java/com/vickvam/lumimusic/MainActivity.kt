@@ -97,7 +97,7 @@ class MainActivity : ComponentActivity() {
     private var small by mutableStateOf(false)
     private val floats get() = Store.settings.floating && Now.playing
     /** Its buttons are those of the player's notification */
-    private fun window() = PictureInPictureParams.Builder().setAspectRatio(Rational(16, 10)).also { if (Build.VERSION.SDK_INT >= 31) it.setAutoEnterEnabled(floats).setSeamlessResizeEnabled(false) }
+    private fun window() = PictureInPictureParams.Builder().setAspectRatio(Rational(16, 10)).also { if (Build.VERSION.SDK_INT >= 31) it.setAutoEnterEnabled(false).setSeamlessResizeEnabled(false) }
     /** A page of the phone opened from here isn't leaving */
     private var opening = false
     @Suppress("DEPRECATION")
@@ -106,10 +106,17 @@ class MainActivity : ComponentActivity() {
     /** The recent apps are opened. Once another one is chosen there it's too late, the system refuses: so the small window comes as soon as they stand there.
      *  Since Android 12 the app is told it's no longer in front; before, only this message of the system comes early enough, and not every phone sends it. */
     private val recents = object : BroadcastReceiver() {
-        override fun onReceive(c: Context, i: Intent) { val why = i.getStringExtra("reason"); android.util.Log.i("Lumi", "sistem: $why"); if (why == "recentapps" || why == "fs_gesture") look() }
+        override fun onReceive(c: Context, i: Intent) { val why = i.getStringExtra("reason"); android.util.Log.i("Lumi", "sistem: $why");  }
     }
-    override fun onTopResumedActivityChanged(top: Boolean) { super.onTopResumedActivityChanged(top); android.util.Log.i("Lumi", "di depan: $top"); first = top; if (!top && Build.VERSION.SDK_INT >= 31) look() }
+    override fun onTopResumedActivityChanged(top: Boolean) { super.onTopResumedActivityChanged(top); android.util.Log.i("Lumi", "di depan: $top"); first = top;  }
     private var first = true
+    @Suppress("DEPRECATION")
+    private fun spy(w: String) {
+        val am = getSystemService(android.app.ActivityManager::class.java)
+        val run = runCatching { am.getRunningTasks(9).joinToString(" ## ") { "${it.taskId} ${it.topActivity?.packageName} vis=${if (Build.VERSION.SDK_INT >= 31) it.isVisible else null} ${it.toString().replace(Regex("(?s).*?(isFocused=\\w+|isVisibleRequested=\\w+|isVisible=\\w+|isSleeping=\\w+)"), "$1 ").take(160)}" } }
+        android.util.Log.i("Lumi", "MATA $w fokus=${hasWindowFocus()} ${lifecycle.currentState} jendela=${if (Build.VERSION.SDK_INT >= 29) android.view.inspector.WindowInspector.getGlobalWindowViews().map { it.hasWindowFocus() } else null} $run")
+    }
+    override fun onWindowFocusChanged(f: Boolean) { super.onWindowFocusChanged(f); spy("0"); window.decorView.postDelayed({ spy("300") }, 300); window.decorView.postDelayed({ spy("1200") }, 1200) }
     private var since = 0L
     private fun look() {
         val v = window.decorView
@@ -135,7 +142,7 @@ class MainActivity : ComponentActivity() {
         val r = runCatching { enterPictureInPictureMode(window().build()) }; android.util.Log.i("Lumi", "jendela kecil $why: $r"); return r.getOrDefault(false)
     }
     override fun onDestroy() { runCatching { unregisterReceiver(recents) }; super.onDestroy() }
-    override fun onUserLeaveHint() { super.onUserLeaveHint(); shrink("tinggalkan") }
+    override fun onUserLeaveHint() { super.onUserLeaveHint() }
     override fun onPause() { super.onPause(); if (Build.VERSION.SDK_INT >= 31 && !hasWindowFocus()) shrink("jeda") }
     override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) { super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
         val was = small
