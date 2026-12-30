@@ -236,10 +236,12 @@ class MainActivity : ComponentActivity() {
     private val recents = object : BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
             if (i.getStringExtra("reason") !in listOf("recentapps", "fs_gesture")) return
-            tries = 0; window.decorView.removeCallbacks(late); window.decorView.postDelayed(late, 400)
+            tries = 0; window.decorView.removeCallbacks(late); window.decorView.postDelayed(late, if (swiping) 1100 else 400)
         }
     }
     private var tries = 0
+    /** With gestures the finger still holds the recent apps when they come; taken away from under it, the phone would go Home */
+    private val swiping get() = android.provider.Settings.Secure.getInt(contentResolver, "navigation_mode", 0) == 2
     private val late: Runnable = Runnable {
         if (isInMultiWindowMode || isInPictureInPictureMode || lifecycle.currentState != androidx.lifecycle.Lifecycle.State.RESUMED) return@Runnable
         // a slow phone is still on its way there
