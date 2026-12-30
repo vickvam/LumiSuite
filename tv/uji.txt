@@ -1,0 +1,43 @@
+
+Welcome to Gradle 9.5.1!
+
+Here are the highlights of this release:
+ - Task provenance in reports and failure messages
+ - Type-safe accessors for precompiled Kotlin Settings plugins
+
+For more details see https://docs.gradle.org/9.5.1/release-notes.html
+
+Starting a Gradle Daemon (subsequent builds will be faster)
+
+w: file:///home/runner/work/LumiSuite/LumiSuite/LumiTube/core/java/com/vickvam/lumitube/ui/Parts.kt:283:114 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///home/runner/work/LumiSuite/LumiSuite/LumiTube/tv/src/main/java/com/vickvam/lumitube/MainActivity.kt:142:35 The corresponding parameter in the supertype 'ComponentActivity' is named 'event'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/LumiSuite/LumiSuite/LumiTube/tv/src/main/java/com/vickvam/lumitube/tv/Pages.kt:430:9 'fun BasicTextField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., readOnly: Boolean = ..., textStyle: TextStyle = ..., keyboardOptions: KeyboardOptions = ..., keyboardActions: KeyboardActions = ..., singleLine: Boolean = ..., maxLines: Int = ..., minLines: Int = ..., visualTransformation: VisualTransformation = ..., onTextLayout: (TextLayoutResult) -> Unit = ..., interactionSource: MutableInteractionSource? = ..., cursorBrush: Brush = ..., decorationBox: ComposableFunction1<ComposableFunction0<Unit>, Unit> = ...): Unit' is deprecated. Use the BasicTextField(state: TextFieldState, ...) overload instead. To migrate: create a TextFieldState via rememberTextFieldState(initialText) in composition or TextFieldState(initialText) in a state holder; read text from state.text and update it programmatically via state.edit { ... } or state.setTextAndPlaceCursorAtEnd(text); observe text changes for side effects via snapshotFlow { state.text }.collect { ... }; and replace onValueChange input filtering with InputTransformation, visualTransformation with OutputTransformation (or BasicSecureTextField for passwords), singleLine/maxLines/minLines with TextFieldLineLimits, decorationBox with TextFieldDecorator, and keyboardActions with KeyboardActionHandler. See https://developer.android.com/develop/ui/compose/text/migrate-state-based for full migration guidance.
+w: file:///home/runner/work/LumiSuite/LumiSuite/LumiTube/tv/src/main/java/com/vickvam/lumitube/tv/Pages.kt:460:77 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Pager'.
+w: file:///home/runner/work/LumiSuite/LumiSuite/LumiTube/tv/src/main/java/com/vickvam/lumitube/tv/Pages.kt:464:24 Condition is always 'true'.
+w: file:///home/runner/work/LumiSuite/LumiSuite/LumiTube/tv/src/main/java/com/vickvam/lumitube/tv/Setup.kt:159:212 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Updater.Release'.
+
+
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
+
+Starting 1 tests on test(AVD) - 9
+test(AVD) - 9 Tests 0/1 completed. (0 skipped) (0 failed)
+
+Finished 1 tests on test(AVD) - 9
+
+[Incubating] Problems report is available at: file:///home/runner/work/LumiSuite/LumiSuite/LumiTube/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 4m 50s
+73 actionable tasks: 73 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.5.1/userguide/configuration_cache_enabling.html
+12-30 13:28:23.928  7617  7633 I System.out: LUMI bagian [240, 480, 720, 1080] https://storage.googleapis.com/wvmedia/clear/h264/tears/tears_audio_eng.mp4
+12-30 13:28:28.886  7617  7633 I System.out: LUMI alamat ditolak: 403
+12-30 13:28:33.029  7617  7633 I System.out: LUMI ditolak lalu diganti (disiapkan=false): 874 ms, dicari 1 kali
+12-30 13:28:39.241  7617  7633 I System.out: LUMI ditolak lalu diganti (disiapkan=true): 434 ms, dicari 1 kali
+12-30 13:28:39.329  7617  7633 I System.out: LUMI gambar utuh sebelum 272000: 264000
+12-30 13:28:54.074  7617  7633 I System.out: LUMI putaran 1: dingin 929 ms, disiapkan 261 ms, memori 83 MB, benang 28, beban ?
+12-30 13:29:08.648  7617  7633 I System.out: LUMI putaran 2: dingin 698 ms, disiapkan 396 ms, memori 91 MB, benang 28, beban ?
+12-30 13:29:23.407  7617  7633 I System.out: LUMI putaran 3: dingin 941 ms, disiapkan 255 ms, memori 84 MB, benang 28, beban ?
+12-30 13:29:38.003  7617  7633 I System.out: LUMI putaran 4: dingin 624 ms, disiapkan 497 ms, memori 86 MB, benang 27, beban ?
+12-30 13:29:52.623  7617  7633 I System.out: LUMI putaran 5: dingin 806 ms, disiapkan 237 ms, memori 70 MB, benang 28, beban ?
+12-30 13:30:07.016  7617  7633 I System.out: LUMI putaran 6: dingin 713 ms, disiapkan 243 ms, memori 63 MB, benang 28, beban ?
+12-30 13:30:07.016  7617  7633 I System.out: LUMI mulai dari tengah: dingin 806 ms, disiapkan 261 ms
