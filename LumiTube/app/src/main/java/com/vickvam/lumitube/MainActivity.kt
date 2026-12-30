@@ -236,7 +236,7 @@ class MainActivity : ComponentActivity() {
     private val recents = object : BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
             if (i.getStringExtra("reason") !in listOf("recentapps", "fs_gesture")) return
-            android.util.Log.i("Lumi", "jendela kecil: siaran"); tries = 0; window.decorView.removeCallbacks(late); window.decorView.postDelayed(late, uji("lumi_tunda", 1100))
+            android.util.Log.i("Lumi", "jendela kecil: siaran"); tries = 0; window.decorView.removeCallbacks(late); window.decorView.postDelayed(late, uji("lumi_tunda", 1100).toLong())
         }
     }
     private fun uji(k: String, d: Int) = android.provider.Settings.Global.getInt(contentResolver, k, d)
