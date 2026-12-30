@@ -2,9 +2,10 @@ package com.vickvam.lumimusic.laju
 
 import com.vickvam.lumimusic.*
 import com.vickvam.lumimusic.yt.*
-import lumi.desk.Laju
-import lumi.desk.Samples
-import lumi.desk.Walk
+import com.vickvam.lumimusic.ui.home
+import lumi.uji.Laju
+import lumi.uji.Samples
+import lumi.uji.Walk
 import lumi.desk.rise
 import java.io.File
 import kotlin.concurrent.thread

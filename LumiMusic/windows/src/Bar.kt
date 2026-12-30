@@ -2,7 +2,8 @@ package com.vickvam.lumimusic.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import lumi.desk.hand
+import lumi.desk.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.horizontalScroll
@@ -154,7 +155,7 @@ private fun TimeLine() {
     val long = Now.length.toFloat()
     Row(Modifier.fillMaxWidth().widthIn(max = 720.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(clock((pick ?: Now.at.toFloat()).toDouble()), Modifier.width(40.dp), w.soft, style = Type.tiny, textAlign = TextAlign.End)
-        Canvas(Modifier.weight(1f).padding(horizontal = 10.dp).height(22.dp).semantics { contentDescription = "Garis waktu" }.pointerInput(Unit) {
+        Canvas(Modifier.weight(1f).padding(horizontal = 10.dp).height(22.dp).semantics { contentDescription = "Garis waktu" }.hand().pointerInput(Unit) {
             awaitEachGesture {
                 val d = awaitFirstDown()
                 if (Now.length <= 0) return@awaitEachGesture
@@ -183,7 +184,7 @@ private fun Volume(roomy: Boolean) = Row(Modifier.onPointerEvent(PointerEventTyp
     val now = if (Loud.off == 1) 0f else Loud.level
     val w = water
     Tap(if (now == 0f) Icons.AutoMirrored.Rounded.VolumeOff else if (now < 0.5f) Icons.AutoMirrored.Rounded.VolumeDown else Icons.AutoMirrored.Rounded.VolumeUp, "Bisukan (M)", w.text, 22.dp) { Loud.mute() }
-    Canvas(Modifier.width(if (roomy) 96.dp else 60.dp).height(26.dp).semantics { contentDescription = "Volume" }.pointerInput(Unit) {
+    Canvas(Modifier.width(if (roomy) 96.dp else 60.dp).height(26.dp).semantics { contentDescription = "Volume" }.hand().pointerInput(Unit) {
         awaitEachGesture { val d = awaitFirstDown(); d.consume(); Loud.set(d.position.x / size.width); while (true) { val e = awaitPointerEvent().changes.first(); if (!e.pressed) break; Loud.set(e.position.x / size.width); e.consume() } }
     }) {
         val y = size.height / 2; val x = size.width * now

@@ -1,4 +1,4 @@
-package lumi.desk
+package lumi.uji
 
 import java.lang.management.ManagementFactory
 import java.util.concurrent.atomic.AtomicBoolean

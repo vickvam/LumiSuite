@@ -7,7 +7,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import lumi.desk.hand
+import lumi.desk.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -251,7 +252,7 @@ fun Volume(ink: Color, busy: (Boolean) -> Unit = {}) = Row(Modifier.onPointerEve
     val now = if (Loud.off == 1) 0f else Loud.level
     Tap(if (now == 0f) Icons.AutoMirrored.Rounded.VolumeOff else if (now < 0.5f) Icons.AutoMirrored.Rounded.VolumeDown else Icons.AutoMirrored.Rounded.VolumeUp, "Bisukan (M)", ink) { Loud.mute() }
     val w = water
-    Canvas(Modifier.width(84.dp).height(26.dp).semantics { contentDescription = "Volume" }.pointerInput(Unit) {
+    Canvas(Modifier.width(84.dp).height(26.dp).semantics { contentDescription = "Volume" }.hand().pointerInput(Unit) {
         awaitEachGesture { val d = awaitFirstDown(); d.consume(); busy(true); Loud.set(d.position.x / size.width); while (true) { val e = awaitPointerEvent().changes.first(); if (!e.pressed) break; Loud.set(e.position.x / size.width); e.consume() }; busy(false) }
     }) {
         val y = size.height / 2; val x = size.width * now

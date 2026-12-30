@@ -66,20 +66,22 @@ val COMMON = listOf(
     sub("""androidx\.compose\.ui\.platform\.(LocalContext|LocalView|LocalConfiguration)\b""", "lumi.desk.$1"),
     sub("""androidx\.compose\.ui\.res\.painterResource""", "lumi.desk.painterResource"),
     sub("""androidx\.compose\.ui\.text\.font\.Font\b""", "lumi.desk.Font"),
-    sub("""androidx\.compose\.material3\.(ModalBottomSheet|rememberModalBottomSheetState|AlertDialog)\b""", "lumi.desk.$1"),
-    sub("""androidx\.compose\.foundation\.combinedClickable""", "lumi.desk.combinedClickable"),
+    sub("""androidx\.compose\.material3\.(ModalBottomSheet|rememberModalBottomSheetState|AlertDialog|TextButton|IconButton|Switch)\b""", "lumi.desk.$1"),
+    sub("""androidx\.compose\.foundation\.(combinedClickable|clickable)\b""", "lumi.desk.$1"),
     sub("""androidx\.compose\.foundation\.lazy\.LazyRow""", "lumi.desk.LazyRow"),
     // a twin has to be named where everything of a package is imported
-    sub("""(?m)^import androidx\.compose\.foundation\.\*$""", "import androidx.compose.foundation.*\nimport lumi.desk.combinedClickable"),
+    sub("""(?m)^import androidx\.compose\.foundation\.\*$""", "import androidx.compose.foundation.*\nimport lumi.desk.clickable\nimport lumi.desk.combinedClickable"),
     sub("""(?m)^import androidx\.compose\.foundation\.lazy\.\*$""", "import androidx.compose.foundation.lazy.*\nimport lumi.desk.LazyRow"),
-    sub("""(?m)^import androidx\.compose\.material3\.\*$""", "import androidx.compose.material3.*\nimport lumi.desk.AlertDialog\nimport lumi.desk.ModalBottomSheet\nimport lumi.desk.rememberModalBottomSheetState"),
+    sub("""(?m)^import androidx\.compose\.material3\.\*$""", "import androidx.compose.material3.*\nimport lumi.desk.AlertDialog\nimport lumi.desk.ModalBottomSheet\nimport lumi.desk.rememberModalBottomSheetState\nimport lumi.desk.TextButton\nimport lumi.desk.IconButton\nimport lumi.desk.Switch"),
     sub("""import androidx\.annotation\.OptIn\n""", ""),
     sub("""@OptIn\(UnstableApi::class\)\s*\n""", ""),
     // on Windows a file isn't renamed over another one
     sub("""\.renameTo\(""", ".moveOver("),
-    sub("""(?m)^(package .*)$""", "$1\n\nimport lumi.desk.moveOver"),
+    sub("""(?m)^(package .*)$""", "$1\n\nimport lumi.desk.moveOver\nimport lumi.desk.hand"),
     // a menu beside the mouse needs less height than one for fingers
     put("heightIn(min = 50.dp).padding(horizontal = 20.dp, vertical = 8.dp)", "heightIn(min = 42.dp).padding(horizontal = 18.dp, vertical = 6.dp)"),
+    // the time lines, and the "=" that is dragged, can be taken hold of too
+    put("contentDescription = \"Garis waktu\" }.pointerInput(", "contentDescription = \"Garis waktu\" }.hand().pointerInput("),
     // words
     sub("""\bHP-nya\b""", "komputernya"), sub("""\bHP\b""", "komputer"), sub("""\bKetuk\b""", "Klik"), sub("""\bketuk\b""", "klik"),
     sub("""Tarik ke bawah untuk memuat ulang""", "Tekan F5 untuk memuat ulang"),

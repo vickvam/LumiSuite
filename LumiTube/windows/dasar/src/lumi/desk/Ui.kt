@@ -5,7 +5,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.PointerMatcher
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.Indication
+import androidx.compose.foundation.clickable as pressed
 import androidx.compose.foundation.gestures.FlingBehavior
 import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.gestures.animateScrollBy
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -63,7 +65,10 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.pointer.PointerButton
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -129,6 +134,15 @@ fun Modifier.onBare(go: () -> Unit = {}) = pointerInput(Unit) { detectTapGesture
 /** Where the mouse last was, for menus to stand beside it */
 object Mouse { var at = Offset.Zero; internal var held = false }
 fun Modifier.followed() = pointerInput(Unit) { awaitPointerEventScope { while (true) { val e = awaitPointerEvent(PointerEventPass.Initial); e.changes.firstOrNull()?.let { if (e.type == PointerEventType.Press) Mouse.at = it.position } } } }
+
+/** The mouse shows a hand on whatever can be pressed. What only keeps clicks from what lies under it has no indication, and no hand. */
+fun Modifier.hand(on: Boolean = true) = if (on) pointerHoverIcon(PointerIcon.Hand) else this
+fun Modifier.clickable(enabled: Boolean = true, onClickLabel: String? = null, role: Role? = null, onClick: () -> Unit): Modifier = hand(enabled).pressed(enabled, onClickLabel, role, onClick = onClick)
+fun Modifier.clickable(interactionSource: MutableInteractionSource?, indication: Indication?, enabled: Boolean = true, onClickLabel: String? = null, role: Role? = null, onClick: () -> Unit): Modifier =
+    hand(enabled && indication != null).pressed(interactionSource, indication, enabled, onClickLabel, role, onClick)
+@Composable fun TextButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, content: @Composable RowScope.() -> Unit) = androidx.compose.material3.TextButton(onClick, modifier.hand(enabled), enabled, content = content)
+@Composable fun IconButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, content: @Composable () -> Unit) = androidx.compose.material3.IconButton(onClick, modifier.hand(enabled), enabled, content = content)
+@Composable fun Switch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier: Modifier = Modifier, enabled: Boolean = true) = androidx.compose.material3.Switch(checked, onCheckedChange, modifier.hand(enabled && onCheckedChange != null), enabled = enabled)
 
 /** On a phone something held opens its menu; here it's the right button. */
 fun Modifier.combinedClickable(enabled: Boolean = true, onClickLabel: String? = null, onLongClickLabel: String? = null, onLongClick: (() -> Unit)? = null, onDoubleClick: (() -> Unit)? = null, onClick: () -> Unit): Modifier =

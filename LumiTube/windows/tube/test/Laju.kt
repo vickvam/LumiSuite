@@ -2,8 +2,9 @@ package com.vickvam.lumitube.laju
 
 import com.vickvam.lumitube.*
 import com.vickvam.lumitube.yt.*
-import lumi.desk.Laju
-import lumi.desk.Walk
+import com.vickvam.lumitube.ui.Feeds
+import lumi.uji.Laju
+import lumi.uji.Walk
 import lumi.desk.rise
 import java.io.File
 import kotlin.concurrent.thread
