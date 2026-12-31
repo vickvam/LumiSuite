@@ -41,7 +41,7 @@ class Web(private val net: Net, private val key: (String) -> String?) {
         const val OLD = "Mesin pencari dan berita tidak menjawab. Ini hanya dari Wikipedia dan bisa ketinggalan; kalau yang dicari tidak ada di sini, katakan bahwa pencariannya terbatas, bukan bahwa hal itu tidak ada."
         fun feed(t: String): List<Hit> = Regex("(?is)<item\\b.*?</item>").findAll(t).mapNotNull { m ->
             fun v(k: String) = Regex("(?is)<$k\\b[^>]*>(.*?)</$k>").find(m.value)?.groupValues?.get(1)?.trim()?.removePrefix("<![CDATA[")?.removeSuffix("]]>").orEmpty()
-            val title = Page.text(Page.plain(v("title"))).trim(); val u = Page.plain(v("link")).trim(); val at = v("pubDate").take(16).trim(); val more = Page.text(Page.plain(v("description"))).replace(Regex("\\s+"), " ").trim().takeIf { !it.startsWith(title.take(30)) }.orEmpty()
+            val title = Page.text(Page.plain(v("title"))).trim(); val u = Page.plain(v("link")).trim(); val at = v("pubDate").take(16).trim(); val more = Page.text(Page.plain(v("description"))).replace(Regex("\\s+"), " ").trim().takeIf { !it.startsWith(title.take(30)) && "news.google.com" !in it }.orEmpty()
             if (title.isEmpty() || !u.startsWith("http")) null else Hit(title, u, listOf(at, more).filter { it.isNotEmpty() }.joinToString(". ")) }.toList()
     }
     class Opened(val text: String, val image: Pair<String, ByteArray>? = null)
