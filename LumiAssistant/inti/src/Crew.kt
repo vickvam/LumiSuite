@@ -234,7 +234,7 @@ class Crew(private val site: Site, start: Project, val home: File, private val s
                 val o = now.team.filter { it.id !in dry && it.id != m.id }.mapNotNull { x -> runCatching { x to mind(x) }.getOrNull() }.firstOrNull { (_, k) -> k.model.writes && k.provider.id != was.provider.id }
                 if (o != null) { say("sistem", "${e.say}. Pekerjaan ${m.name} dilanjutkan dengan ${o.second.model.title}."); return o.second }
                 if (!said) { said = true; say("sistem", "${e.say}, dan tidak ada AI lain di tim yang masih punya jatah. Menunggu.") }
-            } else if (!said) { said = true; say("sistem", "${e.say}. Proyek menunggu jatahnya kembali" + (if (e.until > now()) " sekitar ${clock(e.until)}" else "") + ". Kamu bisa mengalihkannya ke AI lain.") }
+            } else if (!said) { said = true; say("sistem", "${e.say}. Proyek menunggu jatahnya kembali" + (if (e.until > now()) " sekitar ${clock(e.until)}" else "") + ". Anda bisa mengalihkannya ke AI lain.") }
             if (now.state == "jalan" && now.tasks.none { it.state == "kerja" && it.member !in now.dry.map { d -> d.member } }) edit { it.copy(state = "kering") }
             val until = if (e.until > at) e.until + 30_000 else at + 20 * 60_000 / 1000 * Brain.PACE
             if (now() >= until || now.dry.none { it.member == m.id }) { edit { p -> p.copy(dry = p.dry.filter { it.member != m.id }, state = if (p.state == "kering") "jalan" else p.state) }; return was }
@@ -434,7 +434,7 @@ class Crew(private val site: Site, start: Project, val home: File, private val s
         }
         if (no == 0) {
             val mates = p.team.filter { !it.lead }
-            if (planning) tool("ajukan_rencana", "Mengirim rencana ke pengguna untuk disetujui.", false, "rencana*" to "Rencananya, dalam Markdown", short = { "Mengajukan rencana" }) { a -> say(m.id, a["rencana"].s!!, "rencana"); edit { it.copy(state = "rencana") }; site.notify(p.title, "Rencana siap untuk kamu periksa"); Out("Terkirim. Tunggu jawaban pengguna.") }
+            if (planning) tool("ajukan_rencana", "Mengirim rencana ke pengguna untuk disetujui.", false, "rencana*" to "Rencananya, dalam Markdown", short = { "Mengajukan rencana" }) { a -> say(m.id, a["rencana"].s!!, "rencana"); edit { it.copy(state = "rencana") }; site.notify(p.title, "Rencana siap untuk Anda periksa"); Out("Terkirim. Tunggu jawaban pengguna.") }
             else if (mates.isNotEmpty() && s != null) {
                 tool("buat_tugas", "Memberi tugas ke rekan. Langsung berjalan bila tidak menunggu tugas lain.", false, "judul*" to "Judul singkat", "rincian*" to "Semua yang perlu diketahui rekan untuk mengerjakannya", "untuk*" to "Nama rekan: ${mates.joinToString { it.name }}", "setelah" to "daftar angka:Nomor tugas yang harus selesai dulu", short = { "Tugas untuk ${it["untuk"].s}: ${it["judul"].s}" }) { a -> val t = mates.firstOrNull { it.name.equals(a["untuk"].s, true) } ?: throw Trouble("Tidak ada rekan bernama ${a["untuk"].s}. Yang ada: ${mates.joinToString { it.name }}"); Out("Tugas #${add(a["judul"].s!!, a["rincian"].s!!, t.id, a["setelah"].list.mapNotNull { it.n?.toInt() })} dibuat untuk ${t.name}") }
                 tool("tunggu_tugas", "Menunggu tugas selesai dan membaca hasilnya. Tanpa nomor: menunggu tugas berikutnya yang selesai.", false, "nomor" to "daftar angka:Tunggu semua nomor ini", short = { "Menunggu tim" }) { a ->
@@ -552,7 +552,7 @@ class Crew(private val site: Site, start: Project, val home: File, private val s
             val bad = r.filter { it.bad }
             if (bad.isEmpty()) { edit { it.copy(fails = 0) }; return@tool Out("Semua build lolos:\n" + r.joinToString("\n") { "${it.id} ${it.name}: ${it.end}" }) }
             edit { it.copy(fails = it.fails + 1) }
-            if (now.fails % 3 == 0) { say("sistem", "Build sudah gagal ${now.fails} kali berturut-turut. AI tetap mencoba; tekan Berhenti kalau kamu mau menghentikannya.", "galat"); site.notify(now.title, "Build gagal ${now.fails} kali. AI tetap mencoba") }
+            if (now.fails % 3 == 0) { say("sistem", "Build sudah gagal ${now.fails} kali berturut-turut. AI tetap mencoba; tekan Berhenti kalau Anda mau menghentikannya.", "galat"); site.notify(now.title, "Build gagal ${now.fails} kali. AI tetap mencoba") }
             Out("Build gagal:\n" + bad.map { b -> "# ${b.name} (${b.id}) ${b.url}\n" + io { hub.trouble(repo, b.id) }() }.joinToString("\n\n"), bad = true) }
         tool("jalankan_workflow", "Menjalankan satu workflow yang punya workflow_dispatch.", false, arrayOf("file*" to "Nama file workflow", "masukan" to "Isian dalam JSON"), { "Menjalankan ${it["file"].s}" }) { a -> io { hub.dispatch(repo, a["file"].s!!, now.branch, a["masukan"].let { it as? JsonObject ?: parse(it.s.orEmpty()) as? JsonObject }) }(); Out("Dijalankan. Tunggu dengan tunggu_build.") }
         tool("ambil_hasil", "Mengunduh hasil (artifact) satu build ke folder proyek.", false, arrayOf("build*" to "angka:Id build", "nama" to "Nama artifact; kosong berarti semua", "ke*" to "Folder tujuan, sebaiknya yang diabaikan .gitignore"), { "Mengambil hasil build" }) { a ->

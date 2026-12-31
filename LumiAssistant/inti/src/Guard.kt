@@ -19,7 +19,7 @@ object Guard {
         if (FILES.containsMatchIn(path)) return listOf(Leak(path, 0, "file rahasia"))
         val t = String(b.let { if (it.size > 3_000_000) it.copyOf(3_000_000) else it }, Charsets.ISO_8859_1)
         val out = ArrayList<Leak>()
-        own.filter { it.length >= 12 }.forEach { k -> val i = t.indexOf(k); if (i >= 0) out += Leak(path, t.substring(0, i).count { it == '\n' } + 1, "kunci yang kamu simpan di aplikasi") }
+        own.filter { it.length >= 12 }.forEach { k -> val i = t.indexOf(k); if (i >= 0) out += Leak(path, t.substring(0, i).count { it == '\n' } + 1, "kunci yang Anda simpan di aplikasi") }
         if (Space.binary(b)) return out
         t.split('\n').forEachIndexed { n, l -> if (l.length < 4000) SIGNS.forEach { (what, r) -> r.find(l)?.let { if (what == "kunci pribadi" || !FAKE.containsMatchIn(it.value)) out += Leak(path, n + 1, what) } } }
         return out.distinctBy { it.line }

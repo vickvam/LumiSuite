@@ -64,3 +64,104 @@ jobs:
           ./gradlew --console=plain :app:assembleRelease :app:assembleSmoke 2>&1 | grep -vE '^(> Task|w: )' ; exit ${PIPESTATUS[0]}
       - uses: actions/upload-artifact@v4
         with: { name: apk, path: "LumiAssistant/app/build/outputs/apk/**/*.apk" }
+  phone:
+    needs: [phone-build, core]
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy: { fail-fast: false, matrix: { api: ["34", "37.0"] } }
+    defaults: { run: { working-directory: LumiAssistant } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: apk, path: LumiAssistant/apk }
+      - uses: actions/download-artifact@v4
+        with: { name: mesin, path: LumiAssistant/m }
+      - name: Let the emulator use the hardware
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - name: Stand-ins
+        run: |
+          pip install -q pynacl; sudo ip addr add 10.0.2.2/32 dev lo
+          SEMUA=1 MESIN="java -Dlumi.github=http://127.0.0.1:8077 -jar $PWD/m/LumiMesin.jar" nohup python3 tools/tiruan.py 8077 /tmp/tiruan > /tmp/tiruan.out 2>&1 &
+      - uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 40
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          working-directory: LumiAssistant
+          script: bash tools/smoke.sh $(find apk -name "app-smoke*.apk" | head -1)
+      - if: always()
+        run: cat /tmp/tiruan/mesin*.log /tmp/tiruan.out | tail -30
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "shots${{ matrix.api }}", path: LumiAssistant/shots }
+  windows:
+    needs: core
+    runs-on: windows-latest
+    timeout-minutes: 50
+    defaults: { run: { shell: bash, working-directory: LumiAssistant/windows } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: jetbrains, java-version: "21" }
+        env: { GITHUB_TOKEN: "${{ github.token }}" }
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-asisten-win-${{ hashFiles('LumiAssistant/windows/**/*.gradle.kts') }}
+          restore-keys: gradle-asisten-win-
+      - uses: actions/download-artifact@v4
+        with: { name: mesin, path: LumiAssistant/m }
+      - name: Screen
+        shell: powershell
+        run: Set-DisplayResolution -Width 1600 -Height 900 -Force; (New-Object -ComObject Shell.Application).MinimizeAll()
+        continue-on-error: true
+      - name: Build
+        run: |
+          ./gradlew --console=plain :pc:testClasses 2>&1 | grep -vE '^(> Task|w: )' ; exit ${PIPESTATUS[0]}
+      - name: Walk through the app
+        env: { ANTHROPIC_BASE_URL: "http://127.0.0.1:8077/ai", ANTHROPIC_API_KEY: uji }
+        run: |
+          pip install -q pynacl; npm install -g --silent @anthropic-ai/claude-code; claude --version
+          T=$(cygpath -w "$RUNNER_TEMP/tiruan"); MESIN="java -Dlumi.github=http://127.0.0.1:8077 -jar $(cygpath -w "$PWD/../m/LumiMesin.jar")" python ../tools/tiruan.py 8077 "$T" > "$RUNNER_TEMP/tiruan.out" 2>&1 & sleep 4
+          timeout 900 ./gradlew --console=plain :pc:jalan 2>&1 | grep -vE '^> Task|^$' | cut -c1-900; C=${PIPESTATUS[0]}; tail -12 "$RUNNER_TEMP/tiruan.out"; cat "$RUNNER_TEMP"/tiruan/mesin*.log | tail -8; exit $C
+      - name: Installer
+        if: always()
+        run: bash tools/kemas.sh
+      - name: Install, open, close, update, remove
+        if: always()
+        timeout-minutes: 8
+        shell: powershell
+        run: ./tools/uji-pasang.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: kemasan, path: LumiAssistant/windows/kemasan }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: foto-pc
+          path: |
+            LumiAssistant/windows/foto-pasang
+            LumiAssistant/windows/pc/build/foto
+  # What was built and the pictures of the walks, on a branch of their own
+  hand-over:
+    needs: [core, phone-build, phone, windows]
+    if: always() && github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: out }
+      - run: |
+          sudo apt-get -qq install -y imagemagick >/dev/null
+          cd out && find . -name '*.png' -exec mogrify -format jpg -resize 1600x1600 -quality 82 {} + && find . -name '*.png' -delete && find . -name '*.exe' -size +90M -exec sh -c 'split -b 90M "$1" "$1." && rm "$1"' _ {} \;
+          git init -q -b lumiassistant-build && git config user.name ci && git config user.email ci@users.noreply.github.com
+          git add -A . && git commit -qm "Build of ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" lumiassistant-build

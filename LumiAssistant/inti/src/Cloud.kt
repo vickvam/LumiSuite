@@ -58,7 +58,7 @@ jobs:
           umask 077; mkdir -p "${'$'}HOME/lumi"
           python3 -c 'import json,os;json.dump({k:os.environ.get(k,"") for k in ("KUNCI","AI","GITHUB")},open(os.path.expanduser("~/lumi/masuk.json"),"w"))'
           if [ -n "${'$'}CLAUDE" ]; then
-            # Claude Code yang resmi, dijalankan dengan token yang kamu pasang sendiri; LumiAssistant tidak membacanya
+            # Claude Code yang resmi, dijalankan dengan token yang Anda pasang sendiri; LumiAssistant tidak membacanya
             sudo npm install -g --silent @anthropic-ai/claude-code > /dev/null 2>&1
             printf 'export CLAUDE_CODE_OAUTH_TOKEN=%q\n' "${'$'}CLAUDE" | sudo tee /home/claude/.masuk > /dev/null && sudo chown claude /home/claude/.masuk && sudo chmod 400 /home/claude/.masuk
           fi

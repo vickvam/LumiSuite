@@ -100,7 +100,7 @@ class Keeper(val ground: Ground) {
         for (m in p.team) {
             val x = provider(m.provider) ?: return "Pilih model untuk ${m.name}"
             if (m.model.isEmpty()) return "Pilih model untuk ${m.name}"
-            if (p.place == "cloud") { if (x.kind !in Kinds.subscriptions && key(x.id) == null) return "Isi kunci ${x.name} dulu di Pengaturan"; if (x.url.contains("//localhost") || x.url.contains("//127.") || x.url.contains("//192.168.")) return "${x.name} ada di jaringanmu, jadi tidak terjangkau dari cloud"
+            if (p.place == "cloud") { if (x.kind !in Kinds.subscriptions && key(x.id) == null) return "Isi kunci ${x.name} dulu di Pengaturan"; if (x.url.contains("//localhost") || x.url.contains("//127.") || x.url.contains("//192.168.")) return "${x.name} ada di jaringan Anda, jadi tidak terjangkau dari cloud"
                 if (x.kind == "chatgpt" && key("chatgpt:${p.id}") == null) return "chatgpt"; if (x.kind == "claudecode" && "CLAUDE_CODE_OAUTH_TOKEN" !in withContext(Dispatchers.IO) { hub().secrets(p.repo) }) return "claude" }
             else if (x.kind == "claudecode" && ground.claude == null) return "Langganan Claude di perangkat ini hanya bisa lewat mode Cloud. Pilih Cloud atau pakai Claude API"
             else if (!ready(x)) return if (x.kind == "chatgpt") "Masuk ke ChatGPT dulu di Pengaturan" else "Isi kunci ${x.name} dulu di Pengaturan"
@@ -223,7 +223,7 @@ class Afar(k: Keeper, start: Project, home: File) : Live(k, start, home) {
         if (p.state != was.state || p.shipped.size > was.shipped.size) when {
             p.shipped.size > was.shipped.size -> k.tell(p, p.title, "${p.shipped.last().tag} sudah dirilis di saluran coba")
             p.state == "selesai" && was.state in listOf("jalan", "kering", "tunggu") -> k.tell(p, p.title, p.msgs.lastOrNull { it.from == p.lead.id && it.text.isNotBlank() }?.text?.lineSequence()?.firstOrNull { it.isNotBlank() }?.take(140) ?: "Selesai")
-            p.state == "rencana" -> k.tell(p, p.title, "Rencana siap untuk kamu periksa"); p.state == "tunggu" -> k.tell(p, p.title, "Butuh izin: ${p.asks.lastOrNull { it.answer == 0 }?.title.orEmpty()}")
+            p.state == "rencana" -> k.tell(p, p.title, "Rencana siap untuk Anda periksa"); p.state == "tunggu" -> k.tell(p, p.title, "Butuh izin: ${p.asks.lastOrNull { it.answer == 0 }?.title.orEmpty()}")
             p.state == "kering" -> k.tell(p, p.title, p.dry.lastOrNull()?.why ?: "Jatah AI habis"); p.state == "galat" -> k.tell(p, p.title, "Berhenti: ${p.note}")
         }
         true

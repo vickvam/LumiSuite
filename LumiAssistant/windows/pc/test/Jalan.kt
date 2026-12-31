@@ -1,0 +1,64 @@
+package lumi.assistant.pc
+
+import kotlinx.coroutines.runBlocking
+import lumi.assistant.inti.*
+import lumi.assistant.ui.App
+import lumi.assistant.ui.Place
+import lumi.desk.rise
+import lumi.uji.Walk
+import java.awt.event.KeyEvent
+import java.io.File
+import kotlin.concurrent.thread
+
+private const val AI = "http://127.0.0.1:8077/ai/v1"
+fun main(args: Array<String>) {
+    val data = File(System.getProperty("lumi.data")); data.wipe(); val w = Walk(File(args[0]))
+    val m = listOf(Model("lumi-besar", "Lumi Besar", listOf("low", "medium", "high"), true, true), Model("lumi-kecil", "Lumi Kecil"))
+    val team = listOf(Member("k", "Ketua", "", "a", "lumi-besar", "high", "Utamakan rapi.", true), Member("p", "Penulis", "menulis catatan", "b", "lumi-kecil"), Member("q", "Pemeriksa", "memeriksa hasil", "c", "lumi-besar", "low"))
+    // the commands first: they need no window
+    w.step("PowerShell") { runBlocking {
+        val d = File(data, "kerja").apply { mkdirs() }; suspend fun run(c: String, s: Int = 60) = Desk.shell.run(c, d, s)
+        run("Write-Output \"dia bilang \"\"halo\"\" é → ok\"; Get-Location").let { w.check("kutip dan huruf khusus utuh", it.code == 0 && "dia bilang \"halo\" é → ok" in it.out && "kerja" in it.out, "${it.code} ${it.out.take(200)}") }
+        run("cmd /c exit 3").let { w.check("kode keluar sampai", it.code == 3, "${it.code} ${it.out}") }; run("git --version; python --version").let { w.check("program lain jalan", it.code == 0 && "git version" in it.out, it.out) }
+        val t = System.currentTimeMillis(); run("ping -n 60 127.0.0.1", 4).let { w.check("batas waktu menghentikan", it.code == null && System.currentTimeMillis() - t < 12_000) }
+        w.check("kunci tidak ikut ke perintah", "rahasia-uji" !in run("Get-ChildItem env: | Out-String").out); val x = Desk.lock("isi".toByteArray()); w.check("kunci terkunci akun Windows", String(Desk.unlock(x)) == "isi" && "isi" !in String(x, Charsets.ISO_8859_1))
+    } }
+    thread { begin(emptyArray()) }
+    w.until(40) { w.window.isShowing }; w.ui { (w.window as androidx.compose.ui.awt.ComposeWindow).rise() }; Thread.sleep(700); w.shot("pembuka"); w.at(0.5, 0.02, true)
+    w.step("awal") { w.check("halaman pertama", w.wait("Mulai proyek pertama")); w.shot("awal") }
+    w.step("GitHub") { w.click("Hubungkan GitHub"); Thread.sleep(600); w.shot("github"); w.click("Tempel token"); w.type("uji"); w.click("Simpan dan periksa"); w.check("GitHub terhubung", w.until(15) { w.ui { App.k.key("github") == "uji" && App.k.key("github-nama") == "coba" } }); Thread.sleep(500); w.shot("github-terhubung"); w.key(KeyEvent.VK_ESCAPE) }
+    w.ui { listOf(Provider("a", "Penyedia A", "messages", AI, m), Provider("b", "Penyedia B", "responses", AI, m), Provider("c", "Penyedia C", "chat", AI, m)).forEach { App.k.put(it); App.k.key(it.id, "rahasia-uji-${it.id}") }; App.k.keep(Template("t", "Tim catatan", team, "Balas dalam bahasa Indonesia")) }
+    w.step("proyek baru") {
+        w.click("Proyek baru"); w.wait("Tim AI"); Thread.sleep(500); w.shot("baru"); w.click("Pilih repo"); w.check("daftar repo", w.wait("coba/proyek")); w.shot("repo"); w.click("coba/proyek"); w.click("Di PC ini"); w.click("Pakai template"); w.wait("Tim catatan"); w.click("Tim catatan"); Thread.sleep(500); w.shot("baru-tim"); w.at(0.6, 0.6); w.wheel(12); Thread.sleep(400); w.shot("baru-tim2"); w.wheel(40); Thread.sleep(400); w.shot("baru-bawah")
+        w.click("Buat proyek"); w.check("proyek terbuka", w.wait("Apa yang mau dikerjakan?", 20), w.all().take(30).toString()); w.shot("proyek-kosong")
+    }
+    fun p() = w.ui { App.projects.first { it.place != "tanya" } }
+    w.step("bekerja") {
+        w.click("Tulis pesan"); w.type("buatkan catatan"); w.key(KeyEvent.VK_ENTER); w.check("pesan terkirim", w.until(15) { p().msgs.any { it.from == "kamu" } }); w.until(20) { p().tasks.any { it.state == "kerja" } }; w.shot("bekerja"); w.click("Papan"); Thread.sleep(300); w.shot("papan"); w.click("Chat")
+        w.check("selesai sampai rilis", w.until(90) { p().let { it.state == "selesai" && it.shipped.isNotEmpty() } }, p().let { it.state + it.note + it.msgs.takeLast(2).map { x -> x.text + x.detail.take(200) } }); Thread.sleep(1500); w.shot("selesai"); w.click("Laporan"); Thread.sleep(700); w.shot("laporan"); w.click("Jadikan stabil"); w.check("naik ke stabil", w.until(10) { p().shipped.none { it.trial } }); w.click("Perubahan"); w.check("tidak ada sisa", w.wait("Tidak ada perubahan")); w.click("Chat"); Thread.sleep(400)
+    }
+    w.step("izin") { w.click("Tulis pesan"); w.type("IZIN"); w.key(KeyEvent.VK_ENTER); w.check("izin ditanya", w.wait("Izinkan sekali", 20)); Thread.sleep(500); w.shot("izin"); w.click("Tolak"); w.check("ditolak dan lanjut", w.until(20) { p().state == "selesai" }, p().state) }
+    w.step("perubahan") { w.ui { (App.k.live(p().id) as Near).crew.space!!.let { it.put("README.md", "# Proyek coba\n\nBaris satu\nBaris baru\nBaris tiga\n".toByteArray()); it.put("halaman.html", "<h1>Halo</h1>".toByteArray()) } }; w.click("Perubahan"); w.check("perubahan tampil", w.wait("README.md", 10)); Thread.sleep(600); w.shot("perubahan"); w.click("Chat") }
+    w.step("titik balik") { w.click("Menu proyek"); w.wait("Titik balik"); w.shot("menu"); w.click("Titik balik"); Thread.sleep(500); w.shot("titik"); w.key(KeyEvent.VK_ESCAPE); Thread.sleep(400); w.click("Aliran tim"); Thread.sleep(700); w.shot("tim"); w.key(KeyEvent.VK_ESCAPE) }
+    w.step("Claude Code") {
+        w.check("Claude Code ditemukan", Desk.claude != null)
+        val pr = Project(newId(), "Dengan Claude Code", "sini", "", "", File(data, "folderku").apply { mkdirs(); File(this, "README.md").writeText("halo\r\nbaris\r\n") }.path, team = listOf(Member("cc", "Claude", "", "claudecode", "sonnet", "low", "", true)))
+        w.ui { App.k.create(pr).say("Buatkan catatan"); App.places.clear(); App.go(Place.Work(pr.id)) }; w.check("Claude Code asli memakai alat LumiAssistant", w.until(90) { File(data, "folderku/catatan.md").exists() }, w.ui { App.projects.first { it.id == pr.id }.let { it.state + it.note + it.msgs.map { x -> x.text + x.detail.take(200) } } }); Thread.sleep(800); w.shot("claude-code"); w.ui { App.k.live(pr.id)!!.tell("henti") }; w.check("berhenti", w.until(8) { w.ui { App.projects.first { it.id == pr.id }.state in listOf("henti", "selesai", "galat") } })
+    }
+    w.step("tanya") {
+        w.ui { App.open(1) }; w.wait("Tanya apa saja"); w.click("Tanya sekarang"); Thread.sleep(500); w.click("Tulis pertanyaan Anda"); w.type("apa itu air"); w.shot("tanya-baru"); w.click("Tanya"); w.check("dijawab", w.until(25) { w.ui { App.projects.any { it.place == "tanya" && it.state == "selesai" } } }, w.ui { App.said.orEmpty() }); Thread.sleep(900); w.shot("tanya")
+    }
+    w.step("cloud") {
+        val pr = Project(newId(), "Di awan", "cloud", "coba/proyek", "main", team = team); w.ui { App.k.create(pr).say("Buatkan catatan"); App.places.clear(); App.tab = 0; App.go(Place.Work(pr.id)) }
+        fun c() = w.ui { App.projects.first { it.id == pr.id } }; Thread.sleep(1500); w.shot("cloud-mulai"); w.check("dikerjakan di cloud", w.until(100) { c().tasks.isNotEmpty() }, c().state + c().note); w.shot("cloud"); w.check("cloud selesai", w.until(100) { c().state == "selesai" }, c().state + c().note + c().msgs.takeLast(2).map { it.text + it.detail.take(200) })
+    }
+    w.step("coretan") {
+        val i = java.awt.image.BufferedImage(900, 500, 1).also { val g = it.createGraphics(); g.color = java.awt.Color(0x1F7BFF); g.fillRect(0, 0, 900, 500); g.color = java.awt.Color.WHITE; g.fillRect(100, 100, 300, 60) }; val b = java.io.ByteArrayOutputStream().also { javax.imageio.ImageIO.write(i, "png", it) }.toByteArray()
+        w.ui { App.places.clear(); App.go(Place.Work(p().id)); java.awt.Toolkit.getDefaultToolkit().systemClipboard.setContents(object : java.awt.datatransfer.Transferable { override fun getTransferDataFlavors() = arrayOf(java.awt.datatransfer.DataFlavor.imageFlavor); override fun isDataFlavorSupported(f: java.awt.datatransfer.DataFlavor) = f == java.awt.datatransfer.DataFlavor.imageFlavor; override fun getTransferData(f: java.awt.datatransfer.DataFlavor) = i }, null) }
+        w.click("Tulis pesan"); w.key(KeyEvent.VK_CONTROL, KeyEvent.VK_V); w.check("gambar ditempel", w.wait("Coret tempelan.png")); w.click("Coret tempelan.png"); w.wait("Pena"); Thread.sleep(600); w.at(0.4, 0.4, true); w.at(0.6, 0.5, true); Thread.sleep(300); w.shot("coretan"); w.click("Pakai"); w.check("coretan dipakai", w.wait("Coret tempelan-coretan.png", 8)); w.shot("lampiran"); w.click("Buang tempelan-coretan.png"); w.check("ukuran dan nomor", lumi.assistant.ui.marked(b, listOf(lumi.assistant.ui.Dab(listOf(androidx.compose.ui.geometry.Offset(0.5f, 0.5f)), 1))).size > 500)
+    }
+    w.step("halaman") { w.ui { App.fresh() }; Thread.sleep(700); w.shot("proyek"); w.click("Plugin"); w.wait("Pasang dari tautan"); w.shot("plugin"); w.click("Pengaturan"); w.wait("Akun"); w.shot("atur"); w.at(0.6, 0.6); w.wheel(60); Thread.sleep(400); w.shot("atur-bawah"); w.click("Atur ke default"); Thread.sleep(500); w.shot("default"); w.key(KeyEvent.VK_ESCAPE)
+        w.ui { App.k.set { it.copy(look = Look.Light) }; App.fresh() }; Thread.sleep(800); w.shot("terang"); w.ui { App.go(Place.Work(p().id)) }; Thread.sleep(1200); w.shot("terang-proyek"); w.ui { App.k.set { it.copy(mode = Mode.Performance, look = Look.Dark) } }; Thread.sleep(500); w.shot("performa") }
+    w.step("sempit") { w.ui { w.window.setSize(760, 640) }; Thread.sleep(900); w.shot("sempit"); w.ui { App.fresh() }; Thread.sleep(600); w.shot("sempit-daftar") }
+    println("GALAT DI CATATAN: " + File(data, "catatan.txt").readText().lines().filter { "galat" in it }.take(5)); w.done()
+}

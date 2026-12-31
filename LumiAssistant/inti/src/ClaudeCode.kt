@@ -18,7 +18,7 @@ class ClaudeCode(private val home: File, private val start: (List<String>) -> Pr
         if (effort.isNotEmpty()) cmd += listOf("--effort", effort)
         if (session != null) cmd += listOf("--resume", session)
         val b = start(cmd).directory(at); b.environment()["MCP_TOOL_TIMEOUT"] = "14400000"; b.environment()["MCP_TIMEOUT"] = "60000"
-        val p = try { b.start() } catch (e: java.io.IOException) { throw Trouble("Claude Code belum terpasang di komputer ini. Pasang dari claude.com/code, lalu masuk dengan akunmu") }
+        val p = try { b.start() } catch (e: java.io.IOException) { throw Trouble("Claude Code belum terpasang di komputer ini. Pasang dari claude.com/code, lalu masuk dengan akun Anda") }
         val bad = StringBuffer(); kotlin.concurrent.thread(isDaemon = true) { runCatching { p.errorStream.bufferedReader().forEachLine { if (bad.length < 6000) bad.append(it).append('\n') } } }
         val job = currentCoroutineContext().job.invokeOnCompletion { if (p.isAlive) p.destroy() }
         try {
@@ -41,7 +41,7 @@ class ClaudeCode(private val home: File, private val start: (List<String>) -> Pr
             if (e == null || e["is_error"].b || e["subtype"].s != "success") {
                 val say = (text + " " + e["errors"].list.mapNotNull { it.s }.joinToString("; ") + " " + bad).trim()
                 if (until > 0 || Regex("(?i)usage limit|limit reached|hit your .*limit|out of .*usage").containsMatchIn(say)) throw Spent("Jatah langganan Claude habis", if (until > now()) until else Regex("\\|(\\d{10})").find(say)?.groupValues?.get(1)?.toLong()?.times(1000) ?: 0)
-                if (Regex("(?i)not logged in|/login|authentication|oauth|invalid api key|401").containsMatchIn(say)) throw Trouble("Claude Code belum masuk. Buka terminal, ketik claude, lalu masuk dengan akunmu", 401)
+                if (Regex("(?i)not logged in|/login|authentication|oauth|invalid api key|401").containsMatchIn(say)) throw Trouble("Claude Code belum masuk. Buka terminal, ketik claude, lalu masuk dengan akun Anda", 401)
                 if (session != null && Regex("(?i)no conversation|session").containsMatchIn(say)) throw Trouble("sesi", 410)
                 throw Trouble("Claude Code: ${say.take(300).ifEmpty { "berhenti tanpa jawaban" }}", if (Regex("529|overloaded|500|503").containsMatchIn(say)) 529 else 400)
             }

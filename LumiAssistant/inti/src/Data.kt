@@ -68,7 +68,7 @@ fun newId(n: Int = 10): String = buildString { repeat(n) { append("abcdefghijkmn
 ) {
     val lead get() = team.first { it.lead }
     fun member(id: String) = team.firstOrNull { it.id == id }
-    fun nameOf(id: String) = when (id) { "kamu" -> "Kamu"; "sistem" -> "LumiAssistant"; else -> member(id)?.name ?: id }
+    fun nameOf(id: String) = when (id) { "kamu" -> "Anda"; "sistem" -> "LumiAssistant"; else -> member(id)?.name ?: id }
     val busy get() = state in setOf("jalan", "tunggu", "kering")
 }
 /** A team to use again */
