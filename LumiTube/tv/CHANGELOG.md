@@ -1,5 +1,13 @@
 # Perubahan LumiTube TV
 
+## Berikutnya
+
+Sudah diperbaiki di kode bersama, belum dirilis untuk TV:
+
+- Aplikasi tidak lagi bisa tertutup sendiri saat pindah ke mode Performa sementara gambar pengganti sedang tampil
+- Ombak di garis waktu tidak lagi mulai dari awal saat dijeda dan dilanjutkan
+- Dibersihkan dari daftar aplikasi terbaru, video benar-benar berhenti
+
 ## 1.0.2
 
 - Video yang alamatnya ditolak YouTube (403) dicarikan alamat lain dengan sendirinya; "Coba lagi" sekarang benar-benar mencoba alamat baru
