@@ -10,15 +10,12 @@ import java.nio.ByteOrder
 import java.nio.ShortBuffer
 import kotlin.math.PI
 import kotlin.math.abs
-import kotlin.math.cos
 import kotlin.math.exp
-import kotlin.math.ln
 import kotlin.math.log10
 import kotlin.math.min
 import kotlin.math.pow
-import kotlin.math.sin
-import kotlin.math.sinh
 import kotlin.math.sqrt
+import kotlin.math.tan
 import kotlin.math.tanh
 
 /*
@@ -81,8 +78,7 @@ class Shaper(private val rate: Int, val channels: Int) {
     }
     private val n = HZ.size + 1
     private val now = FloatArray(n); private val aim = FloatArray(n)
-    /** b0 b1 b2 a1 a2 of each */
-    private val k = Array(n) { FloatArray(5) }
+    private val k = Array(n) { FloatArray(7) }
     private val z = Array(channels) { FloatArray(n * 2) }
     private var before = 1f; private var mix = 0f; private var on = false
     private val step = 1f / (rate * 0.012f)
@@ -98,28 +94,22 @@ class Shaper(private val rate: Int, val channels: Int) {
 
     fun aim(bands: FloatArray, bass: Float) { for (i in HZ.indices) aim[i] = bands[i]; aim[n - 1] = bass; on = aim.any { abs(it) > 0.05f } }
 
-    private fun bell(c: FloatArray, f: Float, g: Float, wide: Float) {
-        val a = 10f.pow(g / 40); val w = 2 * PI.toFloat() * f / rate; val s = sin(w); val al = s * sinh(ln(2f) / 2 * wide * w / s); val co = cos(w); val a0 = 1 + al / a
-        c[0] = (1 + al * a) / a0; c[1] = -2 * co / a0; c[2] = (1 - al * a) / a0; c[3] = -2 * co / a0; c[4] = (1 - al / a) / a0
-    }
-    private fun shelf(c: FloatArray, f: Float, g: Float) {
-        val a = 10f.pow(g / 40); val w = 2 * PI.toFloat() * f / rate; val co = cos(w); val r = 2 * sqrt(a) * sin(w) / 2 * sqrt(2f); val a0 = (a + 1) + (a - 1) * co + r
-        c[0] = a * ((a + 1) - (a - 1) * co + r) / a0; c[1] = 2 * a * ((a - 1) - (a + 1) * co) / a0; c[2] = a * ((a + 1) - (a - 1) * co - r) / a0
-        c[3] = -2 * ((a - 1) + (a + 1) * co) / a0; c[4] = ((a + 1) + (a - 1) * co - r) / a0
-    }
+    // state variable filters: their memory stays right while the gain moves
+    private fun bell(c: FloatArray, f: Float, g: Float) { val a = 10f.pow(g / 40); val w = tan(PI.toFloat() * f / rate); val r = 1.5f / a; set(c, w, r); c[3] = r * (a * a - 1); c[4] = 0f }
+    private fun shelf(c: FloatArray, f: Float, g: Float) { val a = 10f.pow(g / 40); val w = tan(PI.toFloat() * f / rate) / sqrt(a); val r = sqrt(2f); set(c, w, r); c[3] = r * (a - 1); c[4] = a * a - 1 }
+    private fun set(c: FloatArray, w: Float, r: Float) { c[0] = 1 / (1 + w * (w + r)); c[1] = w * c[0]; c[2] = w * c[1]; c[5] = w; c[6] = r }
     /** How much a filter turns up a tone, in decibels */
     private fun gives(c: FloatArray, f: Float): Float {
-        val w = 2 * PI * f / rate; val c1 = cos(w); val s1 = sin(w); val c2 = cos(2 * w); val s2 = sin(2 * w)
-        val p = (c[0] + c[1] * c1 + c[2] * c2).pow(2) + (c[1] * s1 + c[2] * s2).pow(2); val q = (1 + c[3] * c1 + c[4] * c2).pow(2) + (c[3] * s1 + c[4] * s2).pow(2)
-        return (10 * log10(p / q)).toFloat()
+        val s = tan(PI.toFloat() * f / rate) / c[5]; val re = 1 - s * s; val im = c[6] * s
+        return 10 * log10(((re + c[4]).pow(2) + (im + c[3] * s).pow(2)) / (re * re + im * im))
     }
 
     /** Towards what's wanted, a little at a time, so dragging a band makes no clicks */
     private fun move() {
         var changed = false
-        for (i in 0 until n) if (now[i] != aim[i]) { now[i] = if (abs(aim[i] - now[i]) < 0.05f) aim[i] else now[i] + (aim[i] - now[i]) * 0.2f; changed = true }
+        for (i in 0 until n) if (now[i] != aim[i]) { now[i] = if (abs(aim[i] - now[i]) < 0.05f) aim[i] else now[i] + (aim[i] - now[i]) * 0.1f; changed = true }
         if (!changed) return
-        for (i in HZ.indices) if (HZ[i] < rate * 0.45f) bell(k[i], HZ[i].toFloat(), now[i], 2f) else { k[i].fill(0f); k[i][0] = 1f }
+        for (i in HZ.indices) if (HZ[i] < rate * 0.45f) bell(k[i], HZ[i].toFloat(), now[i]) else k[i].fill(0f).also { k[i][5] = 1f }
         shelf(k[n - 1], 90f, now[n - 1])
         // what all of them have in common is nothing but volume: beyond six decibels it only partly counts, or everything would be flat
         var least = 99f; var f = 50f
@@ -141,7 +131,7 @@ class Shaper(private val rate: Int, val channels: Int) {
                 val x = from.get() / 32768f
                 dry[c][at] = x
                 var y = x
-                if (works) { y *= before; val s = z[c]; for (i in 0 until n) { val b = k[i]; val o = b[0] * y + s[i * 2]; s[i * 2] = b[1] * y - b[3] * o + s[i * 2 + 1]; s[i * 2 + 1] = b[2] * y - b[4] * o; y = o } }
+                if (works) { y *= before; val s = z[c]; for (i in 0 until n) { val b = k[i]; val p = s[i * 2]; val q = s[i * 2 + 1]; val h = y - q; val u = b[0] * p + b[1] * h; val v = q + b[1] * p + b[2] * h; s[i * 2] = 2 * u - p; s[i * 2 + 1] = 2 * v - q; y += b[3] * u + b[4] * v } }
                 wet[c][at] = y; if (abs(y) > peak) peak = abs(y)
             }
             val want = if (works && peak > ROOF) ROOF / peak else 1f

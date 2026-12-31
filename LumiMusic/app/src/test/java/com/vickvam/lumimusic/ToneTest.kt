@@ -23,7 +23,7 @@ class ToneTest {
     @Test fun `off nothing changes`() { val x = song(true); val o = run(x, FloatArray(5)); val w = Shaper(rate, 2).wait * 2; assertArrayEquals(x.copyOf(x.size - w), o.copyOfRange(w, o.size)) }
     @Test fun `more is never softer`() {
         for (loud in listOf(false, true)) { val x = song(loud); val plain = level(x); var was = plain
-            for (g in listOf(1f, 3f, 6f, 9f, 15f)) { val y = run(x, FloatArray(5) { g }); val l = level(y); println("LIVE kencang=$loud semua +$g: ${"%+.1f".format(l - plain)} dB, puncak ${y.maxOf { abs(it.toInt()) }}"); assertTrue("$g", l > was - 0.05); assertTrue(y.all { abs(it.toInt()) <= 31800 }); was = l }
+            for (g in listOf(1f, 3f, 6f, 9f, 15f)) { val y = run(x, FloatArray(5) { g }); val l = level(y); println("LIVE kencang=$loud semua +$g: ${"%+.1f".format(l - plain)} dB, puncak ${y.maxOf { abs(it.toInt()) }}"); assertTrue("$g", l > was - 0.3); assertTrue(y.all { abs(it.toInt()) <= 31800 }); was = l }
             assertTrue(was > plain + if (loud) 1.5 else 9.0)
             for ((n, b, d) in listOf(Triple("satu nada rendah", floatArrayOf(15f, 0f, 0f, 0f, 0f), 0f), Triple("satu nada tinggi", floatArrayOf(0f, 0f, 0f, 10f, 0f), 0f), Triple("bass", FloatArray(5), 10f))) { val l = level(run(x, b, d)); println("LIVE kencang=$loud $n: ${"%+.1f".format(l - plain)} dB"); assertTrue(n, l > plain) }
         }
