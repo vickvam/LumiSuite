@@ -44,7 +44,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 55
-    strategy: { fail-fast: false, matrix: { api: ["34", "37.0"] } }
+    strategy: { fail-fast: false, matrix: { api: ["34", "37.0"], part: [film, serial, halaman, bersih] } }
     defaults: { run: { working-directory: LumiBox } }
     steps:
       - uses: actions/checkout@v4
@@ -71,10 +71,10 @@ jobs:
           arch: x86_64
           profile: pixel_6
           working-directory: LumiBox
-          script: bash tools/smoke.sh $(find apk -name "app-smoke*.apk" | head -1)
+          script: bash tools/smoke.sh $(find apk -name "app-smoke*.apk" | head -1) ${{ matrix.part }}
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "shots${{ matrix.api }}", path: LumiBox/shots }
+        with: { name: "shots${{ matrix.api }}-${{ matrix.part }}", path: LumiBox/shots }
   # The APKs and the pictures of the walk, on a branch of their own
   hand-over:
     needs: [build, phone]
