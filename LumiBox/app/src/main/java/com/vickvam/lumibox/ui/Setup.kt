@@ -93,7 +93,7 @@ fun SetupPage(nav: Nav) {
                 ResetRow(told(s), told(Settings()), null) { Store.reset() }
             }
             Group("Tentang") {
-                Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp)) { Text("Katalog", color = water.text, style = Type.body); Text(Catalog.source.name + if (Catalog.free) "  ·  film terbuka Blender Studio (CC BY) dan film domain publik, dari Wikimedia Commons dan Internet Archive" else "", color = water.soft, style = Type.small) }
+                Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp)) { Text("Katalog", color = water.text, style = Type.body); Text(Catalog.source.name + if (Catalog.free) "  ·  film terbuka Blender Studio (CC BY) dan film domain publik, dari Internet Archive" else "", color = water.soft, style = Type.small) }
                 Ask("Catatan PiP", "Kalau jendela kecil tidak muncul di HP Anda: ketuk untuk menyalin, lalu kirim. Isinya hanya tanda dari sistem HP") { ctx.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("PiP", Notes.text())); Now.say("Tersalin") }
                 Ask("Kode sumber", "github.com/vickvam/LumiSuite") { runCatching { uri.openUri("https://github.com/${Updater.REPO}") } }
             }

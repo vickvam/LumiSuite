@@ -138,8 +138,12 @@ fun DetailPage(first: Film, nav: Nav) {
                     } }
                 }
             }
-            Row(Modifier.fillMaxWidth().padding(top = top).padding(6.dp), Arrangement.SpaceBetween) {
+            // further down a bar with the title takes the place of the picture
+            val down by remember { derivedStateOf { list.firstVisibleItemIndex > 0 } }
+            val bar by animateFloatAsState(if (down) 1f else 0f, tween(if (Store.fast) 0 else 180), label = "bar")
+            Row(Modifier.fillMaxWidth().background(w.deep.copy(alpha = bar)).padding(top = top).padding(6.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                 Box(Modifier.padding(4.dp).size(38.dp).clip(CircleShape).background(Color(0x99041A45)).clickable { nav.back() }, Alignment.Center) { Sym(Icons.Rounded.KeyboardArrowDown, "Kembali", 26.dp, Color.White) }
+                Text(f.title, Modifier.weight(1f).padding(horizontal = 10.dp).graphicsLayer { alpha = bar }, w.text, style = Type.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Box(Modifier.padding(4.dp).size(38.dp).clip(CircleShape).background(Color(0x99041A45)).clickable { nav.go(Place.Find) }, Alignment.Center) { Sym(Icons.Rounded.Search, "Cari", 21.dp, Color.White) }
             }
         }

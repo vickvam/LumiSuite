@@ -44,7 +44,7 @@ fun ClipsPage(nav: Nav, shown: Boolean) {
     val ctx = LocalContext.current
     LaunchedEffect(place, shown, Now.open, Store.online) { snapshotFlow { place.settledPage }.collect { i -> val f = films.getOrNull(i); if (f != null && shown && !Now.open && Store.online) Peek.show("clip ${f.id}", f.id, null, f.scene, 45, heard) } }
     DisposableEffect(Unit) { onDispose { Peek.key?.takeIf { it.startsWith("clip ") }?.let(Peek::stop) } }
-    VerticalPager(place, Modifier.fillMaxSize(), key = { films.getOrNull(it)?.id ?: it }, beyondViewportPageCount = 1) { i ->
+    VerticalPager(place, Modifier.fillMaxSize(), key = { films.getOrNull(it)?.id ?: it }, beyondViewportPageCount = 1, flingBehavior = androidx.compose.foundation.pager.PagerDefaults.flingBehavior(place, snapPositionalThreshold = 0.15f)) { i ->
         val f = films[i]
         Column(Modifier.fillMaxSize().statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 92.dp).navigationBarsPadding()) {
             Box(Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(24.dp)).border(1.dp, water.line, RoundedCornerShape(24.dp)).combinedClickable(onClickLabel = "Jeda atau putar klip", onLongClick = { nav.menu(f, false) }) { Peek.hold(Peek.running) }) {

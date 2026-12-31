@@ -222,7 +222,7 @@ private fun Controls(close: () -> Unit, menu: (String) -> Unit, lock: () -> Unit
         }
         // the light, always at hand at the left
         val glow by rememberUpdatedState(light)
-        if (!Store.fast) Slosh.force(true)
+        Slosh.force(Now.playing && !Store.fast)
         Column(Modifier.align(Alignment.CenterStart).offset(y = (-14).dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Canvas(Modifier.size(34.dp, 118.dp).semantics { contentDescription = "Kecerahan" }.pointerInput(Unit) { detectVerticalDragGestures { c, by -> c.consume(); lighten(glow - by / size.height) } }.clip(RoundedCornerShape(17.dp)).background(Color(0x66041A45)).border(1.5.dp, Color(0x809CD0FF), RoundedCornerShape(17.dp))) { water(light) }
             Sym(Icons.Rounded.LightMode, null, 20.dp, Color.White, Modifier.padding(top = 0.dp))

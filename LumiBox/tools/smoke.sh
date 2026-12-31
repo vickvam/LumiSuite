@@ -23,7 +23,7 @@ pinned() { adb shell dumpsys activity activities | grep -c "mode=pinned" ; }
 atas() { adb shell dumpsys activity activities | grep -m1 topResumedActivity | grep -oE "com\.[a-z.]+/" ; }
 bangun() { echo "LAYAR $1: $(adb shell dumpsys power | grep -m1 -oE 'mWakefulness=[A-Za-z]+')"; }
 
-adb shell settings put global hide_error_dialogs 1; sleep 20; tap Wait; tap "Close app"
+adb shell settings put secure immersive_mode_confirmations confirmed; adb shell settings put global hide_error_dialogs 1; sleep 20; tap Wait; tap "Close app"
 adb install -r "$1"; adb root; sleep 3; adb wait-for-device; adb shell pm grant $P android.permission.POST_NOTIFICATIONS; adb logcat -c
 S=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); W=${S%x*}; H=${S#*x}
 (adb shell screenrecord --time-limit 8 /sdcard/buka.mp4 &); sleep 1; adb shell am start -W -n $P/.MainActivity; sleep 9; adb pull /sdcard/buka.mp4 shots/buka.mp4
@@ -69,18 +69,18 @@ unduh() {
 halaman() { # name of the look
   buka; sleep 3; tap Beranda tail; sleep 1; tap Beranda tail; shot beranda_$1 3; for i in 1 2 3 4; do adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 500; shot beranda_$1$i 1.5; done; tap Beranda tail; sleep 1; tap Serial; shot serial_$1 2; tap "Tampilkan semua"; sleep 1; tap Kategori; shot kategori_$1 2; tap Horor; shot horor_$1 2; tap Kembali; sleep 1
   adb shell input swipe $((W*3/4)) $((H/3)) $((W/4)) $((H/3)) 250; shot pahlawan_$1 1; adb shell input swipe $((W/2)) $((H/3)) $((W/2)) $((H/3)) 900; shot menu_$1 1.5; adb shell input keyevent BACK; sleep 1
-  tap Klip; shot klip_$1 9; adb shell input swipe $((W/2)) $((H*2/3)) $((W/2)) $((H/4)) 250; shot klip2_$1 9; tap "Baru .*" tail; shot baru_$1 2; tap "10 Film Teratas"; shot teratas_$1 2; tap Saya tail; shot saya_$1 2; tap Pengaturan; shot atur_$1 1.5; for i in 1 2 3; do adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/5)) 500; shot atur_$1$i 1; done; tap "Atur ke default"; shot atur_ulang_$1 1; tap Batal; tap Kembali; sleep 1; }
+  tap Klip; shot klip_$1 9; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/5)) 400; shot klip2_$1 9; tap "Baru &amp; Populer" tail; shot baru_$1 2; tap "10 Film Teratas"; shot teratas_$1 2; tap Saya tail; shot saya_$1 2; tap Pengaturan; shot atur_$1 1.5; for i in 1 2 3; do adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/5)) 500; shot atur_$1$i 1; done; tap "Atur ke default"; shot atur_ulang_$1 1; tap Batal; tap Kembali; sleep 1; }
 semua() {
 halaman gelap
-tap Beranda tail; sleep 1; tap Beranda tail; sleep 1; for i in 1 2 3; do ui | grep -q "Bingung mau" && break; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/2)) 500; sleep 1; done; tap "Bingung mau nonton apa?"; shot botol 2; tap "15 menit"; tap "Ambil botolnya"; shot botol_isi 2; tap "Lempar lagi"; shot botol_lagi 2; adb shell input keyevent BACK; sleep 1
-tap Saya tail; sleep 1; tap Saya; shot ganti_profil 1.5; tap "Kelola profil"; shot profil 1; tap Tambah; sleep 1; tap Nama; adb shell input text Adik; tap "Profil anak"; shot profil_baru 1; tap Simpan; shot profil_dua 1.5; adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity; shot siapa 6; tap Adik; shot beranda_anak 3; tap Saya tail; shot saya_anak 2
+tap Beranda tail; sleep 1; tap Beranda tail; sleep 1; for i in 1 2 3 4; do ui | grep -q "Bingung mau" && break; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/2)) 500; sleep 1; done; tap "Bingung mau nonton apa?"; shot botol 2; tap "15 menit"; tap "Ambil botolnya"; shot botol_isi 2; tap "Lempar lagi"; shot botol_lagi 2; adb shell input keyevent BACK; sleep 1
+tap Saya tail; sleep 1; tap "Ganti profil"; shot ganti_profil 1.5; tap "Kelola profil"; shot profil 1; tap Tambah; sleep 1; tap Nama; adb shell input text Adik; tap "Profil anak"; shot profil_baru 1; tap Simpan; shot profil_dua 1.5; adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity; shot siapa 6; tap Adik; shot beranda_anak 3; tap Saya tail; shot saya_anak 2
 echo "GALAT $(adb logcat -d -b crash | head -40)"
 adb shell am force-stop $P; tulis people.json '{"all":[{"id":"p1","name":"Vick"}],"now":"p1"}'; tulis settings.json '{"mode":"Balance","look":"Light","downloadWifiOnly":false}'; adb shell am start -W -n $P/.MainActivity; sleep 8; halaman terang; tap Beranda tail; tap Cari; shot cari_terang 2; adb shell input keyevent BACK; adb shell input keyevent BACK
 tulis settings.json '{"mode":"Performance","downloadWifiOnly":false}'; adb shell am start -W -n $P/.MainActivity; shot performa 6
 }
 [ "${2:-halaman}" = halaman ] && semua
 # cleared away from the recent apps while the process lives on: clean again, and nothing is lost
-buang() { adb shell input keyevent HOME; sleep 2; for k in 1 2 3; do adb shell input keyevent KEYCODE_APP_SWITCH; sleep 3; adb shell input swipe $((W/2)) $((H/2)) $((W/2)) 60 150; sleep 3; [ "$(adb shell dumpsys activity recents | grep 'Recent #' | grep -c $P)" = 0 ] && break; done; adb shell input keyevent HOME; sleep 1; echo "TERSISA DI TERBARU: $(adb shell dumpsys activity recents | grep 'Recent #' | grep -c $P)"; }
+buang() { adb shell input keyevent HOME; sleep 2; for k in 1 2 3; do adb shell input keyevent KEYCODE_APP_SWITCH; sleep 3; adb shell input swipe $((W/2)) $((H/2)) $((W/2)) 60 150; sleep 3; [ "$(adb shell dumpsys activity recents | grep 'Recent #' | grep -c $P)" = 0 ] && break; adb shell input keyevent HOME; sleep 2; done; I=$(adb shell am stack list | grep $P | grep -oE "taskId=[0-9]+" | head -1 | cut -d= -f2); [ -n "$I" ] && { echo "DIBUANG LEWAT PERINTAH $I"; adb shell am stack remove $I; sleep 2; }; adb shell input keyevent HOME; sleep 1; echo "TERSISA DI TERBARU: $(adb shell dumpsys activity recents | grep 'Recent #' | grep -c $P)"; }
 bersih() {
   tulis settings.json '{"mode":"Balance","floating":false}'; buka; sleep 8; tap Spring; sleep 4; tap "Daftar Saya"; tap Putar; main; sleep 14; putar "sebelum dibersihkan"; buang; putar "sudah dibersihkan, harus bukan PLAYING"; buka; shot dibersihkan 7; putar "dibuka lagi, harus NONE"; tap Saya tail; shot data_utuh 2
   tap Pengaturan; sleep 1; buang; adb shell am kill $P; buka; shot dibersihkan2 7

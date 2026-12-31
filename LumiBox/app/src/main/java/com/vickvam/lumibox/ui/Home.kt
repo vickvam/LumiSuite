@@ -147,7 +147,7 @@ private fun Heroes(films: List<Film>, nav: Nav) {
                         }
                     }
                 }
-                Mirror(f.poster ?: f.wide, Modifier.fillMaxWidth().padding(horizontal = 6.dp).height(54.dp), pages.currentPage == i)
+                Mirror(f.poster ?: f.wide, Modifier.padding(top = 3.dp).fillMaxWidth().padding(horizontal = 4.dp).height(56.dp), pages.currentPage == i)
             }
         }
     }
@@ -163,7 +163,7 @@ private fun Mirror(url: String?, modifier: Modifier, moving: Boolean) {
     if (moving && !Store.fast) Pond.force(true)
     Canvas(modifier.clipToBounds().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
         val p = picture ?: return@Canvas
-        val strips = 27
+        val strips = 54
         val tall = size.height / strips
         // as much of the picture as fits this height at this width; the poster itself is cropped in the middle
         val scale = maxOf(size.width / p.width, size.width / 0.72f / p.height)
@@ -172,10 +172,13 @@ private fun Mirror(url: String?, modifier: Modifier, moving: Boolean) {
         val part = (tall / scale).coerceAtLeast(1f)
         for (i in 0 until strips) {
             val y = (bottom - (i + 1) * part * 1.5f).toInt().coerceIn(0, p.height - 2)
-            val sway = if (Store.fast) 0f else sin(Pond.turn * 2 + i * 0.75f) * 5.dp.toPx() * (i + 2) / strips
+            val sway = if (Store.fast) 0f else sin(Pond.turn * 2 + i * 0.38f) * 5.dp.toPx() * (i + 2) / strips
             drawImage(p, IntOffset(left, y), IntSize(wide, part.toInt().coerceAtLeast(1) + 1), IntOffset(sway.toInt(), (i * tall).toInt()), IntSize(size.width.toInt(), tall.toInt() + 2))
         }
-        drawRect(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.5f), Color.Transparent)), blendMode = BlendMode.DstIn)
+        drawRect(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.42f), Color.Transparent)), blendMode = BlendMode.DstIn)
+        // no edge at the sides either: water has none
+        val soft = 26.dp.toPx() / size.width
+        drawRect(Brush.horizontalGradient(0f to Color.Transparent, soft to Color.Black, 1 - soft to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
     }
 }
 

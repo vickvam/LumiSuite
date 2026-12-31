@@ -239,7 +239,7 @@ class MainActivity : ComponentActivity() {
     @Composable
     private fun Tabs(modifier: Modifier) {
         val w = water
-        Row(modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(w.deep.copy(alpha = 0f), w.deep.copy(alpha = 0.94f), w.deep))).padding(top = 10.dp).navigationBarsPadding().height(62.dp), Arrangement.SpaceAround, Alignment.CenterVertically) {
+        Row(modifier.fillMaxWidth().background(Brush.verticalGradient(0f to w.deep.copy(alpha = 0f), 0.22f to w.deep.copy(alpha = 0.88f), 0.45f to w.deep.copy(alpha = 0.97f), 1f to w.deep)).padding(top = 10.dp).navigationBarsPadding().height(62.dp), Arrangement.SpaceAround, Alignment.CenterVertically) {
             listOf(Icons.Rounded.Home to "Beranda", Icons.Rounded.SlowMotionVideo to "Klip", Icons.Rounded.LocalFireDepartment to "Baru & Populer", Icons.Rounded.AccountCircle to "Saya").forEachIndexed { i, (icon, name) ->
                 val on = tab == i
                 Column(Modifier.weight(1f).fillMaxHeight().clickable(remember { MutableInteractionSource() }, null) { if (on && places.isEmpty()) when (i) { 0 -> homeTop(); 1 -> clipsTop(); 2 -> freshTop(); else -> mineTop() }; places.clear(); tab = i }, Arrangement.Center, Alignment.CenterHorizontally) {

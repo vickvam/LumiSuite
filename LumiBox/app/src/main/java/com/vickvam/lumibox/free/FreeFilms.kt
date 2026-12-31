@@ -9,7 +9,7 @@ import java.io.IOException
 
 /**
  * What LumiBox shows as long as the folder `api` is empty: films that everyone may watch and pass on. The open films of the Blender
- * studio (CC BY) and silent films and others whose rights have run out, from Wikimedia Commons and the Internet Archive.
+ * studio (CC BY) and silent films and others whose rights have run out, from the Internet Archive.
  * They stand in `assets/films.json`, their pictures in `assets/films/`. Also an example of a `Source`.
  */
 object FreeFilms : Source {
