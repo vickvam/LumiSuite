@@ -1,0 +1,4 @@
+rink 240 HTTP/2 200   content-type: video/webm  content-length: 46008975  
+rink 480 HTTP/2 200   content-type: video/webm  content-length: 148857548  
+rink 1080 HTTP/2 200   content-type: video/webm  content-length: 591412572  
+0

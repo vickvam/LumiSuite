@@ -1,0 +1,76 @@
+[matroska,webm @ 0x5583fa65af80] File ended prematurely
+[mjpeg @ 0x5583fa84dec0] Non full-range YUV is non-standard, set strict_std_compliance to at most unofficial to use it.
+[vost#0:0/mjpeg @ 0x5583fa955d80] [enc:mjpeg @ 0x5583faa48d80] Error while opening encoder - maybe incorrect parameters such as bit_rate, rate, width or height.
+[vf#0:0 @ 0x5583fac41a40] Error sending frames to consumers: Invalid argument
+[vf#0:0 @ 0x5583fac41a40] Task finished with error code: -22 (Invalid argument)
+[vf#0:0 @ 0x5583fac41a40] Terminating thread with return code -22 (Invalid argument)
+[vost#0:0/mjpeg @ 0x5583fa955d80] [enc:mjpeg @ 0x5583faa48d80] Could not open encoder before EOF
+[vost#0:0/mjpeg @ 0x5583fa955d80] Task finished with error code: -22 (Invalid argument)
+[vost#0:0/mjpeg @ 0x5583fa955d80] Terminating thread with return code -22 (Invalid argument)
+[out#0/image2 @ 0x5583fa6f5740] Nothing was written into output file, because at least one of its streams received no packets.
+[in#0 @ 0x563cf3fe3cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/a/ab/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x557d6410ecc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/a/ab/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x560222c50cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/a/ab/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x55f1274a1cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/a/ab/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x55a0e49dacc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/a/ab/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x55806e206cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/a/ab/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x55873c766cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/a/ab/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x555655ce6cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/a/ab/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x564d6818dcc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/a/ab/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x55e3fb297cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/a/ab/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x558e510f2cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/a/ab/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x556a2e05fcc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/a/ab/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x5608912facc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/a/ab/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x55c58485bcc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/a/ab/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x561db7cd2cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/a/ab/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x55bd5853ecc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/a/ab/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x56103edb7cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/a/ab/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x56525ccdbcc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/a/ab/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x564a04881cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/a/ab/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x55ec66661cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/a/ab/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x555564d79cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/a/ab/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x560c43579cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/a/ab/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests

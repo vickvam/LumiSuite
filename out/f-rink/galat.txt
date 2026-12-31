@@ -1,0 +1,79 @@
+[matroska,webm @ 0x562a9534bf80] File ended prematurely
+[mjpeg @ 0x562a956fcbc0] Non full-range YUV is non-standard, set strict_std_compliance to at most unofficial to use it.
+[vost#0:0/mjpeg @ 0x562a95928740] [enc:mjpeg @ 0x562a957b7a80] Error while opening encoder - maybe incorrect parameters such as bit_rate, rate, width or height.
+[vf#0:0 @ 0x562a95359840] Error sending frames to consumers: Invalid argument
+[vf#0:0 @ 0x562a95359840] Task finished with error code: -22 (Invalid argument)
+[vf#0:0 @ 0x562a95359840] Terminating thread with return code -22 (Invalid argument)
+[vost#0:0/mjpeg @ 0x562a95928740] [enc:mjpeg @ 0x562a957b7a80] Could not open encoder before EOF
+[vost#0:0/mjpeg @ 0x562a95928740] Task finished with error code: -22 (Invalid argument)
+[vost#0:0/mjpeg @ 0x562a95928740] Terminating thread with return code -22 (Invalid argument)
+[out#0/image2 @ 0x562a9580fc00] Nothing was written into output file, because at least one of its streams received no packets.
+[in#0 @ 0x5569e89fdcc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b4/The_Rink_%281916%29_by_Charlie_Chaplin.webm/The_Rink_%281916%29_by_Charlie_Chaplin.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x55b921226cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b4/The_Rink_%281916%29_by_Charlie_Chaplin.webm/The_Rink_%281916%29_by_Charlie_Chaplin.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x557f2f0facc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b4/The_Rink_%281916%29_by_Charlie_Chaplin.webm/The_Rink_%281916%29_by_Charlie_Chaplin.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x55a8a3f1dcc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b4/The_Rink_%281916%29_by_Charlie_Chaplin.webm/The_Rink_%281916%29_by_Charlie_Chaplin.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x5620d949dcc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b4/The_Rink_%281916%29_by_Charlie_Chaplin.webm/The_Rink_%281916%29_by_Charlie_Chaplin.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x557d7f89ccc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b4/The_Rink_%281916%29_by_Charlie_Chaplin.webm/The_Rink_%281916%29_by_Charlie_Chaplin.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x55fa2d38ecc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b4/The_Rink_%281916%29_by_Charlie_Chaplin.webm/The_Rink_%281916%29_by_Charlie_Chaplin.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x56507473ecc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b4/The_Rink_%281916%29_by_Charlie_Chaplin.webm/The_Rink_%281916%29_by_Charlie_Chaplin.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x564ce7dffcc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b4/The_Rink_%281916%29_by_Charlie_Chaplin.webm/The_Rink_%281916%29_by_Charlie_Chaplin.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x5613e46ebcc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b4/The_Rink_%281916%29_by_Charlie_Chaplin.webm/The_Rink_%281916%29_by_Charlie_Chaplin.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x55d2f56e1cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b4/The_Rink_%281916%29_by_Charlie_Chaplin.webm/The_Rink_%281916%29_by_Charlie_Chaplin.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x55e0668b3cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b4/The_Rink_%281916%29_by_Charlie_Chaplin.webm/The_Rink_%281916%29_by_Charlie_Chaplin.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x563beec92cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b4/The_Rink_%281916%29_by_Charlie_Chaplin.webm/The_Rink_%281916%29_by_Charlie_Chaplin.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x5619f13f9cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b4/The_Rink_%281916%29_by_Charlie_Chaplin.webm/The_Rink_%281916%29_by_Charlie_Chaplin.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x55924e403cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b4/The_Rink_%281916%29_by_Charlie_Chaplin.webm/The_Rink_%281916%29_by_Charlie_Chaplin.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x559c5bb85cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b4/The_Rink_%281916%29_by_Charlie_Chaplin.webm/The_Rink_%281916%29_by_Charlie_Chaplin.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x56269bf9acc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b4/The_Rink_%281916%29_by_Charlie_Chaplin.webm/The_Rink_%281916%29_by_Charlie_Chaplin.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x55ff6a829cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b4/The_Rink_%281916%29_by_Charlie_Chaplin.webm/The_Rink_%281916%29_by_Charlie_Chaplin.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x560265a92cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b4/The_Rink_%281916%29_by_Charlie_Chaplin.webm/The_Rink_%281916%29_by_Charlie_Chaplin.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x55bad1adfcc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b4/The_Rink_%281916%29_by_Charlie_Chaplin.webm/The_Rink_%281916%29_by_Charlie_Chaplin.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x558de2b8ccc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b4/The_Rink_%281916%29_by_Charlie_Chaplin.webm/The_Rink_%281916%29_by_Charlie_Chaplin.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x5643ffda6cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b4/The_Rink_%281916%29_by_Charlie_Chaplin.webm/The_Rink_%281916%29_by_Charlie_Chaplin.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x55d0bdd20cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b4/The_Rink_%281916%29_by_Charlie_Chaplin.webm/The_Rink_%281916%29_by_Charlie_Chaplin.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests

@@ -1,0 +1,76 @@
+[matroska,webm @ 0x55daab3c6f80] File ended prematurely
+[mjpeg @ 0x55daab896500] Non full-range YUV is non-standard, set strict_std_compliance to at most unofficial to use it.
+[vost#0:0/mjpeg @ 0x55daab6c1e40] [enc:mjpeg @ 0x55daab6c1ac0] Error while opening encoder - maybe incorrect parameters such as bit_rate, rate, width or height.
+[vf#0:0 @ 0x55daab6d2200] Error sending frames to consumers: Invalid argument
+[vf#0:0 @ 0x55daab6d2200] Task finished with error code: -22 (Invalid argument)
+[vf#0:0 @ 0x55daab6d2200] Terminating thread with return code -22 (Invalid argument)
+[vost#0:0/mjpeg @ 0x55daab6c1e40] [enc:mjpeg @ 0x55daab6c1ac0] Could not open encoder before EOF
+[vost#0:0/mjpeg @ 0x55daab6c1e40] Task finished with error code: -22 (Invalid argument)
+[vost#0:0/mjpeg @ 0x55daab6c1e40] Terminating thread with return code -22 (Invalid argument)
+[out#0/image2 @ 0x55daab945100] Nothing was written into output file, because at least one of its streams received no packets.
+[in#0 @ 0x5620bc812cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/9/92/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x559f6264ccc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/9/92/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x5592063c4cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/9/92/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x564cca4a6cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/9/92/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x5630aafb6cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/9/92/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x556fe8417cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/9/92/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x55eb655d3cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/9/92/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x55cae2662cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/9/92/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x5620f34e1cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/9/92/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x559cb7979cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/9/92/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x5609d1d0bcc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/9/92/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x556875c19cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/9/92/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x564f6d1e9cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/9/92/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x5601056c1cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/9/92/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x562901de3cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/9/92/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x56449162ccc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/9/92/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x5638e0e03cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/9/92/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x55be70191cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/9/92/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x56194a350cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/9/92/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x556729c1bcc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/9/92/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x55c03b887cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/9/92/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x56362d237cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/9/92/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests

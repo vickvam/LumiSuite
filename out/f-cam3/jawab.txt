@@ -1,0 +1,4 @@
+cam3 240 HTTP/2 200   content-type: video/webm  content-length: 6564631  
+cam3 480 HTTP/2 200   content-type: video/webm  content-length: 16655692  
+cam3 1080 HTTP/2 200   content-type: video/webm  content-length: 54760709  
+1

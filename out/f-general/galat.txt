@@ -1,0 +1,74 @@
+[matroska,webm @ 0x55c997004f80] File ended prematurely
+    Last message repeated 1 times
+[mjpeg @ 0x55c9975e0300] Non full-range YUV is non-standard, set strict_std_compliance to at most unofficial to use it.
+[vost#0:0/mjpeg @ 0x55c9972ffcc0] [enc:mjpeg @ 0x55c9972fef40] Error while opening encoder - maybe incorrect parameters such as bit_rate, rate, width or height.
+[vf#0:0 @ 0x55c9975e0740] Error sending frames to consumers: Invalid argument
+[vf#0:0 @ 0x55c9975e0740] Task finished with error code: -22 (Invalid argument)
+[vf#0:0 @ 0x55c9975e0740] Terminating thread with return code -22 (Invalid argument)
+[vost#0:0/mjpeg @ 0x55c9972ffcc0] [enc:mjpeg @ 0x55c9972fef40] Could not open encoder before EOF
+[vost#0:0/mjpeg @ 0x55c9972ffcc0] Task finished with error code: -22 (Invalid argument)
+[vost#0:0/mjpeg @ 0x55c9972ffcc0] Terminating thread with return code -22 (Invalid argument)
+[out#0/image2 @ 0x55c99755ec80] Nothing was written into output file, because at least one of its streams received no packets.
+[in#0 @ 0x557bec305cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/e/ee/The_General_%281926%29.webm/The_General_%281926%29.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x5580c68d3cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/e/ee/The_General_%281926%29.webm/The_General_%281926%29.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x5571ce111cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/e/ee/The_General_%281926%29.webm/The_General_%281926%29.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x55be096bfcc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/e/ee/The_General_%281926%29.webm/The_General_%281926%29.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x5576c1755cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/e/ee/The_General_%281926%29.webm/The_General_%281926%29.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x5619e3d60cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/e/ee/The_General_%281926%29.webm/The_General_%281926%29.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x55d1762a4cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/e/ee/The_General_%281926%29.webm/The_General_%281926%29.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x559b79561cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/e/ee/The_General_%281926%29.webm/The_General_%281926%29.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x55d31dd06cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/e/ee/The_General_%281926%29.webm/The_General_%281926%29.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x55f02e5b2cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/e/ee/The_General_%281926%29.webm/The_General_%281926%29.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x5568c110ecc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/e/ee/The_General_%281926%29.webm/The_General_%281926%29.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x5591e435fcc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/e/ee/The_General_%281926%29.webm/The_General_%281926%29.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x563543175cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/e/ee/The_General_%281926%29.webm/The_General_%281926%29.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x559983178cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/e/ee/The_General_%281926%29.webm/The_General_%281926%29.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x55cd34112cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/e/ee/The_General_%281926%29.webm/The_General_%281926%29.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x55e2c1ad4cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/e/ee/The_General_%281926%29.webm/The_General_%281926%29.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x564da1e54cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/e/ee/The_General_%281926%29.webm/The_General_%281926%29.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x562bccaddcc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/e/ee/The_General_%281926%29.webm/The_General_%281926%29.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x5645e43ebcc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/e/ee/The_General_%281926%29.webm/The_General_%281926%29.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x5619f922fcc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/e/ee/The_General_%281926%29.webm/The_General_%281926%29.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
+[in#0 @ 0x56344f9f8cc0] Error opening input: Server returned 429 Too Many Requests
+Error opening input file https://upload.wikimedia.org/wikipedia/commons/transcoded/e/ee/The_General_%281926%29.webm/The_General_%281926%29.webm.480p.vp9.webm.
+Error opening input files: Server returned 429 Too Many Requests
