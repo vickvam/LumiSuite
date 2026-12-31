@@ -1,60 +1,60 @@
-12-31 05:02:49.723  5488  5488 I Lumi    : di depan: true
-12-31 05:02:49.726  5488  5488 I Lumi    : fokus: true, tugas di belakang: false
-12-31 05:02:52.161  5488  5488 I Lumi    : di depan: false
-12-31 05:02:52.162  5488  5488 I Lumi    : jeda, tugas di belakang: false
-12-31 05:02:52.162  5488  5488 I Lumi    : di depan: true
-12-31 05:03:16.562  5488  5488 I Lumi    : sistem: fullscreen_state_change taskSnapshot
-12-31 05:03:16.562  5488  5488 I Lumi    : minta, segera, taskSnapshot: putar=false pip=false
-12-31 05:03:16.571  5488  5488 I Lumi    : sistem: CLOSE_SYSTEM_DIALOGS recentapps
-12-31 05:03:16.571  5488  5488 I Lumi    : minta, segera, recentapps: putar=false pip=false
-12-31 05:03:16.573  5488  5488 I Lumi    : di depan: false
-12-31 05:03:16.583  5488  5488 I Lumi    : sistem: CLOSE_SYSTEM_DIALOGS recentapps
-12-31 05:03:16.583  5488  5488 I Lumi    : minta, segera, recentapps: putar=false pip=false
-12-31 05:03:16.944  5488  5488 I Lumi    : fokus: false, tugas di belakang: true
-12-31 05:03:17.045  5488  5488 I Lumi    : minta, terbaru: putar=false pip=false
-12-31 05:03:17.193  5488  5488 I Lumi    : minta, terbaru: putar=false pip=false
-12-31 05:03:17.329  5488  5488 I Lumi    : minta, terbaru: putar=false pip=false
-12-31 05:03:17.467  5488  5488 I Lumi    : minta, terbaru: putar=false pip=false
-12-31 05:03:17.587  5488  5488 I Lumi    : minta, terbaru: putar=false pip=false
-12-31 05:03:17.708  5488  5488 I Lumi    : minta, terbaru: putar=false pip=false
-12-31 05:03:17.829  5488  5488 I Lumi    : minta, terbaru: putar=false pip=false
-12-31 05:03:17.949  5488  5488 I Lumi    : minta, terbaru: putar=false pip=false
-12-31 05:03:18.070  5488  5488 I Lumi    : minta, terbaru: putar=false pip=false
-12-31 05:03:18.191  5488  5488 I Lumi    : minta, terbaru: putar=false pip=false
-12-31 05:03:18.311  5488  5488 I Lumi    : minta, terbaru: putar=false pip=false
-12-31 05:03:18.431  5488  5488 I Lumi    : minta, terbaru: putar=false pip=false
-12-31 05:03:18.552  5488  5488 I Lumi    : minta, terbaru: putar=false pip=false
-12-31 05:03:18.673  5488  5488 I Lumi    : minta, terbaru: putar=false pip=false
-12-31 05:03:18.793  5488  5488 I Lumi    : minta, terbaru: putar=false pip=false
-12-31 05:03:18.913  5488  5488 I Lumi    : minta, terbaru: putar=false pip=false
-12-31 05:03:19.034  5488  5488 I Lumi    : minta, terbaru: putar=false pip=false
-12-31 05:03:19.154  5488  5488 I Lumi    : minta, terbaru: putar=false pip=false
-12-31 05:03:19.275  5488  5488 I Lumi    : minta, terbaru: putar=false pip=false
-12-31 05:03:19.395  5488  5488 I Lumi    : minta, terbaru: putar=false pip=false
-12-31 05:03:19.515  5488  5488 I Lumi    : minta, terbaru: putar=false pip=false
-12-31 05:03:19.634  5488  5488 I Lumi    : jeda, tugas di belakang: false
-12-31 05:03:19.635  5488  5488 I Lumi    : minta, jeda: putar=false pip=false
-12-31 05:03:19.635  5488  5488 I Lumi    : di depan: true
-12-31 05:03:19.635  5488  5488 I Lumi    : minta, terbaru: putar=false pip=false
-12-31 05:03:19.706  5488  5488 I Lumi    : fokus: true, tugas di belakang: false
-12-31 05:03:44.062  5488  5488 I Lumi    : di depan: false
-12-31 05:03:44.065  5488  5488 I Lumi    : minta, tinggalkan: putar=false pip=false
-12-31 05:03:44.065  5488  5488 I Lumi    : jeda, tugas di belakang: false
-12-31 05:03:44.131  5488  5488 I Lumi    : fokus: false, tugas di belakang: true
-12-31 05:03:48.120  5488  5488 I Lumi    : di depan: true
-12-31 05:03:48.644  5488  5488 I Lumi    : fokus: true, tugas di belakang: false
-12-31 05:03:52.237  5488  5488 I Lumi    : fokus: false, tugas di belakang: false
-12-31 05:03:56.271  5488  5488 I Lumi    : fokus: true, tugas di belakang: false
-12-31 05:04:22.411  5488  5488 I Lumi    : di depan: false
-12-31 05:04:22.415  5488  5488 I Lumi    : jeda, tugas di belakang: false
-12-31 05:04:22.454  5488  5488 I Lumi    : fokus: false, tugas di belakang: false
-12-31 05:05:14.113  5488  5488 I Lumi    : di depan: true
-12-31 05:05:15.245  5488  5488 I Lumi    : di depan: false
-12-31 05:05:15.247  5488  5488 I Lumi    : jeda, tugas di belakang: false
-12-31 05:05:15.247  5488  5488 I Lumi    : minta, jeda: putar=false pip=false
-12-31 05:05:15.247  5488  5488 I Lumi    : sistem: CLOSE_SYSTEM_DIALOGS homekey
-12-31 05:05:45.250  5488  5488 I Lumi    : di depan: true
-12-31 05:05:45.375  5488  5488 I Lumi    : fokus: true, tugas di belakang: false
-12-31 05:05:48.296  5488  5488 I Lumi    : di depan: false
-12-31 05:05:48.298  5488  5488 I Lumi    : jeda, tugas di belakang: false
-12-31 05:05:48.298  5488  5488 I Lumi    : di depan: true
+12-31 05:24:29.972  6060  6060 I Lumi    : di depan: true
+12-31 05:24:34.233  6060  6060 I Lumi    : sistem: CLOSE_SYSTEM_DIALOGS homekey
+12-31 05:24:34.233  6060  6060 I Lumi    : di depan: false
+12-31 05:24:34.385  6060  6060 I Lumi    : jeda, tugas di belakang: true
+12-31 05:24:34.410  6060  6060 I Lumi    : fokus: false, tugas di belakang: true
+12-31 05:24:35.024  6060  6060 I Lumi    : sistem: CLOSE_SYSTEM_DIALOGS homekey
+12-31 05:24:36.227  6060  6060 I Lumi    : mode kecil: true
+12-31 05:24:37.535  6060  6060 I Lumi    : mode kecil: false
+12-31 05:24:38.067  6060  6060 I Lumi    : di depan: true
+12-31 05:24:38.154  6060  6060 I Lumi    : fokus: true, tugas di belakang: false
+12-31 05:24:41.596  6060  6060 I Lumi    : sistem: CLOSE_SYSTEM_DIALOGS recentapps
+12-31 05:24:41.596  6060  6060 I Lumi    : minta, segera, recentapps: putar=true pip=false
+12-31 05:24:41.631  6060  6060 I Lumi    : jendela kecil segera, recentapps: Success(true)
+12-31 05:24:41.631  6060  6060 I Lumi    : di depan: false
+12-31 05:24:41.649  6060  6060 I Lumi    : jeda, tugas di belakang: true
+12-31 05:24:41.649  6060  6060 I Lumi    : minta, jeda: putar=true pip=true
+12-31 05:24:41.653  6060  6060 I Lumi    : fokus: false, tugas di belakang: true
+12-31 05:24:41.715  6060  6060 I Lumi    : sistem: CLOSE_SYSTEM_DIALOGS recentapps
+12-31 05:24:42.290  6060  6060 I Lumi    : mode kecil: true
+12-31 05:24:47.803  6060  6060 I Lumi    : mode kecil: false
+12-31 05:24:48.352  6060  6060 I Lumi    : di depan: true
+12-31 05:24:48.385  6060  6060 I Lumi    : fokus: true, tugas di belakang: false
+12-31 05:24:52.008  6060  6060 I Lumi    : sistem: fullscreen_state_change taskSnapshot
+12-31 05:24:52.008  6060  6060 I Lumi    : minta, segera, taskSnapshot: putar=true pip=false
+12-31 05:24:52.024  6060  6060 I Lumi    : jendela kecil segera, taskSnapshot: Success(true)
+12-31 05:24:52.051  6060  6060 I Lumi    : di depan: false
+12-31 05:24:52.128  6060  6060 I Lumi    : jeda, tugas di belakang: true
+12-31 05:24:52.129  6060  6060 I Lumi    : minta, jeda: putar=true pip=true
+12-31 05:24:52.194  6060  6060 I Lumi    : fokus: false, tugas di belakang: true
+12-31 05:24:52.652  6060  6060 I Lumi    : sistem: CLOSE_SYSTEM_DIALOGS recentapps
+12-31 05:24:54.056  6060  6060 I Lumi    : mode kecil: true
+12-31 05:24:55.223  6060  6060 I Lumi    : mode kecil: false
+12-31 05:24:55.859  6060  6060 I Lumi    : fokus: true, tugas di belakang: false
+12-31 05:24:55.862  6060  6060 I Lumi    : di depan: true
+12-31 05:24:59.411  6060  6060 I Lumi    : di depan: false
+12-31 05:24:59.465  6060  6060 I Lumi    : jeda, tugas di belakang: false
+12-31 05:24:59.591  6060  6060 I Lumi    : fokus: false, tugas di belakang: true
+12-31 05:25:00.189  6060  6060 I Lumi    : mode kecil: true
+12-31 05:25:03.552  6060  6060 I Lumi    : mode kecil: false
+12-31 05:25:04.171  6060  6060 I Lumi    : fokus: true, tugas di belakang: true
+12-31 05:25:04.387  6060  6060 I Lumi    : di depan: true
+12-31 05:25:07.784  6060  6060 I Lumi    : fokus: false, tugas di belakang: false
+12-31 05:25:11.946  6060  6060 I Lumi    : fokus: true, tugas di belakang: false
+12-31 05:25:45.210  6060  6060 I Lumi    : sistem: CLOSE_SYSTEM_DIALOGS homekey
+12-31 05:25:45.271  6060  6060 I Lumi    : di depan: false
+12-31 05:25:45.281  6060  6060 I Lumi    : jeda, tugas di belakang: true
+12-31 05:25:45.284  6060  6060 I Lumi    : fokus: false, tugas di belakang: true
+12-31 05:25:45.581  6060  6060 I Lumi    : sistem: CLOSE_SYSTEM_DIALOGS homekey
+12-31 05:25:46.542  6060  6060 I Lumi    : mode kecil: true
+12-31 05:26:11.352  6060  6060 I Lumi    : mode kecil: false
+12-31 05:26:11.801  6060  6060 I Lumi    : di depan: true
+12-31 05:26:11.884  6060  6060 I Lumi    : fokus: true, tugas di belakang: false
+12-31 05:26:29.886  6060  6060 I Lumi    : di depan: false
+12-31 05:26:29.903  6060  6060 I Lumi    : jeda, tugas di belakang: false
+12-31 05:26:29.963  6060  6060 I Lumi    : fokus: false, tugas di belakang: false
+12-31 05:26:42.603  6060  6060 I Lumi    : di depan: true
+12-31 05:26:42.705  6060  6060 I Lumi    : fokus: true, tugas di belakang: false
+12-31 05:26:45.670  6060  6060 I Lumi    : di depan: false
+12-31 05:26:45.672  6060  6060 I Lumi    : jeda, tugas di belakang: false
+12-31 05:26:45.672  6060  6060 I Lumi    : di depan: true

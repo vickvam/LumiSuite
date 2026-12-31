@@ -1,28 +1,31 @@
 --------- beginning of main
-12-31 04:58:22.510  4576  4576 I Lumi    : di depan: true
-12-31 04:58:23.633  4576  4576 I Lumi    : fokus: true, tugas di belakang: false
-12-31 04:58:38.689  4738  4738 I Lumi    : di depan: true
-12-31 04:58:39.057  4738  4738 I Lumi    : fokus: true, tugas di belakang: false
-12-31 04:58:46.366  4738  4738 I Lumi    : di depan: false
-12-31 04:58:46.497  4738  4738 I Lumi    : jeda, tugas di belakang: false
-12-31 04:58:46.498  4738  4738 I Lumi    : di depan: true
-12-31 05:00:22.350  4738  4738 I Lumi    : fokus: false, tugas di belakang: false
-12-31 05:00:26.674  4738  4738 I Lumi    : fokus: true, tugas di belakang: false
-12-31 05:01:29.661  4738  4738 I Lumi    : fokus: false, tugas di belakang: false
-12-31 05:01:32.783  4738  4738 I Lumi    : fokus: true, tugas di belakang: false
-12-31 05:04:57.241  4738  4738 I Lumi    : di depan: false
-12-31 05:04:57.244  4738  4738 I Lumi    : jeda, tugas di belakang: false
-12-31 05:04:57.451  4738  4738 I Lumi    : fokus: false, tugas di belakang: false
-12-31 05:06:14.681  6474  6474 I Lumi    : di depan: true
-12-31 05:06:14.918  6474  6474 I Lumi    : fokus: true, tugas di belakang: false
-12-31 05:07:02.217  6644  6644 I Lumi    : di depan: true
-12-31 05:07:02.436  6644  6644 I Lumi    : fokus: true, tugas di belakang: false
-12-31 05:07:10.701  6644  6644 I Lumi    : di depan: false
-12-31 05:07:10.706  6644  6644 I Lumi    : jeda, tugas di belakang: false
-12-31 05:07:10.709  6644  6644 I Lumi    : di depan: true
-12-31 05:08:44.066  6644  6644 I Lumi    : fokus: false, tugas di belakang: false
-12-31 05:08:48.920  6644  6644 I Lumi    : fokus: true, tugas di belakang: false
-12-31 05:09:49.131  6644  6644 I Lumi    : fokus: false, tugas di belakang: false
-12-31 05:09:52.387  6644  6644 I Lumi    : fokus: true, tugas di belakang: false
-12-31 05:10:12.372  7457  7457 I Lumi    : di depan: true
-12-31 05:10:14.198  7457  7457 I Lumi    : fokus: true, tugas di belakang: false
+12-31 05:20:54.926  4559  4559 I Lumi    : di depan: true
+12-31 05:20:57.377  4559  4559 I Lumi    : fokus: true, tugas di belakang: false
+12-31 05:21:12.018  4703  4703 I Lumi    : di depan: true
+12-31 05:21:12.278  4703  4703 I Lumi    : fokus: true, tugas di belakang: false
+12-31 05:21:19.601  4703  4703 I Lumi    : di depan: false
+12-31 05:21:19.673  4703  4703 I Lumi    : jeda, tugas di belakang: false
+12-31 05:21:19.673  4703  4703 I Lumi    : di depan: true
+12-31 05:22:53.258  4703  4703 I Lumi    : fokus: false, tugas di belakang: false
+12-31 05:22:58.309  4703  4703 I Lumi    : fokus: true, tugas di belakang: false
+12-31 05:23:56.483  4703  4703 I Lumi    : fokus: false, tugas di belakang: false
+12-31 05:23:59.636  4703  4703 I Lumi    : fokus: true, tugas di belakang: false
+12-31 05:25:00.099  4703  4703 I Lumi    : fokus: false, tugas di belakang: false
+12-31 05:25:26.533  4703  4703 I Lumi    : fokus: true, tugas di belakang: false
+12-31 05:25:42.054  4703  4703 I Lumi    : fokus: false, tugas di belakang: false
+12-31 05:25:45.883  4703  4703 I Lumi    : fokus: true, tugas di belakang: false
+12-31 05:25:51.191  4703  4703 I Lumi    : fokus: false, tugas di belakang: false
+12-31 05:26:13.918  4703  4703 I Lumi    : fokus: true, tugas di belakang: false
+12-31 05:26:16.797  6065  6065 I Lumi    : di depan: true
+12-31 05:26:17.053  6065  6065 I Lumi    : fokus: true, tugas di belakang: false
+12-31 05:26:41.766  6214  6214 I Lumi    : di depan: true
+12-31 05:26:42.025  6214  6214 I Lumi    : fokus: true, tugas di belakang: false
+12-31 05:26:50.304  6214  6214 I Lumi    : di depan: false
+12-31 05:26:50.311  6214  6214 I Lumi    : jeda, tugas di belakang: false
+12-31 05:26:50.312  6214  6214 I Lumi    : di depan: true
+12-31 05:28:21.602  6214  6214 I Lumi    : fokus: false, tugas di belakang: false
+12-31 05:28:26.040  6214  6214 I Lumi    : fokus: true, tugas di belakang: false
+12-31 05:29:29.522  6214  6214 I Lumi    : fokus: false, tugas di belakang: false
+12-31 05:29:32.741  6214  6214 I Lumi    : fokus: true, tugas di belakang: false
+12-31 05:29:50.984  6942  6942 I Lumi    : di depan: true
+12-31 05:29:51.215  6942  6942 I Lumi    : fokus: true, tugas di belakang: false
