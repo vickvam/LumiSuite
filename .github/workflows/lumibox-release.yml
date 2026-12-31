@@ -1,0 +1,24 @@
+name: LumiBox release
+# Publishes a new version when a signed APK is pushed to LumiBox/release
+on:
+  push:
+    branches: [main]
+    paths: ["LumiBox/release/*.apk"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults: { run: { working-directory: LumiBox } }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --print-certs release/LumiBox.apk
+          V=$("$BT/aapt2" dump badging release/LumiBox.apk | sed -n "s/.*versionName='\([^']*\)'.*/\1/p" | head -1)
+          cp release/LumiBox.apk "LumiBox-$V.apk"
+          awk -v v="$V" '/^## /{on=($2==v)} on&&!/^## /' CHANGELOG.md > notes.md
+          gh release create "lumibox-v$V" "LumiBox-$V.apk" --title "LumiBox $V" --notes-file notes.md --target "$GITHUB_SHA"

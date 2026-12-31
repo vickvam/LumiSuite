@@ -90,4 +90,4 @@ jobs:
           sudo apt-get -qq install -y imagemagick >/dev/null
           for d in out/shots*; do (cd "$d" && mogrify -format jpg -resize 900x900 -quality 82 *.png && rm -f *.png) || true; done
           find out -name "*.apk" -exec mv {} out/ \;
-          cd tree && git rm -qr . && cp -r ../out/. . && git add -A . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Build of ${{ github.sha }}" && git push -q
+          cd tree && git rm -qr --ignore-unmatch . && cp -r ../out/. . && git add -A . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Build of ${{ github.sha }}" && git push -q
