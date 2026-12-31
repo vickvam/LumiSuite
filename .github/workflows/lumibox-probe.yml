@@ -1,0 +1,13 @@
+name: LumiBox probe
+on: { push: { branches: ["lumibox-probe"] } }
+permissions: { contents: write }
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 LumiBox/tools/cari.py || true
+      - run: |
+          git config user.name ci; git config user.email ci@users.noreply.github.com
+          git checkout -q --orphan hasil && git rm -rqf . && git add -f cari.json && git commit -qm "Found for ${{ github.sha }}" && git push -q origin HEAD:refs/heads/lumibox-data-${{ github.run_number }}
