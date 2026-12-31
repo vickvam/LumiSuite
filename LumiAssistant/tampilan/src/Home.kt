@@ -30,9 +30,9 @@ fun Shell(ground: Boolean = true) {
     val keep = androidx.compose.runtime.saveable.rememberSaveableStateHolder(); val place = App.places.lastOrNull()
     OnBack(App.places.isNotEmpty() || App.tab != 0) { if (App.places.isNotEmpty()) App.back() else App.open(0) }
     BoxWithConstraints(Modifier.fillMaxSize().then(if (ground) Modifier.backdrop(place == null && App.tab == 0) else Modifier)) {
-        val wide = maxWidth >= 720.dp
+        val wide = maxWidth >= 720.dp; val names = maxWidth >= 1080.dp
         Row(Modifier.fillMaxSize()) {
-            if (wide) Rail(maxWidth >= 1080.dp)
+            if (wide) Rail(names)
             Column(Modifier.weight(1f).fillMaxHeight()) {
                 Box(Modifier.weight(1f)) { keep.SaveableStateProvider(place?.toString() ?: "tab${App.tab}-${App.top}") { when (place) {
                     null -> when (App.tab) { 0 -> ProjectsPage(false); 1 -> ProjectsPage(true); 2 -> PluginsPage(); else -> SetupPage() }

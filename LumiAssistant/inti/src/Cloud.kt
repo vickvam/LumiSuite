@@ -13,7 +13,7 @@ import java.io.File
 @Serializable data class Report(val project: Project, val heard: List<String> = emptyList(), val at: Long = 0, val files: Map<String, String> = emptyMap())
 
 object Cloud {
-    const val NAME = "LumiAssistant"; const val FILE = "lumiassistant.yml"; const val PATH = ".github/workflows/$FILE"
+    const val NAME = "LumiAssistant Cloud"; const val FILE = "lumi-cloud.yml"; const val PATH = ".github/workflows/$FILE"
     /** While something runs or waits; the clock below looks after it only then */
     const val WAITS = "LUMI_TUNGGU"
     fun into(id: String) = "lumi/masuk-$id"

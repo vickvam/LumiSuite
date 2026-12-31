@@ -34,7 +34,7 @@ object Updater {
         }
         return l.fold(null as Release?) { b, r -> if (newer(r.version, b?.version ?: VERSION)) r else b }
     }
-    fun newer(a: String, b: String): Boolean { fun p(v: String) = v.split('.').map { it.takeWhile(Char::isDigit).toLongOrNull() ?: 0L }; val x = p(a); val y = p(b); for (i in 0 until maxOf(x.size, y.size)) { val d = x.getOrElse(i) { 0 }.compareTo(y.getOrElse(i) { 0 }); if (d != 0) return d > 0 }; return false }
+    fun newer(a: String, b: String): Boolean { val p = { v: String -> v.split('.').map { it.takeWhile(Char::isDigit).toLongOrNull() ?: 0L } }; val x = p(a); val y = p(b); for (i in 0 until maxOf(x.size, y.size)) { val d = x.getOrElse(i) { 0 }.compareTo(y.getOrElse(i) { 0 }); if (d != 0) return d > 0 }; return false }
     fun get(r: Release) {
         state = State.Loading(r, 0f)
         App.act { state = try {

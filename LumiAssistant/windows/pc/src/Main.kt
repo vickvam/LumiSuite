@@ -66,7 +66,7 @@ fun begin(args: Array<String>) {
     ConnectivityManager.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() { override fun onCapabilitiesChanged(n: Network, c: NetworkCapabilities) { javax.swing.SwingUtilities.invokeLater { App.online = true } }; override fun onLost(n: Network) { javax.swing.SwingUtilities.invokeLater { App.online = false } } })
     // the computer doesn't fall asleep while it works; the screen may
     if (isWindows) thread(isDaemon = true, name = "terjaga") { var was = false; while (true) { val on = Desk.working != null && App.settings.awake; if (on || was) runCatching { com.sun.jna.platform.win32.Kernel32.INSTANCE.SetThreadExecutionState(if (on) 0x80000000.toInt() or 1 else 0x80000000.toInt()) }; was = on; Thread.sleep(20_000) } }
-    if (packing) rehearse(listOf({ App.open(1) }, { App.open(2) }, { App.open(3) }, { App.go(Place.Keys("github")) }, { App.open(0); App.go(Place.New()) }, { App.fresh() }), { vanish(); exitProcess(0) }) else Updater.opened()
+    if (packing) rehearse(listOf({ App.open(1) }, { App.open(2) }, { App.open(3) }, { App.go(lumi.assistant.ui.Place.Keys("github")) }, { App.open(0); App.go(lumi.assistant.ui.Place.New()) }, { App.fresh() }), { vanish(); exitProcess(0) }) else Updater.opened()
     application { CompositionLocalProvider(LocalWindowExceptionHandlerFactory provides WindowExceptionHandlerFactory { WindowExceptionHandler { oops("LumiAssistant", it) { vanish(); exitProcess(1) } } }) { Whole() } }
 }
 
