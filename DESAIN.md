@@ -168,9 +168,9 @@ Indonesia yang singkat dan sehari-hari: "Belum bisa dimuat", "Anda sedang offlin
 
 ## Membuat aplikasi baru
 
-1. **Android:** salin `Theme.kt`, `Parts.kt`, `Intro.kt`, dan huruf dari LumiMusic. Sesuaikan isinya, jangan ubah warna dan ukurannya.
+1. **Android:** salin `Theme.kt`, `Parts.kt`, `Intro.kt`, dan huruf dari LumiMusic. Sesuaikan isinya, jangan ubah warna dan ukurannya. Berkas mana yang dipakai dan apa yang dibuang ada di `CLAUDE.md`, bagian "Memulai aplikasi baru".
 2. **Web atau Windows:** ikuti bagian platformnya di atas. Bila kode Compose tidak bisa dipakai lagi, pindahkan nilai di atas apa adanya (warna, huruf, sudut, durasi) ke variabel tema, lalu buat ulang komponen dengan nama dan perilaku yang sama.
 3. Buat logo menurut bagian Logo dan simpan di `brand/`.
 4. Pakai komponen di atas dulu; buat yang baru hanya kalau memang belum ada.
-5. Susunan halaman mengikuti fungsi aplikasinya. Rasa, warna, dan geraknya tetap LumiSuite.
+5. Susunan halaman mengikuti fungsi aplikasinya, bukan susunan LumiTube atau LumiMusic: tab, pemutar kecil, dan deretan kartu hanya dipakai kalau memang cocok. Rasa, warna, dan geraknya tetap LumiSuite.
 6. Uji tema gelap dan terang serta mode Performa dan Seimbang, lalu bandingkan dengan LumiTube dan LumiMusic.

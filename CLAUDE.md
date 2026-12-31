@@ -33,12 +33,31 @@ HP teman-temannya bermacam merek dan versi Android. Jangan mengandalkan perilaku
 ## Cara kerja
 
 - Balas dalam bahasa Indonesia, ringkas, dan jujur tentang yang belum bisa diuji.
-- Perbaikan dan fitur LumiTube atau LumiMusic: kerjakan, uji, rilis, kirim APK di chat, lalu laporkan, tanpa bertanya dulu.
+- Perbaikan dan fitur aplikasi yang sudah ada: kerjakan, uji, rilis, kirim filenya di chat, lalu laporkan, tanpa bertanya dulu.
 - Aplikasi baru juga langsung dikerjakan sampai rilis. Kalau ada yang belum jelas, pilih sendiri yang paling sesuai dengan LumiTube dan LumiMusic, lalu laporkan pilihannya. Bertanya hanya untuk hal yang tidak bisa dibatalkan.
 - Revisi yang bisa terulang di aplikasi lain langsung dicatat di `PERILAKU.md` atau `DESAIN.md` dalam rilis yang sama, tanpa menunggu diminta.
 - Masukan biasanya berupa foto layar bernomor. "Seperti LumiTube" berarti samakan dengan perilaku LumiTube.
 - Aplikasi baru: folder baru di akar repo dengan `README.md`, `CHANGELOG.md`, `version.properties`, `brand/` untuk logo, dan `release/` untuk hasil jadinya, seperti `LumiMusic`. Tambahkan juga ke tabel di atas.
 - Kode dari proyek lain hanya untuk ide; tulis sendiri. Lisensi repo ini GPL-3.0.
+
+## Memulai aplikasi baru
+
+Aplikasi berikutnya **bukan tentang YouTube**. LumiTube dan LumiMusic adalah contoh rasa, gerak, dan cara kerja; isinya tidak ikut.
+
+1. Tentukan nama (`Lumi…`), fungsi utama, aplikasi acuan, dan ciri khasnya. Kalau pemilik tidak menyebutnya, pilih sendiri dan laporkan.
+2. Buat folder `Lumi…` di akar repo. Android: `applicationId` `com.vickvam.lumi…`, minSdk 26, targetSdk sama dengan LumiMusic, versi pertama 1.0.0.
+3. **Dipakai lagi dari LumiMusic** (`LumiMusic/app/src/main/java/com/vickvam/lumimusic/`), nama paketnya diganti:
+   - `ui/Theme.kt`, `ui/Intro.kt`, `res/font`: apa adanya.
+   - `ui/Parts.kt`: komponen umum saja (`Header`, `Pill`, `Segments`, `Empty`, `Ghosts`, `Sheet`, `Line`, `NameDialog`, `Load`). Buang yang tentang lagu (`SongRow`, `Tile`, `VideoTile`, `CardRow`).
+   - `ui/Setup.kt`: susunan pengaturan dan `ResetRow`.
+   - `Store.kt`: cara menyimpan (`settingsOf`, `before`, `reset`). `before` mulai kosong. Isi `Settings` ditulis baru.
+   - `Updater.kt`: ganti `TAG`, `FILE`, nama APK, dan alamat `version.properties`. Pembantunya (`open`, `whyNot`, `objects`) ada di paket `yt`; pindahkan yang dipakai saja.
+4. **Jangan ikut terbawa:** `yt/`, `Player.kt`, `LoginActivity`, layanan pemutar, serta izin, `intent-filter` YouTube, dan `supportsPictureInPicture` di manifes. Minta hanya izin yang dipakai.
+5. **Data pengguna:** LumiMusic mematikan cadangan Android (`allowBackup`) karena menyimpan sesi masuk. Aplikasi yang menyimpan karya atau catatan pengguna perlu cara mencadangkan: ekspor dan impor file, dan cadangan Android kalau tidak ada sesi masuk atau rahasia di dalamnya.
+6. **Windows:** pakai lagi `LumiTube/windows/dasar` (`Shell`, `Calm`, `Ui`, `System`, `Installer`, `Files`), tanpa `media/` dan `Web.kt` kecuali memang perlu, supaya pemasangnya kecil. Buat proyek dan workflow sendiri, jangan ditumpangkan ke `lumi-windows.yml`.
+7. **Android TV:** contoh fokus remote ada di `LumiTube/tv` (`Spot.kt`). **Web:** ikuti bagian Web di `DESAIN.md`.
+8. Buat workflow uji dan rilisnya, serta `tools/smoke.sh` yang menjalankan fungsi utamanya. Pemeriksaan minimalnya ada di `PERILAKU.md`, bagian "Periksa sebelum rilis".
+9. Tambahkan aplikasinya ke tabel di atas.
 
 ## Wajib ada di setiap aplikasi Lumi
 

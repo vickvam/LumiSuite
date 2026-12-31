@@ -21,6 +21,8 @@ Inti keinginan pemilik: aplikasi terasa akrab sejak pertama dibuka, halus, tidak
 - Ditutup atau dibersihkan berarti selesai: proses, suara, dan notifikasinya berhenti. Yang memang harus lanjut (unduhan, pencadangan, timer) terlihat di notifikasi dan bisa dihentikan dari sana.
 - Dibuka lagi setelah dibersihkan, aplikasi mulai di halaman pertama paling atas.
 - **Pekerjaan pengguna tidak pernah hilang.** Tulisan, isian, dan perubahan disimpan otomatis. Mulai bersih berarti halamannya kembali ke awal, bukan datanya terhapus. Draf yang belum selesai mudah ditemukan lagi.
+- Yang sedang berjalan dan perlu dilihat tanpa disentuh (timer, panduan langkah, pemutaran) menahan layar tetap menyala, dengan saklar di Pengaturan. Begitu dijeda atau selesai, waktu layar kembali mengikuti perangkat. Halaman biasa tidak menahan layar.
+- Kembali di halaman pertama keluar dari aplikasi seperti lazimnya, tanpa menghilangkan yang sedang berjalan atau sedang ditulis.
 - Berpindah aplikasi sebentar tidak mengubah apa pun: halaman, isian, dan posisi tetap sama, juga bila sistem sendiri yang mematikan prosesnya.
 
 *Sebab teknis:* Android bisa mematikan layanan saat aplikasi lama tidak dipakai, sehingga `onTaskRemoved` tidak dipanggil padahal prosesnya masih hidup dan objek global masih berisi. Karena itu, periksa juga di `onCreate`: jendela baru (`savedInstanceState == null`), dibuka dari peluncur, dan tidak ada yang sedang berjalan berarti kosongkan keadaan sementara dan kembalikan posisi gulir.
@@ -57,6 +59,12 @@ Inti keinginan pemilik: aplikasi terasa akrab sejak pertama dibuka, halus, tidak
 - Proses panjang menampilkan kemajuan, bisa dibatalkan, dan lanjut setelah terputus.
 - Masuk akun, bila perlu, lewat halaman resminya dengan sinkronisasi otomatis. Aplikasi tetap berguna tanpa masuk akun sejauh fungsinya memungkinkan.
 - Data pribadi tetap di perangkat kecuali pengguna memilih lain. Tidak ada iklan atau pelacakan.
+
+## Perangkat yang berbeda-beda
+
+- Lulus di emulator bukan bukti untuk semua HP. Merek (terutama Xiaomi, POCO, Oppo, Vivo, dan Samsung) dan versi Android bisa berbeda dalam menjeda, membatasi latar belakang, dan mengirim tanda sistem.
+- Jangan bergantung pada satu tanda dari sistem. Sediakan cara lain untuk mengenali keadaan yang sama.
+- Kalau sebuah masalah hanya ada di HP tertentu, buat aplikasi mencatat tanda dari sistem dan sediakan tombol untuk menyalinnya. Isinya tanpa data pribadi.
 
 ## Memuat, jaringan, dan galat
 
