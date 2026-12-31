@@ -24,7 +24,9 @@ val adapt by tasks.registering(Adapt::class) {
         "Player.kt" to listOf(
             cut("/** YouTube slows a file down", "/** A song in the queue; the same one"),
             cut("/** Keeps the music going in the background"),
-            sub("""(?s)exo = ExoPlayer\.Builder\(ctx\).*?generateAudioSessionId\(\)""", "exo = Sources.player()"),
+            // the equalizer is made of mpv's filters there
+            put("package com.vickvam.lumimusic\n", "package com.vickvam.lumimusic\n\nimport lumi.desk.media.BassBoost\nimport lumi.desk.media.Equalizer\n"),
+            sub("""(?s)val sound = object .*?generateAudioSessionId\(\)""", "exo = Sources.player()"),
             put("if (p.playWhenReady && !going) PlaybackService.wake(Store.ctx)\n", "\n"),
             put("; exo.skipSilenceEnabled = on", ""),
         ),

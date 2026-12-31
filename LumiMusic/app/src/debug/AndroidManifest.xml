@@ -1,0 +1,2 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"><!-- only for LoudTest, which listens to what comes out; never in a release -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" /></manifest>

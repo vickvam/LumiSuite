@@ -1,5 +1,11 @@
 # Perubahan
 
+## 1.1.10
+
+- Equalizer yang dinaikkan sekarang benar-benar menambah kencang. Sebelumnya memakai equalizer bawaan Android, yang menurunkan volume seluruh lagu saat slidernya dinaikkan
+- Hasil equalizer sama di semua merek HP, dan menggeser slider tidak menimbulkan bunyi klik
+- Pengaturan equalizer Anda tetap; suaranya bisa terdengar lebih kencang dari sebelumnya
+
 ## 1.1.9
 
 - Lirik mengambang saat membuka aplikasi terbaru di HP Xiaomi, POCO, dan Redmi: diminta sebelum HyperOS menjeda aplikasi

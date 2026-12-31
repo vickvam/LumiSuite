@@ -30,8 +30,8 @@ object Tone {
         javax.swing.SwingUtilities.invokeLater {
             waits = false
             val all = eq?.parts().orEmpty() + bass?.parts().orEmpty()
-            // room above, or loud songs would crackle
-            val f = if (all.isEmpty()) "" else "lavfi=[volume=-4dB,${all.joinToString(",")},alimiter=limit=0.97:level=0]"
+            // never turned down first: then a little more of something made the whole song softer. What doesn't fit is held back, and the last bit of it rounded off
+            val f = if (all.isEmpty()) "" else "lavfi=[${all.joinToString(",")},volume=0.77,alimiter=limit=1:level=0:release=60,volume=1.3,asoftclip=type=cubic:threshold=0.97]"
             if (f != last) { last = f; player.tone(f) }
         }
     }
