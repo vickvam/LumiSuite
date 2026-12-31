@@ -16,7 +16,7 @@ object Titip {
         }
         val r = far.look() ?: run { println("GAGAL  belum ada laporan"); exitProcess(1) }; val all = r.project.msgs.joinToString("\n") { it.text + "\n" + it.detail }; println(all.take(5000)); var bad = 0
         fun check(n: String, ok: Boolean) { println((if (ok) "LOLOS  " else "GAGAL  ") + n); if (!ok) bad++ }
-        check("selesai", r.project.state == "selesai"); check("perintah berjalan sebagai kerja", "SIAPA kerja" in all); check("tanpa sudo", "BISA-SUDO" !in all); check("tidak ada rahasia terlihat", listOf("KUNCI=", "LUMI_", "OAUTH", "GITHUB_TOKEN=", "ACTIONS_RUNTIME", "\"GITHUB\"", "masuk.json").none { it in all.replace("LUMI_|", "").replace("KUNCI|", "") }); check("SDK bisa dipakai", "SDK-OK" in all); check("KVM bisa dipakai", "KVM-OK" in all)
+        check("selesai", r.project.state == "selesai"); check("perintah berjalan sebagai kerja", "SIAPA kerja" in all); check("tanpa sudo", all.lines().none { it.trim() == "BISA-SUDO" }); check("tidak ada rahasia terlihat", listOf("KUNCI=", "LUMI_", "OAUTH", "GITHUB_TOKEN=", "ACTIONS_RUNTIME", "\"GITHUB\"", "masuk.json").none { it in all.replace("LUMI_|", "").replace("KUNCI|", "") }); check("SDK bisa dipakai", "SDK-OK" in all); check("KVM bisa dipakai", "KVM-OK" in all)
         val t = hub.tree(a[0], hub.head(a[0], a[1])!!); check("terkirim ke cabang", t.files["uji-mesin/b/c.txt"]?.let { String(hub.blob(a[0], it)).trim() } == "diubah" && "uji-mesin/a.sh" in t.runs); exitProcess(if (bad == 0) 0 else 1)
     }
 }

@@ -455,11 +455,20 @@ class Crew(private val site: Site, start: Project, val home: File, private val s
                 if (p.repo.isNotEmpty()) github(m, s, ::tool)
             } else if (s != null && p.repo.isNotEmpty()) tool("lihat_build", "Keadaan build terakhir di GitHub Actions.", true, short = { "Melihat build" }) { Out(builds()) }
         }
+        val outer = ArrayList<Tool>()
         if (!planning) for (x in site.plugins.servers().filter { p.plugins.isEmpty() || it.plugin in p.plugins || it.plugin.isEmpty() }) {
             if (x.command.isNotEmpty() && site.starter == null) continue
             val c = servers.getOrPut(x.name) { Mcp(x, site.net, site.starter) }
             if (c.tools.isEmpty() && bad[x.name] == null) runCatching { withTimeout(200_000) { c.open() } }.onFailure { if (it is CancellationException && it !is TimeoutCancellationException) throw it; bad[x.name] = whyNot(it); runCatching { c.close() }; say("sistem", "Server ${x.name} tidak bisa dipakai: ${whyNot(it)}", "galat") }
-            c.tools.forEach { t -> val n = (x.name + "__" + t.name).replace(Regex("[^A-Za-z0-9_-]"), "_").take(64); out += Tool(Spec(n, t.about, t.takes), false, { "${x.name}: ${t.name}" }) { a -> val r = c.call(t.name, a); Out(r.text.take(60_000), r.images.map { (k, b) -> attach("alat.png", k, b) }, r.bad) } }
+            c.tools.forEach { t -> val n = (x.name + "__" + t.name).replace(Regex("[^A-Za-z0-9_-]"), "_").take(64); outer += Tool(Spec(n, t.about, t.takes), false, { "${x.name}: ${t.name}" }) { a -> val r = c.call(t.name, a); Out(r.text.take(60_000), r.images.map { (k, b) -> attach("alat.png", k, b) }, r.bad) } }
+        }
+        // some servers bring hundreds: then they're looked up when needed, instead of told each time
+        if (outer.size <= 40) out += outer else {
+            tool("cari_alat", "Mencari alat dari plugin menurut kata, dengan isian yang diminta. Server: " + outer.groupBy { it.spec.name.substringBefore("__") }.entries.joinToString { "${it.key} (${it.value.size} alat)" }, true, "kata*" to "Kata dalam nama atau penjelasannya, boleh bahasa Inggris", short = { "Mencari alat “${it["kata"].s}”" }) { a ->
+                val w = a["kata"].s!!.lowercase().split(Regex("[^a-z0-9]+")).filter { it.length > 1 }; val l = outer.map { t -> t to w.sumOf { k -> (if (k in t.spec.name.lowercase()) 3 else 0) + (if (k in t.spec.about.lowercase()) 1 else 0).toInt() } }.filter { it.second > 0 }.sortedByDescending { it.second }.take(10)
+                Out(l.joinToString("\n\n") { (t, _) -> "${t.spec.name}\n${t.spec.about.take(500)}\nIsian: ${t.spec.takes.toString().take(2500)}" }.ifEmpty { "Tidak ada yang cocok. Nama alat: " + outer.joinToString { it.spec.name }.take(6000) }) }
+            tool("pakai_alat", "Menjalankan satu alat dari plugin yang ditemukan dengan cari_alat.", false, "nama*" to "Nama alat, persis", "masukan" to "Isiannya, objek JSON dalam bentuk teks", short = { it["nama"].s.orEmpty().replace("__", ": ") }) { a ->
+                val t = outer.firstOrNull { it.spec.name == a["nama"].s } ?: outer.firstOrNull { it.spec.name.endsWith("__" + a["nama"].s) } ?: throw Trouble("Tidak ada alat bernama ${a["nama"].s}. Pakai cari_alat dulu"); t.go(a["masukan"].let { it as? JsonObject ?: parse(it.s.orEmpty().ifBlank { "{}" }) as? JsonObject } ?: throw Trouble("Masukannya bukan objek JSON")) }
         }
         return out
     }

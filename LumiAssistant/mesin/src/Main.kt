@@ -40,7 +40,7 @@ private class CloudSite(override val hub: Hub, private val parcel: Parcel, priva
     private val android = System.getenv("ANDROID_HOME").orEmpty()
     private val pass0 = buildMap { for (k in listOf("PATH", "ANDROID_HOME", "ANDROID_SDK_ROOT", "JAVA_HOME", "JAVA_HOME_17_X64", "JAVA_HOME_21_X64", "LANG", "GRADLE_HOME", "CHROME_BIN")) System.getenv(k)?.let { put(k, it) }; put("CI", "true"); put("GIT_CONFIG_COUNT", "1"); put("GIT_CONFIG_KEY_0", "safe.directory"); put("GIT_CONFIG_VALUE_0", "*") }
     private val shield = listOf("env", "-i", "HOME=" + (if (alone) PLACE.path else "/home/kerja"), "TERM=dumb") + pass0.map { "${it.key}=${it.value}" }
-    override val shell = Shell("Ubuntu (bash), mesin GitHub dengan Java, Node, Python, Docker, dan Android SDK") { c -> user("kerja", shield + listOf("bash", "-c", "umask 002; $c")) }
+    override val shell = Shell("Ubuntu (bash), mesin GitHub dengan Java, Node, Python, dan Android SDK; tanpa sudo dan Docker") { c -> user("kerja", shield + listOf("bash", "-c", "umask 002; $c")) }
     override val starter = { c: List<String>, e: Map<String, String> -> ProcessBuilder(user("kerja", shield + e.map { "${it.key}=${it.value}" } + c)).directory(PLACE) }
     private val hasClaude = alone || File("/home/claude/.masuk").let { runCatching { ProcessBuilder("sudo", "-n", "test", "-f", it.path).start().waitFor() == 0 }.getOrDefault(false) }
     override val claude = if (!hasClaude) null else ClaudeCode(File(if (alone) HOME.path else "/tmp/lumi")) { c -> ProcessBuilder(if (alone) c else listOf("sudo", "-n", "-H", "-u", "claude", "--", "bash", "-c", ". ~/.masuk; export DISABLE_AUTOUPDATER=1 MCP_TOOL_TIMEOUT=14400000 MCP_TIMEOUT=60000; exec \"$0\" \"$@\"") + c) }

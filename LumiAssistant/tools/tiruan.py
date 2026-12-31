@@ -54,7 +54,7 @@ def play(who, step, said, tools, last):
     if "RAHASIA" in said:
         plan = [("", [("tulis_file", {"path": "kunci.txt", "isi": "token = ghp_" + "a1B2" * 10})]), ("", [("kirim", {"pesan": "coba"})]), ("Ditahan, saya hapus.", [("hapus_file", {"path": "kunci.txt"})]), ("Kuncinya tidak jadi dikirim.", [])]
         return plan[min(step, 3)]
-    if "IZIN" in said:
+    if "IZIN" in said or "izin dulu" in said:
         return ("", [("perintah", {"perintah": "git push --force origin main"})]) if step == 0 else ("Dijawab: " + last[:60], [])
     if "GAMBAR" in said:
         return ("", [("baca_file", {"path": "logo.png"})]) if step == 0 else ("Gambar itu merah.", [])
@@ -182,6 +182,17 @@ class H(http.server.BaseHTTPRequestHandler):
     # ---------- GitHub ----------
     def hub(self, m, path, b, raw):
         me = f"http://127.0.0.1:{PORT}"
+        # OpenAI's sign-in
+        if path == "/api/accounts/authorize":
+            q = self.q; STATE["gpt"] = q; assert q["code_challenge_method"] == "S256" and "chatgpt.tokens.use.direct" in q["scope"]
+            return self.send(302, Location=q["redirect_uri"] + "?" + urllib.parse.urlencode({"code": "k1", "state": q["state"], "client_id": "oaiapp_uji" if q["client_id"] == "dynamic_agent_client" else q["client_id"]}))
+        if path == "/api/accounts/oauth/token":
+            import hashlib
+            f = dict(urllib.parse.parse_qsl(raw.decode())); q = STATE["gpt"]
+            if f["grant_type"] == "authorization_code" and (base64.urlsafe_b64encode(hashlib.sha256(f["code_verifier"].encode()).digest()).decode().rstrip("=") != q["code_challenge"] or f["client_id"] != "oaiapp_uji" or f["redirect_uri"] != q["redirect_uri"]): return self.send(400, {"error": "invalid_grant"})
+            if f["grant_type"] == "refresh_token" and f["refresh_token"] != STATE.get("putar"): return self.send(400, {"error": "invalid_grant"})
+            STATE["putar"] = f"segar{time.time_ns()}"; claims = base64.urlsafe_b64encode(json.dumps({"nonce": q["nonce"], "email": "uji@contoh.id"}).encode()).decode().rstrip("=")
+            return self.send(200, {"access_token": "akses-chatgpt-uji", "refresh_token": STATE["putar"], "expires_in": 100, "scope": q["scope"], "id_token": f"x.{claims}.y"})
         if path == "/user": return self.send(200, {"login": "coba"}, X_OAuth_Scopes="repo, workflow")
         if path == "/user/repos" and m == "GET": return self.send(200, [self.repo(o + "/" + r[:-4]) for o in sorted(os.listdir(ROOT)) if os.path.isdir(os.path.join(ROOT, o)) for r in sorted(os.listdir(os.path.join(ROOT, o))) if r.endswith(".git")])
         if path == "/user/repos": make("coba/" + b["name"], {"README.md": "# " + b["name"] + "\n"}); return self.send(201, self.repo("coba/" + b["name"]))
