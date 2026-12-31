@@ -50,7 +50,8 @@ fun main(args: Array<String>) {
     }
     w.step("cloud") {
         val pr = Project(newId(), "Di awan", "cloud", "coba/proyek", "main", team = team); w.ui { App.k.create(pr).say("Buatkan catatan"); App.places.clear(); App.tab = 0; App.go(Place.Work(pr.id)) }
-        fun c() = w.ui { App.projects.first { it.id == pr.id } }; Thread.sleep(1500); w.shot("cloud-mulai"); w.check("dikerjakan di cloud", w.until(100) { c().tasks.isNotEmpty() }, c().state + c().note); w.shot("cloud"); w.check("cloud selesai", w.until(100) { c().state == "selesai" }, c().state + c().note + c().msgs.takeLast(2).map { it.text + it.detail.take(200) })
+        fun c() = w.ui { App.projects.first { it.id == pr.id } }
+        Thread.sleep(1500); w.shot("cloud-mulai"); w.check("dikerjakan di cloud", w.until(100) { c().tasks.isNotEmpty() }, c().state + c().note); w.shot("cloud"); w.check("cloud selesai", w.until(100) { c().state == "selesai" }, c().state + c().note + c().msgs.takeLast(2).map { it.text + it.detail.take(200) })
     }
     w.step("coretan") {
         val i = java.awt.image.BufferedImage(900, 500, 1).also { val g = it.createGraphics(); g.color = java.awt.Color(0x1F7BFF); g.fillRect(0, 0, 900, 500); g.color = java.awt.Color.WHITE; g.fillRect(100, 100, 300, 60) }; val b = java.io.ByteArrayOutputStream().also { javax.imageio.ImageIO.write(i, "png", it) }.toByteArray()
