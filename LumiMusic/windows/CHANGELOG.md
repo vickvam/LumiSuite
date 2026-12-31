@@ -1,5 +1,10 @@
 # Perubahan
 
+## 1.0.7
+
+- Equalizer tidak lagi menurunkan volume lebih dulu: kenaikan kecil, preset, dan bass sekarang menambah kencang, bukan mengurangi
+- Pengaturan equalizer Anda tetap; suaranya bisa terdengar lebih kencang dari sebelumnya
+
 ## 1.0.6
 
 - Lirik mengambang juga muncul saat Anda membuka aplikasi lain, tidak hanya saat LumiMusic dikecilkan, dan hilang saat Anda kembali
