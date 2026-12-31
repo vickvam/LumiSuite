@@ -1,5 +1,15 @@
 # Riwayat LumiAssistant (HP)
 
+## 1.0.2
+
+- **Ulangi jawaban**, dengan model yang sama atau model lain.
+- **Edit pesan** yang sudah dikirim, lalu AI menjawab ulang dari situ.
+- **Pencarian web lebih kuat.** Pencarian bawaan penyedia dicoba dulu, juga untuk penyedia lain. Cadangannya Bing dan Google News, tanpa kunci.
+- Kalau pencarian gagal, AI bilang gagal dan tidak menyimpulkan "tidak ada". Saran memasang Tavily muncul di chat.
+- Pemakaian token terlihat di menu chat, dan nama chat atau proyek bisa diganti dari dalamnya.
+- Tombol model tidak lagi mepet dengan tombol kirim. Nama yang panjang dipotong di tengah, dan tertulis utuh di atas chat.
+- Hasil langkah turun ke baris berikutnya, tidak terpotong.
+
 ## 1.0.1
 
 - **Chat dan Work terpisah.** Aplikasi langsung terbuka di Chat: obrolan biasa yang santai, tanpa GitHub. Work untuk proyek sampai rilis. Riwayat Tanya pindah ke Chat.

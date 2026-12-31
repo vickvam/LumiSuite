@@ -32,6 +32,8 @@ object App {
     var turn by mutableIntStateOf(0); private set
     var tab by mutableIntStateOf(0)
     val places = mutableStateListOf<Place>()
+    /** You don't want to hear about search keys, for now */
+    var quietSearch by mutableStateOf(false)
     var said by mutableStateOf<String?>(null)
     /** What was typed and not sent, by project: never lost */
     val drafts = mutableStateMapOf<String, String>()

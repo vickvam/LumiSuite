@@ -76,7 +76,7 @@ fun Markdown(s: String, modifier: Modifier = Modifier, tint: Color = water.text)
     } } } }
 }
 @Composable
-fun CodeBox(t: String, lang: String = "", high: Int = 460) = Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (water.dark) Color(0x66020A1E) else Color(0x99FFFFFF)).border(1.dp, water.line, RoundedCornerShape(12.dp))) {
+fun CodeBox(t: String, lang: String = "", high: Int = 460, wrap: Boolean = false) = Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (water.dark) Color(0x66020A1E) else Color(0x99FFFFFF)).border(1.dp, water.line, RoundedCornerShape(12.dp))) {
     Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) { Text(lang.ifEmpty { "teks" }, Modifier.weight(1f), water.soft, style = Type.tiny); Box(Modifier.clip(RoundedCornerShape(10.dp)).press { copyWords(t); App.say("Tersalin") }.padding(8.dp)) { Sym(Icons.Rounded.ContentCopy, "Salin", 16.dp, water.soft) } }
-    Text(t, Modifier.heightIn(max = high.dp).verticalScroll(rememberScrollState()).horizontalScroll(rememberScrollState()).padding(start = 12.dp, end = 12.dp, bottom = 12.dp), water.text, style = Type.code, softWrap = false)
+    Text(t, Modifier.heightIn(max = high.dp).verticalScroll(rememberScrollState()).then(if (wrap) Modifier else Modifier.horizontalScroll(rememberScrollState())).padding(start = 12.dp, end = 12.dp, bottom = 12.dp), water.text, style = Type.code, softWrap = wrap)
 }

@@ -16,6 +16,7 @@ Untuk Claude: pemilik sangat menyukai desain ini dan ingin aplikasi berikutnya t
 - Tanda "terpilih" adalah tetes air. Ikon Shorts juga tetes air. Bilah penyimpanan terisi seperti air.
 - Di LumiMusic, permukaan air di pemutar naik mengikuti kemajuan lagu.
 - Halaman kosong di tab yang bersebelahan memakai `Empty` langsung tanpa jarak tambahan, supaya logonya sama tinggi saat pindah tab.
+- Nama panjang yang bedanya di ujung (nama model, versi) dipotong di tengah, dan tertulis utuh di satu tempat. Tombol dalam satu baris berjarak paling sedikit 8 dp.
 - Tombol melayang tidak menutupi teks. Taruh di baris kolom pesan atau bilah yang sudah ada.
 - Di LumiAssistant, tim AI adalah sungai: aliran Ketua di tengah, bercabang saat tugas dibagi, dan menyatu lagi saat hasilnya digabung. Yang bekerja mengalir, yang menunggu tenang (`River.kt`).
 - Di LumiBox, poster besar memantul di air, kecerahan dan volume terisi seperti gelas, dan botol hanyut memilihkan film.

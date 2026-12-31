@@ -12,9 +12,13 @@ class Web(private val net: Net, private val key: (String) -> String?) {
         val why = ArrayList<String>()
         for (way in listOf<suspend () -> List<Hit>?>({ key("tavily")?.let { tavily(q, it) } }, { key("brave")?.let { brave(q, it) } })) try { way()?.takeIf { it.isNotEmpty() }?.let { return show(it) } } catch (e: Trouble) { why += e.say }
         if (by != null) try { by(q)?.takeIf { it.isNotBlank() }?.let { return it } } catch (e: Trouble) { why += e.say }
-        try { duck(q).takeIf { it.isNotEmpty() }?.let { return show(it) } } catch (e: Trouble) { why += e.say }
-        try { wiki(q).takeIf { it.isNotEmpty() }?.let { return "Mesin pencari umum tidak menjawab. Ini dari Wikipedia:\n" + show(it) } } catch (e: Trouble) { why += e.say }
-        throw Trouble("Pencarian web gagal: ${why.distinct().joinToString("; ").ifEmpty { "tidak ada hasil" }}. Kunci Tavily atau Brave di Pengaturan membuatnya lebih pasti")
+        // without a key: a public page, and what's in the news, which knows what is new
+        var web: List<Hit> = emptyList()
+        for (way in listOf<suspend () -> List<Hit>>({ duck(q) }, { bing(q) })) { try { web = way() } catch (e: Trouble) { why += e.say }; if (web.isNotEmpty()) break }
+        val news = try { news(q) } catch (e: Trouble) { why += e.say; emptyList() }
+        if (web.isNotEmpty() || news.isNotEmpty()) return listOfNotNull(show(web).ifEmpty { null }, if (news.isEmpty()) null else "Dari berita (judul dan tanggalnya saja):\n" + show(news)).joinToString("\n\n")
+        try { wiki(q).takeIf { it.isNotEmpty() }?.let { return "$OLD\n" + show(it) } } catch (e: Trouble) { why += e.say }
+        throw Trouble("$FAILED (${why.distinct().joinToString("; ").ifEmpty { "tidak ada hasil" }}). Kamu belum tahu jawabannya: katakan ke pengguna bahwa pencariannya gagal, dan jangan menyimpulkan bahwa hal itu tidak ada. Kunci Tavily atau Brave di Pengaturan membuat pencarian lebih pasti")
     }
     private fun show(h: List<Hit>) = h.take(8).joinToString("\n\n") { "${it.title}\n${it.url}\n${it.text.take(500)}" }
     private suspend fun json(m: String, u: String, h: Map<String, String>, b: JsonElement? = null, who: String): JsonElement? = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { val (c, t) = net.call(m, u, h, b, 25_000); if (c >= 400) throw Trouble("$who menolak ($c)", c); parse(t) }
@@ -26,6 +30,19 @@ class Web(private val net: Net, private val key: (String) -> String?) {
         Regex("(?is)<a[^>]*class=\"result__a\"[^>]*href=\"([^\"]+)\"[^>]*>(.*?)</a>(.*?)(?=<a[^>]*class=\"result__a\"|$)").findAll(t).mapNotNull { m ->
             val u = Page.plain(m.groupValues[1]).let { x -> Regex("[?&]uddg=([^&]+)").find(x)?.groupValues?.get(1)?.let { java.net.URLDecoder.decode(it, "UTF-8") } ?: x }
             if (!u.startsWith("http") || "duckduckgo.com/y.js" in u) null else Hit(Page.text(m.groupValues[2]), u, Regex("(?is)class=\"result__snippet\"[^>]*>(.*?)</a>").find(m.groupValues[3])?.groupValues?.get(1)?.let { Page.text(it) }.orEmpty()) }.take(8).toList()
+    }
+    private suspend fun rss(u: String, name: String): List<Hit> = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        val (c, t) = net.call("GET", u, who, null, 20_000); if (c != 200) throw Trouble("$name menolak ($c)", c); feed(t) }
+    private suspend fun bing(q: String) = rss("https://www.bing.com/search?format=rss&count=8&q=${enc(q)}", "Bing").take(8)
+    private suspend fun news(q: String) = rss("https://news.google.com/rss/search?q=${enc(q)}&hl=id&gl=ID&ceid=ID:id", "Google News").ifEmpty { rss("https://news.google.com/rss/search?q=${enc(q)}&hl=en-US&gl=US&ceid=US:en", "Google News") }.take(6)
+    companion object {
+        /** How a search that didn't work begins, so the screen can tell */
+        const val FAILED = "Pencarian web gagal"
+        const val OLD = "Mesin pencari dan berita tidak menjawab. Ini hanya dari Wikipedia dan bisa ketinggalan; kalau yang dicari tidak ada di sini, katakan bahwa pencariannya terbatas, bukan bahwa hal itu tidak ada."
+        fun feed(t: String): List<Hit> = Regex("(?is)<item\\b.*?</item>").findAll(t).mapNotNull { m ->
+            fun v(k: String) = Regex("(?is)<$k\\b[^>]*>(.*?)</$k>").find(m.value)?.groupValues?.get(1)?.trim()?.removePrefix("<![CDATA[")?.removeSuffix("]]>").orEmpty()
+            val title = Page.text(Page.plain(v("title"))).trim(); val u = Page.plain(v("link")).trim(); val at = v("pubDate").take(16).trim(); val more = Page.text(Page.plain(v("description"))).replace(Regex("\\s+"), " ").trim().takeIf { !it.startsWith(title.take(30)) }.orEmpty()
+            if (title.isEmpty() || !u.startsWith("http")) null else Hit(title, u, listOf(at, more).filter { it.isNotEmpty() }.joinToString(". ")) }.toList()
     }
     class Opened(val text: String, val image: Pair<String, ByteArray>? = null)
     suspend fun open(url: String): Opened = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {

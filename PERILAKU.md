@@ -100,6 +100,8 @@ Contoh jadinya: `LumiAssistant`.
 - Kunci dan kata sandi tidak pernah diberikan ke AI, ke perintah yang dijalankannya, ke catatan, atau ke repo. Yang akan dikirim diperiksa dulu.
 - Yang gagal diulang boleh terus dicoba, dengan peringatan. Langkah yang sama persis dengan hasil yang sama dihentikan.
 - Obrolan biasa dan pekerjaan dipisah. Obrolan langsung bisa diketik tanpa pengaturan, dengan gaya santai; pekerjaan punya alat, laporan, dan sambungannya sendiri.
+- Yang gagal dicari dikatakan gagal, bukan "tidak ada". Kalau cara gratisnya lemah, tawarkan yang lebih pasti di tempat gagalnya, dan sarannya bisa ditutup.
+- Jawaban bisa diulang dan pesan bisa diedit. Yang akan terhapus karenanya dikatakan dulu.
 - Model bisa diganti kapan saja tanpa kehilangan percakapan. Kalau datanya jadi dikirim ke penyedia lain, katakan.
 - Istilah teknis (plugin, skill, MCP) dijelaskan satu kalimat di tempatnya, dan yang bawaan bisa dimatikan.
 - AI selalu diberi tahu nama model, penyedia, dan effort-nya sendiri. Tanpa itu ia menebak dan bisa mengaku sebagai model lain.

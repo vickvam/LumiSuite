@@ -36,18 +36,19 @@ import androidx.compose.ui.unit.dp
 val alarm: Color @Composable get() = if (water.dark) Color(0xFFFF9C9C) else Color(0xFFB3261E)
 
 @Composable
-fun Header(title: String, back: (() -> Unit)? = null, sub: String? = null, actions: @Composable RowScope.() -> Unit = {}) = Row(Modifier.fillMaxWidth().then(if (isDesk) Modifier else Modifier.statusBarsPadding()).height(56.dp).padding(start = if (back == null) 16.dp else 4.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+fun Header(title: String, back: (() -> Unit)? = null, sub: String? = null, whole: Boolean = false, actions: @Composable RowScope.() -> Unit = {}) = Row(Modifier.fillMaxWidth().then(if (isDesk) Modifier else Modifier.statusBarsPadding()).heightIn(min = 56.dp).padding(start = if (back == null) 16.dp else 4.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
     if (back != null) Tap(Icons.AutoMirrored.Rounded.ArrowBack, "Kembali", onClick = back)
-    Column(Modifier.weight(1f).padding(horizontal = 4.dp)) { Text(title, color = water.text, style = Type.title, maxLines = 1, overflow = TextOverflow.Ellipsis); if (sub != null) Text(sub, color = water.soft, style = Type.small, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+    Column(Modifier.weight(1f).padding(horizontal = 4.dp)) { Text(title, color = water.text, style = Type.title, maxLines = 1, overflow = TextOverflow.Ellipsis); if (sub != null) Text(sub, color = water.soft, style = Type.small, maxLines = if (whole) 3 else 1, overflow = TextOverflow.Ellipsis) }
     actions()
 }
 
 @Composable
-fun Pill(text: String, icon: ImageVector? = null, strong: Boolean = false, modifier: Modifier = Modifier, tall: Dp = 38.dp, on: Boolean = true, onClick: () -> Unit) {
+fun Pill(text: String, icon: ImageVector? = null, strong: Boolean = false, modifier: Modifier = Modifier, tall: Dp = 38.dp, on: Boolean = true, ends: Boolean = false, onClick: () -> Unit) {
     val w = water; val color = (if (strong) Color.White else w.text).copy(alpha = if (on) 1f else 0.45f)
     Row(modifier.clip(RoundedCornerShape(tall / 2)).then(if (strong && on) Modifier.background(w.flow) else Modifier.background(w.glass)).press(on, onClick = onClick).heightIn(min = tall).padding(horizontal = 14.dp), Arrangement.Center, Alignment.CenterVertically) {
         if (icon != null) { Sym(icon, null, 18.dp, color); Spacer(Modifier.width(7.dp)) }
-        Text(text, color = color, style = Type.action, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // `ends`: names that differ only at their end are cut in the middle
+        Text(text, color = color, style = Type.action, maxLines = 1, overflow = if (ends) TextOverflow.MiddleEllipsis else TextOverflow.Ellipsis)
     }
 }
 @Composable fun Choice(text: String, on: Boolean, onClick: () -> Unit) = Pill(text, strong = on, onClick = onClick)

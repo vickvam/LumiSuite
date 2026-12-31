@@ -35,6 +35,10 @@ jobs:
           pip install -q pynacl; J=$(cd windows && ./gradlew -q :mesin:jalur | sed -n 's/^JALUR //p')
           MESIN="java -Dlumi.github=http://127.0.0.1:8077 -jar $PWD/mesin/build/LumiMesin.jar" python3 tools/tiruan.py 8077 /tmp/tiruan & sleep 2
           timeout 600 java -cp "$J" lumi.assistant.uji.UjiKt 8077 /tmp/lumi-uji /tmp/tiruan; C=$?; [ $C = 0 ] || cat /tmp/lumi-uji/mesin*.log /tmp/tiruan/mesin*.log | tail -60; exit $C
+      - name: Searching the real web without a key (only told)
+        continue-on-error: true
+        timeout-minutes: 3
+        run: J=$(cd windows && ./gradlew -q :mesin:jalur | sed -n 's/^JALUR //p'); java -cp "$J" lumi.assistant.uji.Cari "GPT-6.3 Astra" "harga emas hari ini" "Kotlin 2.4 release notes"
       - name: The cloud's program is the one that's recorded
         run: |
           sha256sum mesin/build/LumiMesin.jar; ls -la mesin/build/LumiMesin.jar; grep -q "$(sha256sum mesin/build/LumiMesin.jar | cut -d' ' -f1)" mesin/mesin.properties || echo "::warning::mesin.properties mencatat program yang lain"

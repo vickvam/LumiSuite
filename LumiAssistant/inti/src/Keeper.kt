@@ -126,6 +126,8 @@ abstract class Live(protected val k: Keeper, start: Project, protected val home:
     abstract fun tell(w: Word)
     fun say(text: String, to: String = "", files: List<Attach> = emptyList()) = tell(Word(newId(), "pesan", text, to, files = files, at = now()))
     fun tell(kind: String, text: String = "", ref: String = "") = tell(Word(newId(), kind, text, ref = ref, at = now()))
+    /** Answers the message `id` once more, as it now is */
+    fun again(id: String, text: String, files: List<Attach>) = tell(Word(newId(), "ulang", text, ref = id, files = files, at = now()))
     fun pick(member: String, p: Provider, m: Model, effort: String) = tell("model", JSON.encodeToString(Pick(p.id, m.id, effort, m.title)), member)
     abstract fun wake()
     abstract fun end()
@@ -168,7 +170,7 @@ class Near(k: Keeper, start: Project, home: File) : Live(k, start, home) {
     /** The files first, the first time */
     private suspend fun prepared() { setup.lock(); try { if (now.repo.isNotEmpty() && now.base.isEmpty() && now.place != "tanya") { crew.edit { it.copy(note = "Mengambil proyek dari GitHub…") }; crew.fetch(); names().forEach { n -> k.key("rahasia:$id:$n")?.let { v -> withContext(Dispatchers.IO) { k.hub().secret(now.repo, n, v) } } }; crew.edit { it.copy(note = "") } } } finally { setup.unlock() } }
     private fun names() = k.keyNames("rahasia:$id:")
-    override fun tell(w: Word) { if (w.kind == "henti" || crew.active) { crew.hear(w); return }; k.scope.launch { try { prepared(); crew.hear(w) } catch (e: CancellationException) { throw e } catch (e: Throwable) { crew.edit { p -> p.copy(state = "galat", note = whyNot(e), msgs = if (w.kind == "pesan") p.msgs + Msg(w.id + "x", "kamu", w.text, now(), files = w.files) + Msg(newId(), "sistem", whyNot(e), now(), kind = "galat") else p.msgs) } } } }
+    override fun tell(w: Word) { if (w.kind == "henti" || w.kind == "model" || crew.active) { crew.hear(w); return }; k.scope.launch { try { prepared(); crew.hear(w) } catch (e: CancellationException) { throw e } catch (e: Throwable) { crew.edit { p -> p.copy(state = "galat", note = whyNot(e), msgs = if (w.kind == "pesan") p.msgs + Msg(w.id + "x", "kamu", w.text, now(), files = w.files) + Msg(newId(), "sistem", whyNot(e), now(), kind = "galat") else p.msgs) } } } }
     @Synchronized override fun wake() { if (now.busy && !crew.active) crew.resume() }
     override fun end() { crew.stop(); saver.cancel() }
     override fun edit(f: (Project) -> Project) = crew.edit(f)
