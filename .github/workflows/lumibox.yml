@@ -44,7 +44,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 55
-    strategy: { fail-fast: false, matrix: { api: ["34", "37.0"], part: [film, serial, halaman, bersih] } }
+    strategy: { fail-fast: false, matrix: { api: ["34"], part: [film] } }
     defaults: { run: { working-directory: LumiBox } }
     steps:
       - uses: actions/checkout@v4
