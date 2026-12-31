@@ -22,7 +22,7 @@ import com.vickvam.lumibox.*
 import kotlinx.coroutines.launch
 
 /** Who watches: asked at the start when there are several, and when someone is changed. */
-object People {
+object Who {
     /** Nobody has said yet who watches */
     var choosing by mutableStateOf(false)
     var asking by mutableStateOf<Profile?>(null)
@@ -54,7 +54,7 @@ fun PeoplePage(picking: Boolean, back: () -> Unit) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = BELOW), if (picking) Arrangement.Center else Arrangement.Top, Alignment.CenterHorizontally) {
             if (picking) { Logo(54.dp); Text("Siapa yang menonton?", Modifier.padding(top = 14.dp, bottom = 26.dp), water.text, style = Type.big) }
             FlowRow(Modifier.widthIn(max = 300.dp), Arrangement.spacedBy(20.dp, Alignment.CenterHorizontally), Arrangement.spacedBy(12.dp)) {
-                Store.people.all.forEach { p -> Head(p, edit) { if (edit) one = p else People.enter(p) } }
+                Store.people.all.forEach { p -> Head(p, edit) { if (edit) one = p else Who.enter(p) } }
                 if (Store.people.all.size < 6 && edit) Column(Modifier.width(124.dp).clip(RoundedCornerShape(20.dp)).clickable { one = Profile("p" + System.currentTimeMillis(), "", Store.people.all.size) }.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) { Box(Modifier.size(92.dp).clip(RoundedCornerShape(24.dp)).background(water.glass).border(1.dp, water.line, RoundedCornerShape(24.dp)), Alignment.Center) { Sym(Icons.Rounded.Add, null, 36.dp, water.accent) }; Text("Tambah", Modifier.padding(top = 9.dp), water.soft, style = Type.head) }
             }
             if (!picking) Text("Setiap profil punya Daftar Saya, riwayat, dan penilaian sendiri. Unduhan dan pengaturan dipakai bersama.", Modifier.padding(30.dp), water.soft, style = Type.small, textAlign = TextAlign.Center)
@@ -73,7 +73,7 @@ private fun Editor(p: Profile, close: () -> Unit) {
     var locked by remember { mutableStateOf(p.pin != null) }
     var sure by remember { mutableStateOf(false) }
     // a locked profile isn't changed by someone else
-    var known by remember { mutableStateOf(p.pin == null || p.id == Store.me.id && !People.choosing) }
+    var known by remember { mutableStateOf(p.pin == null || p.id == Store.me.id && !Who.choosing) }
     if (!known) { PinPad(p, close) { known = true }; return }
     val ok = name.isNotBlank() && (!locked || pin.length == 4)
     AlertDialog(close, title = { Text(if (new) "Profil baru" else "Ubah profil") }, text = {

@@ -1,6 +1,7 @@
 package com.vickvam.lumibox.ui
 
 import android.view.TextureView
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.Orientation
@@ -59,8 +60,10 @@ fun DetailPage(first: Film, nav: Nav) {
     val scope = rememberCoroutineScope()
     val list = rememberLazyListState()
     val tall = LocalDensity.current.run { 700.dp.toPx() }
-    val fall = remember { Animatable(if (Store.fast) 0f else tall) }
-    LaunchedEffect(Unit) { fall.animateTo(0f, spring(1f, 500f)) }
+    // it comes up once, not again when a film was watched in between
+    var came by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    val fall = remember { Animatable(if (Store.fast || came) 0f else tall) }
+    LaunchedEffect(Unit) { came = true; fall.animateTo(0f, spring(1f, 500f)) }
     val pulling = remember { object : NestedScrollConnection {
         override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset { if (fall.value <= 0f || available.y >= 0) return Offset.Zero; val by = maxOf(available.y, -fall.value); scope.launch { fall.snapTo(fall.value + by) }; return Offset(0f, by) }
         override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset { if (available.y <= 0 || source != NestedScrollSource.UserInput) return Offset.Zero; scope.launch { fall.snapTo(fall.value + available.y * 0.75f) }; return Offset(0f, available.y) }

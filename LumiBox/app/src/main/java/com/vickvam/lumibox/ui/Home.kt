@@ -15,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -120,7 +121,7 @@ private fun because(h: Home, keep: (Film) -> Boolean): Shelf? {
     val m = Store.mine
     val f = m.liked.firstOrNull() ?: m.seen.firstOrNull { it.at > 120 }?.film ?: return null
     val like = (h.heroes + h.shelves.flatMap { it.films }).distinctBy { it.id }.filter { it.id != f.id && keep(it) && m.rates[it.id] != Rate.No }.map { it to it.genres.count { g -> g in f.genres } }.filter { it.second > 0 }.sortedByDescending { it.second }.map { it.first }.take(12)
-    return if (like.size < 3) null else Shelf(if (m.liked.isNotEmpty()) "Karena Anda menyukai ${f.title}" else "Karena Anda menonton ${f.title}", like, Shape.Wide)
+    return if (like.size < 3) null else Shelf(if (m.liked.isNotEmpty()) "Karena Anda menyukai ${f.title}" else "Karena Anda menonton ${f.title}", like, RowStyle.Wide)
 }
 
 @Composable fun Title(text: String, more: (() -> Unit)? = null) = Row(Modifier.fillMaxWidth().then(if (more != null) Modifier.clickable(onClick = more) else Modifier).padding(start = 16.dp, end = 12.dp, top = 22.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) { Text(text, Modifier.weight(1f), water.text, style = Type.title, maxLines = 1, overflow = TextOverflow.Ellipsis); if (more != null) Sym(Icons.Rounded.ChevronRight, "Semua", 22.dp, water.soft) }
@@ -184,8 +185,8 @@ private fun Mirror(url: String?, modifier: Modifier, moving: Boolean) {
 fun ShelfRow(s: Shelf, nav: Nav, more: (() -> Unit)? = null) = Column {
     Title(s.title, more)
     val state = rememberLazyListState()
-    LazyRow(state = state, contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(if (s.shape == Shape.Ranked) 2.dp else 10.dp)) {
-        itemsIndexed(s.films, { _, f -> f.id }) { i, f -> when (s.shape) { Shape.Ranked -> Rank(i + 1, f, nav); Shape.Wide -> Wide(f, nav); else -> Poster(f, nav) } }
+    LazyRow(state = state, contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(if (s.shape == RowStyle.Ranked) 2.dp else 10.dp)) {
+        itemsIndexed(s.films, { _, f -> f.id }) { i, f -> when (s.shape) { RowStyle.Ranked -> Rank(i + 1, f, nav); RowStyle.Wide -> Wide(f, nav); else -> Poster(f, nav) } }
     }
 }
 

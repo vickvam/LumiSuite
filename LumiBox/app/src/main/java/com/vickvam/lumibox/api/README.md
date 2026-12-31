@@ -19,7 +19,7 @@ class Api : Source {
     override val name = "Katalog saya"
 
     // Beranda: poster besar di atas, lalu baris-baris di bawahnya
-    override suspend fun home() = Home(heroes = listOf(/* Film */), shelves = listOf(Shelf("Sedang ramai", listOf(/* Film */), Shape.Ranked)))
+    override suspend fun home() = Home(heroes = listOf(/* Film */), shelves = listOf(Shelf("Sedang ramai", listOf(/* Film */), RowStyle.Ranked)))
 
     // Tombol "Kategori"
     override suspend fun genres() = listOf("Aksi", "Drama")

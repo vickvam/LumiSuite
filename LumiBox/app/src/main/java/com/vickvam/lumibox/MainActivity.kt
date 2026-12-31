@@ -61,7 +61,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(SystemBarStyle.dark(0), SystemBarStyle.dark(0))
         // cleared away and opened again: the first page from its top, and nothing plays
-        if (savedInstanceState == null) { Now.close(); homeTop(); mineTop(); freshTop(); clipsTop(); People.start(); intro = !handle(intent) }
+        if (savedInstanceState == null) { Now.close(); homeTop(); mineTop(); freshTop(); clipsTop(); Who.start(); intro = !handle(intent) }
         Downloads.go()
         ContextCompat.registerReceiver(this, recents, IntentFilter("android.intent.action.CLOSE_SYSTEM_DIALOGS").apply { addAction("com.miui.fullscreen_state_change") }, ContextCompat.RECEIVER_EXPORTED)
         ContextCompat.registerReceiver(this, buttons, IntentFilter(BUTTON), ContextCompat.RECEIVER_NOT_EXPORTED)
@@ -172,7 +172,7 @@ class MainActivity : ComponentActivity() {
     /** True when it leads somewhere, so no intro comes first */
     private fun handle(i: Intent?): Boolean {
         if (i == null) return false
-        if (i.action == Intent.ACTION_VIEW && i.data != null) { val u = i.data!!; val kept = runCatching { contentResolver.takePersistableUriPermission(u, Intent.FLAG_GRANT_READ_URI_PERMISSION) }.isSuccess; i.data = null; openFile(this, u, kept); People.choosing = false; return true }
+        if (i.action == Intent.ACTION_VIEW && i.data != null) { val u = i.data!!; val kept = runCatching { contentResolver.takePersistableUriPermission(u, Intent.FLAG_GRANT_READ_URI_PERMISSION) }.isSuccess; i.data = null; openFile(this, u, kept); Who.choosing = false; return true }
         if (i.getStringExtra("tab") == "unduhan") { i.removeExtra("tab"); tab = 3; places.clear(); places += Place.Own("downloads"); return true }
         return false
     }
@@ -215,7 +215,7 @@ class MainActivity : ComponentActivity() {
             val under = if (place is Place.Of) places.dropLast(1).lastOrNull { it !is Place.Of } else place
             Box(Modifier.fillMaxSize()) { keep.SaveableStateProvider(under?.let(::name) ?: "tab$tab-${Store.me.id}") {
                 when (under) {
-                    null, is Place.Of -> when (tab) { 0 -> HomePage(nav); 1 -> ClipsPage(nav, place == null && !People.choosing && !intro); 2 -> FreshPage(nav); else -> MinePage(nav) }
+                    null, is Place.Of -> when (tab) { 0 -> HomePage(nav); 1 -> ClipsPage(nav, place == null && !Who.choosing && !intro); 2 -> FreshPage(nav); else -> MinePage(nav) }
                     is Place.Genre -> GenrePage(under.name, nav)
                     is Place.Own -> OwnPage(under.list, nav)
                     Place.Find -> FindPage(nav)
@@ -230,9 +230,9 @@ class MainActivity : ComponentActivity() {
             } }
             menu?.let { (f, going) -> FilmMenu(f, going, nav) { menu = null } }
             rating?.let { f -> RateSheet(f) { rating = null } }
-            if (People.choosing) PeoplePage(true) {}
-            People.asking?.let { p -> PinPad(p, { People.asking = null }) { People.passed() } }
-            if (!intro && !People.choosing) UpdateDialog()
+            if (Who.choosing) PeoplePage(true) {}
+            Who.asking?.let { p -> PinPad(p, { Who.asking = null }) { Who.passed() } }
+            if (!intro && !Who.choosing) UpdateDialog()
         }
     }
 

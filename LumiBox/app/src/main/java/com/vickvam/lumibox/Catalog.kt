@@ -44,8 +44,8 @@ data class Film(
 )
 
 /** How a row looks: posters, the ten most watched with their number, or lying pictures. */
-enum class Shape { Posters, Ranked, Wide }
-@Serializable data class Shelf(val title: String, val films: List<Film>, val shape: Shape = Shape.Posters)
+enum class RowStyle { Posters, Ranked, Wide }
+@Serializable data class Shelf(val title: String, val films: List<Film>, val shape: RowStyle = RowStyle.Posters)
 
 /** The first page. `heroes`: the large ones at the top, one to six. */
 @Serializable data class Home(val heroes: List<Film>, val shelves: List<Shelf>)

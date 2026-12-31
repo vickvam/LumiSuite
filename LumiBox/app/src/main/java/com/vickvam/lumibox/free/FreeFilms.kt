@@ -13,7 +13,7 @@ import java.io.IOException
  * They stand in `assets/films.json`, their pictures in `assets/films/`. Also an example of a `Source`.
  */
 object FreeFilms : Source {
-    @Serializable private data class Row(val title: String, val shape: Shape = Shape.Posters, val ids: List<String>)
+    @Serializable private data class Row(val title: String, val shape: RowStyle = RowStyle.Posters, val ids: List<String>)
     @Serializable private data class All(val heroes: List<String>, val rows: List<Row>, val fresh: List<Row>, val popular: List<String>, val films: List<Film>, val seasons: Map<String, List<Season>>, val streams: Map<String, Stream>)
 
     private val all: All by lazy { Json { ignoreUnknownKeys = true }.decodeFromString(All.serializer(), Store.ctx.assets.open("films.json").bufferedReader().use { it.readText() }) }
