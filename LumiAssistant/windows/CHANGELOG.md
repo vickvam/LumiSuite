@@ -1,5 +1,17 @@
 # Riwayat LumiAssistant untuk Windows
 
+## 1.0.1
+
+- **Chat dan Work terpisah.** Aplikasi langsung terbuka di Chat: obrolan biasa yang santai, tanpa GitHub. Work untuk proyek sampai rilis. Riwayat Tanya pindah ke Chat.
+- **Ganti model di tengah chat**, dan obrolannya tetap nyambung. Nama model tertulis di tiap jawaban.
+- **Lanjutkan di Work** mengubah obrolan menjadi proyek, dengan isinya ikut dibawa.
+- **Ganti model anggota tim** di tengah proyek, lewat Tim dan pemakaian.
+- **Menu /** di kolom pesan untuk memanggil plugin atau skill, misalnya /rea.
+- Tiap skill punya saklar, termasuk yang bawaan. Halaman Plugin lebih jelas dan ringkas.
+- AI tahu nama modelnya sendiri, dan nama itu terlihat di Work.
+- Tombol ke bawah tidak lagi menutupi jawaban, dan logo di halaman kosong sama tinggi di semua tab.
+- Penjelasan langganan Claude lebih mudah dipahami.
+
 ## 1.0.0
 
 Versi pertama.

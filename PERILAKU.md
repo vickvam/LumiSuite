@@ -99,6 +99,10 @@ Contoh jadinya: `LumiAssistant`.
 - Rilis baru terlihat setelah semua filenya terunggah. Kalau unggahannya gagal, tidak ada rilis setengah jadi yang tertinggal.
 - Kunci dan kata sandi tidak pernah diberikan ke AI, ke perintah yang dijalankannya, ke catatan, atau ke repo. Yang akan dikirim diperiksa dulu.
 - Yang gagal diulang boleh terus dicoba, dengan peringatan. Langkah yang sama persis dengan hasil yang sama dihentikan.
+- Obrolan biasa dan pekerjaan dipisah. Obrolan langsung bisa diketik tanpa pengaturan, dengan gaya santai; pekerjaan punya alat, laporan, dan sambungannya sendiri.
+- Model bisa diganti kapan saja tanpa kehilangan percakapan. Kalau datanya jadi dikirim ke penyedia lain, katakan.
+- Istilah teknis (plugin, skill, MCP) dijelaskan satu kalimat di tempatnya, dan yang bawaan bisa dimatikan.
+- AI selalu diberi tahu nama model, penyedia, dan effort-nya sendiri. Tanpa itu ia menebak dan bisa mengaku sebagai model lain.
 - Percakapan baru mulai dari nol. Yang dibaca hanya instruksi yang dipasang pengguna.
 - Yang dijanjikan tetap jalan saat perangkat mati harus benar-benar berjalan di tempat lain, dan disambung sendiri kalau mesinnya berganti.
 - Akun langganan dipakai hanya lewat jalan yang diizinkan penyedianya. Kalau tidak ada, katakan, dan tawarkan API key.

@@ -32,7 +32,7 @@ def play(who, step, said, tools, last):
     if "Ringkas pekerjaan" in who: return "Ringkasan: README ditulis.", []
     if "What color is this picture" in said: return "Red", []
     if "Cari di web:" in said and not tools: return "Temuan dari web. https://contoh.id/sumber", []
-    if "TANYA" in said or "tanya cepat" in who:
+    if "TANYA" in said or "obrolan biasa" in who:
         if "cuaca" in said and step == 0: return "Saya cek dulu.", [("cari_web", {"kata": "cuaca Jakarta"})]
         return "Jawaban singkat untuk: " + last[:80] + "\n\n```kotlin\nval air = \"biru\"\n```\n\n- butir **satu**\n- butir dua\n\n| Kolom | Isi |\n|---|---|\n| a | 1 |", []
     if not lead:
@@ -146,7 +146,7 @@ class H(http.server.BaseHTTPRequestHandler):
         for t in b.get("tools") or []:
             for f in t.get("tools") or [t]: names.append((f.get("function") or f).get("name", ""))
         short = {n.replace("mcp__lumi__", ""): n for n in names}
-        STATE["asked"].append({"path": path, "model": b.get("model"), "effort": b.get("reasoning_effort") or (b.get("reasoning") or {}).get("effort") or (b.get("output_config") or {}).get("effort"), "step": step, "tools": len(names), "images": json.dumps(b).count("base64,") + json.dumps(b).count('"type": "base64"'), "last": last[:200], "who": who[:60000]})
+        STATE["asked"].append({"path": path, "model": b.get("model"), "effort": b.get("reasoning_effort") or (b.get("reasoning") or {}).get("effort") or (b.get("output_config") or {}).get("effort"), "step": step, "tools": len(names), "images": json.dumps(b).count("base64,") + json.dumps(b).count('"type": "base64"'), "last": last[:4000], "who": who[:60000]})
         text, calls = play(who, step, said, short, last)
         calls = [(short.get(n, n), a) for n, a in calls if n in short or not names]
         slow = 0.02; pieces = [text[i:i + 12] for i in range(0, len(text), 12)]; ids = [f"c{step}_{i}_{int(time.time() * 1000) % 100000}" for i in range(len(calls))]

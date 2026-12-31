@@ -32,7 +32,7 @@ private class Git(private val dir: File, private val remote: String, token: Stri
     fun fetch(branch: String): List<String>? { if (head(branch) == null) return null; run("fetch", "-q", "--depth", "1", "o", "+refs/heads/$branch:refs/ambil/$branch"); return run("ls-tree", "--name-only", "refs/ambil/$branch").lines().filter { it.isNotEmpty() } }
 }
 
-private class CloudSite(override val hub: Hub, private val parcel: Parcel, private var ai: Map<String, String>, private val token: String, private val pass: File, private val git: Git) : Site {
+private class CloudSite(override val hub: Hub, @Volatile var parcel: Parcel, private var ai: Map<String, String>, private val token: String, private val pass: File, private val git: Git) : Site {
     override val net = Net(JvmWire); override val brain = Brain(net); override val web = Web(net) { ai["cari-$it"] }
     override val plugins = Plugins(File(PLACE, "plugin"), net) { token }
     override val borrowed = true
@@ -46,6 +46,8 @@ private class CloudSite(override val hub: Hub, private val parcel: Parcel, priva
     override val claude = if (!hasClaude) null else ClaudeCode(File(if (alone) HOME.path else "/tmp/lumi")) { c -> ProcessBuilder(if (alone) c else listOf("sudo", "-n", "-H", "-u", "claude", "--", "bash", "-c", ". ~/.masuk; export DISABLE_AUTOUPDATER=1 MCP_TOOL_TIMEOUT=14400000 MCP_TIMEOUT=60000; exec \"$0\" \"$@\"") + c) }
     override fun provider(id: String) = parcel.providers.firstOrNull { it.id == id }
     private var chatgpt: Pass? = (if (pass.isFile) pass.readText() else parcel.chatgpt).takeIf { it.isNotEmpty() }?.let { JSON.decodeFromString(it) }
+    /** Chosen while this machine was at work, and it has no key for it: the next one will */
+    fun lacks(t: List<Member>) = t.any { m -> val p = provider(m.provider) ?: return@any true; when (p.kind) { "claudecode" -> claude == null; "chatgpt" -> chatgpt == null; else -> ai[p.id].isNullOrBlank() && !p.url.startsWith("http://") } }
     private val gate = kotlinx.coroutines.sync.Mutex()
     override suspend fun key(p: Provider): String? {
         if (p.kind != "chatgpt") return ai[p.id]
@@ -93,7 +95,7 @@ private class Work(private val repo: String, private val id: String, private val
         was("ingatan.bin")?.takeIf { names != null }?.let { File(home, "ingatan.json").writeBytes(it) }
         if (names != null && p.chatgpt.isEmpty().not()) was("chatgpt.bin")?.let { val k = JSON.decodeFromString<Pass>(String(it)); if (k.host == JSON.decodeFromString<Pass>(p.chatgpt).host) pass.writeBytes(JSON.encodeToString(k).toByteArray()) }
         val site = CloudSite(hub, p, ai, token, pass, inn)
-        p.skills.forEach { (n, t) -> runCatching { site.plugins.write(n, t) } }; p.plugins.filter { it.on }.forEach { x -> runCatching { site.plugins.again(x) }.onFailure { note("Satu plugin tidak bisa dipasang") } }
+        site.plugins.off(p.off); p.skills.forEach { (n, t) -> runCatching { site.plugins.write(n, t) } }; p.plugins.filter { it.on }.forEach { x -> runCatching { site.plugins.again(x) }.onFailure { note("Satu plugin tidak bisa dipasang") } }
 
         val start = (last?.project ?: p.project).copy(folder = folder.path)
         val branch = start.branch; val head = hub.head(repo, branch) ?: throw Trouble("Cabang $branch tidak ada")
@@ -125,9 +127,10 @@ private class Work(private val repo: String, private val id: String, private val
         if (last != null && crew.now.state in listOf("jalan", "tunggu", "kering")) crew.resume()
         else if (last == null && !crew.active && crew.now.msgs.isEmpty()) note("Belum ada pesan")
         var quiet = now(); var look = 0L; var beat = now(); val linger = if (alone) 6_000L else 150_000L
+        val poor = site.lacks(start.team)
         while (true) {
             delay(400)
-            if (now() - look > (if (alone) 700 else 5000)) { look = now(); runCatching { withContext(Dispatchers.IO) { parcel() } }.onFailure { note("Pesan baru belum terbaca: ${whyNot(it)}") }.getOrNull()?.words?.filter { heard.add(it.id) }?.forEach(crew::hear) }
+            if (now() - look > (if (alone) 700 else 5000)) { look = now(); runCatching { withContext(Dispatchers.IO) { parcel() } }.onFailure { note("Pesan baru belum terbaca: ${whyNot(it)}") }.getOrNull()?.also { site.parcel = it }?.words?.filter { heard.add(it.id) }?.forEach(crew::hear) }
             val n = crew.now; val calm = !crew.active; if (!calm) quiet = now()
             if (now() - beat > 15 * 60_000) { beat = now(); wait(now() + 25 * 60_000) }
             // an answer that's being written isn't worth sending for each word
@@ -137,7 +140,7 @@ private class Work(private val repo: String, private val id: String, private val
             val nap = when { n.state == "kering" && now() - began > 60_000 && (dry == null || dry - now() > 12 * 60_000) -> dry ?: (now() + 55 * 60_000)
                 n.state == "tunggu" && n.asks.lastOrNull { it.answer == 0 } != null && now() - (n.msgs.lastOrNull()?.at ?: 0) > 25 * 60_000 -> Long.MAX_VALUE / 4
                 else -> null }
-            val over = now() - began > SHIFT
+            val over = now() - began > SHIFT || !poor && site.lacks(n.team)
             if (nap != null || over || calm && now() - quiet > linger) {
                 if (!calm) crew.stop(quiet = true); delay(300); withContext(Dispatchers.IO) { send() }
                 if (over && !calm) { wait(now()); hub.dispatch(repo, Cloud.FILE, hub.repo(repo).branch, obj("proyek" to id)); note("Disambung di mesin berikutnya") } else { wait(nap?.takeIf { it < Long.MAX_VALUE / 8 }); note(if (nap != null) "Menunggu di luar mesin" else "Selesai") }

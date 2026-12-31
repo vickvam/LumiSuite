@@ -35,7 +35,7 @@ class MainActivity : ComponentActivity() {
             Box(Modifier.fillMaxSize()) { if (built || !intro) { Shell(); if (!intro) UpdateDialog() } else Box(Modifier.fillMaxSize().backdrop()); if (intro) Intro({ built = true }) { intro = false } }
         } }
     }
-    private fun handle(i: Intent?): Boolean { val id = i?.getStringExtra("proyek") ?: return false; i.removeExtra("proyek"); App.places.clear(); App.go(Place.Work(id)); return true }
+    private fun handle(i: Intent?): Boolean { val id = i?.getStringExtra("proyek") ?: return false; i.removeExtra("proyek"); App.places.clear(); App.tab = if (App.projects.firstOrNull { it.id == id }?.place == "tanya") 0 else 1; App.go(Place.Work(id)); return true }
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); handle(intent) }
     override fun onStart() { super.onStart(); seen = true; Updater.opened(); App.k.wake() }
     override fun onStop() { super.onStop(); seen = false }

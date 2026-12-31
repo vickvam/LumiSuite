@@ -8,7 +8,7 @@ import kotlinx.serialization.json.*
 import java.io.File
 
 /** What a device gives to a machine of GitHub's, locked: the project and everything said to it. The keys go another way, as the repository's secrets. */
-@Serializable data class Parcel(val project: Project, val words: List<Word> = emptyList(), val providers: List<Provider> = emptyList(), val skills: Map<String, String> = emptyMap(), val plugins: List<Plugin> = emptyList(), val chatgpt: String = "")
+@Serializable data class Parcel(val project: Project, val words: List<Word> = emptyList(), val providers: List<Provider> = emptyList(), val skills: Map<String, String> = emptyMap(), val plugins: List<Plugin> = emptyList(), val chatgpt: String = "", val off: List<String> = emptyList())
 /** What it gives back. `heard`: the words that arrived */
 @Serializable data class Report(val project: Project, val heard: List<String> = emptyList(), val at: Long = 0, val files: Map<String, String> = emptyMap())
 

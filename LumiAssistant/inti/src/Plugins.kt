@@ -100,8 +100,26 @@ class Plugins(private val home: File, private val net: Net, private val github: 
     fun set(p: Plugin) = keep(all.map { if (it.id == p.id) p else it })
     fun add(p: Plugin) = keep(all.filter { it.id != p.id } + p)
 
-    fun skills(): List<Skill> = own() + all.filter { it.on }.flatMap { p -> val r = folder(p); val m = parse(File(r, ".claude-plugin/plugin.json").takeIf { it.isFile }?.readText().orEmpty())["skills"]
-        (listOfNotNull(m.s) + m.list.mapNotNull { it.s } + listOf("skills", ".claude/skills", ".agents/skills")).map { File(r, it) }.filter { inside(r, it) }.flatMap { skillsIn(it, p.id) }.ifEmpty { skillsIn(r, p.id) }.distinctBy { it.name } }
+    private val mute = File(home, "skill-mati.json")
+    /** Skills that were switched off: "from/name" */
+    @Volatile var off: Set<String> = parse(mute.takeIf { it.isFile }?.readText().orEmpty()).list.mapNotNull { it.s }.toSet(); private set
+    fun off(l: Collection<String>) { off = l.toSet(); mute.writeText(arr(l).toString()) }
+    fun mark(s: Skill) = s.from + "/" + s.name
+    fun switch(s: Skill, on: Boolean) = off(if (on) off - mark(s) else off + mark(s))
+    fun isOn(s: Skill) = mark(s) !in off
+    /** Those in use; the ones that come with the app only where there's a project */
+    fun skills(work: Boolean = false): List<Skill> = (every() + if (work) BuiltIn.skills else emptyList()).filter(::isOn)
+    fun of(p: Plugin): List<Skill> { val r = folder(p); val m = parse(File(r, ".claude-plugin/plugin.json").takeIf { it.isFile }?.readText().orEmpty())["skills"]
+        return (listOfNotNull(m.s) + m.list.mapNotNull { it.s } + listOf("skills", ".claude/skills", ".agents/skills")).map { File(r, it) }.filter { inside(r, it) }.flatMap { skillsIn(it, p.id) }.ifEmpty { skillsIn(r, p.id) }.distinctBy { it.name } }
+
+    /** Something you can call by its name after a slash */
+    class Command(val call: String, val about: String, val plugin: Plugin? = null, val skill: Skill? = null)
+    fun commands(): List<Command> = (all.filter { it.on }.map { p -> Command(word(p.id), p.about, p, of(p).firstOrNull { word(it.name) == word(p.id) && isOn(it) }) } + skills(true).map { Command(word(it.name), it.about, null, it) }).filter { it.call.isNotEmpty() }.distinctBy { it.call }
+    /** The ones a message begins with */
+    fun called(t: String): List<Command> { val l = commands(); return t.trimStart().split(Regex("\\s+")).takeWhile { it.startsWith("/") }.mapNotNull { w -> l.firstOrNull { it.call == w.drop(1).lowercase() } }.distinct() }
+    private fun word(n: String) = n.lowercase().replace(Regex("[^a-z0-9._-]+"), "-").trim('-')
+
+    private fun every(): List<Skill> = own() + all.filter { it.on }.flatMap(::of)
     /** Yours, written in the app */
     fun own() = skillsIn(File(home, "skill"), "kamu")
     fun write(name: String, text: String) { val n = name.lowercase().replace(Regex("[^a-z0-9-]+"), "-").trim('-').take(60); if (n.isEmpty()) throw Trouble("Beri nama dulu"); File(home, "skill/$n/SKILL.md").apply { parentFile.mkdirs(); writeText(text) } }

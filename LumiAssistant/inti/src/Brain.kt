@@ -64,7 +64,7 @@ class Brain(private val net: Net) {
         fun flush() { if (brought.isNotEmpty()) { out += obj("role" to "user", "content" to arr(listOf(obj("type" to "text", "text" to "Gambar dari alat:")) + brought)); brought.clear() } }
         fun picture(f: Attach) = a.read(f)?.let { b -> if (f.isImage && a.model.seesImage) obj("type" to "image_url", "image_url" to obj("url" to "data:${f.mime};base64,${b64(b)}")) else if (f.mime == "application/pdf" && a.model.seesFile) obj("type" to "file", "file" to obj("filename" to f.name, "file_data" to "data:${f.mime};base64,${b64(b)}")) else null }
         for (i in a.items) when (i.role) {
-            "ai" -> { flush(); out += i.raw?.takeIf { i.api == api(a.provider) } ?: obj("role" to "assistant", "content" to (i.text.ifEmpty { null } ?: "…".takeIf { i.calls.isEmpty() }), "tool_calls" to i.calls.map { c -> obj("id" to c.id, "type" to "function", "function" to obj("name" to c.name, "arguments" to c.args.toString())) }.ifEmpty { null }) }
+            "ai" -> { flush(); out += i.raw?.takeIf { i.api == api(a.provider, a.model) } ?: obj("role" to "assistant", "content" to (i.text.ifEmpty { null } ?: "…".takeIf { i.calls.isEmpty() }), "tool_calls" to i.calls.map { c -> obj("id" to c.id, "type" to "function", "function" to obj("name" to c.name, "arguments" to c.args.toString())) }.ifEmpty { null }) }
             "alat" -> { out += obj("role" to "tool", "tool_call_id" to i.callId, "content" to i.text.ifEmpty { "(kosong)" }); brought += i.images.mapNotNull(::picture) }
             else -> { flush(); val p = i.images.mapNotNull(::picture); out += obj("role" to "user", "content" to if (p.isEmpty()) i.text.ifEmpty { "Lihat lampiran." } else arr(listOf(obj("type" to "text", "text" to i.text.ifEmpty { "Lihat lampiran." })) + p)) }
         }
@@ -80,7 +80,7 @@ class Brain(private val net: Net) {
             if (f.isImage && a.model.seesImage) obj("type" to "input_image", "image_url" to "data:${f.mime};base64,${b64(b)}") else if (f.mime == "application/pdf" && a.model.seesFile) obj("type" to "input_file", "filename" to f.name, "file_data" to "data:${f.mime};base64,${b64(b)}") else null }
         val plan = a.provider.kind == "chatgpt"
         for (i in a.items) when (i.role) {
-            "ai" -> if (i.raw is JsonArray && i.api == api(a.provider)) out.addAll(i.raw) else { if (i.text.isNotEmpty()) out += obj("role" to "assistant", "content" to i.text); i.calls.forEach { c -> out += obj("type" to "function_call", "call_id" to c.id, "name" to c.name, "arguments" to c.args.toString(), "namespace" to ("lumi".takeIf { plan })) } }
+            "ai" -> if (i.raw is JsonArray && i.api == api(a.provider, a.model)) out.addAll(i.raw) else { if (i.text.isNotEmpty()) out += obj("role" to "assistant", "content" to i.text); i.calls.forEach { c -> out += obj("type" to "function_call", "call_id" to c.id, "name" to c.name, "arguments" to c.args.toString(), "namespace" to ("lumi".takeIf { plan })) } }
             "alat" -> out += obj("type" to "function_call_output", "call_id" to i.callId, "output" to pictures(i).let { p -> if (p.isEmpty()) i.text else arr(listOf(obj("type" to "input_text", "text" to i.text)) + p) })
             else -> out += obj("role" to "user", "content" to arr(listOf(obj("type" to "input_text", "text" to i.text.ifEmpty { "Lihat lampiran." })) + pictures(i)))
         }
@@ -98,7 +98,7 @@ class Brain(private val net: Net) {
         fun pictures(i: Item) = i.images.mapNotNull { f -> val b = a.read(f) ?: return@mapNotNull null
             if (f.isImage && a.model.seesImage) obj("type" to "image", "source" to obj("type" to "base64", "media_type" to f.mime, "data" to b64(b))) else if (f.mime == "application/pdf" && a.model.seesFile) obj("type" to "document", "source" to obj("type" to "base64", "media_type" to f.mime, "data" to b64(b))) else null }
         for (i in a.items) when (i.role) {
-            "ai" -> add("assistant", if (i.raw is JsonArray && i.api == api(a.provider)) i.raw else listOfNotNull(i.text.ifBlank { null }?.let { obj("type" to "text", "text" to it.trimEnd()) }) + i.calls.map { obj("type" to "tool_use", "id" to it.id, "name" to it.name, "input" to it.args) })
+            "ai" -> add("assistant", if (i.raw is JsonArray && i.api == api(a.provider, a.model)) i.raw else listOfNotNull(i.text.ifBlank { null }?.let { obj("type" to "text", "text" to it.trimEnd()) }) + i.calls.map { obj("type" to "tool_use", "id" to it.id, "name" to it.name, "input" to it.args) })
             "alat" -> add("user", listOf(obj("type" to "tool_result", "tool_use_id" to i.callId, "content" to arr(listOf(obj("type" to "text", "text" to i.text.ifBlank { "(kosong)" })) + pictures(i)))))
             else -> add("user", pictures(i) + obj("type" to "text", "text" to i.text.ifBlank { "Lihat lampiran." }))
         }
@@ -194,7 +194,8 @@ class Brain(private val net: Net) {
     companion object {
         /** A second, in milliseconds; the tests make it shorter */
         @Volatile var PACE = 1000L
-        fun api(p: Provider) = when (p.kind) { "messages" -> "messages:"; "responses", "chatgpt" -> "responses:"; else -> "chat:" } + p.id
+        /** What a model kept for itself is only given back to the same one */
+        fun api(p: Provider, m: Model) = when (p.kind) { "messages" -> "messages:"; "responses", "chatgpt" -> "responses:"; else -> "chat:" } + p.id + "/" + m.id
         fun heads(p: Provider, key: String?): Map<String, String> = when {
             key.isNullOrBlank() -> emptyMap()
             p.kind == "messages" -> mapOf("x-api-key" to key, "anthropic-version" to "2023-06-01")

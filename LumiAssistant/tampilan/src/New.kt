@@ -20,7 +20,7 @@ val here get() = if (isDesk) "Di PC ini" else "Di HP ini"
 private fun blank(n: Int): Member { val m = firstModel(); return Member("m" + newId(5), if (n == 0) "Ketua" else "Rekan $n", "", m?.first?.id.orEmpty(), m?.second?.id.orEmpty(), "", "", n == 0) }
 
 /** A new project: where, with whom, and with which instructions. What's filled in stays while you look elsewhere. */
-private class Plan { var title by mutableStateOf(""); var from by mutableIntStateOf(0); var repo by mutableStateOf<Hub.Repo?>(null); var name by mutableStateOf(""); var private by mutableStateOf(true); var folder by mutableStateOf(""); var cloud by mutableStateOf(true); val team = mutableStateListOf<Member>(); var common by mutableStateOf(""); var plan by mutableStateOf(false); var dry by mutableStateOf("tunggu"); val secrets = mutableStateMapOf<String, String>(); val id = newId(); var gpt by mutableStateOf(false) }
+private class Plan { var title by mutableStateOf(""); var from by mutableIntStateOf(0); var repo by mutableStateOf<Hub.Repo?>(null); var name by mutableStateOf(""); var private by mutableStateOf(true); var folder by mutableStateOf(""); var cloud by mutableStateOf(true); val team = mutableStateListOf<Member>(); var common by mutableStateOf(""); var plan by mutableStateOf(false); var dry by mutableStateOf("tunggu"); val secrets = mutableStateMapOf<String, String>(); val id = newId(); var gpt by mutableStateOf(false); var chat by mutableStateOf("") }
 private var kept by mutableStateOf<Plan?>(null)
 
 @Composable
@@ -28,18 +28,22 @@ fun NewPage(from: String) {
     val p = remember { (kept ?: Plan().also { it.team += blank(0); it.dry = App.settings.whenDry }).also { kept = it } }
     var repos by remember { mutableStateOf<List<Hub.Repo>?>(null) }; var why by remember { mutableStateOf<String?>(null) }; var choosing by remember { mutableStateOf(false) }; var going by remember { mutableStateOf(false) }
     var teams by remember { mutableStateOf(false) }; var naming by remember { mutableStateOf(false) }; var claude by remember { mutableStateOf<String?>(null) }; var adding by remember { mutableStateOf(false) }
+    // a chat that goes on as a project
+    LaunchedEffect(from) { if (from.isNotEmpty() && p.chat != from) App.projects.firstOrNull { it.id == from }?.let { c -> p.chat = from; p.title = c.title; if (p.team.size == 1) p.team[0] = p.team[0].copy(provider = c.lead.provider, model = c.lead.model, effort = c.lead.effort) } }
+    val chat = App.projects.firstOrNull { it.id == p.chat }
     App.turn; val hub = App.k.key("github") != null
     val modes = listOf("Repo yang ada", "Repo baru") + (if (isDesk) listOf("Folder") else listOf("Tanpa GitHub"))
     fun begin() { going = true; App.act { try {
         val repo = if (p.from == 0) p.repo ?: throw Trouble("Pilih repo dulu") else if (p.from == 1) { val n = p.name.trim().replace(Regex("[^\\w.-]+"), "-").trim('-'); if (n.isEmpty()) throw Trouble("Isi nama repo dulu"); withContext(Dispatchers.IO) { App.k.hub().create(n, p.private) }.also { p.repo = it; p.from = 0 } } else null
         if (p.from == 2 && isDesk && p.folder.isEmpty()) throw Trouble("Pilih folder dulu")
-        val pr = Project(p.id, p.title.trim().ifEmpty { repo?.name?.substringAfter('/') ?: p.folder.replace('\\', '/').substringAfterLast('/').ifEmpty { "Proyek" } }, if (p.cloud && repo != null) "cloud" else "sini", repo?.name.orEmpty(), repo?.branch.orEmpty(), if (p.from == 2) p.folder else "", p.common.trim(), p.team.toList(), p.plan, p.dry, secrets = p.secrets.keys.sorted(), plugins = emptyList())
+        val pr = Project(p.id, p.title.trim().ifEmpty { repo?.name?.substringAfter('/') ?: p.folder.replace('\\', '/').substringAfterLast('/').ifEmpty { "Proyek" } }, if (p.cloud && repo != null) "cloud" else "sini", repo?.name.orEmpty(), repo?.branch.orEmpty(), if (p.from == 2) p.folder else "", p.common.trim(), p.team.toList(), p.plan, p.dry, secrets = p.secrets.keys.sorted(), plugins = emptyList(), brought = chat?.msgs.orEmpty().filter { !it.kind.startsWith("alat") && it.from != "sistem" && it.text.isNotBlank() }.joinToString("\n\n") { (if (it.from == "kamu") "Pengguna: " else "AI: ") + it.text }.takeLast(60_000))
         when (val t = App.k.trouble(pr)) { null -> {}; "chatgpt" -> { p.gpt = true; return@act }; "claude" -> { claude = pr.repo; return@act }; else -> throw Trouble(t) }
-        p.secrets.forEach { (n, v) -> App.k.key("rahasia:${p.id}:$n", v) }; App.k.create(pr); kept = null; App.places.clear(); App.tab = 0; App.go(Place.Work(pr.id))
+        p.secrets.forEach { (n, v) -> App.k.key("rahasia:${p.id}:$n", v) }; App.k.create(pr); kept = null; App.places.clear(); App.tab = 1; App.go(Place.Work(pr.id))
     } finally { going = false } } }
     Column(Modifier.fillMaxSize().then(if (isDesk) Modifier else Modifier.imePadding())) {
         Header("Proyek baru", App::back) { Tap(Icons.Rounded.Groups, "Pakai template") { teams = true } }
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp).wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = 760.dp).padding(bottom = 20.dp)) {
+            if (chat != null) Panel(Modifier.fillMaxWidth()) { Row(Modifier.padding(start = 14.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) { Sym(Icons.Rounded.QuestionAnswer, null, 20.dp, water.accent); Column(Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 10.dp)) { Text("Obrolan “${chat.title}” ikut dibawa", color = water.text, style = Type.body, maxLines = 2, overflow = TextOverflow.Ellipsis); Text("Teksnya saja. Foto dan file lampirkan lagi kalau perlu.", color = water.soft, style = Type.small) }; Tap(Icons.Rounded.Close, "Jangan bawa obrolan", water.soft, 18.dp) { p.chat = "" } } }
             Group("Sumber") { Column(Modifier.padding(14.dp), Arrangement.spacedBy(10.dp)) {
                 Segments(modes, p.from, Modifier.fillMaxWidth(), true) { p.from = it }
                 if (p.from < 2 && !hub) Row(verticalAlignment = Alignment.CenterVertically) { Text("GitHub belum terhubung.", Modifier.weight(1f), water.soft, style = Type.body); Pill("Hubungkan", strong = true) { App.go(Place.Keys("github")) } }
@@ -86,7 +90,7 @@ private fun RepoSheet(all: List<Hub.Repo>?, why: String?, close: () -> Unit, pic
 /** How the cloud gets the use of your Claude plan: you hand it to GitHub yourself, this app never sees it. */
 @Composable
 fun ClaudeSheet(repo: String, close: () -> Unit) = Sheet(close, "Langganan Claude di cloud") { Column(Modifier.padding(horizontal = 20.dp), Arrangement.spacedBy(10.dp)) {
-    Markdown("Mesin cloud menjalankan Claude Code resmi dengan token dari akun Anda. Token itu Anda pasang sendiri di GitHub; LumiAssistant tidak meminta dan tidak melihatnya.\n\n1. Di komputer yang ada Claude Code, buka terminal dan jalankan `claude setup-token`, lalu masuk\n2. Buka halaman Secrets repo ini lewat tombol di bawah\n3. Tekan **New repository secret**, isi nama `CLAUDE_CODE_OAUTH_TOKEN`, tempel tokennya, dan simpan\n4. Kembali ke sini dan tekan Buat proyek lagi")
+    Markdown("Claude tidak dimasuki di aplikasi ini. Yang memakai langganan Anda adalah **Claude Code**, program resmi Anthropic, di mesin GitHub. Supaya bisa, mesin itu perlu token dari akun Anda. Cukup sekali untuk tiap repo.\n\n1. **Di laptop:** buka terminal, jalankan `claude setup-token`, lalu masuk. Sebuah token muncul\n2. **Di sini:** tekan Salin nama, lalu Buka Secrets\n3. **Di GitHub:** tempel nama tadi di kolom Name, tempel token di kolom Secret, lalu simpan\n4. **Kembali ke sini** dan ulangi langkah terakhir Anda\n\nSetelah itu laptop boleh mati. LumiAssistant tidak meminta dan tidak melihat tokennya.")
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Pill("Buka Secrets", Icons.Rounded.OpenInNew, true) { openLink("https://github.com/$repo/settings/secrets/actions/new") }; Pill("Salin nama", Icons.Rounded.ContentCopy) { copyWords("CLAUDE_CODE_OAUTH_TOKEN"); App.say("Tersalin") } }
     Spacer(Modifier.height(6.dp))
 } }
@@ -120,7 +124,8 @@ fun TeamEditor(team: MutableList<Member>, cloud: Boolean) = team.forEachIndexed 
 
 /** The models that can be used, and what goes in and comes out of each */
 @Composable
-fun ModelSheet(cloud: Boolean, close: () -> Unit, pick: (Provider, Model) -> Unit) = Sheet(close, "Pilih model") {
+fun ModelSheet(cloud: Boolean, close: () -> Unit, now: Member? = null, effort: (String) -> Unit = {}, pick: (Provider, Model) -> Unit) = Sheet(close, "Pilih model") {
+    now?.let { m -> App.model(m.provider, m.model)?.second?.efforts?.ifEmpty { null }?.let { e -> val all = listOf("") + e; Column(Modifier.padding(horizontal = 18.dp).padding(bottom = 10.dp), Arrangement.spacedBy(6.dp)) { Text("Effort", color = water.soft, style = Type.small); Row(Modifier.horizontalScroll(rememberScrollState())) { Segments(all.map(::effortName), all.indexOf(m.effort).coerceAtLeast(0)) { effort(all[it]) } } } } }
     var find by remember { mutableStateOf("") }; App.turn
     val all = App.providers.filter { App.k.ready(it) || cloud && it.kind == "claudecode" }
     if (all.isEmpty()) { Text("Belum ada AI yang terhubung.", Modifier.padding(horizontal = 20.dp), water.soft, style = Type.body); Line(Icons.Rounded.Key, "Buka Pengaturan") { close(); App.go(Place.Setup) } }
@@ -129,7 +134,7 @@ fun ModelSheet(cloud: Boolean, close: () -> Unit, pick: (Provider, Model) -> Uni
         Column(Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState())) { all.forEach { p -> val l = p.models.filter { it.title.contains(find, true) || it.id.contains(find, true) }
             if (l.isNotEmpty() || find.isEmpty()) Text(p.name, Modifier.padding(start = 20.dp, top = 12.dp, bottom = 4.dp), water.accent, style = Type.action)
             if (p.models.isEmpty() && find.isEmpty()) Line(Icons.Rounded.Refresh, "Ambil daftar model") { App.act { App.k.refresh(p) } }
-            l.take(if (find.isEmpty()) 40 else 80).forEach { k -> Line(if (k.makesImage) Icons.Rounded.Image else Icons.Rounded.AutoAwesome, k.title, "Masuk: ${k.into.joinToString(", ")} · Keluar: ${k.out.joinToString(", ")}" + if (k.efforts.isEmpty()) "" else " · Effort: ${k.efforts.joinToString(", ") { effortName(it) }}") { pick(p, k) } }
+            l.take(if (find.isEmpty()) 40 else 80).forEach { k -> Line(if (k.makesImage) Icons.Rounded.Image else Icons.Rounded.AutoAwesome, k.title, "Masuk: ${k.into.joinToString(", ")} · Keluar: ${k.out.joinToString(", ")}" + if (k.efforts.isEmpty()) "" else " · Effort: ${k.efforts.joinToString(", ") { effortName(it) }}", now?.provider == p.id && now.model == k.id) { pick(p, k) } }
             if (find.isNotBlank() && p.models.none { it.id == find.trim() } && p.kind != "claudecode" && Regex("[\\w./:-]{3,}").matches(find.trim())) Line(Icons.Rounded.Add, "Pakai “${find.trim()}”", "Nama model ditulis sendiri untuk ${p.name}") { val k = Kinds.guess(find.trim(), p.id); App.k.model(p.id, k.copy(sure = "kamu")); pick(p, k) }
         } }
     }

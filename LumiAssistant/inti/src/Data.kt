@@ -41,8 +41,8 @@ fun newId(n: Int = 10): String = buildString { repeat(n) { append("abcdefghijkmn
     val isText get() = mime.startsWith("text/") || mime.endsWith("json") || mime.endsWith("xml") || name.substringAfterLast('.').lowercase() in setOf("kt", "kts", "java", "md", "txt", "py", "js", "ts", "tsx", "css", "html", "yml", "yaml", "toml", "gradle", "sh", "sql", "csv", "properties", "c", "cpp", "h", "rs", "go", "log")
 }
 
-/** `from`: "kamu", "sistem" or a member. `kind`: "" talk, "alat" a tool's use, "rencana", "laporan", "galat" */
-@Serializable data class Msg(val id: String, val from: String, val text: String, val at: Long, val to: String = "", val kind: String = "", val detail: String = "", val files: List<Attach> = emptyList(), val live: Boolean = false, val task: Int = 0)
+/** `by`: the model that said it, as it may change later. `from`: "kamu", "sistem" or a member. `kind`: "" talk, "alat" a tool's use, "rencana", "laporan", "galat" */
+@Serializable data class Msg(val id: String, val from: String, val text: String, val at: Long, val to: String = "", val kind: String = "", val detail: String = "", val files: List<Attach> = emptyList(), val live: Boolean = false, val task: Int = 0, val by: String = "")
 
 /** `state`: antre, kerja, gabung, selesai, gagal, batal */
 @Serializable data class Task(val no: Int, val title: String, val detail: String, val member: String, val after: List<Int> = emptyList(), val state: String = "antre", val result: String = "", val at: Long = 0, val until: Long = 0)
@@ -65,6 +65,8 @@ fun newId(n: Int = 10): String = buildString { repeat(n) { append("abcdefghijkmn
     val plan: Boolean = false, val whenDry: String = "tunggu", val state: String = "siap", val msgs: List<Msg> = emptyList(), val tasks: List<Task> = emptyList(), val asks: List<Question> = emptyList(), val points: List<Point> = emptyList(),
     val dry: List<Dry> = emptyList(), val used: Map<String, Used> = emptyMap(), val shipped: List<Shipped> = emptyList(), val shots: List<Attach> = emptyList(), val secrets: List<String> = emptyList(), val plugins: List<String> = emptyList(),
     val base: String = "", val fails: Int = 0, val made: Long = 0, val changed: Long = 0, val seen: Long = 0, val approved: Boolean = false, val note: String = "",
+    /** What was said in a chat before it became this project */
+    val brought: String = "",
 ) {
     val lead get() = team.first { it.lead }
     fun member(id: String) = team.firstOrNull { it.id == id }
@@ -76,6 +78,10 @@ fun newId(n: Int = 10): String = buildString { repeat(n) { append("abcdefghijkmn
 
 /** What you tell a running project */
 @Serializable data class Word(val id: String, val kind: String, val text: String = "", val to: String = "", val ref: String = "", val files: List<Attach> = emptyList(), val at: Long = 0)
+
+/** Another model for one of the team, from the next step on */
+@Serializable data class Pick(val provider: String, val model: String, val effort: String = "", val name: String = "")
+fun Project.with(w: Word): Project { val k = runCatching { JSON.decodeFromString<Pick>(w.text) }.getOrNull() ?: return this; return copy(team = team.map { if (it.id == w.ref) it.copy(provider = k.provider, model = k.model, effort = k.effort, name = if (place == "tanya") k.name.ifEmpty { k.model } else it.name) else it }) }
 
 /** A piece of what one member remembers of its own work. `role`: user, ai, alat */
 @Serializable data class Item(val role: String, val text: String = "", val images: List<Attach> = emptyList(), val calls: List<Call> = emptyList(), val callId: String = "", val raw: JsonElement? = null, val api: String = "")

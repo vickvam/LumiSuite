@@ -12,6 +12,8 @@ sealed interface Place {
     data object Setup : Place
     data class Keys(val provider: String) : Place
     data object Teams : Place
+    /** All chats there have been */
+    data object Chats : Place
 }
 
 /** What the screens share. Outside of the window, so a turned phone or a changed look keeps your place. */
@@ -43,6 +45,11 @@ object App {
         k.scope.launch(main) { snapshotFlow { drafts.toMap() }.collect { d -> delay(400); runCatching { java.io.File(k.home, "draf.json").writeText(obj(*d.filter { it.value.isNotBlank() }.map { it.key to it.value }.toTypedArray()).toString()) } } }
     }
     fun go(p: Place) { if (places.lastOrNull() != p) places += p }
+    private var blank: Live? = null
+    /** The chat that waits for its first words */
+    fun chat(): Live = blank ?: k.sketch(Project(newId(), "Chat baru", "tanya", team = listOf(k.lastChat?.takeIf { x -> k.provider(x.provider)?.let(k::ready) == true }?.let { Member("m", it.name.ifEmpty { it.model }, "", it.provider, it.model, it.effort, "", true) } ?: talker()))).also { blank = it }
+    fun talker(): Member = (projects.firstOrNull { it.place == "tanya" }?.lead?.takeIf { x -> k.provider(x.provider)?.let(k::ready) == true } ?: firstModel()?.let { (p, m) -> Member("m", m.title, "", p.id, m.id) } ?: Member("m", "AI")).copy(id = "m", lead = true, md = "")
+    fun begun() { blank = null }
     fun back() { places.removeLastOrNull() }
     fun open(i: Int) { places.clear(); tab = i; top++ }
     /** Counts up when a page should begin at its top */

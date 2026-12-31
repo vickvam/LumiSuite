@@ -84,6 +84,12 @@ class Keeper(val ground: Ground) {
     val projects = MutableStateFlow(File(home, "proyek").listFiles().orEmpty().mapNotNull { d -> runCatching { JSON.decodeFromString<Project>(File(d, "proyek.json").readText()) }.getOrNull() }.sortedByDescending { it.changed })
     internal fun save(p: Project) { write(File(folder(p.id), "proyek.json"), JSON.encodeToString(p).toByteArray()); projects.update { l -> (l.filter { it.id != p.id } + p).sortedByDescending { it.changed } } }
     fun live(id: String): Live? = lives[id] ?: projects.value.firstOrNull { it.id == id }?.let { p -> synchronized(lives) { lives.getOrPut(id) { if (p.place == "cloud") Afar(this, p, folder(id)) else Near(this, p, folder(id)) } } }
+    /** A chat that isn't one yet: it's kept from its first message on */
+    fun sketch(p: Project): Live { val n = p.copy(made = now(), changed = now(), seen = now()); return Near(this, n, folder(n.id)).also { lives[n.id] = it } }
+    private val chat = File(home, "chat.json")
+    /** The model you last chose for a chat */
+    var lastChat: Pick? = runCatching { JSON.decodeFromString<Pick>(chat.readText()) }.getOrNull(); set(v) { field = v; if (v != null) write(chat, JSON.encodeToString(v).toByteArray()) }
+    init { File(home, "proyek").listFiles().orEmpty().filter { it.isDirectory && !File(it, "proyek.json").exists() }.forEach { it.wipe() } }
     fun create(p: Project): Live { val n = p.copy(made = now(), changed = now(), seen = now()); folder(n.id).mkdirs(); save(n); return live(n.id)!! }
     fun remove(id: String) { lives.remove(id)?.end(); projects.update { l -> l.filter { it.id != id } }; keys.keys.filter { it.startsWith("rahasia:$id:") || it == "proyek:$id" || it == "chatgpt:$id" }.forEach { key(it, null) }; folder(id).wipe() }
     /** Goes on with what was cut off here, and looks after what runs in the cloud */
@@ -120,6 +126,7 @@ abstract class Live(protected val k: Keeper, start: Project, protected val home:
     abstract fun tell(w: Word)
     fun say(text: String, to: String = "", files: List<Attach> = emptyList()) = tell(Word(newId(), "pesan", text, to, files = files, at = now()))
     fun tell(kind: String, text: String = "", ref: String = "") = tell(Word(newId(), kind, text, ref = ref, at = now()))
+    fun pick(member: String, p: Provider, m: Model, effort: String) = tell("model", JSON.encodeToString(Pick(p.id, m.id, effort, m.title)), member)
     abstract fun wake()
     abstract fun end()
     fun attached(a: Attach): File = File(home, "lampiran/${a.id}")
@@ -155,7 +162,7 @@ class Near(k: Keeper, start: Project, home: File) : Live(k, start, home) {
     }
     val crew: Crew by lazy { Crew(site, start, home, k.scope) }
     override val state: StateFlow<Project> get() = crew.state
-    private val saver = k.scope.launch(start = CoroutineStart.LAZY) { crew.state.collect { k.save(it); k.work(); delay(600) } }
+    private val saver = k.scope.launch(start = CoroutineStart.LAZY) { crew.state.collect { if (it.place != "tanya" || it.msgs.isNotEmpty()) { k.save(it); k.work() }; delay(600) } }
     init { saver.start() }
     private val setup = kotlinx.coroutines.sync.Mutex()
     /** The files first, the first time */
@@ -190,6 +197,7 @@ class Afar(k: Keeper, start: Project, home: File) : Live(k, start, home) {
         if (w.kind == "pesan") edit { p -> p.copy(msgs = p.msgs + Msg(w.id, "kamu", w.text, now(), w.to, files = w.files), state = if (p.busy) p.state else "jalan", note = if (p.busy) "" else "Memanggil mesin cloud…", changed = now(), seen = now()) }
         else if (w.kind == "setuju" || w.kind == "lanjut") edit { it.copy(state = "jalan", note = "Memanggil mesin cloud…") }
         else if (w.kind == "jawab") edit { p -> p.copy(asks = p.asks.map { if (it.id == w.ref) it.copy(answer = if (w.text == "ya") 1 else 2) else it }) }
+        else if (w.kind == "model") { keep { it.copy(seed = it.seed?.with(w)) }; edit { it.with(w) }; if (!flow.value.busy) return }
         else if (w.kind == "habis") edit { it.copy(whenDry = w.text) }
         else if (w.kind == "henti") edit { it.copy(note = "Menghentikan…") }
         k.scope.launch { send(); follow() }
@@ -198,7 +206,7 @@ class Afar(k: Keeper, start: Project, home: File) : Live(k, start, home) {
         gate.lock()
         try { withContext(Dispatchers.IO) {
             prepare(); val seed = kept.seed!!; val files = kept.words.flatMap { it.files }.filter { attached(it).isFile }.associate { "f-${it.id}" to attached(it).readBytes() }
-            one.give(Parcel(seed, kept.words, k.providers.value.filter { p -> seed.team.any { it.provider == p.id } }, k.plugins.own().associate { it.name to (it.dir?.let { d -> File(d, "SKILL.md").readText() } ?: it.text) }, k.plugins.all.filter { it.on }, k.key("chatgpt:$id").orEmpty()), files)
+            one.give(Parcel(seed, kept.words, k.providers.value.filter { p -> seed.team.any { it.provider == p.id } }, k.plugins.own().associate { it.name to (it.dir?.let { d -> File(d, "SKILL.md").readText() } ?: it.text) }, k.plugins.all.filter { it.on }, k.key("chatgpt:$id").orEmpty(), k.plugins.off.toList()), files)
             sentAt = now(); if (!one.awake) rouse()
         }; if (flow.value.note.startsWith("Memanggil")) edit { it.copy(note = "Mesin cloud sedang disiapkan…") } }
         catch (e: CancellationException) { throw e } catch (e: Throwable) { edit { it.copy(state = "galat", note = whyNot(e)) } } finally { gate.unlock() }
@@ -218,7 +226,8 @@ class Afar(k: Keeper, start: Project, home: File) : Live(k, start, home) {
         val r = one.look() ?: return@withContext false
         val was = flow.value; keep { it.copy(heard = r.heard, files = r.files, mine = it.mine.filter { (t, _) -> r.project.shipped.any { s -> s.tag == t } }) }
         val late = kept.words.filter { it.kind == "pesan" && it.id !in r.heard }.map { w -> Msg(w.id, "kamu", w.text, w.at, w.to, files = w.files) }
-        val p = r.project.copy(place = "cloud", title = was.title, seen = was.seen, note = if (late.isEmpty()) r.project.note else was.note, state = if (late.isEmpty()) r.project.state else "jalan", msgs = r.project.msgs + late.filter { l -> r.project.msgs.none { it.id == l.id } }, shipped = r.project.shipped.map { s -> when (kept.mine[s.tag]) { "stabil" -> s.copy(trial = false); "ditarik" -> s.copy(pulled = true); else -> s } })
+        val team = kept.words.filter { it.kind == "model" && it.id !in r.heard }.fold(r.project) { x, w -> x.with(w) }.team
+        val p = r.project.copy(place = "cloud", team = team, title = was.title, seen = was.seen, note = if (late.isEmpty()) r.project.note else was.note, state = if (late.isEmpty()) r.project.state else "jalan", msgs = r.project.msgs + late.filter { l -> r.project.msgs.none { it.id == l.id } }, shipped = r.project.shipped.map { s -> when (kept.mine[s.tag]) { "stabil" -> s.copy(trial = false); "ditarik" -> s.copy(pulled = true); else -> s } })
         flow.value = p; k.save(p)
         if (p.state != was.state || p.shipped.size > was.shipped.size) when {
             p.shipped.size > was.shipped.size -> k.tell(p, p.title, "${p.shipped.last().tag} sudah dirilis di saluran coba")
@@ -228,7 +237,7 @@ class Afar(k: Keeper, start: Project, home: File) : Live(k, start, home) {
         }
         true
     }
-    private val waiting get() = kept.words.any { it.id !in kept.heard && it.kind != "seen" }
+    private val waiting get() = kept.words.any { it.id !in kept.heard && it.kind != "seen" && (it.kind != "model" || flow.value.busy) }
     @Synchronized private fun follow() {
         if (job?.isActive == true) return
         job = k.scope.launch {
