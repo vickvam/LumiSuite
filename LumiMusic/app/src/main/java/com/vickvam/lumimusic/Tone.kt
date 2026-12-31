@@ -107,7 +107,7 @@ class Shaper(private val rate: Int, val channels: Int) {
     /** Towards what's wanted, a little at a time, so dragging a band makes no clicks */
     private fun move() {
         var changed = false
-        for (i in 0 until n) if (now[i] != aim[i]) { now[i] = if (abs(aim[i] - now[i]) < 0.05f) aim[i] else now[i] + (aim[i] - now[i]) * 0.1f; changed = true }
+        for (i in 0 until n) if (now[i] != aim[i]) { now[i] = if (abs(aim[i] - now[i]) < 0.1f) aim[i] else now[i] + (aim[i] - now[i]).coerceIn(-0.1f, 0.1f); changed = true }
         if (!changed) return
         for (i in HZ.indices) if (HZ[i] < rate * 0.45f) bell(k[i], HZ[i].toFloat(), now[i]) else k[i].fill(0f).also { k[i][5] = 1f }
         shelf(k[n - 1], 90f, now[n - 1])
@@ -122,7 +122,7 @@ class Shaper(private val rate: Int, val channels: Int) {
             if (on || mix > 0f) {
                 if (mix == 0f) { z.forEach { it.fill(0f) }; if (now.all { it == 0f }) aim.copyInto(now); now[0] += 0.04f; move() }
                 // turned off it fades out as it was
-                if (on && time % 64 == 0L) move()
+                if (on && time % 16 == 0L) move()
                 mix = if (on) min(1f, mix + step) else maxOf(0f, mix - step)
             }
             val works = mix > 0f
