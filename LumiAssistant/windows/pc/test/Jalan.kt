@@ -25,7 +25,7 @@ fun main(args: Array<String>) {
     } }
     thread { begin(emptyArray()) }
     w.until(40) { w.window.isShowing }; w.ui { (w.window as androidx.compose.ui.awt.ComposeWindow).rise() }; Thread.sleep(700); w.shot("pembuka"); w.at(0.5, 0.02, true)
-    w.step("awal") { w.check("halaman pertama", w.wait("Mau ngobrol apa?")); w.shot("awal"); w.click("Work"); w.check("halaman Work", w.wait("Mulai proyek pertama")); w.shot("work-kosong") }
+    w.step("awal") { w.check("halaman pertama", w.wait("Mau ngobrol apa?")); w.shot("awal"); Thread.sleep(2500); w.click("Work"); w.check("halaman Work", w.wait("Mulai proyek pertama")); w.shot("work-kosong") }
     w.step("GitHub") { w.click("Hubungkan GitHub"); Thread.sleep(600); w.shot("github"); w.click("Tempel token"); w.type("uji"); w.click("Simpan dan periksa"); w.check("GitHub terhubung", w.until(15) { w.ui { App.k.key("github") == "uji" && App.k.key("github-nama") == "coba" } }); Thread.sleep(500); w.shot("github-terhubung"); w.key(KeyEvent.VK_ESCAPE) }
     w.ui { listOf(Provider("a", "Penyedia A", "messages", AI, m), Provider("b", "Penyedia B", "responses", AI, m), Provider("c", "Penyedia C", "chat", AI, m)).forEach { App.k.put(it); App.k.key(it.id, "rahasia-uji-${it.id}") }; App.k.keep(Template("t", "Tim catatan", team, "Balas dalam bahasa Indonesia")) }
     w.step("proyek baru") {
