@@ -1,0 +1,380 @@
+{
+ "tos": {
+  "s": [
+   [
+    240,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/c/cb/Tears_of_Steel_1080p.webm/Tears_of_Steel_1080p.webm.240p.vp9.webm"
+   ],
+   [
+    480,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/c/cb/Tears_of_Steel_1080p.webm/Tears_of_Steel_1080p.webm.480p.vp9.webm"
+   ],
+   [
+    800,
+    "https://upload.wikimedia.org/wikipedia/commons/c/cb/Tears_of_Steel_1080p.webm"
+   ]
+  ],
+  "d": 734
+ },
+ "coffee": {
+  "s": [
+   [
+    240,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/3/3f/Coffee_Run_-_Blender_Open_Movie-full_movie.webm/Coffee_Run_-_Blender_Open_Movie-full_movie.webm.240p.vp9.webm"
+   ],
+   [
+    480,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/3/3f/Coffee_Run_-_Blender_Open_Movie-full_movie.webm/Coffee_Run_-_Blender_Open_Movie-full_movie.webm.480p.vp9.webm"
+   ],
+   [
+    804,
+    "https://upload.wikimedia.org/wikipedia/commons/3/3f/Coffee_Run_-_Blender_Open_Movie-full_movie.webm"
+   ]
+  ],
+  "d": 184
+ },
+ "charge": {
+  "s": [
+   [
+    240,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/7a/Charge_-_Blender_Open_Movie-full_movie.webm/Charge_-_Blender_Open_Movie-full_movie.webm.240p.vp9.webm"
+   ],
+   [
+    480,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/7a/Charge_-_Blender_Open_Movie-full_movie.webm/Charge_-_Blender_Open_Movie-full_movie.webm.480p.vp9.webm"
+   ],
+   [
+    1080,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/7a/Charge_-_Blender_Open_Movie-full_movie.webm/Charge_-_Blender_Open_Movie-full_movie.webm.1080p.vp9.webm"
+   ]
+  ],
+  "d": 262
+ },
+ "wing": {
+  "s": [
+   [
+    240,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/3/38/WING_IT%21_-_Blender_Open_Movie-full_movie.webm/WING_IT%21_-_Blender_Open_Movie-full_movie.webm.240p.vp9.webm"
+   ],
+   [
+    480,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/3/38/WING_IT%21_-_Blender_Open_Movie-full_movie.webm/WING_IT%21_-_Blender_Open_Movie-full_movie.webm.480p.vp9.webm"
+   ],
+   [
+    1080,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/3/38/WING_IT%21_-_Blender_Open_Movie-full_movie.webm/WING_IT%21_-_Blender_Open_Movie-full_movie.webm.1080p.vp9.webm"
+   ]
+  ],
+  "d": 237
+ },
+ "glass": {
+  "s": [
+   [
+    240,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/02/Glass_Half_-_Blender_Open_Movie-full_movie.webm/Glass_Half_-_Blender_Open_Movie-full_movie.webm.240p.vp9.webm"
+   ],
+   [
+    480,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/02/Glass_Half_-_Blender_Open_Movie-full_movie.webm/Glass_Half_-_Blender_Open_Movie-full_movie.webm.480p.vp9.webm"
+   ],
+   [
+    1080,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/02/Glass_Half_-_Blender_Open_Movie-full_movie.webm/Glass_Half_-_Blender_Open_Movie-full_movie.webm.1080p.vp9.webm"
+   ]
+  ],
+  "d": 193
+ },
+ "cam1": {
+  "s": [
+   [
+    240,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/d/d0/Caminandes-_Llama_Drama_-_Short_Movie.ogv/Caminandes-_Llama_Drama_-_Short_Movie.ogv.240p.vp9.webm"
+   ],
+   [
+    480,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/d/d0/Caminandes-_Llama_Drama_-_Short_Movie.ogv/Caminandes-_Llama_Drama_-_Short_Movie.ogv.480p.vp9.webm"
+   ],
+   [
+    1080,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/d/d0/Caminandes-_Llama_Drama_-_Short_Movie.ogv/Caminandes-_Llama_Drama_-_Short_Movie.ogv.1080p.vp9.webm"
+   ]
+  ],
+  "d": 89
+ },
+ "cam2": {
+  "s": [
+   [
+    240,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/8/8b/Caminandes%2C_Gran_Dillama_-_Blender_Foundation.webm/Caminandes%2C_Gran_Dillama_-_Blender_Foundation.webm.240p.vp9.webm"
+   ],
+   [
+    480,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/8/8b/Caminandes%2C_Gran_Dillama_-_Blender_Foundation.webm/Caminandes%2C_Gran_Dillama_-_Blender_Foundation.webm.480p.vp9.webm"
+   ],
+   [
+    1080,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/8/8b/Caminandes%2C_Gran_Dillama_-_Blender_Foundation.webm/Caminandes%2C_Gran_Dillama_-_Blender_Foundation.webm.1080p.vp9.webm"
+   ]
+  ],
+  "d": 146
+ },
+ "cam3": {
+  "s": [
+   [
+    240,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/ab/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm.240p.vp9.webm"
+   ],
+   [
+    480,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/ab/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm.480p.vp9.webm"
+   ],
+   [
+    1080,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/ab/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm.1080p.vp9.webm"
+   ]
+  ],
+  "d": 150
+ },
+ "pawn": {
+  "s": [
+   [
+    240,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/c/cc/The_Pawnshop_%281916%29_by_Charlie_Chaplin.webm/The_Pawnshop_%281916%29_by_Charlie_Chaplin.webm.240p.vp9.webm"
+   ],
+   [
+    480,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/c/cc/The_Pawnshop_%281916%29_by_Charlie_Chaplin.webm/The_Pawnshop_%281916%29_by_Charlie_Chaplin.webm.480p.vp9.webm"
+   ],
+   [
+    1080,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/c/cc/The_Pawnshop_%281916%29_by_Charlie_Chaplin.webm/The_Pawnshop_%281916%29_by_Charlie_Chaplin.webm.1080p.vp9.webm"
+   ]
+  ],
+  "d": 1539
+ },
+ "rink": {
+  "s": [
+   [
+    240,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b4/The_Rink_%281916%29_by_Charlie_Chaplin.webm/The_Rink_%281916%29_by_Charlie_Chaplin.webm.240p.vp9.webm"
+   ],
+   [
+    480,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b4/The_Rink_%281916%29_by_Charlie_Chaplin.webm/The_Rink_%281916%29_by_Charlie_Chaplin.webm.480p.vp9.webm"
+   ],
+   [
+    1080,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b4/The_Rink_%281916%29_by_Charlie_Chaplin.webm/The_Rink_%281916%29_by_Charlie_Chaplin.webm.1080p.vp9.webm"
+   ]
+  ],
+  "d": 1495
+ },
+ "easy": {
+  "s": [
+   [
+    240,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/d/de/Easy_Street_%281917%29_by_Charlie_Chaplin.webm/Easy_Street_%281917%29_by_Charlie_Chaplin.webm.240p.vp9.webm"
+   ],
+   [
+    480,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/d/de/Easy_Street_%281917%29_by_Charlie_Chaplin.webm/Easy_Street_%281917%29_by_Charlie_Chaplin.webm.480p.vp9.webm"
+   ],
+   [
+    1080,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/d/de/Easy_Street_%281917%29_by_Charlie_Chaplin.webm/Easy_Street_%281917%29_by_Charlie_Chaplin.webm.1080p.vp9.webm"
+   ]
+  ],
+  "d": 1583
+ },
+ "general": {
+  "s": [
+   [
+    240,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/ee/The_General_%281926%29.webm/The_General_%281926%29.webm.240p.vp9.webm"
+   ],
+   [
+    480,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/ee/The_General_%281926%29.webm/The_General_%281926%29.webm.480p.vp9.webm"
+   ],
+   [
+    1080,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/ee/The_General_%281926%29.webm/The_General_%281926%29.webm.1080p.vp9.webm"
+   ]
+  ],
+  "d": 4551
+ },
+ "steam": {
+  "s": [
+   [
+    240,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/9/92/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm.240p.vp9.webm"
+   ],
+   [
+    480,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/9/92/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm.480p.vp9.webm"
+   ],
+   [
+    1080,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/9/92/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm/Steamboat_Bill_Jr._%281928%29_by_Charles_Riesner.webm.1080p.vp9.webm"
+   ]
+  ],
+  "d": 4205
+ },
+ "dead": {
+  "s": [
+   [
+    240,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/2/24/Night_of_the_Living_Dead_%281968%29.webm/Night_of_the_Living_Dead_%281968%29.webm.240p.vp9.webm"
+   ],
+   [
+    480,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/2/24/Night_of_the_Living_Dead_%281968%29.webm/Night_of_the_Living_Dead_%281968%29.webm.480p.vp9.webm"
+   ],
+   [
+    1080,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/2/24/Night_of_the_Living_Dead_%281968%29.webm/Night_of_the_Living_Dead_%281968%29.webm.1080p.vp9.webm"
+   ]
+  ],
+  "d": 5752
+ },
+ "safety": {
+  "s": [
+   [
+    240,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/ef/Safety_Last%21_%281923%29_by_Fred_C._Newmeyer.webm/Safety_Last%21_%281923%29_by_Fred_C._Newmeyer.webm.240p.vp9.webm"
+   ],
+   [
+    480,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/ef/Safety_Last%21_%281923%29_by_Fred_C._Newmeyer.webm/Safety_Last%21_%281923%29_by_Fred_C._Newmeyer.webm.480p.vp9.webm"
+   ],
+   [
+    1072,
+    "https://upload.wikimedia.org/wikipedia/commons/e/ef/Safety_Last%21_%281923%29_by_Fred_C._Newmeyer.webm"
+   ]
+  ],
+  "d": 4432
+ },
+ "lost": {
+  "s": [
+   [
+    240,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/2/2e/The_Lost_World_%281925%29.webm/The_Lost_World_%281925%29.webm.240p.vp9.webm"
+   ],
+   [
+    480,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/2/2e/The_Lost_World_%281925%29.webm/The_Lost_World_%281925%29.webm.480p.vp9.webm"
+   ],
+   [
+    1080,
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/2/2e/The_Lost_World_%281925%29.webm/The_Lost_World_%281925%29.webm.1080p.vp9.webm"
+   ]
+  ],
+  "d": 6150
+ },
+ "bbb": {
+  "s": [
+   [
+    720,
+    "https://archive.org/download/BigBuckBunny_124/Content/big_buck_bunny_720p_surround.mp4"
+   ]
+  ],
+  "d": 596
+ },
+ "sintel": {
+  "s": [
+   [
+    240,
+    "https://archive.org/download/Sintel/sintel-2048-stereo_512kb.mp4"
+   ],
+   [
+    872,
+    "https://archive.org/download/Sintel/sintel-2048-stereo.mp4"
+   ]
+  ],
+  "d": 888
+ },
+ "ed": {
+  "s": [
+   [
+    240,
+    "https://archive.org/download/ElephantsDream/ed_1024_512kb.mp4"
+   ],
+   [
+    576,
+    "https://archive.org/download/ElephantsDream/ed_1024.mp4"
+   ]
+  ],
+  "d": 653
+ },
+ "cosmos": {
+  "s": [
+   [
+    804,
+    "https://archive.org/download/CosmosLaundromatFirstCycle/Cosmos%20Laundromat%20-%20First%20Cycle%20%281080p%29.mp4"
+   ]
+  ],
+  "d": 730
+ },
+ "sprite": {
+  "s": [
+   [
+    480,
+    "https://archive.org/download/sprite-fright-2021/Sprite%20Fright%20%282021%29.mp4"
+   ],
+   [
+    804,
+    "https://archive.org/download/sprite-fright/Sprite%20Fright%20-%20Open%20Movie%20by%20Blender%20Studio-804p.mp4"
+   ]
+  ],
+  "d": 629
+ },
+ "spring": {
+  "s": [
+   [
+    480,
+    "https://archive.org/download/spring_blenderopenmovie/Spring%20-%20Blender%20Open%20Movie%20-%20YouTube.mp4"
+   ]
+  ],
+  "d": 464
+ },
+ "nosferatu": {
+  "s": [
+   [
+    240,
+    "https://archive.org/download/Nosferatu1922/Nosferatu-smaller2.mp4"
+   ],
+   [
+    480,
+    "https://archive.org/download/Nosferatu1922/Nosferatu.mp4"
+   ]
+  ],
+  "d": 5514
+ },
+ "moon": {
+  "s": [
+   [
+    480,
+    "https://archive.org/download/le-voyage-dans-la-lune-1902-color_202611/Le_Voyage_dans_la_lune_%281902%29%20Color.mp4"
+   ]
+  ],
+  "d": 837
+ },
+ "sherlock": {
+  "s": [
+   [
+    720,
+    "https://archive.org/download/sherlockjr1924_201909/Sherlock%20Jr.%20-%20Buster%20Keaton%20%281924%29%20HD%20%5B720p%5D.mp4"
+   ]
+  ],
+  "d": 2673
+ },
+ "immigrant": {
+  "s": [
+   [
+    360,
+    "https://archive.org/download/charlie-chaplin-.-the-immigrant-1917-restored-silent-short-film-noir-comedy/Charlie%20Chaplin%20.%20The%20Immigrant%20%281917%20Restored%20Silent%20Short%20Film%20Noir%20Comedy%29.mp4"
+   ]
+  ],
+  "d": 1471
+ }
+}
