@@ -52,8 +52,8 @@ import kotlinx.coroutines.flow.collectLatest
 class MainActivity : ComponentActivity() {
     private var intro by mutableStateOf(false)
     private var built by mutableStateOf(false)
-    private var tab by mutableIntStateOf(0)
-    private val places = mutableStateListOf<Place>()
+    /** Outside of the window: when the phone changes its look or its language Android makes a new one, and you stay where you are */
+    private companion object { var tab by mutableIntStateOf(0); val places = mutableStateListOf<Place>() }
     private val ask = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -61,7 +61,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(SystemBarStyle.dark(0), SystemBarStyle.dark(0))
         // cleared away and opened again: the first page from its top, and nothing plays
-        if (savedInstanceState == null) { Now.close(); homeTop(); mineTop(); freshTop(); clipsTop(); Who.start(); intro = !handle(intent) }
+        if (savedInstanceState == null) { tab = 0; places.clear(); Now.close(); homeTop(); mineTop(); freshTop(); clipsTop(); Who.start(); intro = !handle(intent) }
         Downloads.go()
         ContextCompat.registerReceiver(this, recents, IntentFilter("android.intent.action.CLOSE_SYSTEM_DIALOGS").apply { addAction("com.miui.fullscreen_state_change") }, ContextCompat.RECEIVER_EXPORTED)
         ContextCompat.registerReceiver(this, buttons, IntentFilter(BUTTON), ContextCompat.RECEIVER_NOT_EXPORTED)
