@@ -27,5 +27,9 @@ fun main(args: Array<String>) {
     windows(1f); w.until(3) { w.ui { Loud.level > 0.98f } }
     w.ui { Loud.mute() }; Thread.sleep(700); val c = Ears.listen(1500); w.check("bisu", c.first < 0.0005f, "$c"); w.ui { Loud.mute(); Loud.set(1f) }
     w.ui { Store.set { it.copy(equalizer = true, bass = 600) } }; Thread.sleep(1500); val d = Ears.listen(1500); w.check("terdengar dengan equalizer", d.first > 0.01f, "$d")
+    // what's raised is louder than without the equalizer, a little of it too
+    fun level(f: (Settings) -> Settings): Float { w.ui { Store.set(f); Now.equalize() }; Thread.sleep(1200); w.ui { Now.seek(8.0) }; Thread.sleep(1500); return Ears.listen(6000).first }
+    val plain = level { it.copy(equalizer = false, bass = 0) }; val some = level { it.copy(equalizer = true, bands = List(10) { 200 }) }; val full = level { it.copy(equalizer = true, bands = List(10) { 1200 }) }
+    w.check("sedikit dinaikkan, lebih kencang", some > plain * 1.1f, "$plain $some"); w.check("semua penuh, lebih kencang lagi", full > some, "$some $full")
     Thread.sleep(4000); println("LAJU   selesai"); Runtime.getRuntime().halt(if (w.bad > 0) 1 else 0)
 }

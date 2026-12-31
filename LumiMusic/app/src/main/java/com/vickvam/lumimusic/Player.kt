@@ -4,8 +4,6 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.media.AudioManager
-import android.media.audiofx.BassBoost
-import android.media.audiofx.Equalizer
 import android.net.Uri
 import androidx.annotation.OptIn
 import androidx.compose.runtime.getValue
@@ -303,7 +301,8 @@ object Now {
     private var effects: Pair<Equalizer, BassBoost?>? = null
 
     fun start(ctx: Context) {
-        exo = ExoPlayer.Builder(ctx).setMediaSourceFactory(Sources.factory)
+        val sound = object : androidx.media3.exoplayer.DefaultRenderersFactory(ctx) { override fun buildAudioSink(c: Context, float: Boolean, params: Boolean) = androidx.media3.exoplayer.audio.DefaultAudioSink.Builder(c).setEnableAudioOutputPlaybackParameters(params).setAudioProcessors(arrayOf(Tone)).build() }
+        exo = ExoPlayer.Builder(ctx, sound).setMediaSourceFactory(Sources.factory)
             .setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(30_000, 60_000, 500, 1_500).build())
             .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(), true)
             .setHandleAudioBecomingNoisy(true).setWakeMode(C.WAKE_MODE_NETWORK).setSkipSilenceEnabled(Store.settings.skipSilence).build()
@@ -643,13 +642,14 @@ object Now {
     class Bands(val names: List<String>, val low: Int, val high: Int)
     var bands: Bands? = null; private set
 
-    /** As the settings say. Some phones have none. */
+    /** As the settings say. */
     fun equalize() {
         val s = Store.settings
         if (effects == null) effects = runCatching { Equalizer(0, exo.audioSessionId) to runCatching { BassBoost(0, exo.audioSessionId) }.getOrNull() }.getOrNull()
         val (eq, bass) = effects ?: return
         runCatching {
             if (bands == null) bands = Bands((0 until eq.numberOfBands).map { val hz = eq.getCenterFreq(it.toShort()) / 1000; if (hz >= 1000) "${hz / 1000} kHz" else "$hz Hz" }, eq.bandLevelRange[0].toInt(), eq.bandLevelRange[1].toInt())
+            if (s.bands.isNotEmpty() && s.bands.size != eq.numberOfBands.toInt()) { Store.set { it.copy(bands = spread(it.bands, eq.numberOfBands.toInt())) }; return equalize() }
             eq.enabled = s.equalizer
             for (i in 0 until eq.numberOfBands) eq.setBandLevel(i.toShort(), (s.bands.getOrNull(i) ?: 0).coerceIn(bands!!.low, bands!!.high).toShort())
             bass?.enabled = s.equalizer && s.bass > 0
@@ -657,6 +657,9 @@ object Now {
         }
     }
 }
+
+/** Levels of a phone with another number of bands, spread over these. */
+fun spread(was: List<Int>, n: Int): List<Int> = if (was.isEmpty() || was.size == n) was else if (was.size == 1) List(n) { was[0] } else List(n) { i -> val x = i * (was.size - 1f) / (n - 1); val a = x.toInt().coerceAtMost(was.size - 2); (was[a] + (was[a + 1] - was[a]) * (x - a)).toInt() }
 
 /** Keeps the music going in the background and shows its buttons in the notification, on the lock screen and on a headset. */
 @OptIn(UnstableApi::class)
