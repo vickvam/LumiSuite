@@ -1,0 +1,43 @@
+name: LumiAssistant cloud
+# Tries the cloud's machine on a real one: the steps of the workflow the app writes, with stand-ins for the AIs
+on:
+  push:
+    branches: ["asisten-*"]
+    paths: ["LumiAssistant/inti/**", "LumiAssistant/mesin/**", ".github/workflows/lumiassistant-cloud-uji.yml"]
+  workflow_dispatch:
+permissions: { contents: write, actions: write }
+concurrency: { group: lumiassistant-cloud-uji, cancel-in-progress: true }
+jobs:
+  machine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy: { max-parallel: 1, fail-fast: false, matrix: { who: [api, claudecode] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: suite }
+      - uses: actions/setup-java@v4
+        with: { distribution: jetbrains, java-version: "21" }
+        env: { GITHUB_TOKEN: "${{ github.token }}" }
+      - name: Build and prepare
+        env: { TOKEN: "${{ github.token }}" }
+        run: |
+          pip install -q pynacl; cd suite/LumiAssistant; chmod +x windows/gradlew; (cd windows && ./gradlew -q :mesin:sejar :mesin:testClasses); J=$(cd windows && ./gradlew -q :mesin:jalur | sed -n 's/^JALUR //p'); echo "$J" > /tmp/jalur
+          python3 tools/tiruan.py 8077 /tmp/tiruan > /tmp/tiruan.out 2>&1 &
+          cp mesin/build/LumiMesin.jar /tmp/; sha256sum /tmp/LumiMesin.jar | cut -d' ' -f1 > /tmp/sha; head -c 32 /dev/urandom | base64 > /tmp/kunci; echo "::add-mask::$(cat /tmp/kunci)"
+          java -cp "$J" lumi.assistant.uji.Cetak "file:///tmp/LumiMesin.jar" "$(cat /tmp/sha)" /tmp/langkah
+          # a branch of its own to work on, small
+          git config --global user.name ci; git config --global user.email ci@users.noreply.github.com
+          mkdir /tmp/c && cd /tmp/c && git init -q -b lumi-coba && echo "# Coba" > README.md && git add . && git commit -qm "Cabang uji [skip ci]" && git push -qf "https://x-access-token:$TOKEN@github.com/${{ github.repository }}" lumi-coba
+          java -cp "$J" lumi.assistant.uji.Titip "${{ github.repository }}" lumi-coba "uji${{ matrix.who }}" "$(cat /tmp/kunci)" give ${{ matrix.who }}
+      - name: The app's first step
+        env: { AI: '{"c":"kunci-uji-panjang"}', GITHUB: "${{ github.token }}", CLAUDE: "${{ matrix.who == 'claudecode' && 'token-uji' || '' }}" }
+        run: |
+          export KUNCI=$(cat /tmp/kunci); bash -e /tmp/langkah/1.sh
+          [ -z "$CLAUDE" ] || printf 'unset CLAUDE_CODE_OAUTH_TOKEN; export ANTHROPIC_BASE_URL=http://127.0.0.1:8077/ai ANTHROPIC_API_KEY=uji\n' | sudo tee -a /home/claude/.masuk > /dev/null
+      - name: The app's second step
+        env: { PROYEK: "uji${{ matrix.who }}", REPO: "${{ github.repository }}" }
+        run: timeout 900 bash -e /tmp/langkah/2.sh
+      - name: What came of it
+        if: always()
+        env: { TOKEN: "${{ github.token }}" }
+        run: java -cp "$(cat /tmp/jalur)" lumi.assistant.uji.Titip "${{ github.repository }}" lumi-coba "uji${{ matrix.who }}" "$(cat /tmp/kunci)" read

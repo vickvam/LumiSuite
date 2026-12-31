@@ -1,0 +1,38 @@
+name: LumiAssistant release
+# The cloud's program first, as both apps fetch it; then a new version of each, once its files stand on main
+on:
+  push:
+    branches: [main]
+    paths: ["LumiAssistant/release/*", "LumiAssistant/windows/release/SHA256.txt"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults: { run: { working-directory: LumiAssistant } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: lumiassistant-build, path: tested }
+      - name: Publish
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          there() { gh release view "$1" >/dev/null 2>&1; }
+          M=$(sed -n 's/^versi=//p' mesin/mesin.properties); S=$(sed -n 's/^sha256=//p' mesin/mesin.properties); T=lumiassistant-mesin-v$M
+          [ "$(sha256sum release/LumiMesin.jar | cut -d' ' -f1)" = "$S" ] || { echo "Mesin yang dicatat bukan yang ada"; exit 1; }
+          there "$T" || gh release create "$T" release/LumiMesin.jar --title "Mesin cloud LumiAssistant $M" --notes "Program yang dijalankan LumiAssistant di GitHub Actions. Diambil otomatis; tidak perlu diunduh sendiri." --target "$GITHUB_SHA" --latest=false
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1); A=release/LumiAssistant.apk; "$BT/apksigner" verify --print-certs $A
+          V=$("$BT/aapt2" dump badging $A | sed -n "s/.*versionName='\([^']*\)'.*/\1/p" | head -1)
+          if ! there "lumiassistant-v$V"; then
+            cp $A "LumiAssistant-$V.apk"; echo "$(sha256sum $A | cut -d' ' -f1)  LumiAssistant-$V.apk" > "LumiAssistant-$V.apk.sha256"; awk -v v="$V" '/^## /{on=($2==v)} on&&!/^## /' CHANGELOG.md > notes.md
+            gh release create "lumiassistant-v$V" "LumiAssistant-$V.apk" "LumiAssistant-$V.apk.sha256" --title "LumiAssistant $V" --notes-file notes.md --target "$GITHUB_SHA"
+          fi
+          V=$(sed -n 's/^versionName=//p' windows/version.properties | tr -d '\r'); T=lumiassistant-windows-v$V; N=LumiAssistant-Windows-$V.exe
+          if ! there "$T"; then
+            F=$(find "$GITHUB_WORKSPACE/tested" -name "LumiAssistant-Windows.exe" | head -1); S=$(cut -d' ' -f1 windows/release/SHA256.txt)
+            [ "$(sha256sum "$F" | cut -d' ' -f1)" = "$S" ] || { echo "Yang teruji bukan yang dicatat"; exit 1; }
+            cp "$F" "$N"; echo "$S  $N" > "$N.sha256"; awk -v v="$V" '/^## /{on=($2==v)} on&&!/^## /' windows/CHANGELOG.md > notes.md
+            gh release create "$T" "$N" "$N.sha256" --title "LumiAssistant untuk Windows $V" --notes-file notes.md --target "$GITHUB_SHA" --latest=false
+          fi
