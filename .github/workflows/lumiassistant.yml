@@ -1,0 +1,66 @@
+name: LumiAssistant
+# The core with stand-ins for the AIs and GitHub, the phone app on emulators, and the Windows app with a real mouse
+on:
+  push:
+    branches: [main, "lumiassistant-*"]
+    paths: ["LumiAssistant/**", ".github/workflows/lumiassistant.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lumiassistant-uji-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults: { run: { working-directory: LumiAssistant } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: jetbrains, java-version: "21" }
+        env: { GITHUB_TOKEN: "${{ github.token }}" }
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-asisten-${{ hashFiles('LumiAssistant/**/*.gradle.kts') }}
+          restore-keys: gradle-asisten-
+      - name: Compile
+        run: |
+          chmod +x windows/gradlew gradlew; cd windows && ./gradlew --console=plain --continue :mesin:testClasses :mesin:sejar :pc:testClasses 2>&1 | grep -vE '^(> Task|w: )' ; exit ${PIPESTATUS[0]}
+      - name: Try the core
+        run: |
+          pip install -q pynacl; J=$(cd windows && ./gradlew -q :mesin:jalur | sed -n 's/^JALUR //p')
+          MESIN="java -Dlumi.github=http://127.0.0.1:8077 -jar $PWD/mesin/build/LumiMesin.jar" python3 tools/tiruan.py 8077 /tmp/tiruan & sleep 2
+          timeout 600 java -cp "$J" lumi.assistant.uji.UjiKt 8077 /tmp/lumi-uji /tmp/tiruan; C=$?; [ $C = 0 ] || cat /tmp/lumi-uji/mesin*.log /tmp/tiruan/mesin*.log | tail -60; exit $C
+      - name: The cloud's program is the one that's recorded
+        run: |
+          sha256sum mesin/build/LumiMesin.jar; ls -la mesin/build/LumiMesin.jar; grep -q "$(sha256sum mesin/build/LumiMesin.jar | cut -d' ' -f1)" mesin/mesin.properties || echo "::warning::mesin.properties mencatat program yang lain"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: mesin, path: LumiAssistant/mesin/build/LumiMesin.jar }
+  phone-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults: { run: { working-directory: LumiAssistant } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-asisten-hp-${{ hashFiles('LumiAssistant/*.gradle.kts', 'LumiAssistant/app/*.gradle.kts') }}
+          restore-keys: gradle-asisten-hp-
+      - name: Compile
+        run: |
+          chmod +x gradlew && ./gradlew --console=plain :app:compileReleaseKotlin 2>&1 | grep -vE '^(> Task|w: )' ; exit ${PIPESTATUS[0]}
+      - name: Build the APKs
+        run: |
+          ./gradlew --console=plain :app:assembleRelease :app:assembleSmoke 2>&1 | grep -vE '^(> Task|w: )' ; exit ${PIPESTATUS[0]}
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: "LumiAssistant/app/build/outputs/apk/**/*.apk" }

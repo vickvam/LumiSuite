@@ -26,10 +26,10 @@ val TABS: List<Pair<ImageVector, String>> = listOf(Icons.Rounded.Folder to "Proy
 
 /** The pages, in a window of any width: a menu at the left where there's room, tabs below where there isn't. */
 @Composable
-fun Shell() {
+fun Shell(ground: Boolean = true) {
     val keep = androidx.compose.runtime.saveable.rememberSaveableStateHolder(); val place = App.places.lastOrNull()
     OnBack(App.places.isNotEmpty() || App.tab != 0) { if (App.places.isNotEmpty()) App.back() else App.open(0) }
-    BoxWithConstraints(Modifier.fillMaxSize().backdrop(place == null && App.tab == 0)) {
+    BoxWithConstraints(Modifier.fillMaxSize().then(if (ground) Modifier.backdrop(place == null && App.tab == 0) else Modifier)) {
         val wide = maxWidth >= 720.dp
         Row(Modifier.fillMaxSize()) {
             if (wide) Rail(maxWidth >= 1080.dp)

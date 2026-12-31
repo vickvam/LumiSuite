@@ -30,7 +30,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 @Composable fun Sym(icon: ImageVector, say: String?, size: Dp = 24.dp, tint: Color = water.text, modifier: Modifier = Modifier) = Icon(icon, say, modifier.size(size), tint)
-@Composable fun Tap(icon: ImageVector, say: String, tint: Color = water.text, size: Dp = 24.dp, modifier: Modifier = Modifier, on: Boolean = true, onClick: () -> Unit) = Box(modifier.size(44.dp).clip(CircleShape).press(on, onClick), Alignment.Center) { Sym(icon, say, size, if (on) tint else tint.copy(alpha = 0.35f)) }
+@Composable fun Tap(icon: ImageVector, say: String, tint: Color = water.text, size: Dp = 24.dp, modifier: Modifier = Modifier, on: Boolean = true, onClick: () -> Unit) = Box(modifier.size(44.dp).clip(CircleShape).press(on, onClick = onClick), Alignment.Center) { Sym(icon, say, size, if (on) tint else tint.copy(alpha = 0.35f)) }
 @Composable fun Logo(size: Dp = 30.dp) = Image(logo(), null, Modifier.size(size))
 /** For what went wrong */
 val alarm: Color @Composable get() = if (water.dark) Color(0xFFFF9C9C) else Color(0xFFB3261E)
@@ -45,7 +45,7 @@ fun Header(title: String, back: (() -> Unit)? = null, sub: String? = null, actio
 @Composable
 fun Pill(text: String, icon: ImageVector? = null, strong: Boolean = false, modifier: Modifier = Modifier, tall: Dp = 38.dp, on: Boolean = true, onClick: () -> Unit) {
     val w = water; val color = (if (strong) Color.White else w.text).copy(alpha = if (on) 1f else 0.45f)
-    Row(modifier.clip(RoundedCornerShape(tall / 2)).then(if (strong && on) Modifier.background(w.flow) else Modifier.background(w.glass)).press(on, onClick).heightIn(min = tall).padding(horizontal = 14.dp), Arrangement.Center, Alignment.CenterVertically) {
+    Row(modifier.clip(RoundedCornerShape(tall / 2)).then(if (strong && on) Modifier.background(w.flow) else Modifier.background(w.glass)).press(on, onClick = onClick).heightIn(min = tall).padding(horizontal = 14.dp), Arrangement.Center, Alignment.CenterVertically) {
         if (icon != null) { Sym(icon, null, 18.dp, color); Spacer(Modifier.width(7.dp)) }
         Text(text, color = color, style = Type.action, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
