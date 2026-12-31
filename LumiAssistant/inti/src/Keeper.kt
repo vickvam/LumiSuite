@@ -162,7 +162,7 @@ class Near(k: Keeper, start: Project, home: File) : Live(k, start, home) {
     private suspend fun prepared() { setup.lock(); try { if (now.repo.isNotEmpty() && now.base.isEmpty() && now.place != "tanya") { crew.edit { it.copy(note = "Mengambil proyek dari GitHub…") }; crew.fetch(); names().forEach { n -> k.key("rahasia:$id:$n")?.let { v -> withContext(Dispatchers.IO) { k.hub().secret(now.repo, n, v) } } }; crew.edit { it.copy(note = "") } } } finally { setup.unlock() } }
     private fun names() = k.keyNames("rahasia:$id:")
     override fun tell(w: Word) { if (w.kind == "henti" || crew.active) { crew.hear(w); return }; k.scope.launch { try { prepared(); crew.hear(w) } catch (e: CancellationException) { throw e } catch (e: Throwable) { crew.edit { p -> p.copy(state = "galat", note = whyNot(e), msgs = if (w.kind == "pesan") p.msgs + Msg(w.id + "x", "kamu", w.text, now(), files = w.files) + Msg(newId(), "sistem", whyNot(e), now(), kind = "galat") else p.msgs) } } } }
-    override fun wake() { if (now.busy && !crew.active) crew.resume() }
+    @Synchronized override fun wake() { if (now.busy && !crew.active) crew.resume() }
     override fun end() { crew.stop(); saver.cancel() }
     override fun edit(f: (Project) -> Project) = crew.edit(f)
     override suspend fun changes(from: Point?): List<Change> = withContext(Dispatchers.IO) { val s = crew.space ?: return@withContext emptyList(); s.changes(from?.files ?: s.base).entries.take(300).map { (p, h) -> val was = (from?.files ?: s.base)[p]; change(p, was?.let { s.held(it) ?: if (now.repo.isEmpty()) ByteArray(0) else runCatching { k.hub().blob(now.repo, it) }.getOrDefault(ByteArray(0)) }, if (h == null) null else s.file(p).readBytes()) } }

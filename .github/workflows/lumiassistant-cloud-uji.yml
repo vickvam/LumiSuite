@@ -28,16 +28,16 @@ jobs:
           # a branch of its own to work on, small
           git config --global user.name ci; git config --global user.email ci@users.noreply.github.com
           mkdir /tmp/c && cd /tmp/c && git init -q -b lumi-coba && echo "# Coba" > README.md && git add . && git commit -qm "Cabang uji [skip ci]" && git push -qf "https://x-access-token:$TOKEN@github.com/${{ github.repository }}" lumi-coba
-          java -cp "$J" lumi.assistant.uji.Titip "${{ github.repository }}" lumi-coba "uji${{ matrix.who }}" "$(cat /tmp/kunci)" give ${{ matrix.who }}
+          java -cp "$J" lumi.assistant.uji.Titip "${{ github.repository }}" lumi-coba "uji${{ matrix.who }}${{ github.run_id }}" "$(cat /tmp/kunci)" give ${{ matrix.who }}
       - name: The app's first step
         env: { AI: '{"c":"kunci-uji-panjang"}', GITHUB: "${{ github.token }}", CLAUDE: "${{ matrix.who == 'claudecode' && 'token-uji' || '' }}" }
         run: |
           export KUNCI=$(cat /tmp/kunci); bash -e /tmp/langkah/1.sh
           [ -z "$CLAUDE" ] || printf 'unset CLAUDE_CODE_OAUTH_TOKEN; export ANTHROPIC_BASE_URL=http://127.0.0.1:8077/ai ANTHROPIC_API_KEY=uji\n' | sudo tee -a /home/claude/.masuk > /dev/null
       - name: The app's second step
-        env: { PROYEK: "uji${{ matrix.who }}", REPO: "${{ github.repository }}" }
+        env: { PROYEK: "uji${{ matrix.who }}${{ github.run_id }}", REPO: "${{ github.repository }}" }
         run: timeout 900 bash -e /tmp/langkah/2.sh
       - name: What came of it
         if: always()
         env: { TOKEN: "${{ github.token }}" }
-        run: java -cp "$(cat /tmp/jalur)" lumi.assistant.uji.Titip "${{ github.repository }}" lumi-coba "uji${{ matrix.who }}" "$(cat /tmp/kunci)" read
+        run: java -cp "$(cat /tmp/jalur)" lumi.assistant.uji.Titip "${{ github.repository }}" lumi-coba "uji${{ matrix.who }}${{ github.run_id }}" "$(cat /tmp/kunci)" read

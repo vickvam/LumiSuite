@@ -574,8 +574,10 @@ class Crew(private val site: Site, start: Project, val home: File, private val s
             if (io { hub.releaseOf(repo, tag) }() != null) throw Trouble("Rilis $tag sudah ada. Naikkan versinya")
             val f = a["berkas"].list.mapNotNull { it.s }.map { q -> s.file(q).also { if (!it.isFile) throw Trouble("File $q tidak ada") } }
             f.forEach { x -> if (x.length() < 3_000_000) Guard.look(x.name, x.readBytes(), site.own()).firstOrNull()?.let { throw Trouble("${x.name} berisi ${it.what}, jadi tidak dirilis") } }
-            val o = io { hub.release(repo, tag, a["judul"].s!!, a["catatan"].s!! + f.joinToString("") { "\n\nSHA-256 ${it.name}: `${java.security.MessageDigest.getInstance("SHA-256").digest(it.readBytes()).hex()}`" }, now.base, true) }(); f.forEach { x -> io { hub.attach(o, x) }() }
-            val url = o["html_url"].s.orEmpty(); edit { it.copy(shipped = it.shipped + Shipped(tag, url, now(), true, f.map { x -> x.name })) }; say("sistem", "$tag dirilis di saluran coba", "rilis", url); site.notify(now.title, "$tag sudah dirilis")
+            val o = io { hub.release(repo, tag, a["judul"].s!!, a["catatan"].s!! + f.joinToString("") { "\n\nSHA-256 ${it.name}: `${java.security.MessageDigest.getInstance("SHA-256").digest(it.readBytes()).hex()}`" }, now.base, true) }(); val id = o["id"].n!!
+            // kept from sight until its files are all there, so nobody finds half a release
+            val open = try { f.forEach { x -> io { hub.attach(o, x) }() }; io { hub.publish(repo, id, true) }() } catch (e: Throwable) { runCatching { hub.dropDraft(repo, id) }; throw e }
+            val url = open["html_url"].s.orEmpty(); edit { it.copy(shipped = it.shipped + Shipped(tag, url, now(), true, f.map { x -> x.name })) }; say("sistem", "$tag dirilis di saluran coba", "rilis", url); site.notify(now.title, "$tag sudah dirilis")
             Out("Dirilis di saluran coba: $url" + if (r.isEmpty()) "\nCatatan: tidak ada build GitHub untuk versi ini; sebutkan di laporan apa yang sudah kamu uji." else "") }
         tool("tarik_rilis", "Menarik satu rilis dari publik. Pengguna akan ditanya dulu.", false, arrayOf("tag*" to "Tag rilis", "alasan*" to "Alasannya"), { "Menarik ${it["tag"].s}" }) { a -> if (!permit(m, "Tarik rilis ${a["tag"].s}?", a["alasan"].s!!)) return@tool Out("Pengguna tidak mengizinkan", bad = true); io { hub.pull(repo, a["tag"].s!!) }(); edit { p -> p.copy(shipped = p.shipped.map { if (it.tag == a["tag"].s) it.copy(pulled = true) else it }) }; Out("Ditarik") }
     }

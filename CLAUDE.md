@@ -21,6 +21,9 @@ Kumpulan aplikasi "Lumi" milik vickvam. Setiap aplikasi punya folder sendiri. Be
 | `LumiMusic` | YouTube Music untuk HP Android | `lumimusic-v…` |
 | `LumiBox` | Film dan serial untuk HP Android; katalognya dipasang lewat folder `api` | `lumibox-v…` |
 | `LumiMusic/windows` | YouTube Music untuk Windows; dibangun dari `LumiTube/windows` | `lumimusic-windows-v…` |
+| `LumiAssistant` | Tim AI yang mengerjakan proyek sampai push, build, dan rilis, untuk HP Android | `lumiassistant-v…` |
+| `LumiAssistant/windows` | Yang sama untuk Windows; inti dan halamannya dipakai bersama HP | `lumiassistant-windows-v…` |
+| `LumiAssistant/mesin` | Program mode Cloud yang berjalan di GitHub Actions | `lumiassistant-mesin-v…` |
 
 Versi terakhir ada di `version.properties` dan `CHANGELOG.md` tiap aplikasi.
 

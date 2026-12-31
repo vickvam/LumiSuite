@@ -38,7 +38,7 @@ Inti keinginan pemilik: aplikasi terasa akrab sejak pertama dibuka, halus, tidak
 - Setiap isi punya menu titik tiga dengan tindakan yang sesuai tempatnya, misalnya "Hapus dari daftar ini".
 - Tindakan yang berlaku untuk "semua" benar-benar mengenai semuanya, bukan hanya yang sudah termuat di layar.
 - Halaman yang sering dibuka disiapkan lebih dulu, supaya tidak kosong saat pertama dibuka.
-- Gestur tidak bentrok dengan gestur sistem di tepi layar. Papan ketik tidak menutupi kolom yang sedang diisi.
+- Gestur tidak bentrok dengan gestur sistem di tepi layar. Papan ketik tidak menutupi kolom yang sedang diisi. Tombol kembali menutup papan ketik dulu, baru meninggalkan halaman, dan papan ketik tidak ikut terbawa ke halaman lain.
 
 ## Pilihan pengguna dihormati
 
@@ -88,6 +88,21 @@ Inti keinginan pemilik: aplikasi terasa akrab sejak pertama dibuka, halus, tidak
 ## Update
 
 - Versi baru dicek saat aplikasi dibuka, dengan pilihan pasang atau lain kali. Data dan pengaturan tetap ada setelah diperbarui.
+
+## Aplikasi yang bekerja sendiri (AI, otomatisasi)
+
+Contoh jadinya: `LumiAssistant`.
+
+- Yang biasa berjalan tanpa bertanya, termasuk push dan rilis kalau pengguna memintanya begitu. Izin hanya untuk yang sulit dibatalkan: menghapus repo atau rilis, menimpa riwayat Git, mengubah sistem, dan menghapus di luar folder proyek.
+- Setiap permintaan didahului titik balik yang mengembalikan file dan percakapan.
+- Pengguna bisa menyela kapan saja, dan Berhenti berlaku seketika.
+- Rilis baru terlihat setelah semua filenya terunggah. Kalau unggahannya gagal, tidak ada rilis setengah jadi yang tertinggal.
+- Kunci dan kata sandi tidak pernah diberikan ke AI, ke perintah yang dijalankannya, ke catatan, atau ke repo. Yang akan dikirim diperiksa dulu.
+- Yang gagal diulang boleh terus dicoba, dengan peringatan. Langkah yang sama persis dengan hasil yang sama dihentikan.
+- Percakapan baru mulai dari nol. Yang dibaca hanya instruksi yang dipasang pengguna.
+- Yang dijanjikan tetap jalan saat perangkat mati harus benar-benar berjalan di tempat lain, dan disambung sendiri kalau mesinnya berganti.
+- Akun langganan dipakai hanya lewat jalan yang diizinkan penyedianya. Kalau tidak ada, katakan, dan tawarkan API key.
+- **Menghapus folder tidak pernah mengikuti tautan.** `deleteRecursively` dan `walk` di Kotlin mengikuti symlink dan junction, sehingga bisa menghapus file di luar folder. Pakai `File.wipe()` di `LumiAssistant/inti/src/Space.kt`.
 
 # Bagian B: khusus video dan audio
 

@@ -181,7 +181,7 @@ class H(http.server.BaseHTTPRequestHandler):
 
     # ---------- GitHub ----------
     def hub(self, m, path, b, raw):
-        me = f"http://127.0.0.1:{PORT}"
+        me = "http://" + (self.headers.get("Host") or f"127.0.0.1:{PORT}")
         # OpenAI's sign-in
         if path == "/api/accounts/authorize":
             q = self.q; STATE["gpt"] = q; assert q["code_challenge_method"] == "S256" and "chatgpt.tokens.use.direct" in q["scope"]
@@ -262,6 +262,7 @@ class H(http.server.BaseHTTPRequestHandler):
         if p == "/releases" and m == "POST": r = {**b, "repo": R, "id": len(STATE["releases"]) + 1, "assets": [], "html_url": f"https://github.com/{R}/releases/tag/{b['tag_name']}", "upload_url": f"{me}/upload/{len(STATE['releases']) + 1}/assets{{?name,label}}"}; STATE["releases"].append(r); return self.send(201, r)
         if p == "/releases": return self.send(200, [r for r in STATE["releases"][::-1] if r["repo"] == R])
         if p.startswith("/releases/tags/"): return self.send(200, next((r for r in STATE["releases"] if r["repo"] == R and r["tag_name"] == p.split("/")[3] and not r.get("draft")), None) or self.none(p))
+        if p.startswith("/releases/") and m == "DELETE": STATE["releases"] = [r for r in STATE["releases"] if r["id"] != int(p.split("/")[2])]; return self.send(204)
         if p.startswith("/releases/"): r = next(r for r in STATE["releases"] if r["id"] == int(p.split("/")[2])); r.update(b); return self.send(200, r)
         if p == "/pulls": return self.send(201, {"html_url": "https://github.com/x/pull/1"})
         if p.startswith("/commits/"): return self.send(200, {"sha": git(R, "rev-parse", "refs/heads/main" if p.endswith("HEAD") else p.split("/")[2]).decode().strip()})

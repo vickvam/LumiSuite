@@ -71,7 +71,9 @@ fun Modifier.backdrop(waves: Boolean = false): Modifier {
             path.lineTo(size.width, y0 + 260.dp.toPx()); path.lineTo(0f, y0 + 260.dp.toPx()); path.close(); drawPath(path, Brush.verticalGradient(listOf((if (w.dark) Color(0xFF3FB6FF) else Color.White).copy(alpha = if (w.dark) 0.10f else 0.34f), Color.Transparent), y0 - 20.dp.toPx(), y0 + 240.dp.toPx())) } } }
 }
 
-@Composable fun OnBack(on: Boolean, go: () -> Unit) = BackHandler(on, go)
+/** Back closes the keyboard before anything else, whoever the system asks first */
+@Composable fun OnBack(on: Boolean, go: () -> Unit) { val v = androidx.compose.ui.platform.LocalView.current; val keys = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    BackHandler(on) { if (androidx.core.view.ViewCompat.getRootWindowInsets(v)?.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime()) == true) keys?.hide() else go() } }
 fun Modifier.press(on: Boolean = true, hold: (() -> Unit)? = null, quiet: Boolean = false, onClick: () -> Unit): Modifier = if (hold == null) clickable(on, onClick = onClick) else if (quiet) composed { combinedClickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null, on, onLongClick = hold, onClick = onClick) } else combinedClickable(on, onLongClick = hold, onClick = onClick)
 fun Modifier.quiet(onClick: () -> Unit): Modifier = composed { clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null, onClick = onClick) }
 

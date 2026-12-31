@@ -80,7 +80,10 @@ class Hub(private val net: Net, private val token: String?, private val api: Str
 
     // ---------- releases ----------
 
-    fun release(repo: String, tag: String, name: String, notes: String, at: String, trial: Boolean): JsonElement = ask("POST", "/repos/$repo/releases", obj("tag_name" to tag, "target_commitish" to at, "name" to name, "body" to notes, "prerelease" to trial, "make_latest" to (if (trial) "false" else "true")))!!
+    fun release(repo: String, tag: String, name: String, notes: String, at: String, trial: Boolean): JsonElement = ask("POST", "/repos/$repo/releases", obj("tag_name" to tag, "target_commitish" to at, "name" to name, "body" to notes, "prerelease" to trial, "draft" to true, "make_latest" to "false"))!!
+    /** Seen by everyone, once all its files are there */
+    fun publish(repo: String, id: Long, trial: Boolean): JsonElement = ask("PATCH", "/repos/$repo/releases/$id", obj("draft" to false, "prerelease" to trial, "make_latest" to (if (trial) "false" else "true")))!!
+    fun dropDraft(repo: String, id: Long) { ask("DELETE", "/repos/$repo/releases/$id") }
     fun attach(release: JsonElement, f: File) {
         val url = release["upload_url"].s!!.substringBefore('{') + "?name=" + enc(f.name)
         net.open(Req("POST", url, heads + ("Content-Type" to "application/octet-stream"), f.readBytes(), 900_000)).use { r -> if (r.code >= 400) throw refused(r.code, r.text(), "mengunggah ${f.name}") }

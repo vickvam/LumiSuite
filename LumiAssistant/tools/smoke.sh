@@ -5,7 +5,7 @@ set -x
 P=com.vickvam.lumiassistant; mkdir -p shots; N=0; F=/data/data/$P/files
 shot() { sleep "${2:-1.5}"; adb get-state >/dev/null 2>&1 || { echo "EMULATOR MATI: $1"; pkill -f qemu-system; exit 0; }; N=$((N+1)); adb exec-out screencap -p > "shots/$(printf %02d $N)-$1.png"; }
 ui() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb exec-out cat /sdcard/u.xml; }
-tap() { local b i; for i in 1 2 3 4; do b=$(ui | grep -oE "(text|content-desc)=\"$1\"[^>]*bounds=\"\[-?[0-9]+,-?[0-9]+\]\[[0-9]+,[0-9]+\]\"" | ${2:-head} -1 | grep -oE '[0-9]+' | tail -4 | tr '\n' ' '); [ -n "$b" ] && break; sleep 1; done; [ -z "$b" ] && { echo "TIDAK KETEMU: $1"; return; }; set -- $b; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); }
+tap() { local b i; for i in 1 2 3; do b=$(ui | grep -oE "(text|content-desc)=\"$1\"[^>]*bounds=\"\[-?[0-9]+,-?[0-9]+\]\[[0-9]+,[0-9]+\]\"" | ${2:-head} -1 | grep -oE '[0-9]+' | tail -4 | tr '\n' ' '); [ -n "$b" ] && break; sleep 1; done; [ -z "$b" ] && { echo "TIDAK KETEMU: $1"; return; }; set -- $b; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); }
 ada() { local i; for i in $(seq 1 ${2:-10}); do ui | grep -qE "$1" && { echo "LOLOS  $3"; return 0; }; sleep 1; done; echo "GAGAL  $3"; shot "gagal"; return 1; }
 buka() { adb shell am start -W -n $P/.MainActivity >/dev/null; }
 taruh() { echo "$2" > x.json; adb push x.json $F/$1 >/dev/null; adb shell chown $U:$U $F/$1; }
@@ -22,18 +22,19 @@ buka; sleep 5; tap "Hubungkan GitHub"; sleep 1; shot github; tap "Tempel token";
 tap Pengaturan tail; sleep 1; shot atur; for i in 1 2 3; do geser; shot atur$i 0.5; done; tap "Atur ke default"; shot default 1; tap Tutup; tap Batal; tap Plugin tail; shot plugin; tap Proyek tail; sleep 1
 baru() { # where
   tap "Proyek baru"; sleep 1.5; [ "$1" = Cloud ] && shot baru; tap "Pilih repo"; ada "coba/proyek" 12 "daftar repo"; shot repo 0.3; tap "coba/proyek"; sleep 1; tap "$1"; sleep 0.5; tap "Pakai template"; sleep 1; tap "Tim catatan"; sleep 1; shot baru_$1; geser; shot baru_$1_2 0.5; geser; geser; shot baru_$1_3 0.5; tap "Buat proyek"; ada "Apa yang mau dikerjakan" 15 "proyek $1 terbuka"; }
+tutup() { adb shell dumpsys input_method | grep -q "mInputShown=true" && adb shell input keyevent BACK; sleep 1; } # the keyboard
 kirim() { tap "Tulis pesan" tail; sleep 1; adb shell input text "$1"; sleep 0.5; tap Kirim tail; }
-baru "Di HP ini"; shot kosong 0; kirim "Buatkan%scatatan"; sleep 1.2; tap Allow; adb shell input keyevent BACK; shot kerja 0.3; adb shell dumpsys activity services $P | grep -qE "isForeground=true" && echo "LOLOS  notifikasi kerja" || echo "GAGAL  notifikasi kerja"; shot kerja2 2; tap "Papan[^\"]*"; shot papan 0.5; tap Chat
+baru "Di HP ini"; shot kosong 0; kirim "Buatkan%scatatan"; sleep 1.2; tap Allow; tutup; shot kerja 0.3; adb shell dumpsys activity services $P | grep -qE "isForeground=true" && echo "LOLOS  notifikasi kerja" || echo "GAGAL  notifikasi kerja"; shot kerja2 2; tap "Papan[^\"]*"; shot papan 0.5; tap Chat
 ada "dirilis di saluran coba|Laporan akhir" 60 "selesai sampai rilis di HP"; shot selesai 1; tap Laporan; shot laporan 1; tap "Jadikan stabil"; ada '"Stabil"' 10 "naik ke stabil"; tap Perubahan; ada "Tidak ada perubahan" 10 "tidak ada sisa"; tap Chat; tap "Menu proyek"; shot menu 1; tap "Tim dan pemakaian"; shot tim 1; adb shell input keyevent BACK; sleep 1
-kirim HALO; ada "Proyeknya siap" 15 "percakapan lanjut"; adb shell input keyevent BACK; sleep 1; tap Kembali; shot daftar 1
+kirim HALO; ada "Proyeknya siap" 15 "percakapan lanjut"; tutup; ada "Tulis pesan" 3 "papan ketik tutup dulu"; tap Kembali; shot daftar 1
 # the cloud asks for a key: typed in for each
-for k in A B C; do tap Pengaturan tail; sleep 1; geser 2; for i in 1 2 3; do ui | grep -q "Penyedia $k" && break; geser 2; done; tap "Penyedia $k"; sleep 1; tap "Tempel kunci"; sleep 0.7; adb shell input text kunci-panjang-$k; adb shell input keyevent BACK; sleep 0.7; tap "Simpan dan periksa"; ada "Hapus kunci" 10 "kunci $k"; [ $k = A ] && shot kunci 0; tap Kembali; sleep 0.7; done; tap Proyek tail; sleep 1
-baru Cloud; kirim "Buatkan%scatatan"; adb shell input keyevent BACK; shot cloud 1; ada "Penulis · tugas|langkah|Selesai" 60 "cloud bekerja"; shot cloud2 1
+for k in A B C; do tap Pengaturan tail; sleep 1; geser 2; for i in 1 2 3; do ui | grep -q "Penyedia $k" && break; geser 2; done; tap "Penyedia $k"; sleep 1; tap "Tempel kunci"; sleep 0.7; adb shell input text kunci-panjang-$k; sleep 0.5; tutup; sleep 0.7; tap "Simpan dan periksa"; ada "Hapus kunci" 10 "kunci $k"; [ $k = A ] && shot kunci 0; tap Kembali; sleep 0.7; done; tap Proyek tail; sleep 1
+baru Cloud; kirim "Buatkan%scatatan"; tutup; shot cloud 1; ada "Penulis · tugas|langkah|Selesai" 60 "cloud bekerja"; shot cloud2 1
 # the app is gone while the machine goes on
 adb shell am force-stop $P; sleep 25; buka; sleep 5; shot cloud_kembali 0; ada "Terakhir|coba/proyek|proyek" 5 "dibuka lagi di halaman pertama"; tap proyek; ada "Laporan akhir|Selesai" 40 "cloud selesai tanpa aplikasi"; shot cloud_selesai 1; tap Kembali; sleep 1
 # away while it works here
-tap proyek tail; sleep 1; kirim "LAMA%sPELAN"; adb shell input keyevent HOME; sleep 6; echo "SELAGI PERGI: $(adb shell dumpsys activity services $P | grep -c isForeground=true)"; buka; sleep 2; adb shell input keyevent BACK; sleep 1
-tap Tanya tail; sleep 1; tap "Tanya sekarang"; sleep 1; tap "Tulis pertanyaan Anda"; sleep 0.5; adb shell input text "apa%situ%sair"; shot tanya_baru 0.5; tap Tanya tail; ada "Jawaban singkat" 20 "tanya dijawab"; adb shell input keyevent BACK; shot tanya 1; tap Kembali
+tap proyek tail; sleep 1; kirim "LAMA%sPELAN"; adb shell input keyevent HOME; sleep 6; echo "SELAGI PERGI: $(adb shell dumpsys activity services $P | grep -c isForeground=true)"; buka; sleep 2; tutup; tap Kembali; sleep 1
+tap Tanya tail; sleep 1; tap "Tanya sekarang"; sleep 1; tap "Tulis pertanyaan Anda"; sleep 0.5; adb shell input text "apa%situ%sair"; shot tanya_baru 0.5; tap Tanya tail; ada "Jawaban singkat" 20 "tanya dijawab"; tutup; shot tanya 1; tap Kembali
 adb shell svc wifi disable; adb shell svc data disable; sleep 4; tap Proyek tail; shot offline 1; ada "Anda sedang offline" 6 "tanda offline"; adb shell svc wifi enable; adb shell svc data enable; sleep 6
 adb shell am force-stop $P; taruh lumi/pengaturan.json '{"look":"Light"}'; buka; sleep 5; shot terang 0; tap proyek; shot terang_proyek 2; tap Kembali; tap "Proyek baru"; shot terang_baru 1
 adb shell am force-stop $P; taruh lumi/pengaturan.json '{"mode":"Performance"}'; buka; sleep 4; tap proyek; shot performa 1.5

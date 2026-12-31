@@ -28,6 +28,8 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) { App.fresh(); intro = !handle(intent) }
         setContent { LumiTheme {
             val dark = isDark(); LaunchedEffect(dark) { WindowCompat.getInsetsController(window, window.decorView).run { isAppearanceLightStatusBars = !dark; isAppearanceLightNavigationBars = !dark } }
+            // another page has nothing to do with the keyboard of the last one
+            val page = App.places.lastOrNull() to App.tab; val focus = androidx.compose.ui.platform.LocalFocusManager.current; LaunchedEffect(page) { focus.clearFocus(); WindowCompat.getInsetsController(window, window.decorView).hide(androidx.core.view.WindowInsetsCompat.Type.ime()) }
             // asked when there's something to tell
             val busy = App.projects.any { it.busy }; LaunchedEffect(busy) { if (busy && Build.VERSION.SDK_INT >= 33) ask.launch(Manifest.permission.POST_NOTIFICATIONS) }
             Box(Modifier.fillMaxSize()) { if (built || !intro) { Shell(); if (!intro) UpdateDialog() } else Box(Modifier.fillMaxSize().backdrop()); if (intro) Intro({ built = true }) { intro = false } }
