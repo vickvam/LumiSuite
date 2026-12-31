@@ -36,7 +36,6 @@ class LoudTest {
 
     @Test fun loudness() {
         inst.uiAutomation.adoptShellPermissionIdentity(); val am = ctx.getSystemService(AudioManager::class.java)
-        inst.uiAutomation.grantRuntimePermission(ctx.packageName, android.Manifest.permission.RECORD_AUDIO)
         val bad = ArrayList<String>()
         for (part in listOf(1.0, 0.5)) {
             am.setStreamVolume(AudioManager.STREAM_MUSIC, (am.getStreamMaxVolume(AudioManager.STREAM_MUSIC) * part).toInt(), 0)
