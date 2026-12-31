@@ -1,0 +1,60 @@
+12-31 04:36:05.066  4785  4785 I Lumi    : minta, terbaru: putar=false pip=false
+12-31 04:36:05.187  4785  4785 I Lumi    : minta, terbaru: putar=false pip=false
+12-31 04:36:05.307  4785  4785 I Lumi    : minta, terbaru: putar=false pip=false
+12-31 04:36:05.427  4785  4785 I Lumi    : minta, terbaru: putar=false pip=false
+12-31 04:36:08.171  4785  4785 I Lumi    : sistem: CLOSE_SYSTEM_DIALOGS homekey
+12-31 04:36:08.278  4785  4785 I Lumi    : di depan: false
+12-31 04:36:08.280  4785  4785 I Lumi    : minta, tinggalkan: putar=false pip=false
+12-31 04:36:08.281  4785  4785 I Lumi    : jeda, tugas di belakang: true
+12-31 04:36:08.341  4785  4785 I Lumi    : minta, jeda: putar=false pip=false
+12-31 04:36:09.466  4785  4785 I Lumi    : di depan: true
+12-31 04:36:09.835  4785  4785 I Lumi    : fokus: true, tugas di belakang: false
+12-31 04:36:38.900  4785  4785 I Lumi    : sistem: CLOSE_SYSTEM_DIALOGS homekey
+12-31 04:36:38.905  4785  4785 I Lumi    : di depan: false
+12-31 04:36:38.906  4785  4785 I Lumi    : minta, tinggalkan: putar=false pip=false
+12-31 04:36:38.907  4785  4785 I Lumi    : jeda, tugas di belakang: false
+12-31 04:36:38.955  4785  4785 I Lumi    : fokus: false, tugas di belakang: true
+12-31 04:36:41.425  4785  4785 I Lumi    : sistem: CLOSE_SYSTEM_DIALOGS recentapps
+12-31 04:36:47.309  4785  4785 I Lumi    : sistem: CLOSE_SYSTEM_DIALOGS recentapps
+12-31 04:36:47.312  4785  4785 I Lumi    : di depan: true
+12-31 04:36:47.915  4785  4785 I Lumi    : fokus: true, tugas di belakang: false
+12-31 04:36:53.508  4785  4785 I Lumi    : sistem: CLOSE_SYSTEM_DIALOGS recentapps
+12-31 04:36:53.514  4785  4785 I Lumi    : sistem: CLOSE_SYSTEM_DIALOGS recentapps
+12-31 04:36:53.616  4785  4785 I Lumi    : fokus: false, tugas di belakang: true
+12-31 04:36:54.416  4785  4785 I Lumi    : minta, terbaru: putar=false pip=false
+12-31 04:36:54.537  4785  4785 I Lumi    : minta, terbaru: putar=false pip=false
+12-31 04:36:54.657  4785  4785 I Lumi    : minta, terbaru: putar=false pip=false
+12-31 04:36:54.778  4785  4785 I Lumi    : minta, terbaru: putar=false pip=false
+12-31 04:36:54.898  4785  4785 I Lumi    : minta, terbaru: putar=false pip=false
+12-31 04:36:55.019  4785  4785 I Lumi    : minta, terbaru: putar=false pip=false
+12-31 04:36:55.139  4785  4785 I Lumi    : minta, terbaru: putar=false pip=false
+12-31 04:36:55.260  4785  4785 I Lumi    : minta, terbaru: putar=false pip=false
+12-31 04:36:55.380  4785  4785 I Lumi    : minta, terbaru: putar=false pip=false
+12-31 04:36:55.501  4785  4785 I Lumi    : minta, terbaru: putar=false pip=false
+12-31 04:36:55.621  4785  4785 I Lumi    : minta, terbaru: putar=false pip=false
+12-31 04:36:55.741  4785  4785 I Lumi    : minta, terbaru: putar=false pip=false
+12-31 04:36:55.862  4785  4785 I Lumi    : minta, terbaru: putar=false pip=false
+12-31 04:36:55.982  4785  4785 I Lumi    : minta, terbaru: putar=false pip=false
+12-31 04:36:56.103  4785  4785 I Lumi    : minta, terbaru: putar=false pip=false
+12-31 04:36:56.223  4785  4785 I Lumi    : minta, terbaru: putar=false pip=false
+12-31 04:36:56.344  4785  4785 I Lumi    : minta, terbaru: putar=false pip=false
+12-31 04:36:56.464  4785  4785 I Lumi    : minta, terbaru: putar=false pip=false
+12-31 04:36:56.585  4785  4785 I Lumi    : minta, terbaru: putar=false pip=false
+12-31 04:36:56.706  4785  4785 I Lumi    : minta, terbaru: putar=false pip=false
+12-31 04:36:59.716  4785  4785 I Lumi    : sistem: CLOSE_SYSTEM_DIALOGS homekey
+12-31 04:36:59.732  4785  4785 I Lumi    : di depan: false
+12-31 04:36:59.750  4785  4785 I Lumi    : minta, tinggalkan: putar=false pip=false
+12-31 04:36:59.761  4785  4785 I Lumi    : jeda, tugas di belakang: true
+12-31 04:36:59.761  4785  4785 I Lumi    : minta, jeda: putar=false pip=false
+12-31 04:37:01.508  5451  5451 I Lumi    : di depan: true
+12-31 04:37:02.966  5451  5451 I Lumi    : fokus: true, tugas di belakang: false
+12-31 04:37:12.405  5527  5527 I Lumi    : di depan: true
+12-31 04:37:12.658  5527  5527 I Lumi    : fokus: true, tugas di belakang: false
+12-31 04:37:45.770  5527  5527 I Lumi    : sistem: CLOSE_SYSTEM_DIALOGS homekey
+12-31 04:37:45.771  5527  5527 I Lumi    : di depan: false
+12-31 04:37:45.883  5527  5527 I Lumi    : jeda, tugas di belakang: false
+12-31 04:37:45.962  5527  5527 I Lumi    : fokus: false, tugas di belakang: true
+12-31 04:37:47.309  5527  5527 I Lumi    : mode kecil: true
+12-31 04:37:56.909  5527  5527 I Lumi    : mode kecil: false
+12-31 04:37:56.919  5527  5527 I Lumi    : di depan: true
+12-31 04:37:57.148  5527  5527 I Lumi    : fokus: true, tugas di belakang: false

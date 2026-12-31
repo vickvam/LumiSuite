@@ -1,0 +1,300 @@
+12-31 04:36:42.359  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:36:42.364  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=43862, buffered position=46811, speed=1.0, updated=247544, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:36:42.371  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:36:42.371  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:36:42.372  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=43862, buffered position=46811, speed=1.0, updated=247546, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:36:42.372  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:36:42.373  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=43862, buffered position=46811, speed=1.0, updated=247546, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:36:42.373  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:36:45.401  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=46897, buffered position=47299, speed=1.0, updated=250584, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:36:45.403  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:36:45.403  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:36:45.403  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=46897, buffered position=47299, speed=1.0, updated=250584, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:36:45.403  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:36:45.403  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:36:45.888  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=BUFFERING(6), position=47275, buffered position=47299, speed=0.0, updated=251074, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:36:45.889  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:36:45.889  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:36:45.901  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=BUFFERING(6), position=47275, buffered position=47299, speed=0.0, updated=251074, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:36:45.901  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:36:45.902  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:36:45.902  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=BUFFERING(6), position=47275, buffered position=47299, speed=0.0, updated=251076, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:36:45.904  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:36:45.905  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=BUFFERING(6), position=47275, buffered position=47299, speed=0.0, updated=251076, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:36:45.905  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:36:48.890  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=BUFFERING(6), position=47275, buffered position=47786, speed=0.0, updated=254077, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:36:48.890  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:36:48.890  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=BUFFERING(6), position=47275, buffered position=47786, speed=0.0, updated=254077, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:36:48.890  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:36:51.891  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=BUFFERING(6), position=47275, buffered position=48274, speed=0.0, updated=257078, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:36:51.891  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:36:51.891  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=BUFFERING(6), position=47275, buffered position=48274, speed=0.0, updated=257078, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:36:51.891  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:36:54.893  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=BUFFERING(6), position=47275, buffered position=49249, speed=0.0, updated=260080, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:36:54.893  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:36:54.894  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=BUFFERING(6), position=47275, buffered position=49249, speed=0.0, updated=260080, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:36:54.894  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:36:57.895  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=BUFFERING(6), position=47275, buffered position=49737, speed=0.0, updated=263083, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:36:57.896  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:36:57.896  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=BUFFERING(6), position=47275, buffered position=49737, speed=0.0, updated=263083, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:36:57.896  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:36:59.223  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=47275, buffered position=50224, speed=1.0, updated=264409, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:36:59.225  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:36:59.225  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:36:59.226  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=47275, buffered position=50224, speed=1.0, updated=264409, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:36:59.226  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:36:59.226  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=47275, buffered position=50224, speed=1.0, updated=264409, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:36:59.226  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:36:59.226  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:36:59.230  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=47275, buffered position=50224, speed=1.0, updated=264409, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:36:59.230  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:02.353  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=50402, buffered position=51687, speed=1.0, updated=267539, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:02.360  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:37:02.360  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:37:02.375  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=50402, buffered position=51687, speed=1.0, updated=267539, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:02.376  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:37:02.383  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:37:04.265  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=BUFFERING(6), position=52152, buffered position=52175, speed=0.0, updated=269450, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:04.266  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:37:04.266  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:37:04.271  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=BUFFERING(6), position=52152, buffered position=52175, speed=0.0, updated=269450, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:04.271  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:37:04.272  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:37:04.273  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=BUFFERING(6), position=52152, buffered position=52175, speed=0.0, updated=269451, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:04.273  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:04.273  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=BUFFERING(6), position=52152, buffered position=52175, speed=0.0, updated=269451, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:04.273  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:07.267  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=BUFFERING(6), position=52152, buffered position=53150, speed=0.0, updated=272454, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:07.267  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:07.267  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=BUFFERING(6), position=52152, buffered position=53150, speed=0.0, updated=272454, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:07.267  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:09.958  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=52152, buffered position=55100, speed=1.0, updated=275145, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:09.960  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:37:09.961  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:37:09.961  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=52152, buffered position=55100, speed=1.0, updated=275145, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:09.961  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:37:09.961  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:37:09.963  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=52152, buffered position=55100, speed=1.0, updated=275146, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:09.963  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:09.963  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=52152, buffered position=55100, speed=1.0, updated=275146, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:09.963  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:13.018  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=55207, buffered position=56563, speed=1.0, updated=278205, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:13.018  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:37:13.018  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:37:13.018  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=55207, buffered position=56563, speed=1.0, updated=278205, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:13.019  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:37:13.019  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:37:14.960  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=BUFFERING(6), position=57028, buffered position=57051, speed=0.0, updated=280140, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:14.960  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:37:14.960  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:37:14.963  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=BUFFERING(6), position=57028, buffered position=57051, speed=0.0, updated=280140, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:14.964  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:37:14.964  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:37:14.981  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=BUFFERING(6), position=57028, buffered position=57051, speed=0.0, updated=280152, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:14.981  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:14.981  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=BUFFERING(6), position=57028, buffered position=57051, speed=0.0, updated=280152, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:14.981  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:17.966  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=BUFFERING(6), position=57028, buffered position=59001, speed=0.0, updated=283153, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:17.966  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:17.966  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=BUFFERING(6), position=57028, buffered position=59001, speed=0.0, updated=283153, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:17.967  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:19.996  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=57028, buffered position=59977, speed=1.0, updated=285183, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:19.997  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:37:19.997  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:37:19.999  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=57028, buffered position=59977, speed=1.0, updated=285183, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:19.999  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:37:19.999  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:37:19.999  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=57028, buffered position=59977, speed=1.0, updated=285184, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:19.999  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:19.999  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=57028, buffered position=59977, speed=1.0, updated=285184, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:20.000  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:23.051  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=60059, buffered position=61927, speed=1.0, updated=288206, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:23.051  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:37:23.051  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:37:23.051  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=60059, buffered position=61927, speed=1.0, updated=288206, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:23.052  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:37:23.092  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:37:26.064  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=63098, buffered position=65340, speed=1.0, updated=291236, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:26.065  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:37:26.065  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:37:26.065  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=63098, buffered position=65340, speed=1.0, updated=291236, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:26.065  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:37:26.065  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:37:28.971  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=BUFFERING(6), position=65805, buffered position=65828, speed=0.0, updated=294156, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:28.974  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:37:28.975  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:37:28.975  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=BUFFERING(6), position=65805, buffered position=65828, speed=0.0, updated=294156, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:28.978  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:37:28.981  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:37:28.984  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=BUFFERING(6), position=65805, buffered position=65828, speed=0.0, updated=294157, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:28.984  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:28.984  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=BUFFERING(6), position=65805, buffered position=65828, speed=0.0, updated=294157, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:28.984  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:31.970  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=BUFFERING(6), position=65805, buffered position=67291, speed=0.0, updated=297157, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:31.971  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:31.971  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=BUFFERING(6), position=65805, buffered position=67291, speed=0.0, updated=297157, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:31.971  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:33.661  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=65805, buffered position=68661, speed=1.0, updated=298847, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:33.661  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:37:33.663  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:37:33.667  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=65805, buffered position=68661, speed=1.0, updated=298847, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:33.667  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:37:33.668  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:37:33.670  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=65805, buffered position=68661, speed=1.0, updated=298850, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:33.670  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:33.670  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=65805, buffered position=68661, speed=1.0, updated=298850, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:33.671  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:36.693  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=68858, buffered position=70217, speed=1.0, updated=301880, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:36.694  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:37:36.700  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:37:36.715  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=68858, buffered position=70217, speed=1.0, updated=301880, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:36.718  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:37:36.719  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:37:38.793  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=BUFFERING(6), position=70681, buffered position=70704, speed=0.0, updated=303978, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:38.793  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:37:38.793  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:37:38.806  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=BUFFERING(6), position=70681, buffered position=70704, speed=0.0, updated=303978, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:38.806  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:38.806  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=BUFFERING(6), position=70681, buffered position=70704, speed=0.0, updated=303978, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:38.807  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:37:38.807  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:37:38.810  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=BUFFERING(6), position=70681, buffered position=70704, speed=0.0, updated=303978, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:38.810  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:41.801  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=BUFFERING(6), position=70681, buffered position=72306, speed=0.0, updated=306987, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:41.801  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:41.801  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=BUFFERING(6), position=70681, buffered position=72306, speed=0.0, updated=306987, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:41.801  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:43.519  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=70681, buffered position=73630, speed=1.0, updated=308705, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:43.519  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:37:43.519  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:37:43.520  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=70681, buffered position=73630, speed=1.0, updated=308705, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:43.520  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:37:43.520  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:37:43.523  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=70681, buffered position=73630, speed=1.0, updated=308705, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:43.523  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:43.523  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=70681, buffered position=73630, speed=1.0, updated=308705, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:43.523  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:46.557  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=73742, buffered position=74605, speed=1.0, updated=311745, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:46.558  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:37:46.563  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:37:46.563  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=73742, buffered position=74605, speed=1.0, updated=311745, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:46.564  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:37:46.564  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:37:49.169  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=NONE(0), position=76274, buffered position=76274, speed=0.0, updated=314355, actions=7339997, custom actions=[], active item id=0, error=null}
+12-31 04:37:49.169  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=NONE(0), position=76274, buffered position=76274, speed=0.0, updated=314355, actions=7339997, custom actions=[], active item id=0, error=null}
+12-31 04:37:49.190  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=314369, actions=7339653, custom actions=[], active item id=0, error=null}
+12-31 04:37:49.190  1027  1027 V AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumibox
+12-31 04:37:49.190  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:37:49.190  1027  1027 W AudioMediaPlayerWrapper: onMetadataChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:49.191  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=314369, actions=7339653, custom actions=[], active item id=0, error=null}
+12-31 04:37:49.191  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:49.192  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=314369, actions=7339653, custom actions=[], active item id=0, error=null}
+12-31 04:37:49.192  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:49.192  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=314369, actions=7339653, custom actions=[], active item id=0, error=null}
+12-31 04:37:49.201  1027  1027 V AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumibox
+12-31 04:37:49.202  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:37:49.212  1027  1027 W AudioMediaPlayerWrapper: onMetadataChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:49.212  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=314369, actions=7339653, custom actions=[], active item id=0, error=null}
+12-31 04:37:49.212  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:49.212  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=314369, actions=7339653, custom actions=[], active item id=0, error=null}
+12-31 04:37:49.212  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:49.212  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=314369, actions=7339653, custom actions=[], active item id=0, error=null}
+12-31 04:37:49.213  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:49.213  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=314369, actions=7339653, custom actions=[], active item id=0, error=null}
+12-31 04:37:49.213  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:49.247  1027  1027 V AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumibox
+12-31 04:37:49.256   522   536 I MediaSessionStack: onPlaybackStateChanged - Pushing session to top | record: com.vickvam.lumibox/androidx.media3.session.id.lumibox (userId=0)
+12-31 04:37:49.259  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:37:49.259  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:37:49.259  1027  1027 V AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumibox
+12-31 04:37:49.259  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:37:49.259  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:37:49.260  1027  1027 W AudioMediaPlayerWrapper: onMetadataChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:49.261  1027  1027 W AudioMediaPlayerWrapper: onMetadataChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:49.261  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=314428, actions=7339669, custom actions=[], active item id=0, error=null}
+12-31 04:37:49.261  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=314428, actions=7339669, custom actions=[], active item id=0, error=null}
+12-31 04:37:49.261  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=314429, actions=7339669, custom actions=[], active item id=0, error=null}
+12-31 04:37:49.261  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=314429, actions=7339669, custom actions=[], active item id=0, error=null}
+12-31 04:37:49.261  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=314444, actions=7339667, custom actions=[], active item id=0, error=null}
+12-31 04:37:49.261  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:49.261  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=314444, actions=7339667, custom actions=[], active item id=0, error=null}
+12-31 04:37:49.261  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:49.286   522  2148 I MediaFocusControl: requestAudioFocus() from uid/pid 10192/5833 AA=USAGE_MEDIA/CONTENT_TYPE_MOVIE clientId=android.media.AudioManager@7b0b0gi@33c0b29 callingPack=com.vickvam.lumibox req=1 flags=0x1 sdk=36
+12-31 04:37:49.358  1027  1027 V AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumibox
+12-31 04:37:49.358  1027  1027 W AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:49.370  1027  1027 V AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumibox
+12-31 04:37:49.370  1027  1027 W AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:52.463  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=317648, actions=7339667, custom actions=[], active item id=0, error=null}
+12-31 04:37:52.463  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:52.463  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=317648, actions=7339667, custom actions=[], active item id=0, error=null}
+12-31 04:37:52.463  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:52.613  5833  5842 I vickvam.lumibox: Background young concurrent copying GC freed 187054(6258KB) AllocSpace objects, 49(3212KB) LOS objects, 38% free, 14MB/22MB, paused 5.885ms,12us total 71.629ms
+12-31 04:37:52.727  1027  1027 V AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumibox
+12-31 04:37:52.727  1027  1027 W AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:52.727  1027  1027 V AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumibox
+12-31 04:37:52.727  1027  1027 W AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:52.729  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:37:52.731  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:37:52.731  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:37:52.731  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:37:52.758  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=317945, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:52.762  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:52.763  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=317945, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:52.763  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:53.507  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=0, buffered position=2625, speed=1.0, updated=318691, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:53.508  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:37:53.564  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:37:53.564  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=0, buffered position=2625, speed=1.0, updated=318691, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:53.565  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:37:53.565  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:37:53.575  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=0, buffered position=2625, speed=1.0, updated=318759, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:53.585  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:53.586  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=0, buffered position=2625, speed=1.0, updated=318759, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:53.586  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:37:56.729  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=2882, buffered position=9916, speed=1.0, updated=321897, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:56.787  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:37:56.793  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:37:56.803  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=2882, buffered position=9916, speed=1.0, updated=321897, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:56.825  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:37:56.826  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:37:58.073  5833  5842 I vickvam.lumibox: Background concurrent copying GC freed 23076(1062KB) AllocSpace objects, 121(7540KB) LOS objects, 49% free, 15MB/30MB, paused 23us,14us total 197.865ms
+12-31 04:37:59.779  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=5931, buffered position=19041, speed=1.0, updated=324957, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:59.780  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:37:59.780  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:37:59.780  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=5931, buffered position=19041, speed=1.0, updated=324957, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:37:59.780  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:37:59.780  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:38:02.776  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=8942, buffered position=28875, speed=1.0, updated=327961, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:38:02.777  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:38:02.777  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:38:02.777  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=8942, buffered position=28875, speed=1.0, updated=327961, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:38:02.777  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:38:02.777  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:38:05.833  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=11802, buffered position=33708, speed=1.0, updated=331020, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:38:05.833  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:38:05.833  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:38:05.834  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PLAYING(3), position=11802, buffered position=33708, speed=1.0, updated=331020, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 04:38:05.834  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:38:05.834  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:38:06.178   522   536 D MediaSessionService: Sending KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_MEDIA_PAUSE, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=331365000000, downTime=331365000000, deviceId=-1, source=0x101, displayId=-1 } to com.vickvam.lumibox/androidx.media3.session.id.lumibox (userId=0)
+12-31 04:38:06.178   522   536 I MediaSessionService: tempAllowlistTargetPkgIfPossible callingPackage:com.android.shell targetPackage:com.vickvam.lumibox reason:action=ACTION_DOWN;code=KEYCODE_MEDIA_PAUSE [WIU] [FGS]
+12-31 04:38:06.182   522   536 D MediaSessionService: Sending KeyEvent { action=ACTION_UP, keyCode=KEYCODE_MEDIA_PAUSE, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=331365000000, downTime=331365000000, deviceId=-1, source=0x101, displayId=-1 } to com.vickvam.lumibox/androidx.media3.session.id.lumibox (userId=0)
+12-31 04:38:06.182   522   536 I MediaSessionService: tempAllowlistTargetPkgIfPossible callingPackage:com.android.shell targetPackage:com.vickvam.lumibox reason:action=ACTION_UP;code=KEYCODE_MEDIA_PAUSE [WIU] [FGS]
+12-31 04:38:06.224  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PAUSED(2), position=12121, buffered position=33749, speed=0.0, updated=331403, actions=7339997, custom actions=[], active item id=0, error=null}
+12-31 04:38:06.227  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:38:06.228  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:38:06.229  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PAUSED(2), position=12121, buffered position=33749, speed=0.0, updated=331405, actions=7339997, custom actions=[], active item id=0, error=null}
+12-31 04:38:06.229  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:38:06.229  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PAUSED(2), position=12121, buffered position=33749, speed=0.0, updated=331403, actions=7339997, custom actions=[], active item id=0, error=null}
+12-31 04:38:06.229  1027  1027 D AudioMediaPlayerWrapper: com.vickvam.lumibox Only Title and Artist info sync for metadata
+12-31 04:38:06.229  1027  1027 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumibox
+12-31 04:38:06.235  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PAUSED(2), position=12121, buffered position=33749, speed=0.0, updated=331405, actions=7339997, custom actions=[], active item id=0, error=null}
+12-31 04:38:06.235  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:38:09.219  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PAUSED(2), position=12179, buffered position=53916, speed=0.0, updated=334406, actions=7339997, custom actions=[], active item id=0, error=null}
+12-31 04:38:09.220  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:38:09.220  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PAUSED(2), position=12179, buffered position=53916, speed=0.0, updated=334406, actions=7339997, custom actions=[], active item id=0, error=null}
+12-31 04:38:09.220  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:38:12.221  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PAUSED(2), position=12179, buffered position=87666, speed=0.0, updated=337408, actions=7339997, custom actions=[], active item id=0, error=null}
+12-31 04:38:12.221  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
+12-31 04:38:12.221  1027  1027 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox : PlaybackState {state=PAUSED(2), position=12179, buffered position=87666, speed=0.0, updated=337408, actions=7339997, custom actions=[], active item id=0, error=null}
+12-31 04:38:12.221  1027  1027 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumibox tried to update with no new data
