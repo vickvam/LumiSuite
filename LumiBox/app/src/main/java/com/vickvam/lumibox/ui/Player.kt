@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.contentDescription
@@ -107,7 +108,7 @@ fun Player(pip: Boolean, close: () -> Unit) {
         // until it moves: the picture of the film, so there's never only black
         val f = Now.film
         val cover by animateFloatAsState(if (Now.drawn) 0f else 1f, tween(if (Store.fast) 0 else 350), label = "cover")
-        if (cover > 0f && f != null) Box(Modifier.fillMaxSize().graphicsLayer { alpha = cover }) { if ((Now.episode?.picture ?: f.wide ?: f.poster) != null) Cover(Now.episode?.picture ?: f.wide ?: f.poster, Modifier.fillMaxSize(), RoundedCornerShape(0.dp)); Box(Modifier.fillMaxSize().background(Color(0xB3020A1E))); if (!pip) Column(Modifier.align(Alignment.Center).padding(bottom = 130.dp), horizontalAlignment = Alignment.CenterHorizontally) { Text(f.title, color = Color.White, style = Type.big, textAlign = TextAlign.Center); Now.episode?.let { Text("${mark(Now.season, it)}  ·  ${it.title}", color = Color(0xFFCBE6FF), style = Type.body) } } }
+        if (cover > 0f && f != null) Box(Modifier.fillMaxSize().graphicsLayer { alpha = cover }) { if ((Now.episode?.picture ?: f.wide ?: f.poster) != null) Cover(Now.episode?.picture ?: f.wide ?: f.poster, Modifier.fillMaxSize(), RoundedCornerShape(0.dp)); Box(Modifier.fillMaxSize().background(Color(0xB3020A1E))); if (!pip && Now.problem == null) Column(Modifier.align(Alignment.Center).padding(bottom = 150.dp), horizontalAlignment = Alignment.CenterHorizontally) { Text(f.title, color = Color.White, style = Type.big, textAlign = TextAlign.Center); Now.episode?.let { Text("${mark(Now.season, it)}  ·  ${it.title}", color = Color(0xFFCBE6FF), style = Type.body) } } }
         Now.words.takeIf { it.isNotEmpty() }?.let { l -> Column(Modifier.align(Alignment.BottomCenter).padding(bottom = if (pip) 4.dp else if (shown && !locked) 118.dp else 22.dp).padding(horizontal = if (pip) 4.dp else 60.dp), horizontalAlignment = Alignment.CenterHorizontally) { l.forEach { Caption(it, small = pip) } } }
 
         if (!pip) Box(Modifier.fillMaxSize().semantics { contentDescription = "Layar film" }.pointerInput(Unit) {
@@ -161,7 +162,7 @@ fun Player(pip: Boolean, close: () -> Unit) {
                     3 -> { if (Now.length > 0) Now.seek(to); scrubbing = false; note = null }
                     4 -> { Now.hurry(false); note = null }
                     5 -> scope.launch { delay(700); note = null }
-                    6 -> if (fall.value > size.height * 0.24f) close() else scope.launch { fall.animateTo(0f, spring(0.8f, 500f)) }
+                    6 -> if (sum.y > size.height * 0.24f) close() else scope.launch { fall.animateTo(0f, spring(0.8f, 500f)) }
                 }
             }
         }, Alignment.Center) {
@@ -214,7 +215,9 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.water(level: Float)
 private fun Controls(close: () -> Unit, menu: (String) -> Unit, lock: () -> Unit, scrub: (Boolean) -> Unit, light: Float, lighten: (Float) -> Unit, touch: () -> Unit) {
     val f = Now.film ?: return
     var pulling by remember { mutableStateOf(false) }
-    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color(0xB3020A1E), 0.3f to Color(0x40020A1E), 0.6f to Color(0x40020A1E), 1f to Color(0xD9020A1E))).displayCutoutPadding().padding(horizontal = 18.dp, vertical = 8.dp)) {
+    // as much room at both sides, so the middle is the middle of the picture
+    val side = WindowInsets.displayCutout.asPaddingValues().run { maxOf(calculateLeftPadding(androidx.compose.ui.unit.LayoutDirection.Ltr), calculateRightPadding(androidx.compose.ui.unit.LayoutDirection.Ltr)) }
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color(0xB3020A1E), 0.3f to Color(0x40020A1E), 0.6f to Color(0x40020A1E), 1f to Color(0xD9020A1E))).padding(horizontal = 18.dp + side, vertical = 8.dp)) {
         Row(Modifier.align(Alignment.TopCenter).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Tap(Icons.AutoMirrored.Rounded.ArrowBack, "Tutup film", Color.White, 26.dp, onClick = close)
             Text(Now.episode?.let { "${f.title}  ·  ${mark(Now.season, it)} \"${it.title}\"" } ?: f.title, Modifier.weight(1f).padding(horizontal = 12.dp), Color.White, style = Type.head, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -273,8 +276,10 @@ private fun TimeLine(scrub: (Boolean) -> Unit) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         pick?.let { t ->
             val wide = 176.dp
-            Column(Modifier.offset(x = (maxWidth * (t / Now.length).toFloat() - wide / 2).coerceIn(0.dp, (maxWidth - wide).coerceAtLeast(0.dp)), y = (-132).dp).requiredHeight(130.dp).width(wide), Arrangement.Bottom, Alignment.CenterHorizontally) {
-                if (Peek.key?.startsWith("still:") == true && Peek.drawn != null) Box(Modifier.width(wide).aspectRatio(16f / 9).clip(RoundedCornerShape(12.dp)).background(Color.Black).border(1.5.dp, Color(0xB39CD0FF), RoundedCornerShape(12.dp))) { StillPicture() } else Box(Modifier.size(1.dp)) { StillPicture() }
+            // it takes no room of its own, so the line stays where the finger is
+            Column(Modifier.offset(x = (maxWidth * (t / Now.length).toFloat() - wide / 2).coerceIn(0.dp, (maxWidth - wide).coerceAtLeast(0.dp)), y = (-4).dp).width(wide).layout { m, c -> val p = m.measure(c.copy(minHeight = 0, maxHeight = androidx.compose.ui.unit.Constraints.Infinity)); layout(p.width, 0) { p.place(0, -p.height) } }, horizontalAlignment = Alignment.CenterHorizontally) {
+                val there = Peek.key?.startsWith("still:") == true && Peek.drawn == Peek.key
+                Box(Modifier.width(wide).aspectRatio(16f / 9).graphicsLayer { alpha = if (there) 1f else 0f }.clip(RoundedCornerShape(12.dp)).background(Color.Black).border(1.5.dp, Color(0xB39CD0FF), RoundedCornerShape(12.dp))) { StillPicture() }
                 Text(clock(t), Modifier.padding(top = 4.dp), Color.White, style = Type.head)
             }
         }

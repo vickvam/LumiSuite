@@ -139,7 +139,7 @@ fun DetailPage(first: Film, nav: Nav) {
                 }
             }
             // further down a bar with the title takes the place of the picture
-            val down by remember { derivedStateOf { list.firstVisibleItemIndex > 0 } }
+            val down by remember { derivedStateOf { list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > (list.layoutInfo.visibleItemsInfo.firstOrNull()?.size ?: 9999) * 0.55f } }
             val bar by animateFloatAsState(if (down) 1f else 0f, tween(if (Store.fast) 0 else 180), label = "bar")
             Row(Modifier.fillMaxWidth().background(w.deep.copy(alpha = bar)).padding(top = top).padding(6.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                 Box(Modifier.padding(4.dp).size(38.dp).clip(CircleShape).background(Color(0x99041A45)).clickable { nav.back() }, Alignment.Center) { Sym(Icons.Rounded.KeyboardArrowDown, "Kembali", 26.dp, Color.White) }

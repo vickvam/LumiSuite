@@ -179,7 +179,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); handle(intent) }
     override fun onStart() { super.onStart(); Updater.opened(); Downloads.go(); Peek.hold(false) }
     /** Out of sight a film waits; in the small window it's in sight */
-    override fun onStop() { super.onStop(); if (!isInPictureInPictureMode) Now.pause(); Peek.hold(true); Store.flush() }
+    override fun onStop() { super.onStop(); if (!isInPictureInPictureMode && !isChangingConfigurations) Now.pause(); Peek.hold(true); Store.flush() }
 
     // ---------- the pages ----------
 

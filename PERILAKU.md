@@ -103,6 +103,17 @@ Inti keinginan pemilik: aplikasi terasa akrab sejak pertama dibuka, halus, tidak
 - Tautan dari layanan aslinya bisa dibuka di aplikasi Lumi lewat pengaturan.
 - Radio (isi serupa yang menyusul) punya dua setelan terpisah: setelah satu isi, dan setelah playlist. Kalau mati, pemutaran berhenti.
 
+## Aplikasi katalog film
+
+Contoh jadinya: `LumiBox`.
+
+- Aplikasi hanya mengenal satu bentuk data (`Catalog.kt`). Katalog pemilik dipasang di folder `api/` tanpa mengubah berkas lain, dan selama kosong ada isi bebas supaya semua fitur bisa dipakai dan diuji.
+- Isi bawaan hanya film yang bebas dibagikan, dengan pembuat dan ketentuannya di halaman film dan `THIRD_PARTY.md`.
+- Pemutar selalu layar penuh. Kembali menutup film, bukan mengecilkannya; jendela kecil muncul saat pindah ke aplikasi lain.
+- Posisi terakhir disimpan tiap 10 detik dan setiap kali berhenti, untuk film dan untuk tiap episode.
+- Alamat video diminta tepat sebelum diputar. Kalau ditolak: minta alamat baru, lalu mutu lain, lalu pesan dengan "Coba lagi".
+- Layar terkunci tidak bereaksi pada gestur apa pun, dan membukanya perlu dua ketukan.
+
 ## Jendela kecil di Android
 
 Contoh jadinya: `MainActivity.kt` di LumiTube dan LumiMusic (`recents`, `look`, `behind`, `shrink`, `leave`).
