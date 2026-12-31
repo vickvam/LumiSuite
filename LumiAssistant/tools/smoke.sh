@@ -39,5 +39,6 @@ adb shell svc wifi disable; adb shell svc data disable; sleep 4; tap Proyek tail
 adb shell am force-stop $P; taruh lumi/pengaturan.json '{"look":"Light"}'; buka; sleep 5; shot terang 0; tap proyek; shot terang_proyek 2; tap Kembali; tap "Proyek baru"; shot terang_baru 1
 adb shell am force-stop $P; taruh lumi/pengaturan.json '{"mode":"Performance"}'; buka; sleep 4; tap proyek; shot performa 1.5
 # cleared away from the recent apps: the first page again
-adb shell input keyevent HOME; sleep 1; adb shell input keyevent KEYCODE_APP_SWITCH; sleep 3; adb shell input swipe $((W/2)) $((H/2)) $((W/2)) 60 150; sleep 2; buka; ada "Proyek baru" 10 "bersih setelah dibuang"; shot bersih 0
+for k in 1 2 3; do adb shell input keyevent HOME; sleep 2; adb shell input keyevent KEYCODE_APP_SWITCH; sleep 3; adb shell input swipe $((W/2)) $((H/2)) $((W/2)) 60 150; sleep 3; [ "$(adb shell dumpsys activity recents | grep 'Recent #' | grep -c $P)" = 0 ] && break; done
+echo "SISA DI APLIKASI TERBARU: $(adb shell dumpsys activity recents | grep 'Recent #' | grep -c $P)"; buka; ada "Proyek baru" 10 "bersih setelah dibuang"; shot bersih 0
 echo "GALAT $(adb logcat -d -b crash | head -60)"; adb logcat -d | grep -iE "ANR in|FATAL" | head; adb logcat -d | grep -i "lumiassistant" | tail -200 > shots/log.txt; true
