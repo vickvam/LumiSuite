@@ -19,6 +19,7 @@ Kumpulan aplikasi "Lumi" milik vickvam. Setiap aplikasi punya folder sendiri. Be
 | `LumiTube/core` | Kode bersama HP dan TV | – |
 | `LumiTube/windows` | YouTube untuk Windows 10 dan 11, serta dasar bersama aplikasi Windows (`dasar/`) | `lumitube-windows-v…` |
 | `LumiMusic` | YouTube Music untuk HP Android | `lumimusic-v…` |
+| `LumiBox` | Film dan serial untuk HP Android; katalognya dipasang lewat folder `api` | `lumibox-v…` |
 | `LumiMusic/windows` | YouTube Music untuk Windows; dibangun dari `LumiTube/windows` | `lumimusic-windows-v…` |
 
 Versi terakhir ada di `version.properties` dan `CHANGELOG.md` tiap aplikasi.

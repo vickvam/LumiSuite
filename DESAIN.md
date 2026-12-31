@@ -15,6 +15,7 @@ Untuk Claude: pemilik sangat menyukai desain ini dan ingin aplikasi berikutnya t
 - Garis waktu yang sudah diputar bergelombang saat berjalan dan lurus saat dijeda.
 - Tanda "terpilih" adalah tetes air. Ikon Shorts juga tetes air. Bilah penyimpanan terisi seperti air.
 - Di LumiMusic, permukaan air di pemutar naik mengikuti kemajuan lagu.
+- Di LumiBox, poster besar memantul di air, kecerahan dan volume terisi seperti gelas, dan botol hanyut memilihkan film.
 
 ## Satu keluarga, dengan ciri sendiri
 
