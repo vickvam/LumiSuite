@@ -1,5 +1,9 @@
 # Perubahan
 
+## 1.3.9
+
+- Gambar dalam gambar saat membuka aplikasi terbaru di HP Xiaomi, POCO, dan Redmi: diminta sebelum HyperOS menjeda aplikasi
+
 ## 1.3.8
 
 - Gambar dalam gambar muncul begitu aplikasi terbaru dibuka, juga di Android 17 dan merek HP yang tidak mengirim tandanya

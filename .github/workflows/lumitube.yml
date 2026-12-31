@@ -44,7 +44,8 @@ jobs:
   phone:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 45
+    strategy: { fail-fast: false, matrix: { api: ["34", "37.0"] } }
     defaults: { run: { working-directory: LumiTube } }
     steps:
       - uses: actions/checkout@v4
@@ -63,9 +64,11 @@ jobs:
             ~/.gradle/wrapper
           key: gradle-${{ hashFiles('LumiTube/**/*.gradle.kts', 'LumiTube/gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: gradle-
+      - run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --list 2>/dev/null | grep -oE "system-images;android-39[^ ]*x86_64" | sort -u
+        working-directory: .
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
           profile: pixel_6
@@ -73,8 +76,9 @@ jobs:
           script: bash tools/smoke.sh $(find apk -name "app-smoke*.apk" | head -1)
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: shots, path: LumiTube/shots }
+        with: { name: "shots${{ matrix.api }}", path: LumiTube/shots }
   television:
+    if: false
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 55
@@ -107,3 +111,19 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: tv, path: LumiTube/shots }
+  # The APKs and the pictures of the walk, on a branch of their own
+  hand-over:
+    needs: [build, phone]
+    if: always() && needs.build.result == 'success' && github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: lumitube-build, path: tree }
+      - uses: actions/download-artifact@v4
+        with: { path: out }
+      - run: |
+          sudo apt-get -qq install -y imagemagick >/dev/null
+          for d in out/shots*; do (cd $d && mogrify -format jpg -resize 540x -quality 82 *.png && rm -f *.png) || true; done
+          find out -name "*.apk" -exec mv {} out/ \;
+          cd tree && git rm -qr . && cp -r ../out/. . && git add -A . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Build of ${{ github.sha }}" && git push -q

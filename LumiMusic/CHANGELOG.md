@@ -1,5 +1,9 @@
 # Perubahan
 
+## 1.1.9
+
+- Lirik mengambang saat membuka aplikasi terbaru di HP Xiaomi, POCO, dan Redmi: diminta sebelum HyperOS menjeda aplikasi
+
 ## 1.1.8
 
 - Lirik mengambang muncul begitu aplikasi terbaru dibuka, juga di Android 17 dan merek HP yang tidak mengirim tandanya

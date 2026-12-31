@@ -109,10 +109,16 @@ class MainActivity : ComponentActivity() {
         override fun onReceive(c: Context, i: Intent) {
             val why = i.getStringExtra("reason") ?: i.getStringExtra("state")
             Notes.add("sistem: ${i.action?.substringAfterLast('.')} $why")
-            if (android.provider.Settings.Global.getInt(contentResolver, "lumi_uji", 0) == 0 && (why == "recentapps" || why == "fs_gesture" || why == "toRecents")) { told = true; look() }
+            if (android.provider.Settings.Global.getInt(contentResolver, "lumi_uji", 0) != 0) return
+            if (why != "recentapps" && why != "fs_gesture" && why != "toRecents" && why != "taskSnapshot") return
+            told = true; heard = android.os.SystemClock.uptimeMillis()
+            // HyperOS pauses the app a hundredth of a second after this, and then refuses: no time to wait. It takes a picture of the app a little before, and tells that too
+            if (!swiping && !isInMultiWindowMode && lifecycle.currentState == androidx.lifecycle.Lifecycle.State.RESUMED && shrink("segera, $why")) return
+            look()
         }
     }
     private var told = false
+    private var heard = 0L
     private var first = true
     private var since = 0L
     override fun onTopResumedActivityChanged(top: Boolean) { super.onTopResumedActivityChanged(top); Notes.add("di depan: $top"); first = top; if (!top) look() }
@@ -126,7 +132,7 @@ class MainActivity : ComponentActivity() {
         since = android.os.SystemClock.uptimeMillis(); v.removeCallbacks(late); v.postDelayed(late, if (Build.VERSION.SDK_INT < 31) 0 else if (swiping) 800 else 100)
     }
     /** With gestures the finger still holds the recent apps when they come; taken away from under it, the phone would go Home */
-    private val swiping get() = android.provider.Settings.Secure.getInt(contentResolver, "navigation_mode", 0) == 2
+    private val swiping get() = android.provider.Settings.Secure.getInt(contentResolver, "navigation_mode", 0) == 2 || android.provider.Settings.Global.getInt(contentResolver, "force_fsg_nav_bar", 0) == 1
     private val late: Runnable = Runnable {
         if (isInMultiWindowMode || isInPictureInPictureMode || lifecycle.currentState != androidx.lifecycle.Lifecycle.State.RESUMED) return@Runnable
         val gone = android.os.SystemClock.uptimeMillis() - since
@@ -140,14 +146,16 @@ class MainActivity : ComponentActivity() {
      *  then it has to be asked for, while the app is being left. It refuses where that isn't to another app.
      *  A link or a tap on the notification pauses it for a moment too, without anyone leaving: then it still has the focus. */
     private fun shrink(why: String): Boolean {
+        Notes.add("minta, $why: putar=${Now.playing} pip=$isInPictureInPictureMode")
         if (!floats || opening || isInPictureInPictureMode || isFinishing) return false
         if (!getSystemService(android.os.PowerManager::class.java).isInteractive || getSystemService(android.app.KeyguardManager::class.java).isKeyguardLocked) return false
         val r = runCatching { enterPictureInPictureMode(window().build()) }; Notes.add("jendela kecil $why: $r"); return r.getOrDefault(false)
     }
     override fun onDestroy() { runCatching { unregisterReceiver(recents) }; super.onDestroy() }
     override fun onUserLeaveHint() { super.onUserLeaveHint(); shrink("tinggalkan") }
-    override fun onPause() { super.onPause(); Notes.add("jeda, tugas di belakang: ${behind()}"); if (Build.VERSION.SDK_INT >= 31 && !hasWindowFocus()) shrink("jeda") }
+    override fun onPause() { super.onPause(); Notes.add("jeda, tugas di belakang: ${behind()}"); if (Build.VERSION.SDK_INT >= 31 && (!hasWindowFocus() || android.os.SystemClock.uptimeMillis() - heard < 1500)) shrink("jeda") }
     override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) { super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+        Notes.add("mode kecil: $isInPictureInPictureMode")
         val was = small
         small = isInPictureInPictureMode
         // closed with its cross, the activity is already stopped; opened large again, it's started
