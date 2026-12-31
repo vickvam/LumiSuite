@@ -1,0 +1,3 @@
+730 804 https://archive.org/download/CosmosLaundromatFirstCycle/Cosmos%20Laundromat%20-%20First%20Cycle%20%281080p%29.mp4
+h264,1920,804,yuv420p 730.615873,220087570,2409885 
+24

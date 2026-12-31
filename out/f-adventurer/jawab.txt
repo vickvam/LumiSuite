@@ -1,0 +1,3 @@
+1614 720 https://archive.org/download/CharlieChaplinTheAdventurer1917pianoScore/Charlie%20Chaplin%20-%20The%20Adventurer%20%281917%29%20%5Bpiano%20score%5D.mp4
+h264,960,720,yuv420p 1614.947846,306695525,1519283 
+24

@@ -1,0 +1,5 @@
+1583 360 https://archive.org/download/EasyStreet1917_201708/Easy%20Street%20%281917%29.mp4
+1583 720 https://archive.org/download/easy-street-1917-directed-by-charlie-chaplin/Easy%20Street%20%281917%29%20Directed%20by%20Charlie%20Chaplin.mp4
+h264,480,360,yuv420p 1135.618322,76165162,536554 
+h264,1280,720,yuv420p 1594.119546,446386081,2240163 
+17

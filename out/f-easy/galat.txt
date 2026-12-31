@@ -1,0 +1,63 @@
+[mjpeg @ 0x564013236d80] Non full-range YUV is non-standard, set strict_std_compliance to at most unofficial to use it.
+[vost#0:0/mjpeg @ 0x56401310b9c0] [enc:mjpeg @ 0x5640132f4c80] Error while opening encoder - maybe incorrect parameters such as bit_rate, rate, width or height.
+[vf#0:0 @ 0x56401382b980] Error sending frames to consumers: Invalid argument
+[vf#0:0 @ 0x56401382b980] Task finished with error code: -22 (Invalid argument)
+[vf#0:0 @ 0x56401382b980] Terminating thread with return code -22 (Invalid argument)
+[vost#0:0/mjpeg @ 0x56401310b9c0] [enc:mjpeg @ 0x5640132f4c80] Could not open encoder before EOF
+[vost#0:0/mjpeg @ 0x56401310b9c0] Task finished with error code: -22 (Invalid argument)
+[vost#0:0/mjpeg @ 0x56401310b9c0] Terminating thread with return code -22 (Invalid argument)
+[out#0/image2 @ 0x5640131a8dc0] Nothing was written into output file, because at least one of its streams received no packets.
+[mjpeg @ 0x559e5e076d80] Non full-range YUV is non-standard, set strict_std_compliance to at most unofficial to use it.
+[vost#0:0/mjpeg @ 0x559e5df4b9c0] [enc:mjpeg @ 0x559e5e134c80] Error while opening encoder - maybe incorrect parameters such as bit_rate, rate, width or height.
+[vf#0:0 @ 0x559e5e66b980] Error sending frames to consumers: Invalid argument
+[vf#0:0 @ 0x559e5e66b980] Task finished with error code: -22 (Invalid argument)
+[vf#0:0 @ 0x559e5e66b980] Terminating thread with return code -22 (Invalid argument)
+[vost#0:0/mjpeg @ 0x559e5df4b9c0] [enc:mjpeg @ 0x559e5e134c80] Could not open encoder before EOF
+[vost#0:0/mjpeg @ 0x559e5df4b9c0] Task finished with error code: -22 (Invalid argument)
+[vost#0:0/mjpeg @ 0x559e5df4b9c0] Terminating thread with return code -22 (Invalid argument)
+[out#0/image2 @ 0x559e5dfe8dc0] Nothing was written into output file, because at least one of its streams received no packets.
+[mjpeg @ 0x5577ef6aed80] Non full-range YUV is non-standard, set strict_std_compliance to at most unofficial to use it.
+[vost#0:0/mjpeg @ 0x5577ef5839c0] [enc:mjpeg @ 0x5577ef76cc80] Error while opening encoder - maybe incorrect parameters such as bit_rate, rate, width or height.
+[vf#0:0 @ 0x5577efca3980] Error sending frames to consumers: Invalid argument
+[vf#0:0 @ 0x5577efca3980] Task finished with error code: -22 (Invalid argument)
+[vf#0:0 @ 0x5577efca3980] Terminating thread with return code -22 (Invalid argument)
+[vost#0:0/mjpeg @ 0x5577ef5839c0] [enc:mjpeg @ 0x5577ef76cc80] Could not open encoder before EOF
+[vost#0:0/mjpeg @ 0x5577ef5839c0] Task finished with error code: -22 (Invalid argument)
+[vost#0:0/mjpeg @ 0x5577ef5839c0] Terminating thread with return code -22 (Invalid argument)
+[out#0/image2 @ 0x5577ef620dc0] Nothing was written into output file, because at least one of its streams received no packets.
+[mjpeg @ 0x564233b6d200] Non full-range YUV is non-standard, set strict_std_compliance to at most unofficial to use it.
+[vost#0:0/mjpeg @ 0x5642339819c0] [enc:mjpeg @ 0x564233e4f080] Error while opening encoder - maybe incorrect parameters such as bit_rate, rate, width or height.
+[vf#0:0 @ 0x564233c1e380] Error sending frames to consumers: Invalid argument
+[vf#0:0 @ 0x564233c1e380] Task finished with error code: -22 (Invalid argument)
+[vf#0:0 @ 0x564233c1e380] Terminating thread with return code -22 (Invalid argument)
+[vost#0:0/mjpeg @ 0x5642339819c0] [enc:mjpeg @ 0x564233e4f080] Could not open encoder before EOF
+[vost#0:0/mjpeg @ 0x5642339819c0] Task finished with error code: -22 (Invalid argument)
+[vost#0:0/mjpeg @ 0x5642339819c0] Terminating thread with return code -22 (Invalid argument)
+[out#0/image2 @ 0x564233b53c80] Nothing was written into output file, because at least one of its streams received no packets.
+[mjpeg @ 0x558e2fde0d80] Non full-range YUV is non-standard, set strict_std_compliance to at most unofficial to use it.
+[vost#0:0/mjpeg @ 0x558e2fcb59c0] [enc:mjpeg @ 0x558e2fe9ec80] Error while opening encoder - maybe incorrect parameters such as bit_rate, rate, width or height.
+[vf#0:0 @ 0x558e303d5980] Error sending frames to consumers: Invalid argument
+[vf#0:0 @ 0x558e303d5980] Task finished with error code: -22 (Invalid argument)
+[vf#0:0 @ 0x558e303d5980] Terminating thread with return code -22 (Invalid argument)
+[vost#0:0/mjpeg @ 0x558e2fcb59c0] [enc:mjpeg @ 0x558e2fe9ec80] Could not open encoder before EOF
+[vost#0:0/mjpeg @ 0x558e2fcb59c0] Task finished with error code: -22 (Invalid argument)
+[vost#0:0/mjpeg @ 0x558e2fcb59c0] Terminating thread with return code -22 (Invalid argument)
+[out#0/image2 @ 0x558e2fd52dc0] Nothing was written into output file, because at least one of its streams received no packets.
+[mjpeg @ 0x55fa240a1d80] Non full-range YUV is non-standard, set strict_std_compliance to at most unofficial to use it.
+[vost#0:0/mjpeg @ 0x55fa23f769c0] [enc:mjpeg @ 0x55fa2415fc80] Error while opening encoder - maybe incorrect parameters such as bit_rate, rate, width or height.
+[vf#0:0 @ 0x55fa24696980] Error sending frames to consumers: Invalid argument
+[vf#0:0 @ 0x55fa24696980] Task finished with error code: -22 (Invalid argument)
+[vf#0:0 @ 0x55fa24696980] Terminating thread with return code -22 (Invalid argument)
+[vost#0:0/mjpeg @ 0x55fa23f769c0] [enc:mjpeg @ 0x55fa2415fc80] Could not open encoder before EOF
+[vost#0:0/mjpeg @ 0x55fa23f769c0] Task finished with error code: -22 (Invalid argument)
+[vost#0:0/mjpeg @ 0x55fa23f769c0] Terminating thread with return code -22 (Invalid argument)
+[out#0/image2 @ 0x55fa24013dc0] Nothing was written into output file, because at least one of its streams received no packets.
+[mjpeg @ 0x5653d79ccd80] Non full-range YUV is non-standard, set strict_std_compliance to at most unofficial to use it.
+[vost#0:0/mjpeg @ 0x5653d78a19c0] [enc:mjpeg @ 0x5653d7a8ac80] Error while opening encoder - maybe incorrect parameters such as bit_rate, rate, width or height.
+[vf#0:0 @ 0x5653d7a38c40] Error sending frames to consumers: Invalid argument
+[vf#0:0 @ 0x5653d7a38c40] Task finished with error code: -22 (Invalid argument)
+[vf#0:0 @ 0x5653d7a38c40] Terminating thread with return code -22 (Invalid argument)
+[vost#0:0/mjpeg @ 0x5653d78a19c0] [enc:mjpeg @ 0x5653d7a8ac80] Could not open encoder before EOF
+[vost#0:0/mjpeg @ 0x5653d78a19c0] Task finished with error code: -22 (Invalid argument)
+[vost#0:0/mjpeg @ 0x5653d78a19c0] Terminating thread with return code -22 (Invalid argument)
+[out#0/image2 @ 0x5653d793edc0] Nothing was written into output file, because at least one of its streams received no packets.
