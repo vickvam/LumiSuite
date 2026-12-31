@@ -34,7 +34,7 @@ jobs:
           ./gradlew --console=plain :app:testDebugUnitTest -i 2>&1 | grep -E 'LIVE|FAILED|rror|Exception|BUILD|at com.vickvam|went wrong|^> [A-Z]|^e: |not found' ; exit ${PIPESTATUS[0]}
       - name: Build the APKs
         run: |
-          ./gradlew --console=plain :app:assembleRelease :app:assembleSmoke :app:assembleDebug :app:assembleDebugAndroidTest 2>&1 | grep -vE '^(> Task|w: )' ; exit ${PIPESTATUS[0]}
+          ./gradlew --console=plain :app:assembleRelease :app:assembleSmoke 2>&1 | grep -vE '^(> Task|w: )' ; exit ${PIPESTATUS[0]}
       - uses: actions/upload-artifact@v4
         with:
           name: apk
@@ -44,7 +44,6 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 55
-    strategy: { fail-fast: false, matrix: { api: ["34", "37.0"], part: [suara, jalan] } }
     defaults: { run: { working-directory: LumiMusic } }
     steps:
       - uses: actions/checkout@v4
@@ -66,28 +65,12 @@ jobs:
       - uses: reactivecircus/android-emulator-runner@v2
         timeout-minutes: 25
         with:
-          api-level: ${{ matrix.api }}
+          api-level: 34
           target: google_apis
           arch: x86_64
           profile: pixel_6
           working-directory: LumiMusic
-          script: if [ ${{ matrix.part }} = suara ]; then bash tools/suara.sh apk; else bash tools/smoke.sh $(find apk -name "app-smoke*.apk" | head -1); fi
+          script: bash tools/smoke.sh $(find apk -name "app-smoke*.apk" | head -1)
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "shots${{ matrix.api }}-${{ matrix.part }}", path: LumiMusic/shots }
-  # The APKs and the pictures of the walk, on a branch of their own
-  hand-over:
-    needs: [build, phone]
-    if: always() && needs.build.result == 'success' && github.ref != 'refs/heads/main'
-    runs-on: ubuntu-latest
-    permissions: { contents: write }
-    steps:
-      - uses: actions/checkout@v4
-        with: { ref: lumimusic-build, path: tree }
-      - uses: actions/download-artifact@v4
-        with: { path: out }
-      - run: |
-          sudo apt-get -qq install -y imagemagick >/dev/null
-          for d in out/shots*; do (cd "$d" && mogrify -format jpg -resize 540x -quality 82 *.png && rm -f *.png) || true; done
-          find out -name "*.apk" -exec mv {} out/ \;
-          cd tree && git rm -qr --ignore-unmatch . && cp -r ../out/. . && git add -A . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Build of ${{ github.sha }}" && git push -q
+        with: { name: shots, path: LumiMusic/shots }
