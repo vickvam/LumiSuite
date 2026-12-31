@@ -4,22 +4,12 @@ permissions: { contents: write }
 jobs:
   look:
     runs-on: ubuntu-latest
-    timeout-minutes: 14
-    strategy: { fail-fast: false, matrix: { k: [tos,coffee,charge,wing,glass,cam1,cam2,cam3,easy,general,steam,dead,safety,lost,bbb,sintel,ed,cosmos,sprite,spring,nosferatu,moon,sherlock,immigrant,cure,adventurer,rink,pawn,oneam] } }
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - run: timeout 780 bash LumiBox/tools/bingkai.sh ${{ matrix.k }} || true
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: "f-${{ matrix.k }}", path: out, if-no-files-found: ignore }
-  gather:
-    needs: look
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { path: /tmp/all, pattern: "f-*" }
       - run: |
+          sudo apt-get -qq update >/dev/null; sudo apt-get -qq install -y ffmpeg >/dev/null
+          python3 LumiBox/tools/katalog.py gambar || true
+          mv LumiBox/app/src/main/assets/films /tmp/films
           git config user.name ci; git config user.email ci@users.noreply.github.com
-          git checkout -q --orphan hasil; git rm -rqf .; cp -r /tmp/all out; git add -f out; git commit -qm "Found"; git push -q origin HEAD:refs/heads/lumibox-data-${{ github.run_number }}
+          git checkout -q --orphan hasil; git rm -rqf .; cp -r /tmp/films .; git add -f films; git commit -qm "Pictures"; git push -q origin HEAD:refs/heads/lumibox-data-${{ github.run_number }}
