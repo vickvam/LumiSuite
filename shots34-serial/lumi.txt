@@ -1,9 +1,8 @@
 --------- beginning of main
-12-31 04:34:00.434  5339  5339 I Lumi    : di depan: true
-12-31 04:34:01.061  5339  5339 I Lumi    : fokus: true, tugas di belakang: false
-12-31 04:34:15.419  5833  5833 I Lumi    : di depan: true
-12-31 04:34:15.657  5833  5833 I Lumi    : fokus: true, tugas di belakang: false
-12-31 04:34:23.121  5833  5833 I Lumi    : di depan: false
-12-31 04:34:23.166  5833  5833 I Lumi    : jeda, tugas di belakang: false
-12-31 04:34:23.167  5833  5833 I Lumi    : di depan: true
-12-31 04:34:56.755  5833  5833 I Lumi    : fokus: false, tugas di belakang: false
+12-31 04:58:00.743  5734  5734 I Lumi    : di depan: true
+12-31 04:58:01.407  5734  5734 I Lumi    : fokus: true, tugas di belakang: false
+12-31 04:58:15.208  6068  6068 I Lumi    : di depan: true
+12-31 04:58:15.655  6068  6068 I Lumi    : fokus: true, tugas di belakang: false
+12-31 04:58:23.022  6068  6068 I Lumi    : di depan: false
+12-31 04:58:23.035  6068  6068 I Lumi    : jeda, tugas di belakang: false
+12-31 04:58:23.035  6068  6068 I Lumi    : di depan: true
