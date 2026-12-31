@@ -85,7 +85,7 @@ Inti keinginan pemilik: aplikasi terasa akrab sejak pertama dibuka, halus, tidak
 
 - Video berhenti saat aplikasi dibersihkan. Musik yang sedang berputar boleh lanjut, dengan pengaturan untuk mematikannya. Yang dijeda selalu ikut hilang.
 - Menutup jendela kecil (PiP) menghentikan pemutaran dan menutup aplikasi, dengan pengaturan untuk mematikannya.
-- Jendela kecil muncul setiap kali pengguna meninggalkan aplikasi: lewat Home, aplikasi terbaru, geseran antaraplikasi, atau membuka aplikasi lain. *Android 12 ke atas:* `setAutoEnterEnabled` hanya menangani Home, jadi minta sendiri di `onPause`, saat Kembali di halaman pertama, dan saat layar aplikasi terbaru terbuka (fokus jendela hilang dan `getRunningTasks` menyebut tugas ini `isFocused=false`; di Android 17 `onTopResumedActivityChanged` terlambat, dan siaran `recentapps` tidak dikirim semua merek; HyperOS menjeda aplikasi 14 md sesudah siaran itu, jadi langsung minta tanpa menunggu, dan dengarkan juga `com.miui.fullscreen_state_change` `taskSnapshot` yang datang 0,1 detik lebih awal): sesudah aplikasi lain dipilih, Android menolaknya. HP pemilik: POCO F8 Pro, HyperOS 4, Android 17, navigasi tiga tombol.
+- Jendela kecil muncul setiap kali pengguna meninggalkan aplikasi: lewat Home, aplikasi terbaru, geseran antaraplikasi, membuka aplikasi lain, atau Kembali sampai keluar. Berlaku juga saat videonya sedang di pemutar kecil. Menarik panel notifikasi atau membuka volume bukan meninggalkan aplikasi. Cara di Android ada di "Jendela kecil di Android" di bawah.
 - Di komputer, jendela kecil muncul saat pengguna membuka aplikasi lain, tidak hanya saat jendela dikecilkan, dan hilang saat ia kembali. Berlaku untuk semua yang diputar, termasuk Shorts. Mengklik bilah tugas atau menu Mulai belum dihitung berpindah, dan jendela kecil tidak pernah mengambil papan ketik dari aplikasi yang sedang dipakai.
 - Layar tidak meredup atau terkunci sendiri selama video atau musik diputar di layar, juga di jendela kecil. Saat dijeda, waktu layar kembali mengikuti perangkat. Ada saklarnya, bawaannya aktif.
 - Tidak boleh ada dua suara bersamaan. Suara pratinjau berhenti saat hal lain dibuka.
@@ -101,8 +101,23 @@ Inti keinginan pemilik: aplikasi terasa akrab sejak pertama dibuka, halus, tidak
 - Alamat yang ditolak (403) dicarikan jalur lain dan dilanjutkan dari posisi yang sama. Identitas pengunjung yang ditolak dibuang.
 - Batas simpanan lagu bisa dipilih sampai 20 GB.
 - Tautan dari layanan aslinya bisa dibuka di aplikasi Lumi lewat pengaturan.
-
 - Radio (isi serupa yang menyusul) punya dua setelan terpisah: setelah satu isi, dan setelah playlist. Kalau mati, pemutaran berhenti.
+
+## Jendela kecil di Android
+
+Contoh jadinya: `MainActivity.kt` di LumiTube dan LumiMusic (`recents`, `look`, `behind`, `shrink`, `leave`).
+
+- `setAutoEnterEnabled` hanya menangani Home. Yang lain harus diminta sendiri dengan `enterPictureInPictureMode`.
+- **Sesudah aplikasi lain dipilih, Android menolaknya.** Jadi minta saat layar aplikasi terbaru terbuka, selagi aplikasi masih `RESUMED`.
+- Tandanya berbeda-beda, jadi pakai semuanya:
+  - siaran `CLOSE_SYSTEM_DIALOGS` dengan alasan `recentapps`: langsung minta, tanpa menunggu;
+  - HyperOS menjeda aplikasi 14 md sesudah siaran itu, tetapi mengirim `com.miui.fullscreen_state_change` (`taskSnapshot`) 0,1 detik lebih awal;
+  - fokus jendela hilang dan `getRunningTasks` menyebut tugas ini `isFocused=false`: tidak bergantung pada siaran, dan tidak terpicu oleh panel notifikasi;
+  - `onTopResumedActivityChanged(false)`: tepat waktu di Android 14 sampai 16, terlambat di Android 17.
+- Dengan navigasi gestur, tunggu sekitar 0,8 detik: kalau diminta selagi jari masih menahan, HP malah kembali ke Home.
+- Kembali di halaman pertama: minta jendela kecil dulu; kalau ditolak, `moveTaskToBack`.
+- Tautan atau ketukan notifikasi juga menjeda aplikasi sebentar. Periksa fokusnya supaya tidak ikut mengecil.
+- Selama menjadi jendela kecil, kartunya tidak ada di aplikasi terbaru. Itu wajar.
 
 # TV dan remote
 
@@ -142,12 +157,15 @@ Uji sungguhan di emulator atau perangkat targetnya, bukan hanya membaca kode. Tu
 8. Tema gelap dan terang, mode Performa dan Seimbang.
 9. Pasang di atas versi lama: data dan pengaturan masih ada.
 10. Uji lama tetap lolos, supaya perbaikan baru tidak merusak yang sudah benar.
+11. Pasang baru: nilai bawaannya sesuai. Pasang di atas versi lama: pilihannya tetap. "Atur ke default" menyebut perubahannya dengan benar.
 
 **Tambahan untuk video dan audio**
 
-11. Putar, jeda, bersihkan, buka lagi: bersih. Contoh uji: `tools/smoke-reopen.sh` di LumiTube dan LumiMusic.
-12. Tutup PiP: suara berhenti dan aplikasi tertutup.
-13. Playlist: lanjut sendiri, berhenti di akhir, kembali ke awal saat ulangi semua, dan tidak ada isi dari luar.
+12. Putar, jeda, bersihkan, buka lagi: bersih. Contoh uji: `tools/smoke-reopen.sh` di LumiTube dan LumiMusic.
+13. Tutup PiP: suara berhenti dan aplikasi tertutup.
+14. PiP muncul lewat Home, aplikasi terbaru, tekan dua kali aplikasi terbaru, aplikasi lain, dan Kembali; tidak muncul saat panel notifikasi ditarik. Di Android 14 dan 17 (`ganti` di `tools/smoke.sh`).
+15. Layar tetap menyala saat memutar dan di PiP, lalu mati sendiri setelah dijeda (`layar` di `tools/smoke.sh`).
+16. Playlist: lanjut sendiri, berhenti di akhir, kembali ke awal saat ulangi semua, dan tidak ada isi dari luar.
 
 # Menambah catatan
 

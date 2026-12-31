@@ -18,7 +18,7 @@ Versi baru dicek saat aplikasi dibuka. Data tetap ada setelah diperbarui.
 - Beranda, Shorts, langganan, channel, pencarian, dan komentar
 - Video sampai kualitas aslinya, subtitle, kecepatan, bab, lewati segmen sponsor, dan timer tidur
 - Playlist: lanjut sendiri, ulangi semua atau satu, acak, dan geser "=" untuk mengubah urutan
-- Jendela kecil yang selalu di atas, mode lebar, dan layar penuh
+- Jendela kecil yang muncul sendiri saat Anda membuka aplikasi lain, juga untuk Shorts; mode lebar, dan layar penuh
 - Unduhan yang bisa ditonton offline, dengan salinan MP4 di folder `Video\LumiTube`
 - Masuk lewat halaman Google dengan sinkronisasi, atau dipakai tanpa akun
 - Nonton bersama, juga dengan HP

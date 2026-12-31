@@ -23,6 +23,13 @@ Kumpulan aplikasi "Lumi" milik vickvam. Setiap aplikasi punya folder sendiri. Be
 
 Versi terakhir ada di `version.properties` dan `CHANGELOG.md` tiap aplikasi.
 
+## Perangkat pemilik
+
+- HP: POCO F8 Pro, HyperOS 4, Android 17, navigasi tiga tombol.
+- Komputer: laptop Windows 10, layar 1920×1080.
+
+HP teman-temannya bermacam merek dan versi Android. Jangan mengandalkan perilaku satu versi Android saja.
+
 ## Cara kerja
 
 - Balas dalam bahasa Indonesia, ringkas, dan jujur tentang yang belum bisa diuji.
@@ -42,7 +49,8 @@ Versi terakhir ada di `version.properties` dan `CHANGELOG.md` tiap aplikasi.
 5. Bisa dipakai offline sejauh fungsinya memungkinkan, dengan keterangan yang jelas saat offline.
 6. Satu atau dua ciri khas yang kreatif dan sesuai fungsinya (`DESAIN.md`, bagian "Satu keluarga, dengan ciri sendiri").
 7. Setelah dibersihkan dari aplikasi terbaru, aplikasi terbuka bersih di halaman pertama paling atas. Data dan pekerjaan pengguna tidak pernah ikut hilang.
-8. Semua aturan di `PERILAKU.md` yang sesuai dengan fungsinya, sejak versi pertama.
+8. Tombol "Atur ke default" di Pengaturan, dan nilai bawaan baru yang tidak mengubah pilihan pengguna lama.
+9. Semua aturan di `PERILAKU.md` yang sesuai dengan fungsinya, sejak versi pertama.
 
 Berlaku di semua platform: Android, TV, Windows, web, dan lainnya. Kalau salah satunya tidak masuk akal di platform tertentu, sebutkan alasannya di laporan.
 
@@ -56,11 +64,13 @@ Berlaku di semua platform: Android, TV, Windows, web, dan lainnya. Kalau salah s
 
 - Build dan emulator berjalan di GitHub Actions (`.github/workflows/`). Alur uji di `tools/smoke.sh` tiap aplikasi.
 - Uji dulu di branch terpisah (`lumitube-app`, `lumimusic-app`, atau `<aplikasi>-app`), jangan langsung di `main`. Tiap perbaikan diuji dengan skenario yang dilaporkan pemilik, lalu uji lengkap sebelum rilis. Skenario yang berguna disimpan sebagai `tools/smoke-<nama>.sh`.
-- Uji di emulator meniru keadaan pemilik: arah layar, ukuran layar, dan mode yang sama.
+- Uji di emulator meniru keadaan pemilik: arah layar, ukuran layar, mode, dan **versi Android** yang sama. Hal yang bergantung pada sistem (jendela kecil, notifikasi, izin, latar belakang) diuji di Android 14 dan 17 (`api-level: "37.0"`); lulus di satu versi bukan bukti untuk yang lain.
+- Uji singkat: berkas kosong `tools/fokus` membuat `smoke.sh` hanya menjalankan bagian yang sedang dikerjakan (blok `[ -f tools/fokus ]`). Hapus sebelum uji lengkap dan rilis.
+- **Tidak bisa ditiru di emulator** (HyperOS dan merek lain): jangan menebak berulang. Buat aplikasi mencatat tanda dari sistem, minta pemilik menyalinnya, lalu perbaiki dari catatan itu. Contohnya `Notes.kt` dan "Catatan PiP" di Pengaturan, bagian Tentang.
 - Rilis: naikkan `version.properties`, tambahkan bagian versi di `CHANGELOG.md`, taruh APK bertanda tangan di `release/`, lalu push ke `main`. Workflow rilis membuat GitHub Release; cocokkan SHA-256-nya dengan APK yang dikirim.
 - Kunci Android tidak dipakai untuk Windows. Aplikasi Windows tanpa sertifikat bisa memunculkan peringatan SmartScreen; sampaikan ini ke pemilik.
 - **Windows:** kerjakan di cabang `windows-…`. `lumi-windows.yml` membangun, menjalankan kedua aplikasi (`Jalan.kt`), menguji pemasang, lalu menaruh pemasang dan foto layar di cabang `windows-build`. Kalau semua lolos: tulis SHA-256 pemasangnya di `LumiTube/windows/release/SHA256.txt` dan `LumiMusic/windows/release/SHA256.txt`, naikkan versi dan `CHANGELOG.md`, lalu gabungkan ke `main`. `lumi-windows-release.yml` menerbitkan pemasang yang sama persis. Pemasang tidak disimpan di `main` karena besarnya sekitar 75 MB.
 - Commit bertanda `[laju]` di cabang `windows-…` hanya mengukur kelancaran (`Laju.kt`). Server uji tidak punya kartu grafis, jadi angkanya untuk membandingkan sebelum dan sesudah. Di komputer pemilik, waktu buka dan penggambarnya tercatat di `%LOCALAPPDATA%\LumiTube\catatan.txt` (baris "laju").
-- Kode Android dipakai lagi oleh versi Windows lewat aturan di `build.gradle.kts`-nya. Setelah mengubah kode Android, jalankan juga workflow Windows; kalau sebuah aturan tidak cocok lagi, pembangunannya berhenti dan menyebutkannya.
+- Kode Android dipakai lagi oleh versi Windows lewat aturan di `build.gradle.kts`-nya. Setelah mengubah kode Android, jalankan juga workflow Windows; ia **tidak** berjalan sendiri kalau yang berubah hanya kode Android. Kalau sebuah aturan tidak cocok lagi, pembangunannya berhenti dan menyebutkannya.
 - Aplikasi baru perlu workflow uji dan rilisnya sendiri; contoh dari `lumimusic.yml` dan `lumimusic-release.yml`.
 - YouTube menolak pemutaran dari server CI. Pakai berkas contoh di `tools/`, dan sampaikan bahwa streaming, login, dan sinkronisasi harus dicoba di HP pemilik.

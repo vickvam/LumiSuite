@@ -8,15 +8,17 @@ Pemutar YouTube Music tanpa iklan untuk HP Android 8.0 ke atas, saudara dari [Lu
 
 - Beranda, suasana, tangga lagu, genre, podcast, dan pencarian YouTube Music
 - Radio dari lagu apa pun; lagu serupa menyusul saat antrean habis
-- Lirik yang bergerak per kata, dari BetterLyrics dan LRCLIB, dengan cadangan dari YouTube Music; bisa mengambang di atas aplikasi lain
+- Lirik yang bergerak per kata, dari BetterLyrics dan LRCLIB, dengan cadangan dari YouTube Music; mengambang sendiri saat Anda pindah ke aplikasi lain
 - Dengar bersama: putar, jeda, dan ganti lagu serentak di beberapa HP, dengan obrolan
 - Beralih antara lagu dan video musiknya
 - Unduhan dengan sampul dan lirik, lagu yang baru didengar tersimpan sementara, dan musik dari HP
 - Lagu disukai, playlist, album, dan artis di HP, dengan atau tanpa akun
 - Equalizer, timer tidur, tempo dan nada, volume disamakan, transisi halus, lewati hening
 - Mode Performa dan Seimbang, tema gelap dan terang
-
+- Layar tetap menyala selama memutar, dan tombol **Atur ke default** di Pengaturan
 - Salinan unduhan di folder `Music/LumiMusic` untuk aplikasi lain (bisa dimatikan di Pengaturan)
+
+Versi komputer ada di [`windows/`](windows).
 
 ## Gestur
 

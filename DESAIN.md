@@ -82,6 +82,7 @@ Plus Jakarta Sans, sudah ada di `res/font`.
 - **`Panel`:** kaca dengan garis tepi 1 dp, dipakai untuk kelompok pengaturan.
 - **`Sheet` dan `Line`:** semua menu berupa lembar dari bawah dengan baris minimal 50 dp; judul baris, keterangan kecil di bawahnya bila perlu.
 - **Menu di layar mendatar (layar penuh):** panel kecil 330 dp di sisi kanan, bukan lembar dari bawah. Baris 42 dp, nilainya di kanan, pilihan pendek dua kolom, dan semua isi terlihat tanpa menggulir. Digambar di atas isi, bukan jendela baru, supaya bilah HP tidak muncul (`LocalFloating` di `Parts.kt` LumiTube).
+- **Dialog "Atur ke default":** daftar yang berubah, tiap baris nama setelan dan `nilai lama  →  nilai baru` berwarna `accent` (`ResetRow`).
 - **`Ghosts`:** saat memuat, bentuk kartu yang akan muncul, bukan layar kosong.
 - **`Empty`:** logo, judul singkat, satu kalimat, dan satu tombol. Dipakai untuk kosong, galat, dan offline.
 - **Header** 56 dp. Jarak samping halaman 14 sampai 16 dp.
@@ -123,8 +124,10 @@ Plus Jakarta Sans, sudah ada di `res/font`.
 - Gestur geser diganti klik, klik kanan untuk menu, roda mouse, dan pintasan keyboard. Menu klik kanan memakai `panel` dan baris yang sama dengan `Line`.
 - Yang ditunjuk mouse sedikit lebih terang; yang terfokus lewat keyboard bergaris tepi seperti di TV.
 - Lembar bawah menjadi menu kecil di dekat mouse, dialog di tengah, atau panel di kanan.
-- **Bilah judul** 52 dp memuat tombol kembali, logo, kolom cari di tengah, dan pengaturan. Nama aplikasi selalu satu baris.
+- **Bilah judul** (LumiTube 68 dp, LumiMusic 56 dp) memuat tombol kembali, logo, kolom cari di tengah, dan pengaturan. Kolom cari tidak menempel ke tepi atas atau ke isi di bawahnya. Nama aplikasi selalu satu baris.
 - **Halaman pemutar:** isi utama di kiri, panel bertab di kanan (Berikutnya, Lirik, Komentar). Di jendela sempit panelnya turun ke bawah.
+- Di bawah video hanya judul, channel, dan tombol. Segmen ada di Deskripsi. Ruang yang tersisa dibagi ke atas, supaya video tidak menempel ke atas.
+- **Jendela kecil:** isi memenuhi jendela, kendali hanya muncul saat ditunjuk mouse. Shorts tampil tegak dengan tombol sebelumnya dan berikutnya.
 - **Kepala daftar** (playlist, album, unduhan): sampul di kiri, judul dan tombol di sampingnya, bukan ditumpuk di tengah seperti di HP.
 - Deretan ke samping punya panah di tepi saat ditunjuk mouse. Volume dan garis waktu bisa digeser dan diputar dengan roda mouse.
 - Latar dan ombak dipakai lewat `Calm.kt`, yang menggabungkannya menjadi satu gambar jadi. Jangan menggambar gradasi atau ombak selebar jendela langsung di tiap gambar.
@@ -143,6 +146,9 @@ Indonesia yang singkat dan sehari-hari: "Belum bisa dimuat", "Anda sedang offlin
 
 ## Yang pernah ditolak pemilik
 
+- Isi yang sama di dua tempat, misalnya deretan segmen di bawah video padahal sudah ada di Deskripsi.
+- Tanda tarik-untuk-memuat-ulang di Windows.
+- Bilah judul ganda di Windows.
 - Garis abu-abu di bawah garis waktu bergelombang atau di animasi pembuka.
 - Warna deretan tab yang berbeda dari latar halamannya.
 - Animasi lirik yang patah-patah atau bercahaya lonjong.

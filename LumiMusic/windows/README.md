@@ -17,7 +17,7 @@ Versi baru dicek saat aplikasi dibuka. Data tetap ada setelah diperbarui.
 
 - Beranda, suasana, tangga lagu, genre, podcast, artis, dan pencarian
 - Antrean, radio, ulangi, dan acak seperti di HP
-- Lirik per kata, juga di jendela kecil yang selalu di atas
+- Lirik per kata, juga di jendela kecil yang muncul sendiri saat Anda membuka aplikasi lain
 - Beralih antara lagu dan videonya
 - Unduhan dengan sampul dan lirik, dengan salinan di folder `Musik\LumiMusic`. Lagu yang baru didengar tersimpan sementara
 - Lagu dari folder Musik komputer

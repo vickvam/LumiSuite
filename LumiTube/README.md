@@ -14,8 +14,12 @@
 - Unduhan video, suara saja, atau satu playlist sekaligus, yang masuk juga ke galeri, bisa dijeda dan diputar tanpa internet
 - Masuk ke YouTube lewat WebView, lalu langganan, riwayat, video disukai, Tonton Nanti, dan playlist tersinkron otomatis (hanya dibaca, tidak mengubah akun)
 - Mode **Performa** untuk HP low-end dan **Seimbang** untuk tampilan penuh
-- Putar di latar belakang, gambar dalam gambar, timer tidur, kecepatan 0,25× sampai 2×
+- Gambar dalam gambar saat pindah aplikasi, termasuk untuk Shorts, dan layar yang tetap menyala selama memutar
+- Putar di latar belakang, timer tidur, kecepatan 0,25× sampai 2×
 - Cek dan unduh pembaruan langsung dari aplikasi
+- Tombol **Atur ke default** di Pengaturan
+
+Versi komputer ada di [`windows/`](windows).
 
 ## Gestur player
 
