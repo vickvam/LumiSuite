@@ -28,6 +28,8 @@ val TABS: List<Pair<ImageVector, String>> = listOf(Icons.Rounded.Folder to "Proy
 @Composable
 fun Shell(ground: Boolean = true) {
     val keep = androidx.compose.runtime.saveable.rememberSaveableStateHolder(); val place = App.places.lastOrNull()
+    // a page that was left opens from its top the next time
+    val were = remember { mutableSetOf<String>() }; val open = App.places.map { it.toString() }; LaunchedEffect(open) { (were - open.toSet()).forEach { keep.removeState(it) }; were.clear(); were += open }
     OnBack(App.places.isNotEmpty() || App.tab != 0) { if (App.places.isNotEmpty()) App.back() else App.open(0) }
     BoxWithConstraints(Modifier.fillMaxSize().then(if (ground) Modifier.backdrop(place == null && App.tab == 0) else Modifier)) {
         val wide = maxWidth >= 720.dp; val names = maxWidth >= 1080.dp

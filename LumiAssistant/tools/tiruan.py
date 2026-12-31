@@ -55,7 +55,7 @@ def play(who, step, said, tools, last):
         plan = [("", [("tulis_file", {"path": "kunci.txt", "isi": "token = ghp_" + "a1B2" * 10})]), ("", [("kirim", {"pesan": "coba"})]), ("Ditahan, saya hapus.", [("hapus_file", {"path": "kunci.txt"})]), ("Kuncinya tidak jadi dikirim.", [])]
         return plan[min(step, 3)]
     if "IZIN" in said or "izin dulu" in said:
-        return ("", [("perintah", {"perintah": "git push --force origin main"})]) if step == 0 else ("Dijawab: " + last[:60], [])
+        return ("", [("perintah", {"perintah": "git push --force origin main"})]) if step == 0 or "izin dulu" in last else ("Dijawab: " + last[:60], [])
     if "GAMBAR" in said:
         return ("", [("baca_file", {"path": "logo.png"})]) if step == 0 else ("Gambar itu merah.", [])
     if "MESIN" in said:

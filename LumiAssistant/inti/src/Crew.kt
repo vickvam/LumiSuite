@@ -110,7 +110,9 @@ class Crew(private val site: Site, start: Project, val home: File, private val s
                     val end = work(now.lead, space, 0)
                     if (now.state == "rencana") return@launch
                     val more = pending[now.lead.id].isNullOrEmpty()
-                    if (more && end.isNotBlank() && (now.tasks.isNotEmpty() || now.shipped.any { it.at > now() - 6 * 3600_000 } || now.shots.isNotEmpty())) edit { p -> p.copy(msgs = p.msgs.map { if (it.id == p.msgs.last { m -> m.from == p.lead.id && m.kind == "" }.id) it.copy(kind = "laporan") else it }) }
+                    // a short answer is no report: something has to have been done since the last request
+                    val did = now.msgs.drop(now.msgs.indexOfLast { it.from == "kamu" } + 1).any { it.kind.startsWith("alat") }
+                    if (more && did && end.isNotBlank() && (now.tasks.isNotEmpty() || now.shipped.any { it.at > now() - 6 * 3600_000 } || now.shots.isNotEmpty())) edit { p -> p.copy(msgs = p.msgs.map { if (it.id == p.msgs.last { m -> m.from == p.lead.id && m.kind == "" }.id) it.copy(kind = "laporan") else it }) }
                 }
                 if (jobs.values.none { it.isActive }) { edit { it.copy(state = "selesai", dry = emptyList()) }; site.notify(now.title, now.msgs.lastOrNull { it.from == now.lead.id && it.text.isNotBlank() }?.text?.lineSequence()?.firstOrNull { it.isNotBlank() }?.take(140) ?: "Selesai") } else edit { it.copy(state = "jalan") }
             } catch (e: CancellationException) { throw e }
