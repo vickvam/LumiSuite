@@ -50,7 +50,7 @@ fun main(args: Array<String>) {
         w.type("apa itu air"); w.key(KeyEvent.VK_ENTER); fun q() = w.ui { App.projects.first { it.place == "tanya" } }
         w.check("dijawab", w.until(40) { w.ui { App.projects.any { it.place == "tanya" && it.state == "selesai" } } }, w.ui { App.said.orEmpty() }); Thread.sleep(900); w.shot("tanya"); val id = q().id
         w.ui { val x = App.k.provider("b")!!; App.k.live(id)!!.pick(q().lead.id, x, x.models[1], "") }; Thread.sleep(500); w.click("Lumi Kecil"); w.wait("Pilih model"); w.shot("pilih-model"); w.key(KeyEvent.VK_ESCAPE); Thread.sleep(400); w.click("Tulis pesan"); w.type("lalu"); w.key(KeyEvent.VK_ENTER)
-        w.check("model diganti di tengah chat", w.until(30) { q().let { it.state == "selesai" && it.msgs.last().by == "Lumi Kecil" && it.msgs.filter { m -> m.from != "kamu" }.map { m -> m.by }.distinct().size == 2 } }, q().msgs.map { it.by + it.text.take(60) }); Thread.sleep(500); w.shot("tanya-ganti")
+        w.check("model diganti di tengah chat", w.until(30) { q().let { it.state == "selesai" && it.msgs.last().by == "Lumi Kecil" && it.msgs.filter { m -> m.from != "kamu" }.map { m -> m.by }.distinct().size == 2 } }, q().msgs.map { it.by + it.text.take(60) }.toString()); Thread.sleep(500); w.shot("tanya-ganti")
         w.click("Menu chat"); w.wait("Lanjutkan di Work"); w.shot("menu-chat"); w.click("Lanjutkan di Work"); w.check("obrolan dibawa", w.wait("Pilih repo") && w.all().any { "ikut dibawa" in it }); Thread.sleep(400); w.shot("dibawa"); w.key(KeyEvent.VK_ESCAPE)
     }
     w.step("cloud") {

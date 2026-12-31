@@ -133,6 +133,8 @@ class Crew(private val site: Site, start: Project, val home: File, private val s
             catch (e: Throwable) { say("sistem", whyNot(e), "galat"); edit { it.copy(state = "galat", note = whyNot(e)) }; site.notify(now.title, "Berhenti: ${whyNot(e)}") }
             finally { keep(); closeServers() }
         }
+        // something said in its very last moment
+        leading?.invokeOnCompletion { if (it == null && now.state != "rencana") wake() }
     }
     suspend fun join() { leading?.join(); while (jobs.values.any { it.isActive }) delay(200) }
     val active get() = leading?.isActive == true || jobs.values.any { it.isActive }
