@@ -1,0 +1,400 @@
+12-31 07:38:33.852   642   736 D WindowManager: setClientSurface Surface(name=VRI-com.vickvam.lumimusic/com.vickvam.lumimusic.MainActivity#646)/@0xe838386 for 9bec5ba com.vickvam.lumimusic/com.vickvam.lumimusic.MainActivity
+12-31 07:38:34.113   642   665 I ActivityTaskManager: Displayed com.vickvam.lumimusic/.MainActivity for user 0: +672ms
+12-31 07:38:34.181   642   783 I ImeTracker: com.vickvam.lumimusic:2643058d: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false userId 0 displayId 0
+12-31 07:38:34.201  1559  1559 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1446 onStartInput(EditorInfo{EditorInfo{packageName=com.vickvam.lumimusic, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+12-31 07:38:34.210   642   661 W PackageConfigPersister: App-specific configuration not found for packageName: com.vickvam.lumimusic and userId: 0
+12-31 07:38:35.970  4545  4545 I ImeTracker: com.vickvam.lumimusic:2643058d: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-31 07:38:36.432  3629  3629 I adbd    : adbd service requested 'shell,v2,raw:dumpsys meminfo -s com.vickvam.lumimusic'
+12-31 07:38:37.288  4545  4553 I ckvam.lumimusic: Explicit concurrent mark compact GC freed 632KB AllocSpace bytes, 0(0B) LOS objects, 49% free, 11MB/22MB, paused 2.493ms,1.733ms total 192.114ms
+12-31 07:38:41.513  3629  3629 I adbd    : adbd service requested 'shell,v2,raw:dumpsys meminfo -s com.vickvam.lumimusic'
+12-31 07:38:42.042  9435  9435 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 07:38:42.053  9435  9435 I AndroidRuntime: Using default boot image
+12-31 07:38:42.053  9435  9435 I AndroidRuntime: Leaving lock profiling enabled
+12-31 07:38:42.202  9435  9435 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 07:38:42.311  4545  4729 I ckvam.lumimusic: Explicit concurrent mark compact GC freed 352KB AllocSpace bytes, 1(20KB) LOS objects, 49% free, 11MB/22MB, paused 245us,1.167ms total 202.834ms
+12-31 07:38:46.090  9435  9435 D AndroidRuntime: Shutting down VM
+12-31 07:38:46.833  3629  3629 I adbd    : adbd service requested 'shell,v2,raw:dumpsys meminfo -s com.vickvam.lumimusic'
+12-31 07:38:47.766  4545  4729 I ckvam.lumimusic: Explicit concurrent mark compact GC freed 720KB AllocSpace bytes, 1(20KB) LOS objects, 49% free, 11MB/22MB, paused 298us,2.074ms total 48.769ms
+12-31 07:38:48.659  9460  9460 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 07:38:48.663  9460  9460 I AndroidRuntime: Using default boot image
+12-31 07:38:48.663  9460  9460 I AndroidRuntime: Leaving lock profiling enabled
+12-31 07:38:48.780  9460  9460 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 07:38:51.906  3629  3629 I adbd    : adbd service requested 'shell,v2,raw:dumpsys meminfo -s com.vickvam.lumimusic'
+12-31 07:38:52.411  4545  4729 I ckvam.lumimusic: Explicit concurrent mark compact GC freed 520KB AllocSpace bytes, 1(20KB) LOS objects, 49% free, 11MB/22MB, paused 250us,1.521ms total 41.603ms
+12-31 07:38:56.556  3629  3629 I adbd    : adbd service requested 'shell,v2,raw:dumpsys meminfo -s com.vickvam.lumimusic'
+12-31 07:38:57.116  4545  6366 I ckvam.lumimusic: Explicit concurrent mark compact GC freed 608KB AllocSpace bytes, 1(20KB) LOS objects, 49% free, 11MB/22MB, paused 421us,4.737ms total 66.415ms
+12-31 07:38:57.670  9460  9460 D AndroidRuntime: Shutting down VM
+12-31 07:39:01.222  3629  3629 I adbd    : adbd service requested 'shell,v2,raw:dumpsys meminfo -s com.vickvam.lumimusic'
+12-31 07:39:02.019  4545  4690 I ckvam.lumimusic: Explicit concurrent mark compact GC freed 388KB AllocSpace bytes, 1(20KB) LOS objects, 49% free, 11MB/22MB, paused 271us,9.991ms total 224.580ms
+12-31 07:39:04.126  9508  9508 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 07:39:04.131  9508  9508 I AndroidRuntime: Using default boot image
+12-31 07:39:04.131  9508  9508 I AndroidRuntime: Leaving lock profiling enabled
+12-31 07:39:04.370  9508  9508 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 07:39:06.116  3629  3629 I adbd    : adbd service requested 'shell,v2,raw:dumpsys meminfo -s com.vickvam.lumimusic'
+12-31 07:39:06.599  4545  6366 I ckvam.lumimusic: Explicit concurrent mark compact GC freed 416KB AllocSpace bytes, 1(20KB) LOS objects, 49% free, 11MB/22MB, paused 300us,7.881ms total 100.310ms
+12-31 07:39:09.939  9508  9508 D AndroidRuntime: Shutting down VM
+12-31 07:39:10.718  3629  3629 I adbd    : adbd service requested 'shell,v2,raw:dumpsys meminfo -s com.vickvam.lumimusic'
+12-31 07:39:11.397  4545  4690 I ckvam.lumimusic: Explicit concurrent mark compact GC freed 636KB AllocSpace bytes, 1(20KB) LOS objects, 49% free, 11MB/22MB, paused 253us,5.069ms total 95.788ms
+12-31 07:39:12.216  9541  9541 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 07:39:12.223  9541  9541 I AndroidRuntime: Using default boot image
+12-31 07:39:12.223  9541  9541 I AndroidRuntime: Leaving lock profiling enabled
+12-31 07:39:12.444  9541  9541 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 07:39:15.520  3629  3629 I adbd    : adbd service requested 'shell,v2,raw:dumpsys meminfo -s com.vickvam.lumimusic'
+12-31 07:39:16.151  4545  4553 I ckvam.lumimusic: Explicit concurrent mark compact GC freed 512KB AllocSpace bytes, 1(20KB) LOS objects, 49% free, 11MB/22MB, paused 388us,2.026ms total 109.645ms
+12-31 07:39:18.967  9541  9541 D AndroidRuntime: Shutting down VM
+12-31 07:39:20.483  3629  3629 I adbd    : adbd service requested 'shell,v2,raw:dumpsys meminfo -s com.vickvam.lumimusic'
+12-31 07:39:20.995  4545  4729 I ckvam.lumimusic: Explicit concurrent mark compact GC freed 544KB AllocSpace bytes, 1(20KB) LOS objects, 49% free, 11MB/22MB, paused 255us,1.579ms total 150.410ms
+12-31 07:39:24.962  9580  9580 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 07:39:24.966  9580  9580 I AndroidRuntime: Using default boot image
+12-31 07:39:24.967  9580  9580 I AndroidRuntime: Leaving lock profiling enabled
+12-31 07:39:25.150  9580  9580 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 07:39:25.150  3629  3629 I adbd    : adbd service requested 'shell,v2,raw:dumpsys meminfo -s com.vickvam.lumimusic'
+12-31 07:39:25.836  4545  4689 I ckvam.lumimusic: Explicit concurrent mark compact GC freed 296KB AllocSpace bytes, 1(20KB) LOS objects, 49% free, 11MB/22MB, paused 250us,1.708ms total 46.133ms
+12-31 07:39:29.984  3629  3629 I adbd    : adbd service requested 'shell,v2,raw:dumpsys meminfo -s com.vickvam.lumimusic'
+12-31 07:39:30.757  4545  6366 I ckvam.lumimusic: Explicit concurrent mark compact GC freed 696KB AllocSpace bytes, 1(20KB) LOS objects, 49% free, 11MB/22MB, paused 4.337ms,2.347ms total 98.423ms
+12-31 07:39:31.406  9580  9580 D AndroidRuntime: Shutting down VM
+12-31 07:39:33.724  9616  9616 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 07:39:33.728  9616  9616 I AndroidRuntime: Using default boot image
+12-31 07:39:33.728  9616  9616 I AndroidRuntime: Leaving lock profiling enabled
+12-31 07:39:33.876  9616  9616 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 07:39:34.901  3629  3629 I adbd    : adbd service requested 'shell,v2,raw:dumpsys meminfo -s com.vickvam.lumimusic'
+12-31 07:39:35.639  4545  4689 I ckvam.lumimusic: Explicit concurrent mark compact GC freed 1900KB AllocSpace bytes, 5(100KB) LOS objects, 49% free, 11MB/22MB, paused 185us,1.573ms total 75.424ms
+12-31 07:39:39.231  9616  9616 D AndroidRuntime: Shutting down VM
+12-31 07:39:39.905  3629  3629 I adbd    : adbd service requested 'shell,v2,raw:dumpsys meminfo -s com.vickvam.lumimusic'
+12-31 07:39:40.576   642  2020 D CoreBackPreview: Window{9bec5ba u0 com.vickvam.lumimusic/com.vickvam.lumimusic.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@966c4b7, mPriority=0, mIsAnimationCallback=true, mOverrideBehavior=0}
+12-31 07:39:40.625  4545  4690 I ckvam.lumimusic: Explicit concurrent mark compact GC freed 1128KB AllocSpace bytes, 1(20KB) LOS objects, 49% free, 11MB/22MB, paused 139us,1.321ms total 33.174ms
+12-31 07:39:43.556  4545  4545 I ImeTracker: com.vickvam.lumimusic:ba42ce06: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT_BY_INSETS_API fromUser false userId 0 displayId 0
+12-31 07:39:43.563  1559  1559 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1446 onStartInput(EditorInfo{EditorInfo{packageName=com.vickvam.lumimusic, inputType=209001, inputTypeString=Normal[CapCharacters|AutoCorrect], enableLearning=false, autoCorrection=true, autoComplete=true, imeOptions=2000002, privateImeOptions=null, actionName=GO, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=-1, fieldName=null, extras=Bundle[mParcelledData.dataSize=168], hintText=null, hintLocales=[]}}, false)
+12-31 07:39:43.564  1559  1559 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1446 onStartInput(EditorInfo{EditorInfo{packageName=com.vickvam.lumimusic, inputType=209001, inputTypeString=Normal[CapCharacters|AutoCorrect], enableLearning=false, autoCorrection=true, autoComplete=true, imeOptions=2000002, privateImeOptions=null, actionName=GO, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=-1, fieldName=null, extras=Bundle[mParcelledData.dataSize=168], hintText=null, hintLocales=[]}}, true)
+12-31 07:39:43.565   642   749 W PackageConfigPersister: App-specific configuration not found for packageName: com.vickvam.lumimusic and userId: 0
+12-31 07:39:43.566   642   749 W PackageConfigPersister: App-specific configuration not found for packageName: com.vickvam.lumimusic and userId: 0
+12-31 07:39:43.569  1559  1559 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():1532 onStartInputView(EditorInfo{EditorInfo{packageName=com.vickvam.lumimusic, inputType=209001, inputTypeString=Normal[CapCharacters|AutoCorrect], enableLearning=false, autoCorrection=true, autoComplete=true, imeOptions=2000002, privateImeOptions=null, actionName=GO, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=-1, fieldName=null, extras=Bundle[{androidx.core.view.inputmethod.EditorInfoCompat.STYLUS_HANDWRITING_ENABLED=true}], hintText=null, hintLocales=[]}}, false)
+12-31 07:39:43.581   642  2049 D ContentCapturePerUserService: Notified activity assist data for activity: Token{2b549ac ActivityRecord{5122046 u0 com.vickvam.lumimusic/.MainActivity t12}} without a session Id
+12-31 07:39:43.581  4545  4545 I ImeTracker: com.vickvam.lumimusic:4e0cdf93: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false userId 0 displayId 0
+12-31 07:39:43.581  4545  4545 I ImeTracker: com.vickvam.lumimusic:4e0cdf93: onCancelled at PHASE_CLIENT_REPORT_REQUESTED_VISIBLE_TYPES
+12-31 07:39:43.632   642   642 D AutofillSession: triggerAugmentedAutofillLocked(): com.vickvam.lumimusic/.MainActivity not whitelisted 
+12-31 07:39:43.672   642   666 D AutofillUI: hideSaveUiUiThread(): mSaveUi=null, callback=Session: [id=1252438022, component=ComponentInfo{com.vickvam.lumimusic/com.vickvam.lumimusic.MainActivity}, state=STATE_REMOVED], mSaveUiCallback=null
+12-31 07:39:43.769  1559  1559 I AndroidIME: AbstractIme.onActivate():95 LatinIme.onActivate() : EditorInfo = EditorInfo{packageName=com.vickvam.lumimusic, inputType=209001, inputTypeString=Normal[CapCharacters|AutoCorrect], enableLearning=false, autoCorrection=true, autoComplete=true, imeOptions=2000002, privateImeOptions=null, actionName=GO, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=-1, fieldName=null, extras=Bundle[{androidx.core.view.inputmethod.EditorInfoCompat.STYLUS_HANDWRITING_ENABLED=true}], hintText=null, hintLocales=[]}, IncognitoMode = false, DeviceLocked = false
+12-31 07:39:43.797  1559  1885 I NebulaeTrainingCacheMetricsProcessor: NebulaeTrainingCacheMetricsProcessor.processBeginSession():252 Begin training cache session: com.vickvam.lumimusic_-1/
+12-31 07:39:43.907  1559  1559 D ImeBackCallbackSender: Register OnBackInvokedCallback with priority=-1 at app window (packageName=com.vickvam.lumimusic)
+12-31 07:39:43.909   642  1116 D CoreBackPreview: Window{9bec5ba u0 com.vickvam.lumimusic/com.vickvam.lumimusic.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@ad37425, mPriority=0, mIsAnimationCallback=true, mOverrideBehavior=0}
+12-31 07:39:44.046   642  1116 I ImeTracker: com.vickvam.lumimusic:ba42ce06: onCancelled at PHASE_SERVER_POST_LAYOUT_NOTIFY_CONTROLS_CHANGED
+12-31 07:39:44.308  4545  4545 W FrameTracker: Missed App frame:jankTypeLegacy: UNKNOWN: 3, jankTypeExperimental: UNKNOWN: 3, vsyncId: 118689, totalDuration: 123132345, CUJ=J<IME_INSETS_SHOW_ANIMATION::0@1@com.vickvam.lumimusic>
+12-31 07:39:44.308  4545  4545 W FrameTracker: Missed SF frame:jankTypeLegacy: UNKNOWN: 3, jankTypeExperimental: UNKNOWN: 3, vsyncId: 118689, totalDuration: 123132345, CUJ=J<IME_INSETS_SHOW_ANIMATION::0@1@com.vickvam.lumimusic>
+12-31 07:39:44.725  3629  3629 I adbd    : adbd service requested 'shell,v2,raw:dumpsys meminfo -s com.vickvam.lumimusic'
+12-31 07:39:45.957  4545  4689 I ckvam.lumimusic: Explicit concurrent mark compact GC freed 608KB AllocSpace bytes, 1(20KB) LOS objects, 49% free, 11MB/22MB, paused 202us,4.640ms total 261.688ms
+12-31 07:39:48.854  4545  4545 I ImeTracker: com.vickvam.lumimusic:76cb8b7f: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_BY_INSETS_API fromUser false userId 0 displayId 0
+12-31 07:39:48.855   642   749 D CoreBackPreview: Window{9bec5ba u0 com.vickvam.lumimusic/com.vickvam.lumimusic.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@2d9276, mPriority=0, mIsAnimationCallback=true, mOverrideBehavior=0}
+12-31 07:39:48.941  1559  1559 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1446 onStartInput(EditorInfo{EditorInfo{packageName=com.vickvam.lumimusic, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
+12-31 07:39:48.947  1559  1559 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():1532 onStartInputView(EditorInfo{EditorInfo{packageName=com.vickvam.lumimusic, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
+12-31 07:39:48.972  1559  1885 I NebulaeTrainingCacheMetricsProcessor: NebulaeTrainingCacheMetricsProcessor.processEndSession():616 End training cache session: com.vickvam.lumimusic_-1/
+12-31 07:39:49.045   642  1116 W PackageConfigPersister: App-specific configuration not found for packageName: com.vickvam.lumimusic and userId: 0
+12-31 07:39:49.467  1559  1559 I AndroidIME: AbstractIme.onActivate():95 PasswordIme.onActivate() : EditorInfo = EditorInfo{packageName=com.vickvam.lumimusic, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}, IncognitoMode = false, DeviceLocked = false
+12-31 07:39:49.598  4545  4545 W FrameTracker: Missed App frame:jankTypeLegacy: JANK_APPLICATION, jankTypeExperimental: UNKNOWN: 3, vsyncId: 119494, totalDuration: 629530198, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.vickvam.lumimusic>
+12-31 07:39:49.669  1559  1559 D ImeBackCallbackSender: Unregister OnBackInvokedCallback at app window (packageName=com.vickvam.lumimusic)
+12-31 07:39:49.669  1559  1559 I ImeTracker: com.vickvam.lumimusic:76cb8b7f: onHidden
+12-31 07:39:50.039  3629  3629 I adbd    : adbd service requested 'shell,v2,raw:dumpsys meminfo -s com.vickvam.lumimusic'
+12-31 07:39:50.278  4545  4690 I ckvam.lumimusic: Explicit concurrent mark compact GC freed 6889KB AllocSpace bytes, 1(20KB) LOS objects, 49% free, 11MB/22MB, paused 211us,1.569ms total 41.787ms
+12-31 07:39:52.910   642  2050 I MediaFocusControl: requestAudioFocus() from uid/pid 10234/4545 AA=USAGE_MEDIA/CONTENT_TYPE_MUSIC clientId=android.media.AudioManager@1787aa3kj@2bc11a0 callingPack=com.vickvam.lumimusic req=1 flags=0x1 sdk=36
+12-31 07:39:52.923   642  1116 I WifiService: acquireWifiLock uid=10234 lockMode=3 packageName=com.vickvam.lumimusic
+12-31 07:39:52.924   642   972 D WifiLockManager: addLock: WifiLock{ExoPlayer:WifiLockManager type=4 uid=1000 workSource=WorkSource{10234 com.vickvam.lumimusic}}
+12-31 07:39:52.952  4545  4560 W ckvam.lumimusic: Failed to query component store for system resources: 6
+12-31 07:39:52.975  4545  9699 W ckvam.lumimusic: AIBinder_linkToDeath is being called with a non-null cookie and no onUnlink callback set. Use AIBinder_DeathRecipient_setOnUnlinked to manage the lifetime of the cookie. This will become an abort.
+12-31 07:39:52.980  4545  9699 E ckvam.lumimusic: Failed to query component interface for required system resources: 6
+12-31 07:39:52.986  4545  9699 W ckvam.lumimusic: AIBinder_linkToDeath is being called with a non-null cookie and no onUnlink callback set. Use AIBinder_DeathRecipient_setOnUnlinked to manage the lifetime of the cookie. This will become an abort.
+12-31 07:39:52.990  4545  6366 W ckvam.lumimusic: AIBinder_linkToDeath is being called with a non-null cookie and no onUnlink callback set. Use AIBinder_DeathRecipient_setOnUnlinked to manage the lifetime of the cookie. This will become an abort.
+12-31 07:39:53.002   642  2049 E AppOps  : attributionTag  not declared in manifest of com.vickvam.lumimusic
+12-31 07:39:53.002   642  2049 E AppOps  : attributionTag  not declared in manifest of com.vickvam.lumimusic
+12-31 07:39:54.326  3629  3629 I adbd    : adbd service requested 'shell,v2,raw:dumpsys meminfo -s com.vickvam.lumimusic'
+12-31 07:39:54.543  4545  4689 I ckvam.lumimusic: Explicit concurrent mark compact GC freed 1310KB AllocSpace bytes, 11(332KB) LOS objects, 49% free, 12MB/24MB, paused 151us,1.189ms total 30.816ms
+12-31 07:39:58.592  3629  3629 I adbd    : adbd service requested 'shell,v2,raw:dumpsys meminfo -s com.vickvam.lumimusic'
+12-31 07:39:58.899  4545  4689 I ckvam.lumimusic: Explicit concurrent mark compact GC freed 552KB AllocSpace bytes, 1(20KB) LOS objects, 49% free, 12MB/24MB, paused 296us,1.666ms total 89.615ms
+12-31 07:40:02.968  3629  3629 I adbd    : adbd service requested 'shell,v2,raw:dumpsys meminfo -s com.vickvam.lumimusic'
+12-31 07:40:03.246  4545  4690 I ckvam.lumimusic: Explicit concurrent mark compact GC freed 680KB AllocSpace bytes, 1(20KB) LOS objects, 49% free, 12MB/24MB, paused 167us,1.200ms total 32.811ms
+12-31 07:40:06.809   642   749 E AppOps  : attributionTag  not declared in manifest of com.vickvam.lumimusic
+12-31 07:40:06.809   642  1116 E AppOps  : attributionTag  not declared in manifest of com.vickvam.lumimusic
+12-31 07:40:06.810   642   972 D WifiLockManager: releaseLock: WifiLock{ExoPlayer:WifiLockManager type=4 uid=1000 workSource=WorkSource{10234 com.vickvam.lumimusic}}
+12-31 07:40:07.329  3629  3629 I adbd    : adbd service requested 'shell,v2,raw:dumpsys meminfo -s com.vickvam.lumimusic'
+12-31 07:40:07.535  4545  4760 I ckvam.lumimusic: Explicit concurrent mark compact GC freed 508KB AllocSpace bytes, 1(20KB) LOS objects, 49% free, 12MB/24MB, paused 188us,1.491ms total 31.553ms
+12-31 07:40:11.585  3629  3629 I adbd    : adbd service requested 'shell,v2,raw:dumpsys meminfo -s com.vickvam.lumimusic'
+12-31 07:40:11.814  4545  4760 I ckvam.lumimusic: Explicit concurrent mark compact GC freed 352KB AllocSpace bytes, 1(20KB) LOS objects, 49% free, 12MB/24MB, paused 147us,1.166ms total 31.070ms
+12-31 07:40:15.867  3629  3629 I adbd    : adbd service requested 'shell,v2,raw:dumpsys meminfo -s com.vickvam.lumimusic'
+12-31 07:40:16.077  4545  4760 I ckvam.lumimusic: Explicit concurrent mark compact GC freed 420KB AllocSpace bytes, 1(20KB) LOS objects, 49% free, 12MB/24MB, paused 179us,1.157ms total 29.941ms
+12-31 07:40:16.813   642  2020 E AppOps  : attributionTag  not declared in manifest of com.vickvam.lumimusic
+12-31 07:40:16.813   642  1749 E AppOps  : attributionTag  not declared in manifest of com.vickvam.lumimusic
+12-31 07:40:16.818   642  2049 I WifiService: acquireWifiLock uid=10234 lockMode=3 packageName=com.vickvam.lumimusic
+12-31 07:40:16.819   642   972 D WifiLockManager: addLock: WifiLock{ExoPlayer:WifiLockManager type=4 uid=1000 workSource=WorkSource{10234 com.vickvam.lumimusic}}
+12-31 07:40:16.820   642  2050 E AppOps  : attributionTag  not declared in manifest of com.vickvam.lumimusic
+12-31 07:40:16.821   642  2020 E AppOps  : attributionTag  not declared in manifest of com.vickvam.lumimusic
+12-31 07:40:16.850   642  2049 I MediaSessionStack: addSession to bottom of stack | record: com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0)
+12-31 07:40:16.850   642  2049 D MediaSessionService: Media button session is changed to com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0)
+12-31 07:40:16.852  4545  9699 W ckvam.lumimusic: AIBinder_linkToDeath is being called with a non-null cookie and no onUnlink callback set. Use AIBinder_DeathRecipient_setOnUnlinked to manage the lifetime of the cookie. This will become an abort.
+12-31 07:40:16.855   642  2050 I MediaSessionStack: onPlaybackStateChanged - Pushing session to top | record: com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0)
+12-31 07:40:16.855   642  2050 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=BUFFERING(6), position=40207, buffered position=60007, speed=0.0, updated=1053603, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 07:40:16.856   642  1017 D MediaSessionService: setFgsIfSessionIsLinkedToNotification: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0)
+12-31 07:40:16.856   642  2050 D MediaSessionService: onSessionActiveStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) active=true
+12-31 07:40:16.856   642  2050 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=BUFFERING(6), position=40207, buffered position=60007, speed=0.0, updated=1053603, actions=7339995, custom actions=[], active item id=0, error=null}
+12-31 07:40:16.859   642  1116 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=BUFFERING(6), position=40207, buffered position=60007, speed=0.0, updated=1053606, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-31 07:40:16.861  4545  4690 W ckvam.lumimusic: AIBinder_linkToDeath is being called with a non-null cookie and no onUnlink callback set. Use AIBinder_DeathRecipient_setOnUnlinked to manage the lifetime of the cookie. This will become an abort.
+12-31 07:40:16.864  1215  1215 I MediaPlayerList: Adding wrapped media player: com.vickvam.lumimusic at key: 1
+12-31 07:40:16.867  1215  1215 I MediaPlayerList: onMediaKeyEventSessionChanged: token=com.vickvam.lumimusic
+12-31 07:40:16.869   642  1116 I ActivityManager: Background started FGS: Allowed [callingPackage: com.vickvam.lumimusic; callingUid: 10234; uidState: TOP ; uidBFSL: [BFSL]; BFGS denied: false; intent: Intent { xflg=0x4 cmp=com.vickvam.lumimusic/.PlaybackService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; allowWiu:12; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null; isBindService:false]
+12-31 07:40:16.872   642  2049 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=BUFFERING(6), position=40207, buffered position=60007, speed=0.0, updated=1053619, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-31 07:40:16.947   642  2028 E AppOps  : attributionTag  not declared in manifest of com.vickvam.lumimusic
+12-31 07:40:16.947   642  1749 E AppOps  : attributionTag  not declared in manifest of com.vickvam.lumimusic
+12-31 07:40:16.948   642  2050 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=40221, buffered position=60008, speed=1.0, updated=1053695, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-31 07:40:16.951   642  2049 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=40221, buffered position=60008, speed=1.0, updated=1053698, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-31 07:40:16.985  1215  1215 I MediaPlayerList: Adding wrapped media player: com.vickvam.lumimusic at key: 1
+12-31 07:40:16.985  1215  1215 I MediaPlayerList: onMediaKeyEventSessionChanged: token=com.vickvam.lumimusic
+12-31 07:40:16.986  1215  1215 I PlayerSettingsManager: activePlayerChanged to com.vickvam.lumimusic
+12-31 07:40:17.109  1215  1215 I PlayerSettingsManager: activePlayerChanged to com.vickvam.lumimusic
+12-31 07:40:17.574  1069  1206 D MediaResumeListener: Checking for service component for com.vickvam.lumimusic
+12-31 07:40:17.576   642  1749 W MR2ServiceImpl: Router record not found for the target package: com.vickvam.lumimusic
+12-31 07:40:19.952   642  2049 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=43104, buffered position=60008, speed=1.0, updated=1056699, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-31 07:40:20.152  3629  3629 I adbd    : adbd service requested 'shell,v2,raw:dumpsys meminfo -s com.vickvam.lumimusic'
+12-31 07:40:20.413  4545  4690 I ckvam.lumimusic: Explicit concurrent mark compact GC freed 934KB AllocSpace bytes, 1(20KB) LOS objects, 49% free, 12MB/24MB, paused 190us,1.326ms total 31.921ms
+12-31 07:40:22.954   642  1749 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=45983, buffered position=60008, speed=1.0, updated=1059701, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-31 07:40:24.462  3629  3629 I adbd    : adbd service requested 'shell,v2,raw:dumpsys meminfo -s com.vickvam.lumimusic'
+12-31 07:40:24.779  4545  4760 I ckvam.lumimusic: Explicit concurrent mark compact GC freed 544KB AllocSpace bytes, 1(20KB) LOS objects, 49% free, 12MB/24MB, paused 234us,1.640ms total 48.499ms
+12-31 07:40:25.956   642  1749 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=49098, buffered position=60008, speed=1.0, updated=1062703, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-31 07:40:28.819   642  1749 E AppOps  : attributionTag  not declared in manifest of com.vickvam.lumimusic
+12-31 07:40:28.819   642  2050 E AppOps  : attributionTag  not declared in manifest of com.vickvam.lumimusic
+12-31 07:40:28.820   642  2050 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=BUFFERING(6), position=12, buffered position=12, speed=0.0, updated=1065567, actions=7339667, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-31 07:40:28.822  1215  1215 W MediaPlayerWrapper: onMetadataChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:40:28.823  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:40:28.824   642  2020 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=BUFFERING(6), position=12, buffered position=12, speed=0.0, updated=1065569, actions=7339667, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-31 07:40:28.824   642  1749 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=BUFFERING(6), position=12, buffered position=12, speed=0.0, updated=1065571, actions=7339667, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-31 07:40:28.825   642  1749 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=BUFFERING(6), position=12, buffered position=12, speed=0.0, updated=1065572, actions=7339667, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-31 07:40:28.826   642  2050 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=BUFFERING(6), position=12, buffered position=12, speed=0.0, updated=1065573, actions=7339667, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-31 07:40:28.829  1215  1215 W MediaPlayerWrapper: onMetadataChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:40:28.831  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:40:28.831  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:40:28.832  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:40:28.834  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:40:28.834  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:40:28.834  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:40:28.835  3629  3629 I adbd    : adbd service requested 'shell,v2,raw:dumpsys meminfo -s com.vickvam.lumimusic'
+12-31 07:40:28.841  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:40:28.841  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:40:28.842  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:40:28.843   642  1749 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=BUFFERING(6), position=12, buffered position=12, speed=0.0, updated=1065590, actions=7339667, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-31 07:40:28.863  4545  4560 W ckvam.lumimusic: Failed to query component store for system resources: 6
+12-31 07:40:28.877   642  2028 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=BUFFERING(6), position=12, buffered position=12, speed=0.0, updated=1065622, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-31 07:40:28.882  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:40:28.882  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:40:28.909  1215  1215 W MediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:40:28.910  1215  1215 W MediaPlayerWrapper: onMetadataChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:40:28.910  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:40:28.911  4545  9803 W ckvam.lumimusic: AIBinder_linkToDeath is being called with a non-null cookie and no onUnlink callback set. Use AIBinder_DeathRecipient_setOnUnlinked to manage the lifetime of the cookie. This will become an abort.
+12-31 07:40:28.911  1215  1215 W MediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:40:28.919  1215  1215 W MediaPlayerWrapper: onMetadataChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:40:28.921  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:40:28.923  4545  9803 E ckvam.lumimusic: Failed to query component interface for required system resources: 6
+12-31 07:40:28.978  4545  9803 W ckvam.lumimusic: AIBinder_linkToDeath is being called with a non-null cookie and no onUnlink callback set. Use AIBinder_DeathRecipient_setOnUnlinked to manage the lifetime of the cookie. This will become an abort.
+12-31 07:40:29.012  4545  4690 W ckvam.lumimusic: AIBinder_linkToDeath is being called with a non-null cookie and no onUnlink callback set. Use AIBinder_DeathRecipient_setOnUnlinked to manage the lifetime of the cookie. This will become an abort.
+12-31 07:40:29.056   642   749 E AppOps  : attributionTag  not declared in manifest of com.vickvam.lumimusic
+12-31 07:40:29.056   642   749 E AppOps  : attributionTag  not declared in manifest of com.vickvam.lumimusic
+12-31 07:40:29.059   642   749 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=13, buffered position=60008, speed=1.0, updated=1065806, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-31 07:40:29.068   642  2050 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=13, buffered position=60008, speed=1.0, updated=1065808, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-31 07:40:29.069  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:40:29.073  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:40:29.456  4545  4689 I ckvam.lumimusic: Explicit concurrent mark compact GC freed 1394KB AllocSpace bytes, 18(596KB) LOS objects, 49% free, 12MB/24MB, paused 109us,1.267ms total 86.919ms
+12-31 07:40:30.541  9827  9827 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 07:40:30.552  9827  9827 I AndroidRuntime: Using default boot image
+12-31 07:40:30.552  9827  9827 I AndroidRuntime: Leaving lock profiling enabled
+12-31 07:40:30.648  9827  9827 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 07:40:31.699  9827  9827 D AndroidRuntime: Shutting down VM
+12-31 07:40:32.068   642   736 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=2641, buffered position=60008, speed=1.0, updated=1068815, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-31 07:40:33.506  3629  3629 I adbd    : adbd service requested 'shell,v2,raw:dumpsys meminfo -s com.vickvam.lumimusic'
+12-31 07:40:33.795  4545  4729 I ckvam.lumimusic: Explicit concurrent mark compact GC freed 1124KB AllocSpace bytes, 1(20KB) LOS objects, 49% free, 12MB/24MB, paused 341us,2.166ms total 64.432ms
+12-31 07:40:34.682  9856  9856 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 07:40:34.685  9856  9856 I AndroidRuntime: Using default boot image
+12-31 07:40:34.685  9856  9856 I AndroidRuntime: Leaving lock profiling enabled
+12-31 07:40:34.787  9856  9856 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 07:40:35.070   642  1116 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=5780, buffered position=60008, speed=1.0, updated=1071817, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-31 07:40:35.839  9856  9856 D AndroidRuntime: Shutting down VM
+12-31 07:40:37.864  3629  3629 I adbd    : adbd service requested 'shell,v2,raw:dumpsys meminfo -s com.vickvam.lumimusic'
+12-31 07:40:38.073   642  1116 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=8633, buffered position=60008, speed=1.0, updated=1074818, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-31 07:40:38.194  4545  4690 I ckvam.lumimusic: Explicit concurrent mark compact GC freed 7017KB AllocSpace bytes, 1(20KB) LOS objects, 49% free, 12MB/24MB, paused 153us,1.070ms total 32.523ms
+12-31 07:40:41.077   642   661 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=11763, buffered position=60008, speed=1.0, updated=1077824, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-31 07:40:41.629   642  1116 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=12304, buffered position=60008, speed=1.0, updated=1078376, actions=7340027, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-31 07:40:41.668  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:40:41.673  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:40:41.690  1215  1215 W MediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:40:41.690  1215  1215 W MediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:40:41.691  1215  1215 W MediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:40:41.693  1215  1215 W MediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:40:41.929  1215  1215 W MediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:40:41.931  1215  1215 W MediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:40:41.944  1215  1215 W MediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:40:41.954  1215  1215 W MediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:40:42.287  3629  3629 I adbd    : adbd service requested 'shell,v2,raw:dumpsys meminfo -s com.vickvam.lumimusic'
+12-31 07:40:42.521  4545  4690 I ckvam.lumimusic: Explicit concurrent mark compact GC freed 6781KB AllocSpace bytes, 21(2256KB) LOS objects, 49% free, 13MB/27MB, paused 183us,1.162ms total 32.046ms
+12-31 07:40:44.934   642   736 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=15592, buffered position=60008, speed=1.0, updated=1081681, actions=7340027, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-31 07:40:46.569  3629  3629 I adbd    : adbd service requested 'shell,v2,raw:dumpsys meminfo -s com.vickvam.lumimusic'
+12-31 07:40:46.853  4545  4689 I ckvam.lumimusic: Explicit concurrent mark compact GC freed 700KB AllocSpace bytes, 1(20KB) LOS objects, 49% free, 13MB/27MB, paused 176us,1.343ms total 57.675ms
+12-31 07:40:47.105  9915  9915 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 07:40:47.114  9915  9915 I AndroidRuntime: Using default boot image
+12-31 07:40:47.114  9915  9915 I AndroidRuntime: Leaving lock profiling enabled
+12-31 07:40:47.195  9915  9915 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 07:40:47.934   642  1116 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=18708, buffered position=60008, speed=1.0, updated=1084681, actions=7340027, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-31 07:40:48.293  9915  9915 D AndroidRuntime: Shutting down VM
+12-31 07:40:50.935   642   749 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=21579, buffered position=60008, speed=1.0, updated=1087682, actions=7340027, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-31 07:40:50.940  3629  3629 I adbd    : adbd service requested 'shell,v2,raw:dumpsys meminfo -s com.vickvam.lumimusic'
+12-31 07:40:51.258  4545  4689 I ckvam.lumimusic: Explicit concurrent mark compact GC freed 992KB AllocSpace bytes, 4(104KB) LOS objects, 49% free, 13MB/26MB, paused 194us,1.474ms total 34.993ms
+12-31 07:40:53.936   642  1749 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=24717, buffered position=60008, speed=1.0, updated=1090683, actions=7340027, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-31 07:40:55.339  3629  3629 I adbd    : adbd service requested 'shell,v2,raw:dumpsys meminfo -s com.vickvam.lumimusic'
+12-31 07:40:55.616  4545  6366 I ckvam.lumimusic: Explicit concurrent mark compact GC freed 608KB AllocSpace bytes, 1(20KB) LOS objects, 49% free, 13MB/26MB, paused 205us,1.328ms total 51.122ms
+12-31 07:40:55.626  9948  9948 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 07:40:55.629  9948  9948 I AndroidRuntime: Using default boot image
+12-31 07:40:55.629  9948  9948 I AndroidRuntime: Leaving lock profiling enabled
+12-31 07:40:55.744  9948  9948 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 07:40:56.800  9948  9948 D AndroidRuntime: Shutting down VM
+12-31 07:40:56.936   642   661 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=27584, buffered position=60008, speed=1.0, updated=1093683, actions=7340027, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-31 07:40:58.744  9972  9972 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 07:40:58.747  9972  9972 I AndroidRuntime: Using default boot image
+12-31 07:40:58.747  9972  9972 I AndroidRuntime: Leaving lock profiling enabled
+12-31 07:40:58.829  9972  9972 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 07:40:59.689  3629  3629 I adbd    : adbd service requested 'shell,v2,raw:dumpsys meminfo -s com.vickvam.lumimusic'
+12-31 07:40:59.940   642  1116 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=30534, buffered position=60008, speed=1.0, updated=1096685, actions=7340027, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-31 07:40:59.958  9972  9972 D AndroidRuntime: Shutting down VM
+12-31 07:40:59.980  4545  6366 I ckvam.lumimusic: Explicit concurrent mark compact GC freed 1648KB AllocSpace bytes, 4(104KB) LOS objects, 49% free, 13MB/27MB, paused 159us,1.173ms total 45.739ms
+12-31 07:41:02.041 10000 10000 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 07:41:02.046 10000 10000 I AndroidRuntime: Using default boot image
+12-31 07:41:02.046 10000 10000 I AndroidRuntime: Leaving lock profiling enabled
+12-31 07:41:02.181 10000 10000 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 07:41:03.011   642  1116 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=33745, buffered position=60008, speed=1.0, updated=1099754, actions=7340027, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-31 07:41:04.088  3629  3629 I adbd    : adbd service requested 'shell,v2,raw:dumpsys meminfo -s com.vickvam.lumimusic'
+12-31 07:41:04.690  4545  4760 I ckvam.lumimusic: Explicit concurrent mark compact GC freed 1544KB AllocSpace bytes, 1(20KB) LOS objects, 49% free, 13MB/27MB, paused 370us,2.871ms total 184.940ms
+12-31 07:41:05.539 10000 10000 D AndroidRuntime: Shutting down VM
+12-31 07:41:06.127   642   749 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=36923, buffered position=60008, speed=1.0, updated=1102872, actions=7340027, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-31 07:41:06.775   642  1749 E AppOps  : attributionTag  not declared in manifest of com.vickvam.lumimusic
+12-31 07:41:06.776   642   749 E AppOps  : attributionTag  not declared in manifest of com.vickvam.lumimusic
+12-31 07:41:06.785   642  1701 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=1103532, actions=7339699, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=1, error=null}
+12-31 07:41:06.787   642  2028 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=1103534, actions=7339699, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=1, error=null}
+12-31 07:41:06.788   642  1116 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=1103535, actions=7339699, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=1, error=null}
+12-31 07:41:06.788   642  1749 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=1103535, actions=7339699, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=1, error=null}
+12-31 07:41:06.788   642  1701 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=1103535, actions=7339699, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=1, error=null}
+12-31 07:41:06.794   642  1701 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=1103542, actions=7339699, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=1, error=null}
+12-31 07:41:06.830  4545  4560 W ckvam.lumimusic: Failed to query component store for system resources: 6
+12-31 07:41:06.831  1215  1215 W MediaPlayerWrapper: onMetadataChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:06.834  1215  1215 W MediaPlayerWrapper: onMetadataChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:06.836  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:06.837  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:06.840  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:06.840  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:06.840  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:06.840  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:06.841  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:06.841  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:06.842  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:06.842  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:06.843  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:06.848  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:06.849  4545 10036 W ckvam.lumimusic: AIBinder_linkToDeath is being called with a non-null cookie and no onUnlink callback set. Use AIBinder_DeathRecipient_setOnUnlinked to manage the lifetime of the cookie. This will become an abort.
+12-31 07:41:06.853  1215  1215 W MediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:06.853  1215  1215 W MediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:06.853  1215  1215 W MediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:06.864  1215  1215 W MediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:06.866   642   661 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=1103613, actions=7340027, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=1, error=null}
+12-31 07:41:06.869  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:06.869  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:06.991  4545 10036 E ckvam.lumimusic: Failed to query component interface for required system resources: 6
+12-31 07:41:06.997  4545 10036 W ckvam.lumimusic: AIBinder_linkToDeath is being called with a non-null cookie and no onUnlink callback set. Use AIBinder_DeathRecipient_setOnUnlinked to manage the lifetime of the cookie. This will become an abort.
+12-31 07:41:07.003  4545  4760 W ckvam.lumimusic: AIBinder_linkToDeath is being called with a non-null cookie and no onUnlink callback set. Use AIBinder_DeathRecipient_setOnUnlinked to manage the lifetime of the cookie. This will become an abort.
+12-31 07:41:07.052   642  1116 E AppOps  : attributionTag  not declared in manifest of com.vickvam.lumimusic
+12-31 07:41:07.053   642  2028 E AppOps  : attributionTag  not declared in manifest of com.vickvam.lumimusic
+12-31 07:41:07.136   642  2028 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=0, buffered position=60001, speed=1.0, updated=1103883, actions=7340027, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=1, error=null}
+12-31 07:41:07.144   642  2028 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=0, buffered position=60001, speed=1.0, updated=1103888, actions=7340027, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=1, error=null}
+12-31 07:41:07.246  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:07.247  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:07.361  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:07.362  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:07.362  1215  1215 W MediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:07.362  1215  1215 W MediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:07.363  1215  1215 W MediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:07.364  1215  1215 W MediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:08.827  3629  3629 I adbd    : adbd service requested 'shell,v2,raw:dumpsys meminfo -s com.vickvam.lumimusic'
+12-31 07:41:09.406  4545  6366 I ckvam.lumimusic: Explicit concurrent mark compact GC freed 7839KB AllocSpace bytes, 39(2848KB) LOS objects, 49% free, 13MB/26MB, paused 374us,2.034ms total 65.773ms
+12-31 07:41:10.295   642  1690 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=2805, buffered position=60008, speed=1.0, updated=1107042, actions=7340027, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=1, error=null}
+12-31 07:41:11.970 10047 10047 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 07:41:11.978 10047 10047 I AndroidRuntime: Using default boot image
+12-31 07:41:11.978 10047 10047 I AndroidRuntime: Leaving lock profiling enabled
+12-31 07:41:12.109 10047 10047 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 07:41:13.443   642  2020 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=5809, buffered position=60008, speed=1.0, updated=1110113, actions=7340027, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=1, error=null}
+12-31 07:41:13.529  3629  3629 I adbd    : adbd service requested 'shell,v2,raw:dumpsys meminfo -s com.vickvam.lumimusic'
+12-31 07:41:14.198  4545  4690 I ckvam.lumimusic: Explicit concurrent mark compact GC freed 1076KB AllocSpace bytes, 1(20KB) LOS objects, 49% free, 13MB/26MB, paused 371us,6.048ms total 98.050ms
+12-31 07:41:15.154 10047 10047 D AndroidRuntime: Shutting down VM
+12-31 07:41:16.312   642  2028 E AppOps  : attributionTag  not declared in manifest of com.vickvam.lumimusic
+12-31 07:41:16.313   642  2028 E AppOps  : attributionTag  not declared in manifest of com.vickvam.lumimusic
+12-31 07:41:16.313   642  2020 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=PAUSED(2), position=8960, buffered position=60008, speed=0.0, updated=1113059, actions=7340029, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=1, error=null}
+12-31 07:41:16.314   642  1116 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=PAUSED(2), position=8960, buffered position=60008, speed=0.0, updated=1113061, actions=7340029, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=1, error=null}
+12-31 07:41:16.325   642   972 D WifiLockManager: releaseLock: WifiLock{ExoPlayer:WifiLockManager type=4 uid=1000 workSource=WorkSource{10234 com.vickvam.lumimusic}}
+12-31 07:41:16.356  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:16.360  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:18.323  3629  3629 I adbd    : adbd service requested 'shell,v2,raw:dumpsys meminfo -s com.vickvam.lumimusic'
+12-31 07:41:18.568  4545  4607 I ckvam.lumimusic: Explicit concurrent mark compact GC freed 924KB AllocSpace bytes, 4(104KB) LOS objects, 49% free, 13MB/26MB, paused 144us,1.700ms total 34.121ms
+12-31 07:41:20.405 10083 10083 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 07:41:20.408 10083 10083 I AndroidRuntime: Using default boot image
+12-31 07:41:20.408 10083 10083 I AndroidRuntime: Leaving lock profiling enabled
+12-31 07:41:20.480 10083 10083 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 07:41:21.536 10083 10083 D AndroidRuntime: Shutting down VM
+12-31 07:41:22.391   642  1116 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=PAUSED(2), position=0, buffered position=0, speed=0.0, updated=1119138, actions=7339701, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-31 07:41:22.392   642  1116 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=PAUSED(2), position=0, buffered position=0, speed=0.0, updated=1119139, actions=7339701, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-31 07:41:22.392   642  1116 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=PAUSED(2), position=0, buffered position=0, speed=0.0, updated=1119139, actions=7339701, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-31 07:41:22.393   642  1339 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=PAUSED(2), position=0, buffered position=0, speed=0.0, updated=1119140, actions=7339701, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-31 07:41:22.397   642  2020 I MediaSessionStack: onPlaybackStateChanged - Pushing session to top | record: com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0)
+12-31 07:41:22.398   642  2020 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=1119142, actions=7339699, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-31 07:41:22.411  4545  4560 W ckvam.lumimusic: Failed to query component store for system resources: 6
+12-31 07:41:22.433  1215  1215 W MediaPlayerWrapper: onMetadataChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:22.434  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:22.434  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:22.434  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:22.434  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:22.434  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:22.434  1215  1215 W MediaPlayerWrapper: onMetadataChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:22.435  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:22.435  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:22.442  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:22.448  4545 10111 W ckvam.lumimusic: AIBinder_linkToDeath is being called with a non-null cookie and no onUnlink callback set. Use AIBinder_DeathRecipient_setOnUnlinked to manage the lifetime of the cookie. This will become an abort.
+12-31 07:41:22.449  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:22.453  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:22.497  4545 10111 E ckvam.lumimusic: Failed to query component interface for required system resources: 6
+12-31 07:41:22.508  4545 10111 W ckvam.lumimusic: AIBinder_linkToDeath is being called with a non-null cookie and no onUnlink callback set. Use AIBinder_DeathRecipient_setOnUnlinked to manage the lifetime of the cookie. This will become an abort.
+12-31 07:41:22.515  4545  4760 W ckvam.lumimusic: AIBinder_linkToDeath is being called with a non-null cookie and no onUnlink callback set. Use AIBinder_DeathRecipient_setOnUnlinked to manage the lifetime of the cookie. This will become an abort.
+12-31 07:41:22.515   642   737 I WifiService: acquireWifiLock uid=10234 lockMode=3 packageName=com.vickvam.lumimusic
+12-31 07:41:22.516   642   972 D WifiLockManager: addLock: WifiLock{ExoPlayer:WifiLockManager type=4 uid=1000 workSource=WorkSource{10234 com.vickvam.lumimusic}}
+12-31 07:41:22.565   642  2020 E AppOps  : attributionTag  not declared in manifest of com.vickvam.lumimusic
+12-31 07:41:22.565   642  2020 E AppOps  : attributionTag  not declared in manifest of com.vickvam.lumimusic
+12-31 07:41:22.685  3629  3629 I adbd    : adbd service requested 'shell,v2,raw:dumpsys meminfo -s com.vickvam.lumimusic'
+12-31 07:41:22.693  1215  1215 W MediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:22.694  1215  1215 W MediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:22.694   642  2020 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=BUFFERING(6), position=0, buffered position=36281, speed=0.0, updated=1119434, actions=7340027, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-31 07:41:22.769   642  1339 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=0, buffered position=60001, speed=1.0, updated=1119516, actions=7340027, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-31 07:41:22.770   642  1339 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=0, buffered position=60001, speed=1.0, updated=1119518, actions=7340027, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-31 07:41:22.773  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:22.773  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:22.773  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:22.799  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:22.800  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:22.800  1215  1215 W MediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:22.803  1215  1215 W MediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:22.806  1215  1215 W MediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:22.847  1215  1215 W MediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:22.857  1215  1215 W MediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic tried to update with no new data
+12-31 07:41:23.782  4545  4553 I ckvam.lumimusic: Explicit concurrent mark compact GC freed 2151KB AllocSpace bytes, 28(920KB) LOS objects, 49% free, 13MB/26MB, paused 314us,2.320ms total 71.136ms
+12-31 07:41:25.836   642   737 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=2813, buffered position=60008, speed=1.0, updated=1122582, actions=7340027, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-31 07:41:27.883  3629  3629 I adbd    : adbd service requested 'shell,v2,raw:dumpsys meminfo -s com.vickvam.lumimusic'
+12-31 07:41:28.917   642   737 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=5963, buffered position=60008, speed=1.0, updated=1125661, actions=7340027, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-31 07:41:29.277  4545  4719 I ckvam.lumimusic: Explicit concurrent mark compact GC freed 832KB AllocSpace bytes, 1(20KB) LOS objects, 49% free, 13MB/27MB, paused 412us,1.863ms total 266.186ms
+12-31 07:41:32.055   642  1690 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=9151, buffered position=60008, speed=1.0, updated=1128801, actions=7340027, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-31 07:41:33.517  3629  3629 I adbd    : adbd service requested 'shell,v2,raw:dumpsys meminfo -s com.vickvam.lumimusic'
+12-31 07:41:34.236  4545  4719 I ckvam.lumimusic: Explicit concurrent mark compact GC freed 800KB AllocSpace bytes, 1(20KB) LOS objects, 49% free, 13MB/26MB, paused 290us,1.665ms total 45.142ms
+12-31 07:41:35.143   642   737 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=11979, buffered position=60008, speed=1.0, updated=1131889, actions=7340027, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-31 07:41:38.227   642  1690 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=14960, buffered position=60008, speed=1.0, updated=1134974, actions=7340027, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-31 07:41:38.371  3629  3629 I adbd    : adbd service requested 'shell,v2,raw:dumpsys meminfo -s com.vickvam.lumimusic'
+12-31 07:41:39.122  4545  6366 I ckvam.lumimusic: Explicit concurrent mark compact GC freed 704KB AllocSpace bytes, 1(20KB) LOS objects, 49% free, 13MB/26MB, paused 346us,8.303ms total 184.558ms
+12-31 07:41:41.423   642  1114 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=18218, buffered position=60008, speed=1.0, updated=1138159, actions=7340027, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+12-31 07:41:43.262  3629  3629 I adbd    : adbd service requested 'shell,v2,raw:dumpsys meminfo -s com.vickvam.lumimusic'
+12-31 07:41:44.325  4545  6366 I ckvam.lumimusic: Explicit concurrent mark compact GC freed 704KB AllocSpace bytes, 1(20KB) LOS objects, 49% free, 13MB/26MB, paused 313us,1.533ms total 82.408ms
+12-31 07:41:44.500   642  1690 D MediaSessionService: onSessionPlaybackStateChanged: record=com.vickvam.lumimusic/androidx.media3.session.id./3 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=21069, buffered position=60008, speed=1.0, updated=1141246, actions=7340027, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}

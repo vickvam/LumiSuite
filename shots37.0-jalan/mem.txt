@@ -1,0 +1,40 @@
+Applications Memory Usage (in Kilobytes):
+Uptime: 1141931 Realtime: 1141931
+
+** MEMINFO in pid 4545 [com.vickvam.lumimusic] **
+                   Pss  Private  Private     Swap      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    44912    44864        0        0    48620    63628    51157     8503
+  Dalvik Heap    11991    11860        0        0    19848    27280    13704    13576
+ Dalvik Other     4115     2056        0        0     6908                           
+        Stack     2264     2264        0        0     2272                           
+       Ashmem      510       64        0        0     1956                           
+    Other dev       17        0       16        0      300                           
+     .so mmap     5378      912      200        0    60440                           
+    .jar mmap     2219        0      124        0    47716                           
+    .apk mmap    14272      608     9992        0    20568                           
+    .ttf mmap      963        0      712        0     1460                           
+    .dex mmap     5832        0     5772        0     6868                           
+    .oat mmap      522        0        0        0    13044                           
+    .art mmap     2881     2460       16        0    26132                           
+   Other mmap     2050        4      780        0     5384                           
+        Memfd      137        0        0        0      920                           
+      Unknown     1266     1256        0        0     2612                           
+        TOTAL    99329    66348    17612        0   265048    90908    64861    22079
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    14336                          45980
+         Native Heap:    44864                          48620
+                Code:    18320                         154200
+               Stack:     2264                           2272
+            Graphics:        0                              0
+       Private Other:     4176
+              System:    15369
+             Unknown:                                   13976
+ 
+           TOTAL PSS:    99329            TOTAL RSS:   265048      TOTAL SWAP (KB):        0
+ 
+ Objects
