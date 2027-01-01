@@ -1,10 +1,10 @@
-01-01 18:19:40.894  5339  5339 W LumiMusic: failed jNQXAC9IVRw ERROR_CODE_IO_UNSPECIFIED: zt0: Source error
-01-01 18:19:41.378  5339  5339 W LumiMusic: failed jNQXAC9IVRw ERROR_CODE_IO_UNSPECIFIED: zt0: Source error
-01-01 18:19:41.378  5339  5339 I LumiMusic: pemutar resmi: jNQXAC9IVRw dari 0.0
-01-01 18:19:42.911  5339  5339 I chromium: [INFO:CONSOLE(25)] "PEMUTAR jNQXAC9IVRw siap, dari https://com.vickvam.lumimusic, mulai 0", source: https://com.vickvam.lumimusic/ (25)
-01-01 18:19:42.911  5339  5339 I chromium: [INFO:CONSOLE(19)] "PEMUTAR jNQXAC9IVRw keadaan 1 detik 0.0", source: https://com.vickvam.lumimusic/ (19)
-01-01 18:22:18.710  6040  6040 W LumiMusic: failed TERTUTUP123 ERROR_CODE_IO_UNSPECIFIED: zt0: Source error
-01-01 18:22:19.378  6040  6040 W LumiMusic: failed TERTUTUP123 ERROR_CODE_IO_UNSPECIFIED: zt0: Source error
-01-01 18:22:19.378  6040  6040 I LumiMusic: pemutar resmi: TERTUTUP123 dari 0.0
-01-01 18:22:20.388  6040  6040 I chromium: [INFO:CONSOLE(25)] "PEMUTAR TERTUTUP123 siap, dari https://com.vickvam.lumimusic, mulai 0", source: https://com.vickvam.lumimusic/ (25)
-01-01 18:22:20.390  6040  6040 W LumiMusic: pemutar resmi menolak TERTUTUP123: 150
+01-01 18:48:32.069  5460  5460 W LumiMusic: failed jNQXAC9IVRw ERROR_CODE_IO_UNSPECIFIED: zt0: Source error
+01-01 18:48:32.422  5460  5460 W LumiMusic: failed jNQXAC9IVRw ERROR_CODE_IO_UNSPECIFIED: zt0: Source error
+01-01 18:48:32.426  5460  5460 I LumiMusic: pemutar resmi: jNQXAC9IVRw dari 0.0
+01-01 18:48:34.652  5460  5460 I chromium: [INFO:CONSOLE(25)] "PEMUTAR jNQXAC9IVRw siap, dari https://com.vickvam.lumimusic, mulai 0", source: https://com.vickvam.lumimusic/ (25)
+01-01 18:48:34.653  5460  5460 I chromium: [INFO:CONSOLE(19)] "PEMUTAR jNQXAC9IVRw keadaan 1 detik 0.0", source: https://com.vickvam.lumimusic/ (19)
+01-01 18:51:05.493  6236  6236 W LumiMusic: failed TERTUTUP123 ERROR_CODE_IO_UNSPECIFIED: zt0: Source error
+01-01 18:51:05.997  6236  6236 W LumiMusic: failed TERTUTUP123 ERROR_CODE_IO_UNSPECIFIED: zt0: Source error
+01-01 18:51:05.998  6236  6236 I LumiMusic: pemutar resmi: TERTUTUP123 dari 0.0
+01-01 18:51:06.973  6236  6236 I chromium: [INFO:CONSOLE(25)] "PEMUTAR TERTUTUP123 siap, dari https://com.vickvam.lumimusic, mulai 0", source: https://com.vickvam.lumimusic/ (25)
+01-01 18:51:06.974  6236  6236 W LumiMusic: pemutar resmi menolak TERTUTUP123: 150
