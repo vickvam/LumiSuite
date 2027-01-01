@@ -1,0 +1,14 @@
+name: coba-pemutar
+on: push
+permissions: { contents: write }
+jobs:
+  a:
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, windows-latest, macos-latest] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm init -y >/dev/null && npm i playwright >/dev/null 2>&1 && npx playwright install chrome 2>&1 | tail -1 || true
+      - run: node coba.js
+      - uses: actions/upload-artifact@v4
+        with: { name: "foto-${{ matrix.os }}", path: "*.png" }
