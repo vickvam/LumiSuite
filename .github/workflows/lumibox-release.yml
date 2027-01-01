@@ -22,8 +22,18 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         env:
           KEY: ${{ secrets.LUMITUBE_KEYSTORE_BASE64 }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          LUMI_KEYSTORE_BASE64: ${{ secrets.LUMI_KEYSTORE_BASE64 }}
+          KS: ${{ secrets.LUMITUBE_KEYSTORE }}
           LUMITUBE_KEYSTORE_PASSWORD: ${{ secrets.LUMITUBE_KEYSTORE_PASSWORD }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
+          echo "secret: base64=$([ -n "$KEY" ] && echo yes || echo no), keystore_b64=$([ -n "$KEYSTORE_BASE64" ] && echo yes || echo no), android_b64=$([ -n "$ANDROID_KEYSTORE_BASE64" ] && echo yes || echo no), lumi_b64=$([ -n "$LUMI_KEYSTORE_BASE64" ] && echo yes || echo no), raw=$([ -n "$KS" ] && echo yes || echo no), pass=$([ -n "$LUMITUBE_KEYSTORE_PASSWORD" ] && echo yes || echo no), kp=$([ -n "$KEYSTORE_PASSWORD" ] && echo yes || echo no)"
+          [ -n "$KEY" ] || KEY="${KEYSTORE_BASE64:-${ANDROID_KEYSTORE_BASE64:-${LUMI_KEYSTORE_BASE64:-$KS}}}"
+          [ -n "$LUMITUBE_KEYSTORE_PASSWORD" ] || LUMITUBE_KEYSTORE_PASSWORD="${KEYSTORE_PASSWORD:-$ANDROID_KEYSTORE_PASSWORD}"
+          export LUMITUBE_KEYSTORE_PASSWORD
           [ -n "$KEY" ] || { echo "::error::Secret LUMITUBE_KEYSTORE_BASE64 belum diisi"; exit 1; }
           echo "$KEY" | base64 -d > "$RUNNER_TEMP/release.keystore"
           export LUMITUBE_KEYSTORE="$RUNNER_TEMP/release.keystore"
