@@ -1,5 +1,7 @@
 <img src="../brand/lumitube-icon.svg" width="96" alt="Logo LumiTube">
 
+Mulai 1.1.1, video dan Shorts tetap memakai pemutar LumiTube saat alamat media ditolak. Gunakan Coba lagi untuk memuat ulang.
+
 # LumiTube untuk Windows
 
 YouTube tanpa iklan di komputer, saudara dari [LumiTube di HP](../).
