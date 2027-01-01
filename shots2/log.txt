@@ -1,0 +1,400 @@
+01-01 19:13:38.518  1023  1023 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:13:38.518  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=BUFFERING(6), position=40204, buffered position=60007, speed=0.0, updated=889805, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:13:38.518  1023  1023 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:13:38.518  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=BUFFERING(6), position=40204, buffered position=60007, speed=0.0, updated=889805, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:13:38.518  1023  1023 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:13:38.597  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=40281, buffered position=60008, speed=1.0, updated=889911, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:13:38.598  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:13:38.598  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:13:38.602  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=40281, buffered position=60008, speed=1.0, updated=889911, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:13:38.602  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:13:38.602  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:13:38.603  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=40281, buffered position=60008, speed=1.0, updated=889911, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:13:38.603  1023  1023 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:13:38.607  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=40281, buffered position=60008, speed=1.0, updated=889911, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:13:38.608  1023  1023 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:13:41.592  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=43108, buffered position=60008, speed=1.0, updated=892913, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:13:41.592  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:13:41.592  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:13:41.593  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=43108, buffered position=60008, speed=1.0, updated=892913, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:13:41.593  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:13:41.593  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:13:42.106  5932  6040 I ckvam.lumimusic: Explicit concurrent copying GC freed 11670(640KB) AllocSpace objects, 1(20KB) LOS objects, 49% free, 12MB/25MB, paused 40us,21us total 29.165ms
+01-01 19:13:44.592  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=46182, buffered position=60008, speed=1.0, updated=895913, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:13:44.592  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:13:44.593  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:13:44.594  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=46182, buffered position=60008, speed=1.0, updated=895913, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:13:44.594  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:13:44.594  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:13:46.191  5932  6040 I ckvam.lumimusic: Explicit concurrent copying GC freed 5930(322KB) AllocSpace objects, 1(20KB) LOS objects, 49% free, 12MB/25MB, paused 16us,10us total 17.646ms
+01-01 19:13:47.593  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=48978, buffered position=60008, speed=1.0, updated=898915, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:13:47.593  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:13:47.594  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:13:47.595  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=48978, buffered position=60008, speed=1.0, updated=898915, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:13:47.595  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:13:47.595  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:13:50.263  5932  6040 I ckvam.lumimusic: Explicit concurrent copying GC freed 5908(319KB) AllocSpace objects, 1(20KB) LOS objects, 49% free, 12MB/25MB, paused 40us,14us total 17.962ms
+01-01 19:13:50.481  1023  1023 V AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic
+01-01 19:13:50.481  1023  1023 V AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic
+01-01 19:13:50.482  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:13:50.482  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:13:50.483  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=BUFFERING(6), position=6, buffered position=6, speed=0.0, updated=901804, actions=7339667, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:13:50.483  1023  1023 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:13:50.484  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:13:50.484  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:13:50.484  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=BUFFERING(6), position=6, buffered position=6, speed=0.0, updated=901804, actions=7339667, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:13:50.484  1023  1023 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:13:50.484  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=BUFFERING(6), position=6, buffered position=6, speed=0.0, updated=901805, actions=7339667, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:13:50.484  1023  1023 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:13:50.484  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=BUFFERING(6), position=6, buffered position=6, speed=0.0, updated=901805, actions=7339667, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:13:50.484  1023  1023 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:13:50.491  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=BUFFERING(6), position=6, buffered position=6, speed=0.0, updated=901813, actions=7339667, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:13:50.491  1023  1023 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:13:50.491  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=BUFFERING(6), position=6, buffered position=6, speed=0.0, updated=901813, actions=7339667, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:13:50.491  1023  1023 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:13:50.493  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=BUFFERING(6), position=6, buffered position=6, speed=0.0, updated=901813, actions=7339667, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:13:50.494  1023  1023 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:13:50.495  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=BUFFERING(6), position=6, buffered position=6, speed=0.0, updated=901813, actions=7339667, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:13:50.496  1023  1023 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:13:50.496  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=BUFFERING(6), position=6, buffered position=6, speed=0.0, updated=901814, actions=7339667, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:13:50.496  1023  1023 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:13:50.496  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=BUFFERING(6), position=6, buffered position=6, speed=0.0, updated=901814, actions=7339667, custom actions=[Action:mName='Suka, mIcon=2130968612, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:13:50.496  1023  1023 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:13:50.528  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=BUFFERING(6), position=6, buffered position=6, speed=0.0, updated=901828, actions=7339667, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:13:50.532  1023  1023 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:13:50.532  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=BUFFERING(6), position=6, buffered position=6, speed=0.0, updated=901828, actions=7339667, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:13:50.534  1023  1023 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:13:50.535  1023  1023 V AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic
+01-01 19:13:50.535  1023  1023 W AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:13:50.535  1023  1023 V AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic
+01-01 19:13:50.535  1023  1023 W AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:13:50.539  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:13:50.544  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:13:50.577  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=BUFFERING(6), position=6, buffered position=6, speed=0.0, updated=901837, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:13:50.585  1023  1023 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:13:50.585  1023  1023 V AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic
+01-01 19:13:50.585  1023  1023 W AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:13:50.585  1023  1023 V AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic
+01-01 19:13:50.585  1023  1023 W AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:13:50.585  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:13:50.585  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:13:50.585  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=BUFFERING(6), position=6, buffered position=6, speed=0.0, updated=901837, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:13:50.586  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:13:50.587  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=6, buffered position=60008, speed=1.0, updated=901894, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:13:50.587  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:13:50.588  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:13:50.589  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=6, buffered position=60008, speed=1.0, updated=901894, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:13:50.589  1023  1023 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:13:50.589  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=21, buffered position=60008, speed=1.0, updated=901895, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:13:50.590  1023  1023 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:13:50.590  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=21, buffered position=60008, speed=1.0, updated=901895, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:13:50.591  1023  1023 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:13:51.354 10888 10888 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 19:13:51.356 10888 10888 I AndroidRuntime: Using default boot image
+01-01 19:13:51.356 10888 10888 I AndroidRuntime: Leaving lock profiling enabled
+01-01 19:13:51.408 10888 10888 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 19:13:52.422 10888 10888 D AndroidRuntime: Shutting down VM
+01-01 19:13:53.574  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=2884, buffered position=60008, speed=1.0, updated=904896, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:13:53.574  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:13:53.575  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:13:53.575  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=2884, buffered position=60008, speed=1.0, updated=904896, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:13:53.575  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:13:53.575  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:13:54.339  5932  5946 I ckvam.lumimusic: Explicit concurrent copying GC freed 27977(1504KB) AllocSpace objects, 17(528KB) LOS objects, 49% free, 12MB/25MB, paused 16us,13us total 19.114ms
+01-01 19:13:55.364 10916 10916 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 19:13:55.366 10916 10916 I AndroidRuntime: Using default boot image
+01-01 19:13:55.366 10916 10916 I AndroidRuntime: Leaving lock profiling enabled
+01-01 19:13:55.419 10916 10916 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 19:13:56.439 10916 10916 D AndroidRuntime: Shutting down VM
+01-01 19:13:56.575  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=5718, buffered position=60008, speed=1.0, updated=907896, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:13:56.575  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:13:56.575  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:13:56.576  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=5718, buffered position=60008, speed=1.0, updated=907896, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:13:56.577  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:13:56.577  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:13:58.427  5932  5944 I ckvam.lumimusic: Explicit concurrent copying GC freed 140504(6570KB) AllocSpace objects, 1(20KB) LOS objects, 49% free, 12MB/25MB, paused 23us,15us total 31.768ms
+01-01 19:13:59.576  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=8800, buffered position=60008, speed=1.0, updated=910897, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:13:59.576  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:13:59.576  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:13:59.578  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=8800, buffered position=60008, speed=1.0, updated=910897, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:13:59.578  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:13:59.578  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:02.510  5932  5944 I ckvam.lumimusic: Explicit concurrent copying GC freed 6227(376KB) AllocSpace objects, 5(100KB) LOS objects, 49% free, 12MB/25MB, paused 17us,16us total 26.323ms
+01-01 19:14:02.577  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=11849, buffered position=60008, speed=1.0, updated=913898, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:14:02.578  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:02.578  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:02.581  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=11849, buffered position=60008, speed=1.0, updated=913898, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:14:02.581  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:02.581  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:05.578  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=14894, buffered position=60008, speed=1.0, updated=916899, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:14:05.578  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:05.578  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:05.579  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=14894, buffered position=60008, speed=1.0, updated=916899, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:14:05.580  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:05.580  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:06.610  5932  5944 I ckvam.lumimusic: Explicit concurrent copying GC freed 5566(327KB) AllocSpace objects, 5(100KB) LOS objects, 49% free, 12MB/25MB, paused 14us,14us total 18.012ms
+01-01 19:14:07.555 10962 10962 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 19:14:07.558 10962 10962 I AndroidRuntime: Using default boot image
+01-01 19:14:07.558 10962 10962 I AndroidRuntime: Leaving lock profiling enabled
+01-01 19:14:07.607 10962 10962 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 19:14:08.578  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=17943, buffered position=60008, speed=1.0, updated=919899, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:14:08.578  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:08.578  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:08.578  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=17943, buffered position=60008, speed=1.0, updated=919899, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:14:08.578  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:08.578  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:08.624 10962 10962 D AndroidRuntime: Shutting down VM
+01-01 19:14:10.693  5932  5946 I ckvam.lumimusic: Explicit concurrent copying GC freed 15927(727KB) AllocSpace objects, 5(100KB) LOS objects, 49% free, 12MB/24MB, paused 21us,15us total 21.411ms
+01-01 19:14:11.580  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=20735, buffered position=60008, speed=1.0, updated=922901, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:14:11.580  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:11.581  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:11.582  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=20735, buffered position=60008, speed=1.0, updated=922901, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:14:11.583  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:11.583  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:14.579  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=23787, buffered position=60008, speed=1.0, updated=925901, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:14:14.580  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:14.580  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:14.580  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=23787, buffered position=60008, speed=1.0, updated=925901, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:14:14.581  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:14.581  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:14.769  5932  5944 I ckvam.lumimusic: Explicit concurrent copying GC freed 5655(301KB) AllocSpace objects, 5(100KB) LOS objects, 49% free, 12MB/24MB, paused 16us,12us total 17.994ms
+01-01 19:14:15.709 11001 11001 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 19:14:15.711 11001 11001 I AndroidRuntime: Using default boot image
+01-01 19:14:15.711 11001 11001 I AndroidRuntime: Leaving lock profiling enabled
+01-01 19:14:15.780 11001 11001 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 19:14:16.810 11001 11001 D AndroidRuntime: Shutting down VM
+01-01 19:14:17.580  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=26842, buffered position=60008, speed=1.0, updated=928901, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:14:17.580  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:17.581  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:17.581  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=26842, buffered position=60008, speed=1.0, updated=928901, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:14:17.581  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:17.581  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:18.700 11024 11024 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 19:14:18.702 11024 11024 I AndroidRuntime: Using default boot image
+01-01 19:14:18.702 11024 11024 I AndroidRuntime: Leaving lock profiling enabled
+01-01 19:14:18.756 11024 11024 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 19:14:18.852  5932  6040 I ckvam.lumimusic: Explicit concurrent copying GC freed 8914(427KB) AllocSpace objects, 1(20KB) LOS objects, 49% free, 12MB/24MB, paused 13us,12us total 17.295ms
+01-01 19:14:19.793 11024 11024 D AndroidRuntime: Shutting down VM
+01-01 19:14:20.581  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=29921, buffered position=60008, speed=1.0, updated=931903, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:14:20.582  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:20.582  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:20.584  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=29921, buffered position=60008, speed=1.0, updated=931903, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:14:20.584  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:20.584  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:21.669 11046 11046 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 19:14:21.672 11046 11046 I AndroidRuntime: Using default boot image
+01-01 19:14:21.672 11046 11046 I AndroidRuntime: Leaving lock profiling enabled
+01-01 19:14:21.727 11046 11046 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 19:14:22.757 11046 11046 D AndroidRuntime: Shutting down VM
+01-01 19:14:22.945  5932  6040 I ckvam.lumimusic: Explicit concurrent copying GC freed 24728(1131KB) AllocSpace objects, 1(20KB) LOS objects, 49% free, 12MB/24MB, paused 14us,24us total 35.444ms
+01-01 19:14:23.582  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=32718, buffered position=60008, speed=1.0, updated=934904, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:14:23.583  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:23.583  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:23.584  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=32718, buffered position=60008, speed=1.0, updated=934904, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:14:23.584  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:23.584  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:25.640 11073 11073 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 19:14:25.642 11073 11073 I AndroidRuntime: Using default boot image
+01-01 19:14:25.642 11073 11073 I AndroidRuntime: Leaving lock profiling enabled
+01-01 19:14:25.700 11073 11073 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 19:14:26.585  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=35768, buffered position=60008, speed=1.0, updated=937906, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:14:26.585  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:26.585  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:26.586  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=35768, buffered position=60008, speed=1.0, updated=937906, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:14:26.586  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:26.587  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:26.720 11073 11073 D AndroidRuntime: Shutting down VM
+01-01 19:14:27.039  5932  6040 I ckvam.lumimusic: Explicit concurrent copying GC freed 9543(508KB) AllocSpace objects, 1(20KB) LOS objects, 49% free, 12MB/24MB, paused 14us,13us total 18.059ms
+01-01 19:14:28.647 11100 11100 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 19:14:28.650 11100 11100 I AndroidRuntime: Using default boot image
+01-01 19:14:28.650 11100 11100 I AndroidRuntime: Leaving lock profiling enabled
+01-01 19:14:28.707 11100 11100 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 19:14:29.586  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=38823, buffered position=60008, speed=1.0, updated=940908, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:14:29.587  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:29.587  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:29.588  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=38823, buffered position=60008, speed=1.0, updated=940908, actions=7339995, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:14:29.588  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:29.588  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:29.635  1023  1023 V AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic
+01-01 19:14:29.636  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:29.637  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:29.637  1023  1023 V AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic
+01-01 19:14:29.638  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:29.640  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:29.644  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=38823, buffered position=60008, speed=1.0, updated=940957, actions=7340027, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:14:29.645  1023  1023 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:14:29.645  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=38823, buffered position=60008, speed=1.0, updated=940957, actions=7340027, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:14:29.645  1023  1023 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:14:29.659  1023  1023 V AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic
+01-01 19:14:29.659  1023  1023 W AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:14:29.659  1023  1023 V AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic
+01-01 19:14:29.660  1023  1023 W AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:14:29.660  1023  1023 V AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic
+01-01 19:14:29.660  1023  1023 W AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:14:29.660  1023  1023 V AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic
+01-01 19:14:29.660  1023  1023 W AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:14:29.693  1023  1023 V AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic
+01-01 19:14:29.694  1023  1023 W AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:14:29.694  1023  1023 V AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic
+01-01 19:14:29.694  1023  1023 W AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:14:29.695  1023  1023 V AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic
+01-01 19:14:29.696  1023  1023 W AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:14:29.708  1023  1023 V AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic
+01-01 19:14:29.708  1023  1023 W AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:14:29.744 11100 11100 D AndroidRuntime: Shutting down VM
+01-01 19:14:31.116  5932  6800 I ckvam.lumimusic: Explicit concurrent copying GC freed 159377(6473KB) AllocSpace objects, 17(2164KB) LOS objects, 49% free, 13MB/26MB, paused 19us,13us total 19.289ms
+01-01 19:14:32.706  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=41860, buffered position=60008, speed=1.0, updated=944027, actions=7340027, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:14:32.707  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:32.707  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:32.709  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=41860, buffered position=60008, speed=1.0, updated=944027, actions=7340027, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:14:32.710  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:32.710  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:35.192  5932  6800 I ckvam.lumimusic: Explicit concurrent copying GC freed 7346(393KB) AllocSpace objects, 1(20KB) LOS objects, 49% free, 13MB/26MB, paused 17us,16us total 19.231ms
+01-01 19:14:35.707  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=44908, buffered position=60008, speed=1.0, updated=947028, actions=7340027, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:14:35.708  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:35.708  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:35.709  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=44908, buffered position=60008, speed=1.0, updated=947028, actions=7340027, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:14:35.710  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:35.710  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:36.642 11130 11130 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 19:14:36.644 11130 11130 I AndroidRuntime: Using default boot image
+01-01 19:14:36.644 11130 11130 I AndroidRuntime: Leaving lock profiling enabled
+01-01 19:14:36.699 11130 11130 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 19:14:37.720 11130 11130 D AndroidRuntime: Shutting down VM
+01-01 19:14:38.615  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PAUSED(2), position=47965, buffered position=60008, speed=0.0, updated=949936, actions=7340029, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:14:38.617  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:38.618  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:38.619  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PAUSED(2), position=47965, buffered position=60008, speed=0.0, updated=949936, actions=7340029, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:14:38.620  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:38.620  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:38.621  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PAUSED(2), position=47965, buffered position=60008, speed=0.0, updated=949937, actions=7340029, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:14:38.621  1023  1023 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:14:38.621  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PAUSED(2), position=47965, buffered position=60008, speed=0.0, updated=949937, actions=7340029, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:14:38.621  1023  1023 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:14:39.267  5932  6800 I ckvam.lumimusic: Explicit concurrent copying GC freed 11011(580KB) AllocSpace objects, 7(188KB) LOS objects, 49% free, 13MB/26MB, paused 13us,13us total 18.639ms
+01-01 19:14:42.666 11160 11160 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 19:14:42.668 11160 11160 I AndroidRuntime: Using default boot image
+01-01 19:14:42.669 11160 11160 I AndroidRuntime: Leaving lock profiling enabled
+01-01 19:14:42.718 11160 11160 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 19:14:43.341  5932  5946 I ckvam.lumimusic: Explicit concurrent copying GC freed 2197(198KB) AllocSpace objects, 1(20KB) LOS objects, 49% free, 13MB/26MB, paused 13us,13us total 17.445ms
+01-01 19:14:43.734 11160 11160 D AndroidRuntime: Shutting down VM
+01-01 19:14:44.578   525  2275 I MediaSessionStack: onPlaybackStateChanged - Pushing session to top | record: com.vickvam.lumimusic/androidx.media3.session.id. (userId=0)
+01-01 19:14:44.580  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=47982, buffered position=60008, speed=1.0, updated=955900, actions=7340027, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:14:44.581  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:44.581  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:44.582  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=47982, buffered position=60008, speed=1.0, updated=955900, actions=7340027, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:14:44.586  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:44.586  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:44.586  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=47982, buffered position=60008, speed=1.0, updated=955901, actions=7340027, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:14:44.586  1023  1023 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:14:44.587  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=47982, buffered position=60008, speed=1.0, updated=955901, actions=7340027, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:14:44.587  1023  1023 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:14:47.447  5932  5946 I ckvam.lumimusic: Explicit concurrent copying GC freed 13239(647KB) AllocSpace objects, 1(20KB) LOS objects, 49% free, 13MB/26MB, paused 74us,15us total 20.688ms
+01-01 19:14:47.580  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=50900, buffered position=60008, speed=1.0, updated=958901, actions=7340027, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:14:47.580  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:47.581  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:47.582  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=50900, buffered position=60008, speed=1.0, updated=958901, actions=7340027, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:14:47.582  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:47.582  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:50.582  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=53969, buffered position=60008, speed=1.0, updated=961902, actions=7340027, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:14:50.583  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:50.583  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:50.583  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=53969, buffered position=60008, speed=1.0, updated=961902, actions=7340027, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:14:50.584  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:50.584  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:51.525  5932  5946 I ckvam.lumimusic: Explicit concurrent copying GC freed 6247(377KB) AllocSpace objects, 1(20KB) LOS objects, 49% free, 13MB/26MB, paused 14us,16us total 20.767ms
+01-01 19:14:53.586  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=57048, buffered position=60008, speed=1.0, updated=964907, actions=7340027, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:14:53.586  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:53.587  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:53.588  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=57048, buffered position=60008, speed=1.0, updated=964907, actions=7340027, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+01-01 19:14:53.588  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:53.588  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:55.603  5932  5946 I ckvam.lumimusic: Explicit concurrent copying GC freed 5573(336KB) AllocSpace objects, 1(20KB) LOS objects, 49% free, 13MB/26MB, paused 20us,14us total 18.401ms
+01-01 19:14:56.558  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=9, buffered position=60008, speed=1.0, updated=967879, actions=7340027, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=1, error=null}
+01-01 19:14:56.558  5932  5932 I LumiMusic: pemutar resmi: 1RrF6Ee_io0 dari 0.009
+01-01 19:14:56.558  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=PLAYING(3), position=9, buffered position=60008, speed=1.0, updated=967879, actions=7340027, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=1, error=null}
+01-01 19:14:56.560  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:56.560  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:56.562  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:56.563  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:56.583   525  2087 D ConnectivityService: requestNetwork for uid/pid:10192/5932 activeRequest: null callbackRequest: 177 [NetworkRequest [ REQUEST id=178, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.vickvam.lumimusic UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+01-01 19:14:56.586   525   756 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=178, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.vickvam.lumimusic UnderlyingNetworks: Null] ]
+01-01 19:14:56.586   525   756 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=178, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.vickvam.lumimusic UnderlyingNetworks: Null] ]
+01-01 19:14:56.586   525   756 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=178, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.vickvam.lumimusic UnderlyingNetworks: Null] ]
+01-01 19:14:56.586   525   756 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=178, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.vickvam.lumimusic UnderlyingNetworks: Null] ]
+01-01 19:14:56.596  1023  1023 W AudioMediaPlayerWrapper: onMetadataChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:14:56.599  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=NONE(0), position=9, buffered position=9, speed=0.0, updated=967884, actions=7340029, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=1, error=null}
+01-01 19:14:56.599  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=NONE(0), position=9, buffered position=9, speed=0.0, updated=967884, actions=7340029, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=1, error=null}
+01-01 19:14:56.599  1023  1023 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:14:56.599  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=NONE(0), position=9, buffered position=9, speed=0.0, updated=967884, actions=7340029, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=1, error=null}
+01-01 19:14:56.599  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=NONE(0), position=9, buffered position=9, speed=0.0, updated=967884, actions=7340029, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=1, error=null}
+01-01 19:14:56.599  1023  1023 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:14:56.599  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=NONE(0), position=9, buffered position=9, speed=0.0, updated=967885, actions=7340029, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=1, error=null}
+01-01 19:14:56.599  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=NONE(0), position=9, buffered position=9, speed=0.0, updated=967885, actions=7340029, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=1, error=null}
+01-01 19:14:56.599  1023  1023 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:14:56.599  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=NONE(0), position=9, buffered position=9, speed=0.0, updated=967885, actions=7340029, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=1, error=null}
+01-01 19:14:56.599  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=NONE(0), position=9, buffered position=9, speed=0.0, updated=967885, actions=7340029, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=1, error=null}
+01-01 19:14:56.599  1023  1023 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:14:56.630   525   554 I ActivityManager: Start proc 11216:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0i1 for  {com.vickvam.lumimusic/org.chromium.content.app.SandboxedProcessService0:1}
+01-01 19:14:56.633  1023  1023 V AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic
+01-01 19:14:56.634  1023  1023 W AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:14:56.634  1023  1023 V AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic
+01-01 19:14:56.634  1023  1023 W AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:14:56.681  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:56.681  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:56.684  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:56.684  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:57.860  5932  5932 W LumiMusic: pemutar resmi menolak QqJ-Vp8mvbk: 150
+01-01 19:14:57.864  5932  5932 I LumiMusic: pemutar resmi: Ke52dlHPEZc dari 0.0
+01-01 19:14:57.870  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=969183, actions=7340029, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=2, error=null}
+01-01 19:14:57.870  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=969183, actions=7340029, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=2, error=null}
+01-01 19:14:57.871  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:57.872  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:57.883  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:57.884  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:57.892  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=969199, actions=7340029, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=2, error=null}
+01-01 19:14:57.892  1023  1023 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:14:57.892  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=969199, actions=7340029, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=2, error=null}
+01-01 19:14:57.893  1023  1023 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:14:57.919  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:57.920  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:57.927  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:57.927  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:58.717  5932  5932 W LumiMusic: pemutar resmi menolak Ke52dlHPEZc: 150
+01-01 19:14:59.143  5932  5932 I LumiMusic: pemutar resmi: Ke52dlHPEZc dari 0.0
+01-01 19:14:59.149   525  2275 D ConnectivityService: requestNetwork for uid/pid:10192/5932 activeRequest: null callbackRequest: 180 [NetworkRequest [ REQUEST id=181, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.vickvam.lumimusic UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+01-01 19:14:59.150   525   756 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=181, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.vickvam.lumimusic UnderlyingNetworks: Null] ]
+01-01 19:14:59.150   525   756 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=181, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.vickvam.lumimusic UnderlyingNetworks: Null] ]
+01-01 19:14:59.150   525   756 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=181, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.vickvam.lumimusic UnderlyingNetworks: Null] ]
+01-01 19:14:59.150   525   756 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=181, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.vickvam.lumimusic UnderlyingNetworks: Null] ]
+01-01 19:14:59.637  5932  5932 W LumiMusic: pemutar resmi menolak gNOPxX5opSk: 150
+01-01 19:14:59.638  5932  5932 I LumiMusic: pemutar resmi: R7mX714_QZs dari 0.0
+01-01 19:14:59.639  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=970960, actions=7339701, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=3, error=null}
+01-01 19:14:59.639  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=970960, actions=7339701, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=3, error=null}
+01-01 19:14:59.641  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:59.641  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:59.642  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:59.642  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:59.652  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=970962, actions=7339701, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=3, error=null}
+01-01 19:14:59.653  1023  1023 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:14:59.653  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=970962, actions=7339701, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=3, error=null}
+01-01 19:14:59.653  1023  1023 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:14:59.653  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=970963, actions=7339701, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=3, error=null}
+01-01 19:14:59.653  1023  1023 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:14:59.653  1023  1023 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=970963, actions=7339701, custom actions=[Action:mName='Suka, mIcon=2130968613, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=3, error=null}
+01-01 19:14:59.653  1023  1023 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumimusic tried to update with no new data
+01-01 19:14:59.762  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:59.763  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:59.764  1023  1023 D AudioMediaPlayerWrapper: com.vickvam.lumimusic Only Title and Artist info sync for metadata
+01-01 19:14:59.769  1023  1023 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumimusic
+01-01 19:14:59.828  5932  5946 I ckvam.lumimusic: Explicit concurrent copying GC freed 82401(3523KB) AllocSpace objects, 50(2936KB) LOS objects, 49% free, 12MB/24MB, paused 48us,14us total 112.952ms
+01-01 19:14:59.848  5932  5946 W ckvam.lumimusic: Suspending all threads took: 19.781ms
+01-01 19:15:00.765  5932  5932 W LumiMusic: pemutar resmi menolak R7mX714_QZs: 150
+01-01 19:15:01.391  5932  5932 I LumiMusic: pemutar resmi: R7mX714_QZs dari 0.0
+01-01 19:15:01.399   525  2278 D ConnectivityService: requestNetwork for uid/pid:10192/5932 activeRequest: null callbackRequest: 183 [NetworkRequest [ REQUEST id=184, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.vickvam.lumimusic UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+01-01 19:15:01.400   525   756 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=184, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.vickvam.lumimusic UnderlyingNetworks: Null] ]
+01-01 19:15:01.400   525   756 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=184, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.vickvam.lumimusic UnderlyingNetworks: Null] ]
+01-01 19:15:01.400   525   756 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=184, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.vickvam.lumimusic UnderlyingNetworks: Null] ]
+01-01 19:15:01.400   525   756 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=184, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.vickvam.lumimusic UnderlyingNetworks: Null] ]
+01-01 19:15:01.431   525   554 I ActivityManager: Start proc 11276:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2/u0i2 for  {com.vickvam.lumimusic/org.chromium.content.app.SandboxedProcessService0:2}
+01-01 19:15:02.230  5932  5932 W LumiMusic: pemutar resmi menolak 6Ani_PO5lE8: 150
