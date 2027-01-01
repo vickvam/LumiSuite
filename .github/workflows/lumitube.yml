@@ -70,43 +70,10 @@ jobs:
           arch: x86_64
           profile: pixel_6
           working-directory: LumiTube
-          script: bash tools/smoke-resmi.sh $(find apk -name "app-smoke*.apk" | head -1)
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: shots, path: LumiTube/shots }
-  phone2:
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 55
-    defaults: { run: { working-directory: LumiTube } }
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { name: apk, path: LumiTube/apk }
-      - name: Let the emulator use the hardware
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: "21" }
-      - uses: actions/cache/restore@v4
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: gradle-${{ hashFiles('LumiTube/**/*.gradle.kts', 'LumiTube/gradle/wrapper/gradle-wrapper.properties') }}
-          restore-keys: gradle-
-      - uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          target: google_apis
-          arch: x86_64
-          profile: pixel_6
-          working-directory: LumiTube
           script: bash tools/smoke.sh $(find apk -name "app-smoke*.apk" | head -1)
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: shots2, path: LumiTube/shots }
+        with: { name: shots, path: LumiTube/shots }
   television:
     needs: build
     runs-on: ubuntu-latest
@@ -136,23 +103,7 @@ jobs:
           arch: x86
           profile: tv_1080p
           working-directory: LumiTube
-          script: bash tools/tv-semua.sh $(find apk -name "tv-smoke*.apk" | head -1)
+          script: bash tools/smoke-tv.sh $(find apk -name "tv-smoke*.apk" | head -1)
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: tv, path: LumiTube/shots }
-  # The APKs and the pictures of the walk, on a branch of their own
-  hand-over:
-    needs: [build, phone, phone2, television]
-    if: always() && needs.build.result == 'success' && github.ref != 'refs/heads/main'
-    runs-on: ubuntu-latest
-    permissions: { contents: write }
-    steps:
-      - uses: actions/checkout@v4
-        with: { ref: lumitube-build, path: tree }
-      - uses: actions/download-artifact@v4
-        with: { path: out }
-      - run: |
-          sudo apt-get -qq install -y imagemagick >/dev/null
-          (cd out/shots && mogrify -format jpg -resize 540x -quality 82 *.png && rm -f *.png) || true
-          find out -name "*.apk" -exec mv {} out/ \;
-          cd tree && git rm -qr --ignore-unmatch . && cp -r ../out/. . && git add -A . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Build of ${{ github.sha }}" && git push -q
