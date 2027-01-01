@@ -135,13 +135,13 @@ object Sources {
     }
 }
 
-/** Every new address was refused too */
-const val REFUSED = "YouTube sedang menolak video ini. Coba lagi beberapa saat lagi"
-
 /** What the server answered when it wouldn't send the video, if that's what went wrong */
 val PlaybackException.code: Int? @OptIn(UnstableApi::class) get() = generateSequence<Throwable>(this) { it.cause }.filterIsInstance<HttpDataSource.InvalidResponseCodeException>().firstOrNull()?.responseCode
 
 fun thumb(id: String, big: Boolean = !Store.fast) = "https://i.ytimg.com/vi/$id/${if (big) "hqdefault" else "mqdefault"}.jpg"
+
+/** Every new address was refused too */
+const val REFUSED = "YouTube sedang menolak video ini. Coba lagi beberapa saat lagi"
 
 /** The one player of the app and what the watch page shows of it. Use on the main thread. */
 @OptIn(UnstableApi::class)
