@@ -187,7 +187,7 @@ fun Composer(p: Project, live: Live, slot: String = p.id, foot: Boolean = true, 
     // a keyboard may hand in once more what it was still spelling when it was sent
     // after the first message of a new chat this field is finished, however late the keyboard is
     val off = App.sent; val over = remember(p.id) { booleanArrayOf(false) }
-    fun late(t: String) = over[0] || text.isEmpty() && t.isNotBlank() && t.trim() == off[0] && now() - off[1] as Long < 3000
+    fun late(t: String) = over[0] || text.isEmpty() && t.isNotBlank() && t.trim() == off[0] && now() - (off[1] as Long) < 3000
     fun send() { if (text.isBlank() && files.isEmpty()) return
         val t = text.trim(); val l = files.toList(); off[0] = t; off[1] = now()
         if (edit != null) { if (!sure && p.msgs.dropWhile { it.id != edit.id }.count { it.from == "kamu" } > 1) sure = true else { sure = false; live.again(edit.id, t, l); leave() }; return }
