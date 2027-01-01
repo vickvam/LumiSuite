@@ -14,6 +14,7 @@ adb shell settings put secure immersive_mode_confirmations confirmed; adb shell 
 adb install -r "$1"; adb root; sleep 3; adb wait-for-device; adb logcat -c
 S=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); W=${S%x*}; H=${S#*x}
 (adb shell screenrecord --time-limit 7 /sdcard/buka.mp4 &); sleep 1; buka; sleep 8; adb pull /sdcard/buka.mp4 shots/buka.mp4; shot awal 0; ada "Hubungkan AI dulu" 5 "halaman pertama"
+[ "$(adb shell pidof $P)" ] || { echo "GAGAL  aplikasi tidak jalan"; adb logcat -d -b crash | head -60; exit 1; }
 adb shell am force-stop $P; U=$(adb shell stat -c %u /data/data/$P); A=http://10.0.2.2:8077/ai/v1; M='[{"id":"lumi-besar","name":"Lumi Besar","efforts":["low","medium","high"],"seesImage":true,"seesFile":true},{"id":"lumi-kecil","name":"Lumi Kecil"}]'
 taruh github.txt "http://10.0.2.2:8077"; taruh lumi/penyedia.json "[{\"id\":\"a\",\"name\":\"Penyedia A\",\"kind\":\"messages\",\"url\":\"$A\",\"models\":$M},{\"id\":\"b\",\"name\":\"Penyedia B\",\"kind\":\"responses\",\"url\":\"$A\",\"models\":$M},{\"id\":\"c\",\"name\":\"Penyedia C\",\"kind\":\"chat\",\"url\":\"$A\",\"models\":$M}]"
 T='[{"id":"k","name":"Ketua","provider":"a","model":"lumi-besar","effort":"high","md":"Utamakan rapi.","lead":true},{"id":"p","name":"Penulis","role":"menulis catatan","provider":"b","model":"lumi-kecil"},{"id":"q","name":"Pemeriksa","role":"memeriksa hasil","provider":"c","model":"lumi-besar","effort":"low"}]'

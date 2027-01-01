@@ -32,7 +32,7 @@ def play(who, step, said, tools, last):
     if "Ringkas pekerjaan" in who: return "Ringkasan: README ditulis.", []
     if "What color is this picture" in said: return "Red", []
     if "Cari di web:" in said and not tools: return "Temuan dari web. https://contoh.id/sumber", []
-    if "PERANGKAT" in said and "lihat_perangkat" in tools:
+    if "baca perangkat" in said.lower() and "lihat_perangkat" in tools:
         at = re.search(r"membaca folder ini di [^:]*: (.+?)\. Hanya membaca", who).group(1).split(", ")[0]; sep = "\\" if "\\" in at else "/"
         plan = [("Saya lihat dulu.", [("lihat_perangkat", {"path": at})]), ("", [("baca_perangkat", {"path": at + sep + "catatan-hp.txt"})]), ("", [("baca_perangkat", {"path": at + sep + "lima.rar"})]), ("", [("baca_arsip", {"sumber": at + sep + "empat.rar", "path": "LibarchiveAddingTest.html"})]), ("Isi arsip: " + last[:120] + "\n\n**Selesai membaca.**", [])]
         return plan[min(step, 4)]
