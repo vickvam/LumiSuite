@@ -276,8 +276,7 @@ fun WatchLayer(full: Boolean, pip: Boolean, barBelow: androidx.compose.ui.unit.D
 /** YouTube's own player in the picture's place. Small it would be too small for it, so there it waits. */
 @Composable
 private fun Theirs(o: com.vickvam.lumitube.OfficialPlayer, c: Clip, seen: Boolean, full: Boolean, setFull: (Boolean) -> Unit) {
-    var halted by remember(o) { mutableStateOf(false) }
-    LaunchedEffect(o, seen) { if (!seen) { if (o.going) { halted = true; o.halt() } } else if (halted) { halted = false; o.hold(true); Now.exo.play() } }
+    LaunchedEffect(o, seen) { if (seen) o.wake() else o.halt() }
     if (!seen) Thumb(c.id, Modifier.fillMaxSize())
     else if (Now.problem != null) OfficialFailed(c.id, Now.problem.orEmpty()) { Now.retry() }
     else OfficialView(o, Modifier.fillMaxSize(), full = full, onFull = setFull)

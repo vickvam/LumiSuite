@@ -51,8 +51,7 @@ private tailrec fun Context.activity(): Activity? = this as? Activity ?: (this a
 fun OfficialView(o: OfficialPlayer, modifier: Modifier, focus: Boolean = true, full: Boolean = false, onFull: ((Boolean) -> Unit)? = null) = key(o) {
     val life = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(life) {
-        var halted = false
-        val w = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_STOP && o.going) { halted = true; o.halt() } else if (e == Lifecycle.Event.ON_START && halted) { halted = false; o.hold(true) } }
+        val w = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_STOP) o.halt() else if (e == Lifecycle.Event.ON_START) o.wake() }
         life.addObserver(w)
         onDispose { life.removeObserver(w) }
     }

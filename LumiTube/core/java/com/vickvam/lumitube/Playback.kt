@@ -262,6 +262,7 @@ object Now {
 
     private fun give(from: Double) {
         val c = clip ?: return
+        android.util.Log.i("LumiTube", "pemutar resmi: ${c.id} dari $from")
         job?.cancel(); looking = false; loading = false; problem = null; offline = false; drawn = false; playing = false; ended = false
         caption = null; cues = emptyList(); ratio = 16f / 9; height = 0
         official = OfficialPlayer(c.id, from.coerceAtLeast(0.0), c.short, ::heard).also { if (speed != 1f) it.speed(speed) }

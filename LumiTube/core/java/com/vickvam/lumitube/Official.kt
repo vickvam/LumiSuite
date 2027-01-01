@@ -35,6 +35,8 @@ object Official {
         101, 150 -> "Pemilik video hanya mengizinkan video ini diputar di YouTube"
         2 -> "Tautan video ini tidak benar"
         -1 -> "Pemutar YouTube belum bisa dimuat. Periksa koneksi internet"
+        -2 -> "Pemutar YouTube berhenti. Coba lagi"
+        -3 -> "WebView2 dari Microsoft belum terpasang. Pasang dulu, lalu coba lagi"
         else -> "Pemutar YouTube belum bisa memutar video ini ($code)"
     }
 
@@ -73,12 +75,16 @@ class OfficialPlayer(val id: String, from: Double, val short: Boolean = false, p
     private var ordered = 0L
     private fun order(s: String) { ordered = System.currentTimeMillis(); send?.invoke("lumi.$s") }
 
-    fun hold(on: Boolean) { if (going == on) return; going = on; ended = false; order(if (on) "play()" else "pause()") }
+    /** Halted by leaving it, not by you */
+    private var halted = false
+    fun hold(on: Boolean) { if (going == on) return; halted = false; going = on; ended = false; order(if (on) "play()" else "pause()") }
     fun seek(to: Double) { at = to; if (ended) { ended = false; going = true }; order("seek($to)"); if (going) order("play()") }
     fun speed(r: Float) { rate = r; order("speed($r)") }
     fun volume(v: Int) { if (v == loud) return; loud = v; send?.invoke("lumi.volume($v)") }
     /** The app went out of sight: YouTube's player isn't to be heard without being seen */
-    fun halt() { if (going) { hold(false); told(this) } }
+    fun halt() { if (going) { hold(false); halted = true; told(this) } }
+    /** Back at it: on from there, if it was halted that way */
+    fun wake() { if (halted) { hold(true); told(this) } }
     fun fail(why: String) { problem = why; playing = false; told(this) }
 
     fun hear(said: String) {

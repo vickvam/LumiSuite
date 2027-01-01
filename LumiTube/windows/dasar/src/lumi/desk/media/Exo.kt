@@ -84,6 +84,8 @@ object Loud {
     var shared = false; private set
     private var mine = false; private var theirs = false; private var own = 1f; private var moved = 0L
     internal val part get() = if (mine) 0f else if (shared) 1f else level
+    /** For what plays outside of this player, from 0 to 100 */
+    val outside get() = if (off == 1) 0 else if (shared) 100 else (level * 100).toInt()
     private fun change() { off = if (mine || theirs) 1 else 0; players.forEach { it.loud() } }
 
     fun set(v: Float) {
