@@ -27,6 +27,8 @@ Kumpulan aplikasi "Lumi" milik vickvam. Setiap aplikasi punya folder sendiri. Be
 
 Versi terakhir ada di `version.properties` dan `CHANGELOG.md` tiap aplikasi.
 
+LumiTube (HP, TV, Windows) dan LumiMusic (HP, Windows) bernomor mulai dari 2.0.0. Pembaruan berikutnya 2.0.1, 2.0.2, dan seterusnya (`versionCode` 20001, 20002, …).
+
 ## Perangkat pemilik
 
 - HP: POCO F8 Pro, HyperOS 4, Android 17, navigasi tiga tombol.

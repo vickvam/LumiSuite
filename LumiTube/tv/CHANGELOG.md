@@ -1,8 +1,8 @@
 # Perubahan LumiTube TV
 
-## 1.1.2
+## 2.0.0
 
-- Dikembalikan ke kode sebelum perubahan 2 Januari 2027, yaitu seperti versi 1.0.2. Nomornya lebih tinggi supaya bisa dipasang menimpa versi yang ada tanpa menghapus data
+- Dikembalikan ke kode sebelum perubahan 2 Januari 2027, yaitu seperti versi 1.0.2. Semua aplikasi LumiTube dan LumiMusic sekarang bernomor sama, mulai dari 2.0.0. Bisa dipasang menimpa versi yang ada tanpa menghapus data
 
 ## 1.1.1 — 2 Januari 2027
 
