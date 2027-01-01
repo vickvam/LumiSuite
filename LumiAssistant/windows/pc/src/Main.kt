@@ -61,7 +61,8 @@ object Desk : Ground {
     override val place = "PC ini"
     override fun small(b: ByteArray): ByteArray? = runCatching { val i = org.jetbrains.skia.Image.makeFromEncoded(b); val k = minOf(1f, 2000f / maxOf(i.width, i.height)); val s = org.jetbrains.skia.Surface.makeRasterN32Premul((i.width * k).toInt(), (i.height * k).toInt()); s.canvas.clear(-1); s.canvas.drawImageRect(i, org.jetbrains.skia.Rect.makeWH(i.width * k, i.height * k)); s.makeImageSnapshot().encodeToData(org.jetbrains.skia.EncodedImageFormat.JPEG, 88)!!.bytes }.getOrNull()
     val news = mutableStateListOf<Triple<String, String, String>>()
-    override fun notify(id: String, title: String, text: String) { javax.swing.SwingUtilities.invokeLater { news += Triple(id, title, text) } }
+    @Volatile var toldAt = 0L
+    override fun notify(id: String, title: String, text: String) { toldAt = System.currentTimeMillis(); javax.swing.SwingUtilities.invokeLater { news += Triple(id, title, text) } }
     override fun open(url: String) = openWeb(url)
     @Volatile var working: String? = null
     override fun busy(what: String?) { working = what }
@@ -103,7 +104,7 @@ private fun ApplicationScope.Whole() {
         Item("Buka LumiAssistant") { Win.hidden = false; Win.front++ }; Item("Keluar") { exit() } })
     Window(close, state, !Win.hidden, "LumiAssistant", icon, onKeyEvent = { e -> if (e.type != KeyEventType.KeyDown) false else when { e.key == Key.Escape || e.key == Key.DirectionLeft && e.isAltPressed -> { Back.go(); true }; e.key == Key.N && e.isCtrlPressed -> { if (App.tab == 0) App.open(0) else App.go(lumi.assistant.ui.Place.New()); true }; e.isCtrlPressed && e.key in listOf(Key.One, Key.Two, Key.Three, Key.Four) -> { App.open(listOf(Key.One, Key.Two, Key.Three, Key.Four).indexOf(e.key)); true }; else -> false } }) {
         val bar = remember { TitleBar(window) }
-        LaunchedEffect(Win.front) { state.isMinimized = false; window.rise() }; LaunchedEffect(Unit) { window.minimumSize = java.awt.Dimension(760, 560) }
+        LaunchedEffect(Win.front) { state.isMinimized = false; window.rise() }; LaunchedEffect(Unit) { window.minimumSize = java.awt.Dimension(760, 560); Calmly.watch(window) { "halaman ${App.places.lastOrNull()?.javaClass?.simpleName ?: App.tab}, diperkecil ${state.isMinimized}, kabar terakhir ${(System.currentTimeMillis() - Desk.toldAt) / 1000} dtk lalu, ${App.projects.count { it.busy }} proyek bekerja" } }
         DisposableEffect(window) { val l = object : java.awt.event.WindowAdapter() { override fun windowActivated(e: java.awt.event.WindowEvent) { Win.focused = true }; override fun windowDeactivated(e: java.awt.event.WindowEvent) { Win.focused = false } }; window.addWindowListener(l); onDispose { window.removeWindowListener(l) } }
         LumiTheme { val dark = isDark(); LaunchedEffect(dark) { bar.show(44f, dark, true) }
             Box(Modifier.fillMaxSize().backdrop(App.places.isEmpty() && App.tab == 0).followed().onPointerEvent(PointerEventType.Press) { if (it.button == PointerButton.Back) Back.go() }) {
