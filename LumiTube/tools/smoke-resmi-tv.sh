@@ -1,7 +1,7 @@
 #!/bin/bash
 # The same on a television, with the remote alone.
 set -x
-P=com.vickvam.lumitube; mkdir -p shots; N=0; D=20; U_=19; L=21; R=22; OK=23; B=4
+P=com.vickvam.lumitube.tv; mkdir -p shots; N=0; D=20; U_=19; L=21; R=22; OK=23; B=4
 k() { for i in "$@"; do adb shell input keyevent $i; sleep 0.45; done; }
 shot() { sleep "${2:-2}"; N=$((N+1)); adb exec-out screencap -p > "shots/$(printf %02d $N)-$1.png"; }
 said() { adb logcat -d | grep -oE "PEMUTAR [^\"]*" | tail -1; }

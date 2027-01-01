@@ -12,6 +12,7 @@ buka() { adb shell am start -W -n $P/.MainActivity -a android.intent.action.VIEW
 S=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); W=${S%x*}; H=${S#*x}
 adb root; sleep 3; adb wait-for-device; adb install -r "$1"; adb shell pm grant $P android.permission.POST_NOTIFICATIONS; adb shell settings put global hide_error_dialogs 1
 adb shell am start -W -n $P/.MainActivity; sleep 12
+curl -s -m 20 -X POST 'https://www.youtube.com/youtubei/v1/player?prettyPrint=false' -H 'Content-Type: application/json' -H 'Referer: https://www.youtube.com/embed/aqz-KE-bpKQ' -d '{"videoId":"aqz-KE-bpKQ","context":{"client":{"clientName":"WEB_EMBEDDED_PLAYER","clientVersion":"2.20261201.00.00","hl":"en"},"thirdParty":{"embedUrl":"https://com.vickvam.lumitube/"}}}' | grep -oE '"playabilityStatus":\{.{0,260}' | sed 's/^/JAWABAN YOUTUBE /'
 buka "https://www.youtube.com/watch?v=aqz-KE-bpKQ"; shot resmi_asli 30; shot resmi_asli2 10
 adb logcat -d | grep -E "LumiTube|chromium" | tail -30
 U=$(adb shell stat -c %u /data/data/$P); adb shell am force-stop $P
@@ -35,7 +36,8 @@ adb shell input keyevent BACK; sleep 1; tap "Tutup player"; sleep 1
 buka "https://www.youtube.com/shorts/tPEE9ZwTmy0"; shot resmi_shorts 12; uji "Shorts diputar" "keadaan 1"
 adb shell input swipe $((W/2)) $((H*6/10)) $((W/2)) $((H*25/100)) 200; shot resmi_shorts2 6; echo "Shorts berikutnya: $(said)"
 adb shell input swipe $((W/2)) $((H*3/10)) $((W/2)) $((H*65/100)) 200; sleep 5; uji "Shorts kembali" "tPEE9ZwTmy0 keadaan 1"
-tap Komentar; shot resmi_shorts_komentar 4; adb shell input keyevent BACK; sleep 1
+tap Komentar; shot resmi_shorts_komentar 4; adb shell input keyevent BACK; sleep 1; adb shell input keyevent BACK; sleep 1; adb shell input keyevent BACK; sleep 1; adb shell am start -n $P/.MainActivity >/dev/null; sleep 2
+tap Shorts; sleep 12; A=$(said); shot resmi_tab_shorts 1; adb shell input swipe $((W/2)) $((H*6/10)) $((W/2)) $((H*25/100)) 200; sleep 6; C=$(said); shot resmi_tab_shorts2 1; [ "$(echo $A | cut -d' ' -f2)" != "$(echo $C | cut -d' ' -f2)" ] && echo "RESMI LOLOS geser ke Short lain: $A -> $C" || echo "RESMI GAGAL geser ke Short lain: $A -> $C"
 adb shell svc wifi disable; adb shell svc data disable; sleep 4; adb shell input keyevent BACK; sleep 1; buka "https://www.youtube.com/watch?v=jNQXAC9IVRw"; shot resmi_offline 8; adb shell svc wifi enable; adb shell svc data enable
 adb logcat -d -b crash > shots/crash.txt; grep -A12 "$P" shots/crash.txt | head -40; adb logcat -d | grep -E "PEMUTAR|LumiTube" | tail -80 > shots/resmi.txt
 true

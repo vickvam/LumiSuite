@@ -23,19 +23,19 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.vickvam.lumitube.Now
 
-const val OFFICIAL = "YouTube sedang menolak pemutar LumiTube, jadi video ini diputar lewat pemutar resmi YouTube. Iklan bisa muncul, dan video berhenti saat kamu keluar dari halaman ini."
+const val OFFICIAL = "YouTube sedang menolak pemutar LumiTube, jadi video ini diputar lewat pemutar resmi YouTube. Iklan bisa muncul, dan video berhenti saat Anda keluar dari halaman ini."
 
 /** Beside YouTube's own player, never over it: what it is, and the ways from there. */
 @Composable
 fun OfficialBar(small: (() -> Unit)?, modifier: Modifier = Modifier) {
     val ctx = LocalContext.current
     Column(modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-        Text(OFFICIAL, Modifier.padding(horizontal = 16.dp), water.soft, style = Type.small)
+        if (Now.problem == null) Text(OFFICIAL, Modifier.padding(horizontal = 16.dp), water.soft, style = Type.small)
         Row(Modifier.padding(top = 8.dp).horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), Arrangement.spacedBy(8.dp)) {
             if (small != null) Pill("Perkecil", Icons.Rounded.ExpandMore) { small() }
             if (Now.upNext != null) Pill("Berikutnya", Icons.Rounded.SkipNext) { Now.next() }
-            Pill("Coba pemutar LumiTube", Icons.Rounded.Replay) { Now.retry() }
-            Pill("Buka di YouTube", Icons.AutoMirrored.Rounded.OpenInNew) { Now.clip?.let { Now.exo.pause(); openYouTube(ctx, it.id) } }
+            if (Now.problem == null) Pill("Coba pemutar LumiTube", Icons.Rounded.Replay) { Now.retry() }
+            if (Now.problem == null) Pill("Buka di YouTube", Icons.AutoMirrored.Rounded.OpenInNew) { Now.clip?.let { Now.exo.pause(); openYouTube(ctx, it.id) } }
         }
     }
 }

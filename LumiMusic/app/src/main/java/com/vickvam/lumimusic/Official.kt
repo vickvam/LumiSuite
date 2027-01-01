@@ -14,7 +14,7 @@ object Official {
     /** Who asks, as YouTube wants to know it: the app's own name */
     const val HOST = "com.vickvam.lumimusic"
     const val HOME = "https://$HOST/"
-    const val NOTE = "Lewat pemutar resmi YouTube, karena YouTube sedang menolak pemutar LumiMusic. Berhenti saat kamu keluar dari aplikasi."
+    const val NOTE = "Lewat pemutar resmi YouTube, karena YouTube sedang menolak pemutar LumiMusic. Berhenti saat Anda keluar dari aplikasi."
     private const val REST = 20 * 60_000L
     private var since = 0L
     /** YouTube refused a moment ago: the next ones start in its player at once, without trying in vain first */
