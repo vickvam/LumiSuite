@@ -22,22 +22,23 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 Starting 1 tests on test(AVD) - 9
 test(AVD) - 9 Tests 0/1 completed. (0 skipped) (0 failed)
 
+test(AVD) - 9 Tests 1/1 completed. (0 skipped) (0 failed)
 Finished 1 tests on test(AVD) - 9
 
 [Incubating] Problems report is available at: file:///home/runner/work/LumiSuite/LumiSuite/LumiTube/build/reports/problems/problems-report.html
 
-BUILD SUCCESSFUL in 4m 22s
+BUILD SUCCESSFUL in 4m 20s
 73 actionable tasks: 73 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.5.1/userguide/configuration_cache_enabling.html
-01-01 19:58:51.180  8691  8707 I System.out: LUMI bagian [240, 480, 720, 1080] https://storage.googleapis.com/wvmedia/clear/h264/tears/tears_audio_eng.mp4
-01-01 19:58:56.367  8691  8707 I System.out: LUMI alamat ditolak: 403
-01-01 19:59:00.570  8691  8707 I System.out: LUMI ditolak lalu diganti (disiapkan=false): 952 ms, dicari 1 kali
-01-01 19:59:06.816  8691  8707 I System.out: LUMI ditolak lalu diganti (disiapkan=true): 510 ms, dicari 1 kali
-01-01 19:59:06.928  8691  8707 I System.out: LUMI gambar utuh sebelum 272000: 264000
-01-01 19:59:22.068  8691  8707 I System.out: LUMI putaran 1: dingin 1271 ms, disiapkan 393 ms, memori 42 MB, benang 28, beban ?
-01-01 19:59:37.507  8691  8707 I System.out: LUMI putaran 2: dingin 1179 ms, disiapkan 819 ms, memori 43 MB, benang 29, beban ?
-01-01 19:59:52.785  8691  8707 I System.out: LUMI putaran 3: dingin 922 ms, disiapkan 624 ms, memori 45 MB, benang 30, beban ?
-01-01 20:00:07.876  8691  8707 I System.out: LUMI putaran 4: dingin 1105 ms, disiapkan 487 ms, memori 38 MB, benang 30, beban ?
-01-01 20:00:23.032  8691  8707 I System.out: LUMI putaran 5: dingin 1274 ms, disiapkan 434 ms, memori 37 MB, benang 29, beban ?
-01-01 20:00:38.035  8691  8707 I System.out: LUMI putaran 6: dingin 1215 ms, disiapkan 365 ms, memori 44 MB, benang 29, beban ?
-01-01 20:00:38.035  8691  8707 I System.out: LUMI mulai dari tengah: dingin 1215 ms, disiapkan 487 ms
+01-01 20:54:59.771  7784  7800 I System.out: LUMI bagian [240, 480, 720, 1080] https://storage.googleapis.com/wvmedia/clear/h264/tears/tears_audio_eng.mp4
+01-01 20:55:04.743  7784  7800 I System.out: LUMI alamat ditolak: 403
+01-01 20:55:09.446  7784  7800 I System.out: LUMI ditolak lalu diganti (disiapkan=false): 1482 ms, dicari 1 kali
+01-01 20:55:15.820  7784  7800 I System.out: LUMI ditolak lalu diganti (disiapkan=true): 558 ms, dicari 1 kali
+01-01 20:55:15.993  7784  7800 I System.out: LUMI gambar utuh sebelum 272000: 264000
+01-01 20:55:32.076  7784  7800 I System.out: LUMI putaran 1: dingin 2007 ms, disiapkan 622 ms, memori 37 MB, benang 27, beban ?
+01-01 20:55:47.360  7784  7800 I System.out: LUMI putaran 2: dingin 1463 ms, disiapkan 339 ms, memori 49 MB, benang 27, beban ?
+01-01 20:56:02.279  7784  7800 I System.out: LUMI putaran 3: dingin 1057 ms, disiapkan 336 ms, memori 44 MB, benang 29, beban ?
+01-01 20:56:18.235  7784  7800 I System.out: LUMI putaran 4: dingin 1849 ms, disiapkan 534 ms, memori 45 MB, benang 29, beban ?
+01-01 20:56:33.379  7784  7800 I System.out: LUMI putaran 5: dingin 1272 ms, disiapkan 428 ms, memori 48 MB, benang 29, beban ?
+01-01 20:56:48.773  7784  7800 I System.out: LUMI putaran 6: dingin 1201 ms, disiapkan 758 ms, memori 46 MB, benang 29, beban ?
+01-01 20:56:48.773  7784  7800 I System.out: LUMI mulai dari tengah: dingin 1463 ms, disiapkan 534 ms
