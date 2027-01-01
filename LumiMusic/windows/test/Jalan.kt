@@ -24,6 +24,7 @@ fun main(args: Array<String>) {
     val tools = generateSequence(File("").absoluteFile) { it.parentFile }.map { File(it, "LumiMusic/tools") }.first { it.exists() }
     val s = Samples(tools)
     YouTube.instead = { Addresses(listOf(Picture(s.url("sample.video"), 180, false, File(tools, "sample.video").length())), listOf(Sound(s.url("sample.audio", "&itag=251&lmt=1"), 130000, 490366, false)), 3.0, 60.0) }
+    val was = YouTube.instead
     val songs = listOf(Song("lYBUbBu4W08", "Lagu satu", listOf(Link("Artis A"))), Song("dQw4w9WgXcQ", "Lagu dua", listOf(Link("Artis B"))), Song("9bZkp7q19f0", "Lagu tiga", listOf(Link("Artis C")))).map { it.copy(length = 60.0, cover = "https://i.ytimg.com/vi/${it.id}/hqdefault.jpg") }
     File(tools, "sample.audio").copyTo(File(media, "Rekaman sendiri.opus"))
     thread { begin(emptyArray()) }
@@ -97,6 +98,16 @@ fun main(args: Array<String>) {
         w.click("Koleksi", first = true); Thread.sleep(600); w.shot("koleksi"); w.ui { App.places.clear(); App.go(Place.Setup) }; Thread.sleep(600); w.shot("pengaturan")
         w.click("Tema"); w.click("Permukaan (terang)"); w.check("tema terang", w.until(3) { w.ui { Store.settings.look == Look.Light } }); w.shot("terang"); w.click("Beranda", first = true); Thread.sleep(1200); w.shot("beranda-terang"); w.key(KeyEvent.VK_N); Thread.sleep(1200); w.shot("pemutar-terang"); w.key(KeyEvent.VK_N)
         w.ui { Store.set { it.copy(look = Look.Dark, mode = Mode.Performance) } }; Thread.sleep(400); w.shot("performa"); w.ui { Store.set { it.copy(mode = Mode.Balance) } }
+    }
+    w.step("pemutar resmi") {
+        YouTube.instead = { throw org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException("uji") }; Official.instead = File(tools.parentFile.parentFile, "LumiTube/tools/pemutar-uji.js").readText(); Sources.forget(); songs.forEach { YouTube.forget(it.id) }
+        val own = listOf(Song("aqz-KE-bpKQ", "Lagu empat", listOf(Link("Artis D"))), Song("jNQXAC9IVRw", "Lagu lima", listOf(Link("Artis E"))), Song("TERTUTUP123", "Lagu enam", listOf(Link("Artis F")), video = true))
+        w.ui { Now.play(own, 0, "Uji") }; w.check("ditolak, lalu pemutar resmi", w.until(40) { w.ui { Now.official != null && Now.playing && Now.at > 1 } }, w.ui { "${Now.problem} ${Now.at} ${Now.official?.ready}" }); w.ui { Now.expanded = false }; Thread.sleep(1200); w.shot("resmi-kecil"); w.check("tetap diputar sambil menjelajah", w.ui { Now.playing })
+        w.ui { Now.expanded = true }; Thread.sleep(1500); w.shot("resmi-besar"); w.check("tetap diputar di pemutar besar", w.ui { Now.playing })
+        w.ui { Now.toggle() }; w.check("dijeda", w.until(4) { w.ui { !Now.playing && !Now.going } }); w.ui { Now.toggle() }; w.check("dilanjutkan", w.until(4) { w.ui { Now.playing } })
+        w.ui { Now.seek(38.0) }; w.check("lagu berikutnya sesudah habis", w.until(14) { w.ui { Now.song?.id == own[1].id && Now.playing } }, w.ui { "${Now.song?.title} ${Now.at}" })
+        w.ui { Now.forward() }; w.check("sebabnya disebut", w.until(14) { w.ui { Now.problem != null } } && w.wait("Buka di YouTube", 4), w.ui { Now.problem.orEmpty() }); w.shot("resmi-tertutup")
+        w.ui { Now.expanded = false; Official.instead = null; Official.trust() }; YouTube.instead = was; songs.forEach { YouTube.forget(it.id) }; w.ui { Now.play(songs, 0, "Uji") }; w.check("pemutar LumiMusic lagi", w.until(15) { w.ui { Now.official == null && Now.playing } }); w.ui { Now.exo.pause() }
     }
     w.step("offline") { File(data, "offline").writeText("x"); w.check("tahu sedang offline", w.until(20) { w.ui { !Store.online } }); w.ui { Now.play(listOf(songs[2]), 0, "Uji") }; w.check("unduhan diputar saat offline", w.until(10) { w.ui { Now.playing } }); Thread.sleep(1300); w.shot("offline"); File(data, "offline").delete(); w.check("online lagi", w.until(15) { w.ui { Store.online } }) }
     w.step("sempit") { w.ui { w.window.setSize(790, 640); w.window.setLocation(10, 10) }; Thread.sleep(1200); w.shot("sempit"); w.key(KeyEvent.VK_N); Thread.sleep(1200); w.shot("sempit-pemutar"); w.key(KeyEvent.VK_N) }

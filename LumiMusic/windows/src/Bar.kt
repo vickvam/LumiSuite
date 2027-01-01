@@ -210,13 +210,18 @@ fun NowPage(nav: Nav) {
                 if (!s.local) Segments(listOf("Lagu", if (Now.lookingForVideo) "Mencari…" else "Video"), if (Now.watching) 1 else 0, Modifier.padding(bottom = 14.dp)) { Now.watch(it == 1) }
                 Box(Modifier.height(room.coerceIn(160.dp, 520.dp)).fillMaxWidth(), Alignment.Center) {
                     BoxWithConstraints(contentAlignment = Alignment.Center) {
-                        if (Now.watching) { val r = Now.ratio.coerceIn(0.5f, 2.4f); val wide = minOf(maxWidth, maxHeight * r); Picture(Now.exo, Modifier.size(wide, wide / r).clip(RoundedCornerShape(18.dp)).background(Color.Black).clickable { Now.toggle() }) }
+                        val o = Now.official
+                        if (o != null && Now.problem == null) { val wide = minOf(maxWidth, maxHeight * 16 / 9).coerceAtLeast(356.dp); com.vickvam.lumimusic.ui.OfficialView(o, Modifier.size(wide, wide * 9 / 16)) }
+                        else if (Now.watching) { val r = Now.ratio.coerceIn(0.5f, 2.4f); val wide = minOf(maxWidth, maxHeight * r); Picture(Now.exo, Modifier.size(wide, wide / r).clip(RoundedCornerShape(18.dp)).background(Color.Black).clickable { Now.toggle() }) }
                         else Cover(s.cover, Modifier.size(minOf(maxWidth, maxHeight)), RoundedCornerShape(26.dp), 1080)
                     }
                 }
                 Text(s.title, Modifier.padding(top = 16.dp), water.text, style = Type.big, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
                 Text(s.by, Modifier.padding(top = 2.dp).clip(RoundedCornerShape(6.dp)).clickable(enabled = s.artists.any { it.id.isNotEmpty() }) { s.artists.first { it.id.isNotEmpty() }.let { nav.go(Place.Who(it.id, it.name)) } }.padding(horizontal = 6.dp), water.soft, style = Type.head, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (Now.official != null && Now.problem == null) Text(com.vickvam.lumimusic.Official.NOTE, Modifier.padding(top = 4.dp), water.soft, style = Type.small, maxLines = 2, textAlign = TextAlign.Center)
                 Row(Modifier.padding(top = 12.dp).horizontalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) {
+                    if (Now.official != null) Pill("Coba pemutar LumiMusic", Icons.Rounded.Refresh, tall = 34.dp) { Now.retry() }
+                    if (Now.official != null || Now.problem != null && !s.local && Store.online) Pill("Buka di YouTube", tall = 34.dp) { Now.exo.pause(); com.vickvam.lumimusic.ui.openYouTube(ctx, s.id) }
                     if (!s.local) {
                         Pill("Simpan", Icons.AutoMirrored.Rounded.PlaylistAdd, tall = 34.dp) { nav.save(listOf(s)) }
                         val x = Downloads.find(s.id)
@@ -230,6 +235,7 @@ fun NowPage(nav: Nav) {
                 }
             }
             Column(Modifier.weight(1f).fillMaxHeight().padding(start = if (both) 26.dp else 0.dp, top = 6.dp)) {
+                if (!both) Now.official?.takeIf { Now.problem == null }?.let { o -> com.vickvam.lumimusic.ui.OfficialView(o, Modifier.align(Alignment.CenterHorizontally).padding(bottom = 10.dp).size(356.dp, 200.dp)) }
                 Segments(listOf("Berikutnya", "Lirik", "Terkait"), Stage.side, Modifier.align(Alignment.CenterHorizontally).padding(bottom = 10.dp)) { Stage.side = it }
                 Box(Modifier.fillMaxSize()) { when (Stage.side) { 0 -> Upcoming(nav); 1 -> Sung(); else -> androidx.compose.runtime.CompositionLocalProvider(lumi.desk.LocalConfiguration provides lumi.desk.Screen((this@BoxWithConstraints.maxWidth.value / 2).toInt())) { Kin(nav) } } }
             }

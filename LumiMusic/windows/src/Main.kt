@@ -172,7 +172,7 @@ object App {
         com.vickvam.lumimusic.yt.Solver.start(ctx)
         SingletonImageLoader.setSafe { c -> ImageLoader.Builder(c).decoderCoroutineContext(Dispatchers.IO.limitedParallelism(2)).fetcherCoroutineContext(Dispatchers.IO.limitedParallelism(8)).memoryCache { MemoryCache.Builder().maxSizeBytes(if (Store.fast) 50L shl 20 else 130L shl 20).build() }.crossfade(!Store.fast).build() }
         Store.scope.launch(Dispatchers.IO) { YouTube.warm() }
-        Awake.wanted = { Now.watching && Now.playing && !hidden }; Awake.start()
+        Awake.wanted = { (Now.watching || Now.official != null) && Now.playing && !hidden }; Awake.start()
         Downloads.go(); Copies.go()
         Store.scope.launch {
             // Google changes the session's cookies now and then: fetched anew before they're used
@@ -211,11 +211,11 @@ fun ApplicationScope.Application() {
     var intro by remember { mutableStateOf(App.wanted == null) }
     // the page is built when the opening has come to rest, so it glides evenly
     var built by remember { mutableStateOf(!intro) }
-    LaunchedEffect(Unit) { snapshotFlow { state.isMinimized || App.hidden }.collect { lumi.desk.Calm.away = it } }
+    LaunchedEffect(Unit) { snapshotFlow { state.isMinimized || App.hidden }.collect { lumi.desk.Calm.away = it; if (it) Now.official?.halt() else Now.official?.wake() } }
     val exit = { place.keep(); App.leave() }
     LaunchedEffect(Unit) { Installer.leave = exit }
     // music that plays may go on without the window, and says so beside the clock; halted, it's over
-    val stays = { Now.busy && Store.settings.afterClose || DownloadService.line != null }
+    val stays = { Now.busy && Now.official == null && Store.settings.afterClose || DownloadService.line != null }
     val close = { if (stays()) { if (!Now.busy) Now.close(); Stage.floating = false; App.hidden = true } else { Now.close(); exit() } }
     LaunchedEffect(App.hidden, Now.busy, DownloadService.line == null) { if (App.hidden && !Now.busy && DownloadService.line == null) { delay(10 * 60_000L); if (App.hidden && !Now.busy) exit() } }
     val tray = androidx.compose.ui.window.rememberTrayState()
@@ -329,6 +329,8 @@ private fun FrameWindowScope.Shell(bar: TitleBar, opening: Boolean) {
                 Box(Modifier.fillMaxSize().backdropHere().onBare()) { NowPage(nav) }
             }
             Top(bar, nav)
+            // YouTube's own player while you look around: it has to be seen
+            Now.official?.takeIf { Now.problem == null && !Now.expanded }?.let { o -> com.vickvam.lumimusic.ui.OfficialView(o, Modifier.align(Alignment.BottomEnd).padding(14.dp).size(356.dp, 200.dp)) }
             val said = Now.notice ?: Toast.text
             var last by remember { mutableStateOf("") }
             LaunchedEffect(said) { if (said != null) { last = said; delay(2200); if (Now.notice == said) Now.notice = null; if (Toast.text == said) Toast.text = null } }

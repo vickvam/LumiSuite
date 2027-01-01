@@ -67,6 +67,8 @@ class OfficialPlayer(val id: String, from: Double, val short: Boolean = false, p
     /** It's meant to play */
     var going by mutableStateOf(true); private set
     var problem by mutableStateOf<String?>(null); private set
+    /** Its owner lets it be shown on YouTube only */
+    var barred = false; private set
     var rate = 1f; private set
     var loud = 100; private set
     /** The way to the page, while there is one */
@@ -90,7 +92,7 @@ class OfficialPlayer(val id: String, from: Double, val short: Boolean = false, p
     fun hear(said: String) {
         val m = runCatching { JSONObject(said) }.getOrNull() ?: return
         when (val t = m.optString("t")) {
-            "galat" -> fail(Official.why(m.optInt("code")))
+            "galat" -> { val code = m.optInt("code"); barred = code == 101 || code == 150; fail(Official.why(code)) }
             "siap", "ubah", "detik" -> {
                 val now = System.currentTimeMillis()
                 val s = m.optInt("state", -1)

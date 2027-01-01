@@ -19,6 +19,8 @@ class App : Application(), SingletonImageLoader.Factory {
         Downloads.start(this)
         Sources.start(this)
         Now.start(this)
+        // the test build: YouTube refuses everything, and a script stands for its player
+        if (BuildConfig.BUILD_TYPE == "smoke") java.io.File(filesDir, "pemutar.js").takeIf { it.exists() }?.let { Official.instead = it.readText(); com.vickvam.lumimusic.yt.YouTube.instead = { throw org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException("uji") } }
         Store.followNetwork()
         Solver.start(this)
         Store.scope.launch(Dispatchers.IO) { YouTube.warm() }

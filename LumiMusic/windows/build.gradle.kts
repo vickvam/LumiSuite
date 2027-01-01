@@ -13,7 +13,7 @@ val adapt by tasks.registering(Adapt::class) {
     roots += file("../app/src/main/java")
     out.set(layout.buildDirectory.dir("bersama"))
     common.set(COMMON)
-    take.set(listOf("Store.kt", "Player.kt", "Party.kt", "Downloads.kt", "Copies.kt", "Updater.kt", "yt/Lyrics.kt", "yt/Music.kt", "yt/Solver.kt", "yt/YouTube.kt",
+    take.set(listOf("Store.kt", "Official.kt", "Player.kt", "Party.kt", "Downloads.kt", "Copies.kt", "Updater.kt", "yt/Lyrics.kt", "yt/Music.kt", "yt/Solver.kt", "yt/YouTube.kt",
         "ui/Theme.kt", "ui/Intro.kt", "ui/Parts.kt", "ui/Verses.kt", "ui/Home.kt", "ui/Library.kt", "ui/Detail.kt", "ui/Find.kt", "ui/Pick.kt", "ui/PartyPage.kt", "ui/Setup.kt", "ui/PlayerView.kt"))
     rules.set(mapOf(
         "ui/Theme.kt" to WATER,
