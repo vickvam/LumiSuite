@@ -185,13 +185,15 @@ fun Composer(p: Project, live: Live, slot: String = p.id, foot: Boolean = true, 
     LaunchedEffect(edit?.id) { if (edit != null) { aside = text; set(edit.text); files.clear(); files += edit.files } }
     fun leave() { set(aside); aside = ""; files.clear(); edited() }
     // a keyboard may hand in once more what it was still spelling when it was sent
-    val off = remember { arrayOf<Any>("", 0L) }
+    // after the first message of a new chat this field is finished, however late the keyboard is
+    val off = App.sent; val over = remember(p.id) { booleanArrayOf(false) }
+    fun late(t: String) = over[0] || text.isEmpty() && t.isNotBlank() && t.trim() == off[0] && now() - off[1] as Long < 3000
     fun send() { if (text.isBlank() && files.isEmpty()) return
         val t = text.trim(); val l = files.toList(); off[0] = t; off[1] = now()
         if (edit != null) { if (!sure && p.msgs.dropWhile { it.id != edit.id }.count { it.from == "kamu" } > 1) sure = true else { sure = false; live.again(edit.id, t, l); leave() }; return }
         if (slot == p.id) { live.say(t, to, l); set(""); files.clear() }
         else App.act { if (p.lead.model.isEmpty()) { App.say("Hubungkan AI dulu di Pengaturan"); return@act }; App.k.trouble(p)?.let { App.say(it); return@act }; if (App.drafts[slot].orEmpty().isBlank() && files.isEmpty()) return@act
-            set(""); files.clear(); App.begun(); live.edit { it.copy(title = t.replace(Regex("^(/\\S+\\s+)+"), "").lineSequence().first().trim().take(60).ifEmpty { "Chat" }, made = now()) }; live.say(t, "", l); App.go(Place.Work(p.id)) } }
+            over[0] = true; off[1] = now(); set(""); files.clear(); App.begun(); live.edit { it.copy(title = t.replace(Regex("^(/\\S+\\s+)+"), "").lineSequence().first().trim().take(60).ifEmpty { "Chat" }, made = now()) }; live.say(t, "", l); App.go(Place.Work(p.id)) } }
     val on = text.isNotBlank() || files.isNotEmpty(); val w = water
     // somebody of the team who can't see gets a picture: say so now, not later
     val blind = files.any { it.isImage } && (p.member(to) ?: p.lead).let { m -> App.model(m.provider, m.model)?.second?.seesImage == false }
@@ -202,7 +204,7 @@ fun Composer(p: Project, live: Live, slot: String = p.id, foot: Boolean = true, 
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(w.panel).border(1.dp, w.line, RoundedCornerShape(24.dp)).padding(6.dp)) {
             if (files.isNotEmpty()) LazyRow(Modifier.padding(start = 6.dp, end = 6.dp, top = 4.dp, bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { items(files.toList(), { it.id }) { a -> Box { if (a.isImage) { val b by picture(live, a); Box(Modifier.size(84.dp, 64.dp).clip(RoundedCornerShape(12.dp)).background(w.line).press { draw = a }) { b?.let { Image(it, a.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }; Sym(Icons.Rounded.Draw, "Coret ${a.name}", 16.dp, Color.White, Modifier.align(Alignment.BottomStart).padding(4.dp)) } } else Row(Modifier.height(64.dp).clip(RoundedCornerShape(12.dp)).background(w.glass).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) { Sym(Icons.Rounded.Description, null, 18.dp, w.soft); Text(a.name, Modifier.padding(start = 8.dp).widthIn(max = 150.dp), w.text, style = Type.small, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 Box(Modifier.align(Alignment.TopEnd).padding(3.dp).size(22.dp).clip(CircleShape).background(Color(0xB3030F2C)).press { files.remove(a) }, Alignment.Center) { Sym(Icons.Rounded.Close, "Buang ${a.name}", 14.dp, Color.White) } } } }
-            BasicTextField(field, { if (text.isNotEmpty() || it.text.isBlank() || it.text.trim() != off[0] || now() - off[1] as Long > 1200) { field = it; set(it.text) } }, Modifier.fillMaxWidth().heightIn(min = 40.dp, max = 190.dp).padding(horizontal = 12.dp, vertical = 9.dp).semantics { contentDescription = "Tulis pesan" }.onPreviewKeyEvent { e ->
+            BasicTextField(field, { if (!late(it.text)) { field = it; set(it.text) } }, Modifier.fillMaxWidth().heightIn(min = 40.dp, max = 190.dp).padding(horizontal = 12.dp, vertical = 9.dp).semantics { contentDescription = "Tulis pesan" }.onPreviewKeyEvent { e ->
                 if (isDesk && e.type == KeyEventType.KeyDown && e.key == Key.Enter && !e.isShiftPressed && !e.isCtrlPressed) { if (fits.isNotEmpty() && every.none { it.call.equals(typed, true) }) put(fits[0]) else send(); true }
                 else if (isDesk && e.type == KeyEventType.KeyDown && e.key == Key.Tab && fits.isNotEmpty()) { put(fits[0]); true }
                 else if (isDesk && e.type == KeyEventType.KeyDown && e.key == Key.V && e.isCtrlPressed) pastedImage()?.let { take("tempelan.png", "image/png", it); true } ?: false else false }, textStyle = Type.body.copy(color = w.text), cursorBrush = SolidColor(w.accent),

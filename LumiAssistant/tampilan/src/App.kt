@@ -54,6 +54,8 @@ object App {
     fun chat(): Live = blank ?: k.sketch(Project(newId(), "Chat baru", "tanya", team = listOf(k.lastChat?.takeIf { x -> k.provider(x.provider)?.let(k::ready) == true }?.let { Member("m", it.name.ifEmpty { it.model }, "", it.provider, it.model, it.effort, "", true) } ?: talker()))).also { blank = it }
     fun talker(): Member = (projects.firstOrNull { it.place == "tanya" }?.lead?.takeIf { x -> k.provider(x.provider)?.let(k::ready) == true } ?: firstModel()?.let { (p, m) -> Member("m", m.title, "", p.id, m.id) } ?: Member("m", "AI")).copy(id = "m", lead = true, md = "")
     fun begun() { blank = null }
+    /** What was sent last, and when */
+    val sent = arrayOf<Any>("", 0L)
     fun back() { places.removeLastOrNull() }
     fun open(i: Int) { places.clear(); tab = i; top++ }
     /** Counts up when a page should begin at its top */
