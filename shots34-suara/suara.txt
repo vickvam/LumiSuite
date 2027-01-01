@@ -1,8 +1,0 @@
-KENCANG : KENCANG volume=100% lagu kencang, bawaan Android: mati -9.8 dB, semua +3: -6.0, semua +6: -8.2, semua +15: -1.7
-KENCANG : KENCANG volume=100% lagu kencang, LumiMusic: mati -9.8 dB, semua +3: +3.2, semua +6: +4.3, semua +15: +4.4
-KENCANG : KENCANG volume=100% lagu pelan, bawaan Android: mati -31.3 dB, semua +3: -6.0, semua +6: -8.2, semua +15: -1.7
-KENCANG : KENCANG volume=100% lagu pelan, LumiMusic: mati -31.3 dB, semua +3: +3.4, semua +6: +6.8, semua +15: +13.6
-KENCANG : KENCANG volume=50% lagu kencang, bawaan Android: mati -34.8 dB, semua +3: +3.0, semua +6: +6.8, semua +15: +23.3
-KENCANG : KENCANG volume=50% lagu kencang, LumiMusic: mati -34.8 dB, semua +3: +3.1, semua +6: +4.3, semua +15: +4.4
-KENCANG : KENCANG volume=50% lagu pelan, bawaan Android: mati -56.3 dB, semua +3: +3.0, semua +6: +6.8, semua +15: +23.3
-KENCANG : KENCANG volume=50% lagu pelan, LumiMusic: mati -56.3 dB, semua +3: +3.4, semua +6: +6.8, semua +15: +13.6
