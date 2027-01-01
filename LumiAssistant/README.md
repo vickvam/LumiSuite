@@ -38,3 +38,8 @@ java -cp "$(./gradlew -q :mesin:jalur | sed -n 's/^JALUR //p')" lumi.assistant.u
 ```
 
 `lumiassistant.yml` menjalankannya, lalu berjalan di emulator Android 14 dan 17 (`tools/smoke.sh`) dan di Windows (`windows/pc/test/Jalan.kt`). `lumiassistant-cloud-uji.yml` mencoba langkah cloud di mesin GitHub sungguhan (cabang `asisten-…`).
+
+## Arsip dan folder perangkat
+
+- ZIP dibuka langsung. RAR, 7z, tar, dan lainnya dibuka oleh libarchive: di HP lewat [libarchive-android](https://github.com/zhanghai/libarchive-android), di Windows lewat `tar.exe` bawaan. Arsip berkata sandi tidak bisa dibuka.
+- AI hanya melihat folder yang dipilih di Pengaturan, dan alatnya hanya bisa membaca (`inti/src/Pack.kt`, kelas `Peek`).

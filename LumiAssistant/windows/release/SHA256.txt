@@ -1,1 +1,1 @@
-8e2b27bf334eefe187acae9faa6ef87f7f33714834dfccf3df430c70824947b5  LumiAssistant-Windows.exe
+f8a6c167235eccce9a88423b3e2206f42835f87ee802ef25e04c52577458806c  LumiAssistant-Windows.exe
