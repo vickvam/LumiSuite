@@ -21,7 +21,14 @@ import java.util.concurrent.ConcurrentHashMap
  * clients, and nothing is signed in or stored here.
  */
 class Api : Source {
-    private val base = "https://h5-api.aoneroom.com/wefeed-h5api-bff"
+    private val bases = listOf(
+        "https://h5-api.aoneroom.com/wefeed-h5api-bff",
+        "https://moviebox26.com/wefeed-h5api-bff",
+        "https://officialmoviebox.com/wefeed-h5api-bff",
+        "https://netfilm.world/wefeed-h5api-bff",
+        "https://mzfi.me/wefeed-h5api-bff",
+    )
+    @Volatile private var bestBase: String? = bases.first()
     private val site = "moviebox.ph"
     private val browser = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36"
     private val jsonType = "application/json".toMediaType()
@@ -32,7 +39,7 @@ class Api : Source {
     @Volatile private var lastHomeAt = 0L
     private val detailCache = ConcurrentHashMap<String, Cache>()
     private data class Cache(val at: Long, val data: JSONObject)
-    private data class Reply(val status: Int, val json: JSONObject?)
+    private data class Reply(val status: Int, val json: JSONObject?, val user: String? = null, val cookies: List<String> = emptyList())
 
     override val name = "MovieBox"
 
@@ -269,40 +276,63 @@ class Api : Source {
         }
     }
 
+    private fun order(): List<String> {
+        val out = LinkedHashSet<String>()
+        bestBase?.let(out::add)
+        out += bases
+        return out.toList()
+    }
+
     private fun send(path: String, method: String, body: JSONObject?, query: Map<String, String>, withToken: Boolean): Reply {
-        val builder = Request.Builder()
-            .url(address(path, query))
-            .header("User-Agent", browser)
-            .header("Accept", "application/json")
-            .header("Referer", "https://moviebox.ph/")
-            .header("Origin", "https://moviebox.ph")
-            .header("X-Client-Info", JSONObject().put("timezone", TimeZone.getDefault().id).toString())
-            .header("X-Request-Lang", "en")
-        val now = token
-        if (withToken && now != null) {
-            builder.header("Authorization", "Bearer $now").header("Cookie", "token=$now")
-        } else {
-            builder.header("X-Client-Token", clientToken())
-        }
-        if (method == "POST") {
-            builder.header("Content-Type", "application/json").post((body ?: JSONObject()).toString().toRequestBody(jsonType))
-        } else builder.get()
-        return mbHttp.newCall(builder.build()).execute().use { r ->
-            val text = r.body?.string().orEmpty()
-            r.header("x-user")?.let { absorb(it) }
-            r.headers("Set-Cookie").forEach { c ->
+        val until = System.currentTimeMillis() + 14_000
+        var lastError: Throwable? = null
+        var lastReply: Reply? = null
+        for ((i, base) in order().withIndex()) {
+            if (i > 0 && System.currentTimeMillis() > until) break
+            val builder = Request.Builder()
+                .url(address(base, path, query))
+                .header("User-Agent", browser)
+                .header("Accept", "application/json")
+                .header("Referer", "https://moviebox.ph/")
+                .header("Origin", "https://moviebox.ph")
+                .header("X-Client-Info", JSONObject().put("timezone", TimeZone.getDefault().id).toString())
+                .header("X-Request-Lang", "en")
+            val now = token
+            if (withToken && now != null) {
+                builder.header("Authorization", "Bearer $now").header("Cookie", "token=$now")
+            } else {
+                builder.header("X-Client-Token", clientToken())
+            }
+            if (method == "POST") {
+                builder.header("Content-Type", "application/json").post((body ?: JSONObject()).toString().toRequestBody(jsonType))
+            } else builder.get()
+            val attempt = runCatching {
+                mbHttp.newCall(builder.build()).execute().use { r ->
+                    val text = r.body?.string().orEmpty()
+                    val json = runCatching { JSONObject(text) }.getOrNull()
+                    Reply(r.code, json, r.header("x-user"), r.headers("Set-Cookie"))
+                }
+            }
+            val reply = attempt.getOrNull()
+            if (reply == null) { lastError = attempt.exceptionOrNull(); continue }
+            lastReply = reply
+            if (reply.json == null) continue
+            bestBase = base
+            reply.user?.let(::absorb)
+            reply.cookies.forEach { c ->
                 Regex("(?:^|;\\s*)token=([^;]+)").find(c)?.groupValues?.getOrNull(1)?.takeIf { it.isNotBlank() }?.let { token = it }
             }
-            val json = runCatching { JSONObject(text) }.getOrNull()
-            Reply(r.code, json)
+            return Reply(reply.status, reply.json)
         }
+        if (lastReply != null) return Reply(lastReply.status, null)
+        throw (lastError ?: IOException("Tidak bisa terhubung. Periksa internet Anda."))
     }
 
     private fun absorb(header: String) {
         runCatching { JSONObject(header).optString("token") }.getOrNull()?.takeIf { it.isNotBlank() }?.let { token = it }
     }
 
-    private fun address(path: String, query: Map<String, String>): String {
+    private fun address(base: String, path: String, query: Map<String, String>): String {
         val all = linkedMapOf("host" to site).apply { putAll(query) }
         return base + path + "?" + all.entries.joinToString("&") { enc(it.key) + "=" + enc(it.value) }
     }

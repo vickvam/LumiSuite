@@ -25,19 +25,30 @@ import javax.crypto.Mac
 import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
 
-/** One shared, short client for the two MovieBox endpoints (the catalog and the encrypted player). */
+/** One shared, short client for the catalogue endpoints of MovieBox. */
 internal val mbHttp: OkHttpClient by lazy {
     OkHttpClient.Builder()
-        .connectTimeout(12, TimeUnit.SECONDS)
-        .readTimeout(15, TimeUnit.SECONDS)
-        .callTimeout(22, TimeUnit.SECONDS)
+        .connectTimeout(8, TimeUnit.SECONDS)
+        .readTimeout(10, TimeUnit.SECONDS)
+        .callTimeout(12, TimeUnit.SECONDS)
+        .build()
+}
+
+/** The encrypted player is asked before anything plays, so a host that doesn't answer is left behind quickly. */
+private val playHttp: OkHttpClient by lazy {
+    OkHttpClient.Builder()
+        .connectTimeout(4, TimeUnit.SECONDS)
+        .readTimeout(6, TimeUnit.SECONDS)
+        .callTimeout(8, TimeUnit.SECONDS)
         .build()
 }
 
 /**
- * MovieBox's encrypted play/v2 (`officialmoviebox.com`), the same handshake the web player makes.
- * A P-256 ECDH session is negotiated once, then play requests are signed with HMAC-SHA256 and the
- * answer comes back as AES-256-GCM. The links inside are full-length MP4s (with the app in disguise).
+ * MovieBox's encrypted play/v2, the same handshake the web player makes. A P-256 ECDH session is
+ * negotiated once, then play requests are signed with HMAC-SHA256 and the answer comes back as
+ * AES-256-GCM. The links inside are full-length MP4s (with the app in disguise).
+ * The service is reachable on several of MovieBox's hosts; they all accept the same session, so a
+ * host that is blocked or slow on one network is skipped for the next one.
  */
 internal object PlayV2 {
     const val BASE = "https://officialmoviebox.com"
@@ -51,6 +62,14 @@ internal object PlayV2 {
     private const val CAPTION_PATH = "/wefeed-h5api-bff/subject/caption"
     private const val PREVIEW_LIMIT = 960
     private const val TIMEZONE = "Asia/Jakarta"
+    private val HOSTS = listOf(
+        "https://officialmoviebox.com",
+        "https://moviebox26.com",
+        "https://h5-api.aoneroom.com",
+        "https://netfilm.world",
+        "https://mzfi.me",
+    )
+    private val RETRY_REASONS = setOf("KEY_MISSING", "KEY_EXPIRED_OR_NOT_FOUND", "IP_MISMATCH", "SITE_MISMATCH")
 
     data class Stream(val id: String, val url: String, val resolution: Int, val format: String, val size: Long, val signKey: String, val signCookie: String)
     data class Caption(val language: String, val name: String, val url: String)
@@ -60,6 +79,16 @@ internal object PlayV2 {
     private val lock = Any()
     private val random = SecureRandom()
     @Volatile private var session: Session? = null
+    /** The host that answered last, tried first next time so plays start without waiting on a blocked one. */
+    @Volatile private var bestHost: String? = null
+
+    private fun hosts(first: String? = null): List<String> {
+        val order = LinkedHashSet<String>()
+        first?.let(order::add)
+        bestHost?.let(order::add)
+        order += HOSTS
+        return order.toList()
+    }
 
     fun resolve(subjectId: String, detailPath: String, season: Int, episode: Int): Play? {
         if (subjectId.isBlank() || detailPath.isBlank()) return null
@@ -147,53 +176,61 @@ internal object PlayV2 {
 
     private fun fetchPlay(entries: List<Pair<String, String>>, referer: String): JSONObject? {
         val query = entries.joinToString("&") { enc(it.first) + "=" + enc(it.second) }
-        val url = "$BASE$PLAY_PATH?$query"
-        for (attempt in 0..1) {
-            val s = session(referer, force = attempt > 0) ?: return null
-            val requestId = b64u(ByteArray(16).also(random::nextBytes))
-            val timestamp = ((System.currentTimeMillis() + s.offsetMs) / 1000L).toString()
-            val signature = b64u(hmacSha256(s.signKey, signPayload(entries, s.kid, requestId, timestamp)))
-            val request = Request.Builder().url(url)
-                .header("Cookie", "token=")
-                .header("Accept", "application/json")
-                .header("User-Agent", UA)
-                .header("x-client-info", "{\"timezone\":\"$TIMEZONE\"}")
-                .header("x-source", "")
-                .header("X-Request-Lang", "en")
-                .header("Referer", referer)
-                .header("Origin", BASE)
-                .header("X-Play-Fingerprint", fingerprint(referer))
-                .header("X-Play-Key-Id", s.kid)
-                .header("X-Play-Request-Id", requestId)
-                .header("X-Play-Sign-Version", SIGN_VERSION)
-                .header("X-Play-Timestamp", timestamp)
-                .header("X-Play-Signature", signature)
-                .get().build()
-            val body = runCatching {
-                mbHttp.newCall(request).execute().use { r ->
-                    val text = r.body?.string().orEmpty()
-                    JSONObject(text)
+        val hard = System.currentTimeMillis() + 16_000
+        for (round in 0..1) {
+            val s = session(referer, force = round > 0) ?: return null
+            val until = minOf(hard, System.currentTimeMillis() + 8_000)
+            if (System.currentTimeMillis() > hard) break
+            var stale = false
+            for (host in hosts()) {
+                if (System.currentTimeMillis() > until) break
+                val requestId = b64u(ByteArray(16).also(random::nextBytes))
+                val timestamp = ((System.currentTimeMillis() + s.offsetMs) / 1000L).toString()
+                val signature = b64u(hmacSha256(s.signKey, signPayload(entries, s.kid, requestId, timestamp)))
+                val request = Request.Builder().url("$host$PLAY_PATH?$query")
+                    .header("Cookie", "token=")
+                    .header("Accept", "application/json")
+                    .header("User-Agent", UA)
+                    .header("x-client-info", "{\"timezone\":\"$TIMEZONE\"}")
+                    .header("x-source", "")
+                    .header("X-Request-Lang", "en")
+                    .header("Referer", referer)
+                    .header("Origin", BASE)
+                    .header("X-Play-Fingerprint", fingerprint(referer))
+                    .header("X-Play-Key-Id", s.kid)
+                    .header("X-Play-Request-Id", requestId)
+                    .header("X-Play-Sign-Version", SIGN_VERSION)
+                    .header("X-Play-Timestamp", timestamp)
+                    .header("X-Play-Signature", signature)
+                    .get().build()
+                val body = runCatching {
+                    playHttp.newCall(request).execute().use { r -> JSONObject(r.body?.string().orEmpty()) }
+                }.getOrNull()
+                if (body == null) continue
+                val reason = body.optString("reason").ifEmpty { body.optString("message") }
+                if (reason in RETRY_REASONS) {
+                    synchronized(lock) { session = null }
+                    if (round == 0) { stale = true; break } else return null
                 }
-            }.getOrNull() ?: if (attempt == 0) continue else return null
-            val reason = body.optString("reason").ifEmpty { body.optString("message") }
-            if (attempt == 0 && reason in setOf("KEY_MISSING", "KEY_EXPIRED_OR_NOT_FOUND", "IP_MISMATCH", "SITE_MISMATCH")) {
-                synchronized(lock) { session = null }
-                continue
+                if (body.optInt("code", -1) != 0) return body
+                val encrypted = body.optJSONObject("data")
+                if (encrypted != null && encrypted.has("iv") && encrypted.has("ciphertext")) {
+                    val plain = runCatching {
+                        val iv = b64uDecode(encrypted.getString("iv"))
+                        val ct = b64uDecode(encrypted.getString("ciphertext"))
+                        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+                        cipher.init(Cipher.DECRYPT_MODE, SecretKeySpec(s.aesKey, "AES"), GCMParameterSpec(128, iv))
+                        cipher.updateAAD(aad(s.kid, s.site, requestId))
+                        val text = String(cipher.doFinal(ct), Charsets.UTF_8)
+                        JSONObject().put("code", 0).put("data", JSONObject(text))
+                    }.getOrNull()
+                    if (plain != null) { bestHost = host; return plain }
+                    continue
+                }
+                bestHost = host
+                return body
             }
-            if (body.optInt("code", -1) != 0) return body
-            val encrypted = body.optJSONObject("data")
-            if (encrypted != null && encrypted.has("iv") && encrypted.has("ciphertext")) {
-                return runCatching {
-                    val iv = b64uDecode(encrypted.getString("iv"))
-                    val ct = b64uDecode(encrypted.getString("ciphertext"))
-                    val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-                    cipher.init(Cipher.DECRYPT_MODE, SecretKeySpec(s.aesKey, "AES"), GCMParameterSpec(128, iv))
-                    cipher.updateAAD(aad(s.kid, s.site, requestId))
-                    val plain = String(cipher.doFinal(ct), Charsets.UTF_8)
-                    JSONObject().put("code", 0).put("data", JSONObject(plain))
-                }.getOrNull() ?: if (attempt == 0) continue else null
-            }
-            return body
+            if (!stale && round == 0) continue
         }
         return null
     }
@@ -208,7 +245,17 @@ internal object PlayV2 {
         return fresh
     }
 
-    private fun negotiate(referer: String): Session? = runCatching {
+    private fun negotiate(referer: String): Session? {
+        val until = System.currentTimeMillis() + 8_000
+        for (host in hosts()) {
+            if (System.currentTimeMillis() > until) break
+            val made = negotiateOn(host, referer)
+            if (made != null) { bestHost = host; return made }
+        }
+        return null
+    }
+
+    private fun negotiateOn(host: String, referer: String): Session? = runCatching {
         val gen = KeyPairGenerator.getInstance("EC")
         gen.initialize(ECGenParameterSpec("secp256r1"), random)
         val pair = gen.generateKeyPair()
@@ -218,7 +265,7 @@ internal object PlayV2 {
         System.arraycopy(fixed32(pub.w.affineX), 0, raw, 1, 32)
         System.arraycopy(fixed32(pub.w.affineY), 0, raw, 33, 32)
         val payload = JSONObject().put("v", VERSION).put("client_public_key", b64u(raw)).toString()
-        val request = Request.Builder().url("$BASE$SESSION_PATH")
+        val request = Request.Builder().url("$host$SESSION_PATH")
             .header("Cookie", "token=")
             .header("Accept", "application/json")
             .header("Content-Type", "application/json")
@@ -229,7 +276,7 @@ internal object PlayV2 {
             .header("Origin", BASE)
             .post(payload.toRequestBody("application/json;charset=UTF-8".toMediaType()))
             .build()
-        mbHttp.newCall(request).execute().use { r ->
+        playHttp.newCall(request).execute().use { r ->
             if (!r.isSuccessful) return null
             val body = JSONObject(r.body?.string().orEmpty())
             if (body.optInt("code", -1) != 0) return null
@@ -259,33 +306,41 @@ internal object PlayV2 {
         }
     }.getOrNull()
 
-    private fun captions(subjectId: String, detailPath: String, streamId: String, format: String, referer: String): List<Caption> = runCatching {
-        val url = "$BASE$CAPTION_PATH?format=${enc(format)}&id=${enc(streamId)}&subjectId=${enc(subjectId)}&detailPath=${enc(detailPath)}"
-        val request = Request.Builder().url(url)
-            .header("Cookie", "token=")
-            .header("Accept", "application/json")
-            .header("User-Agent", UA)
-            .header("x-client-info", "{\"timezone\":\"$TIMEZONE\"}")
-            .header("x-source", "")
-            .header("Referer", referer)
-            .get().build()
-        mbHttp.newCall(request).execute().use { r ->
-            if (!r.isSuccessful) return emptyList()
-            val body = JSONObject(r.body?.string().orEmpty())
-            val data = body.optJSONObject("data") ?: return emptyList()
-            val arr: JSONArray = data.optJSONArray("captions") ?: return emptyList()
-            val out = mutableListOf<Caption>()
-            for (i in 0 until arr.length()) {
-                val o = arr.optJSONObject(i) ?: continue
-                val link = o.optString("url").trim()
-                if (!link.startsWith("https://")) continue
-                val lan = o.optString("lan").trim().ifEmpty { "und" }
-                val name = o.optString("lanName").trim().ifEmpty { lan }
-                out += Caption(lan, name, link)
-            }
-            out.distinctBy { it.language to it.url }
+    private fun captions(subjectId: String, detailPath: String, streamId: String, format: String, referer: String): List<Caption> {
+        val until = System.currentTimeMillis() + 4_000
+        for (host in hosts()) {
+            if (System.currentTimeMillis() > until) break
+            val out = runCatching {
+                val url = "$host$CAPTION_PATH?format=${enc(format)}&id=${enc(streamId)}&subjectId=${enc(subjectId)}&detailPath=${enc(detailPath)}"
+                val request = Request.Builder().url(url)
+                    .header("Cookie", "token=")
+                    .header("Accept", "application/json")
+                    .header("User-Agent", UA)
+                    .header("x-client-info", "{\"timezone\":\"$TIMEZONE\"}")
+                    .header("x-source", "")
+                    .header("Referer", referer)
+                    .get().build()
+                playHttp.newCall(request).execute().use { r ->
+                    if (!r.isSuccessful) return@runCatching emptyList()
+                    val body = JSONObject(r.body?.string().orEmpty())
+                    val data = body.optJSONObject("data") ?: return@runCatching emptyList()
+                    val arr: JSONArray = data.optJSONArray("captions") ?: return@runCatching emptyList()
+                    val got = mutableListOf<Caption>()
+                    for (i in 0 until arr.length()) {
+                        val o = arr.optJSONObject(i) ?: continue
+                        val link = o.optString("url").trim()
+                        if (!link.startsWith("https://")) continue
+                        val lan = o.optString("lan").trim().ifEmpty { "und" }
+                        val name = o.optString("lanName").trim().ifEmpty { lan }
+                        got += Caption(lan, name, link)
+                    }
+                    got.distinctBy { it.language to it.url }
+                }
+            }.getOrElse { emptyList() }
+            if (out.isNotEmpty()) { bestHost = host; return out }
         }
-    }.getOrElse { emptyList() }
+        return emptyList()
+    }
 
     private fun watchReferer(subjectId: String, detailPath: String, movie: Boolean, season: Int, episode: Int): String {
         val se = if (movie) "" else season.coerceAtLeast(1).toString()
