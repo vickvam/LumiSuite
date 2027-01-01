@@ -3,6 +3,7 @@
 ## 1.1.1 — 2 Januari 2027
 
 - Video dan Shorts tetap di pemutar bawaan LumiTube, termasuk saat alamat media ditolak.
+- Saat akses ditolak (403), pemutar memberi jeda sebelum mencoba kembali. Dalam mode otomatis, video bisa turun kualitas. Shorts yang gagal dimuat sebelumnya dicoba lagi saat dibuka.
 - Jika percobaan ulang gagal, aplikasi menampilkan pesan tanpa membuka pemutar lain.
 
 ## 1.0.6
