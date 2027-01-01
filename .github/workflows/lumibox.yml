@@ -32,6 +32,16 @@ jobs:
         env: { LIVE: "1" }
         run: |
           ./gradlew --console=plain :app:testDebugUnitTest -i 2>&1 | grep -E 'LIVE|FAILED|rror|Exception|BUILD|at com.vickvam|went wrong|^> [A-Z]|^e: |not found' ; exit ${PIPESTATUS[0]}
+      - name: Release key
+        env:
+          KEY: ${{ secrets.LUMITUBE_KEYSTORE_BASE64 }}
+          LUMITUBE_KEYSTORE_PASSWORD: ${{ secrets.LUMITUBE_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KEY" ]; then
+            echo "$KEY" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            echo "LUMITUBE_KEYSTORE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+            echo "LUMITUBE_KEYSTORE_PASSWORD=$LUMITUBE_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          fi
       - name: Build the APKs
         run: |
           ./gradlew --console=plain :app:assembleRelease :app:assembleSmoke 2>&1 | grep -vE '^(> Task|w: )' ; exit ${PIPESTATUS[0]}

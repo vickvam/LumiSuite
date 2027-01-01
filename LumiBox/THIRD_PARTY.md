@@ -10,6 +10,10 @@ LumiBox dirilis di bawah GPL-3.0 (lihat `LICENSE`).
 
 Tata letak dan gesturnya mengikuti kebiasaan aplikasi menonton pada umumnya. Tidak ada kode, logo, ikon, gambar, atau font aplikasi lain di dalam LumiBox.
 
+## Katalog MovieBox
+
+Sejak versi 1.1.0 katalog bawaan mengambil daftar film, gambar poster, dan alamat video dari layanan MovieBox (API publik `h5-api.aoneroom.com` dan `officialmoviebox.com`). LumiBox bukan buatan MovieBox dan tidak berafiliasi dengannya; film dan gambarnya milik pembuat dan penyedia masing-masing. Sumber tiap judul ditampilkan di halaman film. Katalog sendiri bisa dipasang lewat folder `api`.
+
 ## Film
 
 Filmnya tidak ada di dalam aplikasi; diputar dari Internet Archive. Gambar di `app/src/main/assets/films/` adalah bingkai dari film itu sendiri yang dipotong dan diperkecil, dengan ketentuan yang sama seperti filmnya.

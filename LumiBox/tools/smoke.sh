@@ -1,5 +1,5 @@
 #!/bin/bash
-# Walks through the app on an emulator and keeps a picture of every step in shots/. The films come from the Internet Archive, as on a phone.
+# Walks through the app on an emulator and keeps a picture of every step in shots/. The films come from MovieBox, as on a phone.
 # smoke.sh <apk> [film|serial|halaman|bersih]: only that part
 set -x
 P=com.vickvam.lumibox; mkdir -p shots; N=0
@@ -55,19 +55,19 @@ player() {
 [ "${2:-film}" = film ] && player
 # the end of a film, and what follows
 serial() {
-  buka; sleep 2; tap Cari; sleep 2; adb shell input text caminandes; sleep 3; tap Caminandes tail; shot serial 4; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/3)) 400; shot episode 2; tap "1. Llama Drama"; main; sleep 1; kendali; shot intro 0.3; tap "Lewati Intro"; sleep 1; putar "setelah lewati intro"; tap Episode; shot daftar_episode 1.5; adb shell input keyevent BACK; lanjut
+  buka; sleep 2; tap Cari; sleep 2; adb shell input text avatar; sleep 4; tap "Avatar: The Last Airbender S1-S2" tail; shot serial 4; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/3)) 400; shot episode 2; tap "1. Episode 1"; main; sleep 1; kendali; shot intro 0.3; tap Episode; shot daftar_episode 1.5; adb shell input keyevent BACK; lanjut
   sleep 1; adb shell input swipe $((H*2/5)) $((W/2)) $((H*3/5)) $((W/2)) 400; sleep 1; for i in 1 2 3 4; do [ "$(pos)" -gt 62000 ] 2>/dev/null && break; adb shell input swipe $((H*2/5)) $((W/2)) $((H*3/5)) $((W/2)) 400; sleep 3; done
   for i in $(seq 1 30); do [ "$(pos)" -gt 76300 ] 2>/dev/null && break; sleep 0.7; done; shot berikutnya 0.2; shot berikutnya2 0.6; shot berikutnya3 0.6; putar "di kredit"; sleep 11; main; putar "episode kedua"; shot episode2 1; kendali; tap "Episode Berikutnya"; sleep 3; main; putar "episode ketiga"; for i in $(seq 1 12); do [ "$(pos)" -gt 125000 ] 2>/dev/null && break; adb shell input swipe $((H*2/5)) $((W/2)) $((H*3/5)) $((W/2)) 400; sleep 2.5; done; sleep 30; shot selesai 2; tutup; shot serial_kembali 3; }
 [ "${2:-serial}" = serial ] && serial
 # without internet: what was downloaded plays
 unduh() {
-  adb shell input keyevent BACK; sleep 1; tap Beranda tail; sleep 1; tap Cari; sleep 2; adb shell input text coffee; sleep 3; tap "Coffee Run" tail; sleep 3; tap Download; shot unduh 3; for i in $(seq 1 60); do ui | grep -q Terunduh && break; sleep 2; done; shot terunduh 0; tap Kembali; adb shell input keyevent BACK; sleep 1; tap Unduhan; shot unduhan 2
-  adb shell svc wifi disable; adb shell svc data disable; sleep 6; shot offline 1; tap "Coffee Run"; main 15; sleep 3; putar "tanpa internet"; shot offline_putar 1; tutup; tap Beranda tail; shot offline_beranda 2; tap Sintel; sleep 3; tap Putar; shot offline_galat 5; adb shell input keyevent BACK; sleep 1; tutup
+  adb shell input keyevent BACK; sleep 1; tap Beranda tail; sleep 1; tap Cari; sleep 2; adb shell input text sintel; sleep 3; tap Sintel tail; sleep 3; tap Download; shot unduh 3; for i in $(seq 1 60); do ui | grep -q Terunduh && break; sleep 2; done; shot terunduh 0; tap Kembali; adb shell input keyevent BACK; sleep 1; tap Unduhan; shot unduhan 2
+  adb shell svc wifi disable; adb shell svc data disable; sleep 6; shot offline 1; tap Sintel; main 15; sleep 3; putar "tanpa internet"; shot offline_putar 1; tutup; tap Beranda tail; shot offline_beranda 2; tap Sintel; sleep 3; tap Putar; shot offline_galat 5; adb shell input keyevent BACK; sleep 1; tutup
   adb shell svc wifi enable; adb shell svc data enable; sleep 12; tap Kembali; sleep 1; }
 [ "${2:-serial}" = serial ] && unduh
 # all pages
 halaman() { # name of the look
-  buka; sleep 3; tap Beranda tail; sleep 1; tap Beranda tail; shot beranda_$1 3; for i in 1 2 3 4; do adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 500; shot beranda_$1$i 1.5; done; tap Beranda tail; sleep 1; tap Serial; shot serial_$1 2; tap "Tampilkan semua"; sleep 1; tap Kategori; shot kategori_$1 2; tap Horor; shot horor_$1 2; tap Kembali; sleep 1
+  buka; sleep 3; tap Beranda tail; sleep 1; tap Beranda tail; shot beranda_$1 3; for i in 1 2 3 4; do adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 500; shot beranda_$1$i 1.5; done; tap Beranda tail; sleep 1; tap Serial; shot serial_$1 2; tap "Tampilkan semua"; sleep 1; tap Kategori; shot kategori_$1 2; tap Horror; shot horor_$1 2; tap Kembali; sleep 1
   adb shell input swipe $((W*3/4)) $((H/3)) $((W/4)) $((H/3)) 250; shot pahlawan_$1 1; adb shell input swipe $((W/2)) $((H/3)) $((W/2)) $((H/3)) 900; shot menu_$1 1.5; adb shell input keyevent BACK; sleep 1
   tap Klip; shot klip_$1 9; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/5)) 400; shot klip2_$1 9; tap "Baru &amp; Populer" tail; shot baru_$1 2; tap "10 Film Teratas"; shot teratas_$1 2; tap Saya tail; shot saya_$1 2; tap Pengaturan; shot atur_$1 1.5; for i in 1 2 3; do adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/5)) 500; shot atur_$1$i 1; done; tap "Atur ke default"; shot atur_ulang_$1 1; tap Batal; tap Kembali; sleep 1; }
 semua() {
@@ -82,9 +82,9 @@ tulis settings.json '{"mode":"Performance","downloadWifiOnly":false}'; adb shell
 # cleared away from the recent apps while the process lives on: clean again, and nothing is lost
 buang() { adb shell input keyevent HOME; sleep 2; for k in 1 2 3; do adb shell input keyevent KEYCODE_APP_SWITCH; sleep 3; adb shell input swipe $((W/2)) $((H/2)) $((W/2)) 60 150; sleep 3; [ "$(adb shell dumpsys activity recents | grep 'Recent #' | grep -c $P)" = 0 ] && break; adb shell input keyevent HOME; sleep 2; done; I=$(adb shell am stack list | grep $P | grep -oE "taskId=[0-9]+" | head -1 | cut -d= -f2); [ -n "$I" ] && { echo "DIBUANG LEWAT PERINTAH $I"; adb shell am stack remove $I; sleep 2; }; adb shell input keyevent HOME; sleep 1; echo "TERSISA DI TERBARU: $(adb shell dumpsys activity recents | grep 'Recent #' | grep -c $P)"; }
 bersih() {
-  tulis settings.json '{"mode":"Balance","floating":false}'; buka; sleep 8; tap Spring; sleep 4; tap "Daftar Saya"; tap Putar; main; sleep 14; putar "sebelum dibersihkan"; buang; putar "sudah dibersihkan, harus bukan PLAYING"; buka; shot dibersihkan 7; putar "dibuka lagi, harus NONE"; tap Saya tail; shot data_utuh 2
+  tulis settings.json '{"mode":"Balance","floating":false}'; buka; sleep 8; tap Cari; sleep 2; adb shell input text sintel; sleep 3; tap Sintel tail; sleep 4; tap "Daftar Saya"; tap Putar; main; sleep 14; putar "sebelum dibersihkan"; buang; putar "sudah dibersihkan, harus bukan PLAYING"; buka; shot dibersihkan 7; putar "dibuka lagi, harus NONE"; tap Saya tail; shot data_utuh 2
   tap Pengaturan; sleep 1; buang; adb shell am kill $P; buka; shot dibersihkan2 7
-  tulis settings.json '{"mode":"Balance"}'; buka; sleep 7; tap Spring; sleep 3; tap "Lanjutkan"; main; sleep 5; putar "dilanjutkan"; adb shell input keyevent HOME; sleep 3; shot pip_kecil 0; echo "PIP: $(pinned)"
+  tulis settings.json '{"mode":"Balance"}'; buka; sleep 7; tap Cari; sleep 2; adb shell input text sintel; sleep 3; tap Sintel tail; sleep 4; tap "Lanjutkan"; main; sleep 5; putar "dilanjutkan"; adb shell input keyevent HOME; sleep 3; shot pip_kecil 0; echo "PIP: $(pinned)"
   B=$(adb shell am stack list | grep "$P" | grep -oE 'bounds=\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | head -1 | grep -oE '[0-9]+' | tr '\n' ' '); set -- $B; echo "KOTAK $B"; [ $# = 4 ] && { adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); shot pip_tombol 1; adb shell input tap $(($3-40)) $(($2+40)); sleep 3; echo "PIP ditutup: $(pinned)"; putar "PiP ditutup, harus bukan PLAYING"; buka; shot setelah_pip 6; }; }
 [ "${2:-bersih}" = bersih ] && bersih
 echo "GALAT $(adb logcat -d -b crash | head -60)"; adb logcat -d | grep -iE "ANR in|FATAL" | head; adb logcat -d -s Lumi:I | tail -60 > shots/lumi.txt; adb logcat -d | grep -E "ExoPlayer|lumibox" | tail -300 > shots/log.txt; true
