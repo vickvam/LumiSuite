@@ -180,13 +180,35 @@ object Now {
         val s = when {
             local -> Stream(listOf(Video(f.id)))
             saved != null -> saved.stream()
-            else -> runCatching { withTimeout(25_000) { Catalog.source.stream(f.id, episode?.id) } }.getOrElse { return fail(it) }
+            else -> try {
+                fetchStream(f, episode)
+            } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
+                if ((episode?.id ?: film?.id) != key) return
+                return fail(IOException("Terlalu lama tidak ada jawaban. Coba lagi."))
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                if ((episode?.id ?: film?.id) != key) return
+                return fail(e)
+            }
         }
         if ((episode?.id ?: film?.id) != key) return
         if (s.videos.isEmpty()) return fail(IOException("Film ini belum punya video"))
         stream = s; offline = local || saved != null
         val top = if (wish > 0) wish else Store.quality.most
         load(best(s.videos, top), from, true)
+    }
+
+    /** Asked once more by itself when the first answer doesn't come, so a passing fault doesn't need a tap. */
+    private suspend fun fetchStream(f: Film, ep: Episode?): Stream = withTimeout(35_000) {
+        try {
+            Catalog.source.stream(f.id, ep?.id)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            delay(700)
+            Catalog.source.stream(f.id, ep?.id)
+        }
     }
 
     private fun load(v: Video, from: Double, go: Boolean) {
@@ -212,7 +234,7 @@ object Now {
         if (!Store.online) return fail(e)
         val other = s.videos.filter { it.height in 1 until v.height.coerceAtLeast(1) }.maxByOrNull { it.height } ?: s.videos.firstOrNull { it !== v }
         when {
-            tries == 1 -> { loading = true; asked = Store.scope.launch { delay(600); runCatching { withTimeout(25_000) { Catalog.source.stream(film!!.id, episode?.id) } }.onSuccess { stream = it; load(it.videos.firstOrNull { x -> x.height == v.height } ?: best(it.videos, v.height), here, true) }.onFailure { fail(it) } } }
+            tries == 1 -> { loading = true; asked = Store.scope.launch { delay(600); val f = film ?: return@launch; val ep = episode; val at0 = here; try { val s = fetchStream(f, ep); if (film?.id != f.id || episode?.id != ep?.id) return@launch; stream = s; load(s.videos.firstOrNull { x -> x.height == v.height } ?: best(s.videos, v.height), at0, true) } catch (e: kotlinx.coroutines.CancellationException) { if (e !is kotlinx.coroutines.TimeoutCancellationException) throw e else fail(IOException("Terlalu lama tidak ada jawaban. Coba lagi.")) } catch (e: Throwable) { if (film?.id == f.id && episode?.id == ep?.id) fail(e) } } }
             tries <= 3 && other != null -> { loading = true; load(other, here, true) }
             e.errorCode in 4000..4999 -> { loading = false; problem = "HP ini tidak bisa memutar format video ini" }
             else -> { loading = false; problem = if (e.errorCode == PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS) "Server menolak video ini. Coba lagi sebentar lagi." else whyNot(e.cause) }
@@ -295,6 +317,8 @@ object Peek {
     var ratio by mutableFloatStateOf(16f / 9); private set
     var loud by mutableStateOf(false); private set
     var running by mutableStateOf(false); private set
+    /** The video behind it couldn't be fetched (yet); a tap asks again */
+    var trouble by mutableStateOf(false); private set
     private var from = 0L
     private var span = 0L
     private var asked: Job? = null
@@ -317,12 +341,18 @@ object Peek {
 
     /** A scene of a film, from `at` for `long` seconds, then again. `sound`: whether it's heard. */
     fun show(name: String, film: String, episode: String?, at: Int, long: Int, sound: Boolean) {
-        if (key == name || Now.open) return
-        stop(); key = name; loud = sound
+        if (Now.open || (key == name && !trouble)) return
+        stop(); key = name; loud = sound; trouble = false
         asked = Store.scope.launch {
-            val saved = Downloads.ready(episode ?: film)
-            val s = saved?.stream() ?: runCatching { withTimeout(20_000) { Catalog.source.stream(film, episode) } }.getOrNull() ?: return@launch stop(name)
-            if (key != name || s.videos.isEmpty()) return@launch
+            var s: Stream? = Downloads.ready(episode ?: film)?.stream()
+            for (attempt in 0..1) {
+                if (s?.videos?.isNotEmpty() == true) break
+                if (attempt > 0) delay(700)
+                if (key != name) return@launch
+                s = runCatching { withTimeout(25_000) { Catalog.source.stream(film, episode) } }.getOrNull()
+            }
+            if (key != name) return@launch
+            if (s == null || s.videos.isEmpty()) { trouble = true; return@launch }
             val p = exo
             net.setDefaultRequestProperties(s.headers)
             from = at * 1000L; span = long * 1000L
@@ -342,6 +372,6 @@ object Peek {
         else if (p.playbackState != Player.STATE_BUFFERING) p.seekTo((t * 1000).toLong())
     }
 
-    fun stop(name: String? = null) { if (name != null && key != name) return; asked?.cancel(); key = null; drawn = null; loud = false; made?.run { stop(); clearMediaItems() } }
+    fun stop(name: String? = null) { if (name != null && key != name) return; asked?.cancel(); key = null; drawn = null; loud = false; trouble = false; made?.run { stop(); clearMediaItems() } }
     fun free() { stop(); made?.release(); made = null }
 }
