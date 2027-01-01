@@ -1,0 +1,400 @@
+01-01 17:16:21.822  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:16:26.684  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=PLAYING(3), position=26112, buffered position=57800, speed=1.0, updated=1219499, actions=7340027, custom actions=[], active item id=0, error=null}
+01-01 17:16:26.685  1017  1017 D AudioMediaPlayerWrapper: com.vickvam.lumitube Only Title and Artist info sync for metadata
+01-01 17:16:26.685  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:16:26.698  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=PLAYING(3), position=26112, buffered position=57800, speed=1.0, updated=1219499, actions=7340027, custom actions=[], active item id=0, error=null}
+01-01 17:16:26.698  1017  1017 D AudioMediaPlayerWrapper: com.vickvam.lumitube Only Title and Artist info sync for metadata
+01-01 17:16:26.699  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:16:29.711  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=PLAYING(3), position=29122, buffered position=57800, speed=1.0, updated=1222515, actions=7340027, custom actions=[], active item id=0, error=null}
+01-01 17:16:29.721  1017  1017 D AudioMediaPlayerWrapper: com.vickvam.lumitube Only Title and Artist info sync for metadata
+01-01 17:16:29.721  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:16:29.729  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=PLAYING(3), position=29122, buffered position=57800, speed=1.0, updated=1222515, actions=7340027, custom actions=[], active item id=0, error=null}
+01-01 17:16:29.730  1017  1017 D AudioMediaPlayerWrapper: com.vickvam.lumitube Only Title and Artist info sync for metadata
+01-01 17:16:29.730  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:16:31.712   825   854 D WindowManagerShell: onTaskAppeared: ComponentInfo{com.vickvam.lumitube/com.vickvam.lumitube.MainActivity}, state=PipTransitionState(mState=task-appeared, mInSwipePipToHomeTransition=false)
+01-01 17:16:31.721   825   854 D WindowManagerShell: onActivityPinned: com.vickvam.lumitube
+01-01 17:16:32.084   518   537 V WindowManager:     info={id=71 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{8d9c514 Task{4956323 #11 type=standard A=10192:com.vickvam.lumitube}}} m=CHANGE f=NONE leash=Surface(name=Task=11)/@0xbed2e81 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{31cc694 Task{3ad0b3f #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER|MOVE_TO_TOP leash=Surface(name=Task=1)/@0x9b34e20 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{9e77c7e token=android.os.Binder@f216e39})/@0x6ef789d sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+01-01 17:16:32.499   825   854 D WindowManagerShell: onTaskInfoChanged: ComponentInfo{com.vickvam.lumitube/com.vickvam.lumitube.MainActivity}, state=PipTransitionState(mState=entered-pip, mInSwipePipToHomeTransition=false) oldParams=PictureInPictureParams( aspectRatio=1777/1000 expandedAspectRatio=null sourceRectHint=null hasSetActions=true hasSetCloseAction=false isAutoPipEnabled=true isSeamlessResizeEnabled=true title=null subtitle=null isLaunchIntoPip=false) newParams=PictureInPictureParams( aspectRatio=1777/1000 expandedAspectRatio=null sourceRectHint=null hasSetActions=true hasSetCloseAction=false isAutoPipEnabled=true isSeamlessResizeEnabled=true title=null subtitle=null isLaunchIntoPip=false)
+01-01 17:16:32.824  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=PLAYING(3), position=32088, buffered position=57800, speed=1.0, updated=1225633, actions=7340027, custom actions=[], active item id=0, error=null}
+01-01 17:16:32.830  1017  1017 D AudioMediaPlayerWrapper: com.vickvam.lumitube Only Title and Artist info sync for metadata
+01-01 17:16:32.860  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:16:32.870  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=PLAYING(3), position=32088, buffered position=57800, speed=1.0, updated=1225633, actions=7340027, custom actions=[], active item id=0, error=null}
+01-01 17:16:32.871  1017  1017 D AudioMediaPlayerWrapper: com.vickvam.lumitube Only Title and Artist info sync for metadata
+01-01 17:16:32.871  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:16:35.822  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=PLAYING(3), position=35091, buffered position=57800, speed=1.0, updated=1228637, actions=7340027, custom actions=[], active item id=0, error=null}
+01-01 17:16:35.823  1017  1017 D AudioMediaPlayerWrapper: com.vickvam.lumitube Only Title and Artist info sync for metadata
+01-01 17:16:35.823  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:16:35.838  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=PLAYING(3), position=35091, buffered position=57800, speed=1.0, updated=1228637, actions=7340027, custom actions=[], active item id=0, error=null}
+01-01 17:16:35.839  1017  1017 D AudioMediaPlayerWrapper: com.vickvam.lumitube Only Title and Artist info sync for metadata
+01-01 17:16:35.839  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:16:38.827  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=PLAYING(3), position=38102, buffered position=57800, speed=1.0, updated=1231647, actions=7340027, custom actions=[], active item id=0, error=null}
+01-01 17:16:38.827  1017  1017 D AudioMediaPlayerWrapper: com.vickvam.lumitube Only Title and Artist info sync for metadata
+01-01 17:16:38.828  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:16:38.829  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=PLAYING(3), position=38102, buffered position=57800, speed=1.0, updated=1231647, actions=7340027, custom actions=[], active item id=0, error=null}
+01-01 17:16:38.829  1017  1017 D AudioMediaPlayerWrapper: com.vickvam.lumitube Only Title and Artist info sync for metadata
+01-01 17:16:38.830  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:16:41.837  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=PLAYING(3), position=41024, buffered position=57800, speed=1.0, updated=1234648, actions=7340027, custom actions=[], active item id=0, error=null}
+01-01 17:16:41.838  1017  1017 D AudioMediaPlayerWrapper: com.vickvam.lumitube Only Title and Artist info sync for metadata
+01-01 17:16:41.838  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:16:41.839  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=PLAYING(3), position=41024, buffered position=57800, speed=1.0, updated=1234648, actions=7340027, custom actions=[], active item id=0, error=null}
+01-01 17:16:41.840  1017  1017 D AudioMediaPlayerWrapper: com.vickvam.lumitube Only Title and Artist info sync for metadata
+01-01 17:16:41.840  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:16:46.637  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=PLAYING(3), position=45836, buffered position=60000, speed=1.0, updated=1239455, actions=7340027, custom actions=[], active item id=0, error=null}
+01-01 17:16:46.639  1017  1017 D AudioMediaPlayerWrapper: com.vickvam.lumitube Only Title and Artist info sync for metadata
+01-01 17:16:46.639  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:16:46.640  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=PLAYING(3), position=45836, buffered position=60000, speed=1.0, updated=1239455, actions=7340027, custom actions=[], active item id=0, error=null}
+01-01 17:16:46.641  1017  1017 D AudioMediaPlayerWrapper: com.vickvam.lumitube Only Title and Artist info sync for metadata
+01-01 17:16:46.641  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:16:49.650  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=PLAYING(3), position=48840, buffered position=60000, speed=1.0, updated=1242467, actions=7340027, custom actions=[], active item id=0, error=null}
+01-01 17:16:49.657  1017  1017 D AudioMediaPlayerWrapper: com.vickvam.lumitube Only Title and Artist info sync for metadata
+01-01 17:16:49.657  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:16:49.664  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=PLAYING(3), position=48840, buffered position=60000, speed=1.0, updated=1242467, actions=7340027, custom actions=[], active item id=0, error=null}
+01-01 17:16:49.669  1017  1017 D AudioMediaPlayerWrapper: com.vickvam.lumitube Only Title and Artist info sync for metadata
+01-01 17:16:49.670  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:16:52.662  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=PLAYING(3), position=51853, buffered position=60000, speed=1.0, updated=1245479, actions=7340027, custom actions=[], active item id=0, error=null}
+01-01 17:16:52.664  1017  1017 D AudioMediaPlayerWrapper: com.vickvam.lumitube Only Title and Artist info sync for metadata
+01-01 17:16:52.665  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:16:52.667  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=PLAYING(3), position=51853, buffered position=60000, speed=1.0, updated=1245479, actions=7340027, custom actions=[], active item id=0, error=null}
+01-01 17:16:52.668  1017  1017 D AudioMediaPlayerWrapper: com.vickvam.lumitube Only Title and Artist info sync for metadata
+01-01 17:16:52.668  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:16:55.690  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=PLAYING(3), position=54873, buffered position=60000, speed=1.0, updated=1248499, actions=7340027, custom actions=[], active item id=0, error=null}
+01-01 17:16:55.692  1017  1017 D AudioMediaPlayerWrapper: com.vickvam.lumitube Only Title and Artist info sync for metadata
+01-01 17:16:55.692  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:16:55.693  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=PLAYING(3), position=54873, buffered position=60000, speed=1.0, updated=1248499, actions=7340027, custom actions=[], active item id=0, error=null}
+01-01 17:16:55.693  1017  1017 D AudioMediaPlayerWrapper: com.vickvam.lumitube Only Title and Artist info sync for metadata
+01-01 17:16:55.694  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:16:58.707  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=PLAYING(3), position=57886, buffered position=60000, speed=1.0, updated=1251512, actions=7340027, custom actions=[], active item id=0, error=null}
+01-01 17:16:58.710  1017  1017 D AudioMediaPlayerWrapper: com.vickvam.lumitube Only Title and Artist info sync for metadata
+01-01 17:16:58.711  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:16:58.713  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=PLAYING(3), position=57886, buffered position=60000, speed=1.0, updated=1251512, actions=7340027, custom actions=[], active item id=0, error=null}
+01-01 17:16:58.714  1017  1017 D AudioMediaPlayerWrapper: com.vickvam.lumitube Only Title and Artist info sync for metadata
+01-01 17:16:58.714  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:16:59.861   825   854 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{com.vickvam.lumitube/com.vickvam.lumitube.MainActivity}
+01-01 17:16:59.861   825   854 D WindowManagerShell: exitPip: ComponentInfo{com.vickvam.lumitube/com.vickvam.lumitube.MainActivity}, state=PipTransitionState(mState=entered-pip, mInSwipePipToHomeTransition=false)
+01-01 17:16:59.862   825   854 D WindowManagerShell: exitPip: ComponentInfo{com.vickvam.lumitube/com.vickvam.lumitube.MainActivity}, dest=Rect(0, 0 - 1080, 2400)
+01-01 17:16:59.862   518   532 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.vickvam.lumitube/.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+01-01 17:16:59.868   518  2084 W WindowManager: applyWithNextDraw with mSyncState=1, Window{42c85de u0 com.vickvam.lumitube/com.vickvam.lumitube.MainActivity}, com.android.server.wm.Task.setMainWindowSizeChangeTransaction:4433 com.android.server.wm.Task.setMainWindowSizeChangeTransaction:4416 com.android.server.wm.WindowOrganizerController.applyTaskChanges:739 com.android.server.wm.WindowOrganizerController.applyWindowContainerChange:1653 com.android.server.wm.WindowOrganizerController.applyTransaction:571 com.android.server.wm.WindowOrganizerController.applyTransaction:477 com.android.server.wm.WindowOrganizerController.applyTransaction:494 com.android.server.wm.WindowOrganizerController.lambda$startTransition$3:307 
+01-01 17:16:59.876   825   854 D WindowManagerShell: onTaskInfoChanged: ComponentInfo{com.vickvam.lumitube/com.vickvam.lumitube.MainActivity}, state=PipTransitionState(mState=exiting-pip, mInSwipePipToHomeTransition=false) oldParams=PictureInPictureParams( aspectRatio=1777/1000 expandedAspectRatio=null sourceRectHint=null hasSetActions=true hasSetCloseAction=false isAutoPipEnabled=true isSeamlessResizeEnabled=true title=null subtitle=null isLaunchIntoPip=false) newParams=PictureInPictureParams( aspectRatio=1777/1000 expandedAspectRatio=null sourceRectHint=null hasSetActions=true hasSetCloseAction=false isAutoPipEnabled=true isSeamlessResizeEnabled=true title=null subtitle=null isLaunchIntoPip=false)
+01-01 17:17:00.053   518   537 V WindowManager:     startWCT=WindowContainerTransaction { changes = {RemoteToken{8d9c514 Task{4956323 #11 type=standard A=10192:com.vickvam.lumitube}}={bounds:Rect(0, 0 - 1080, 2400),hasBoundsTransaction,}} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+01-01 17:17:00.053   518   537 V WindowManager:     info={id=73 t=FIRST_CUSTOM+1 f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{8d9c514 Task{4956323 #11 type=standard A=10192:com.vickvam.lumitube}}} m=CHANGE f=TRANSLUCENT leash=Surface(name=Task=11)/@0xbed2e81 sb=Rect(441, 1495 - 1038, 1831) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+01-01 17:17:00.068   825   854 D WindowManagerShell: onExitPipFinished: ComponentInfo{com.vickvam.lumitube/com.vickvam.lumitube.MainActivity}, state=PipTransitionState(mState=exiting-pip, mInSwipePipToHomeTransition=false) leash=Surface(name=Task=11)/@0x593b657
+01-01 17:17:00.179   825   854 D WindowManagerShell: onTaskVanished: ComponentInfo{com.vickvam.lumitube/com.vickvam.lumitube.MainActivity}, state=PipTransitionState(mState=undefined, mInSwipePipToHomeTransition=false)
+01-01 17:17:00.280   518  2206 I ImeTracker: com.vickvam.lumitube:622fb260: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+01-01 17:17:00.281   518  2206 I ImeTracker: com.vickvam.lumitube:622fb260: onCancelled at PHASE_SERVER_SHOULD_HIDE
+01-01 17:17:00.292  1516  1516 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.vickvam.lumitube fieldId=0 fieldName=null extras=null}, false)
+01-01 17:17:00.840  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=1253659, actions=7339699, custom actions=[], active item id=0, error=null}
+01-01 17:17:00.840  1017  1017 D AudioMediaPlayerWrapper: com.vickvam.lumitube Only Title and Artist info sync for metadata
+01-01 17:17:00.841  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:17:00.882  7684  7703 D MediaCodec: keep callback message for reclaim
+01-01 17:17:00.883  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=1253659, actions=7339699, custom actions=[], active item id=0, error=null}
+01-01 17:17:00.883  7684  7703 D MediaCodec: keep callback message for reclaim
+01-01 17:17:00.884  1017  1017 D AudioMediaPlayerWrapper: com.vickvam.lumitube Only Title and Artist info sync for metadata
+01-01 17:17:00.884  7684 12340 I MediaCodec: [c2.goldfish.vp9.decoder] setting surface generation to 7868438
+01-01 17:17:00.910  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:17:00.910  7684 12340 D CCodecBufferChannel: [c2.goldfish.vp9.decoder#237] MediaCodec discarded an unknown buffer
+01-01 17:17:00.910  7684 12340 D CCodecBufferChannel: [c2.goldfish.vp9.decoder#237] MediaCodec discarded an unknown buffer
+01-01 17:17:00.910  7684 12340 D CCodecBufferChannel: [c2.goldfish.vp9.decoder#237] MediaCodec discarded an unknown buffer
+01-01 17:17:00.910  7684 12340 D CCodecBufferChannel: [c2.goldfish.vp9.decoder#237] MediaCodec discarded an unknown buffer
+01-01 17:17:00.910  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=1253663, actions=7339699, custom actions=[], active item id=0, error=null}
+01-01 17:17:00.911  1017  1017 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube tried to update with no new data
+01-01 17:17:00.911  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=1253663, actions=7339699, custom actions=[], active item id=0, error=null}
+01-01 17:17:00.911  1017  1017 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube tried to update with no new data
+01-01 17:17:00.911  7684 12345 D CCodecBufferChannel: [c2.android.opus.decoder#952] MediaCodec discarded an unknown buffer
+01-01 17:17:00.911  7684 12345 D CCodecBufferChannel: [c2.android.opus.decoder#952] MediaCodec discarded an unknown buffer
+01-01 17:17:00.911  7684 12345 D CCodecBufferChannel: [c2.android.opus.decoder#952] MediaCodec discarded an unknown buffer
+01-01 17:17:00.911  7684 12345 D CCodecBufferChannel: [c2.android.opus.decoder#952] MediaCodec discarded an unknown buffer
+01-01 17:17:00.911  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=1253663, actions=7339699, custom actions=[], active item id=0, error=null}
+01-01 17:17:00.911  1017  1017 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube tried to update with no new data
+01-01 17:17:00.911  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=1253663, actions=7339699, custom actions=[], active item id=0, error=null}
+01-01 17:17:00.911  1017  1017 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube tried to update with no new data
+01-01 17:17:00.914   518   589 I MediaFocusControl: requestAudioFocus() from uid/pid 10192/7684 AA=USAGE_MEDIA/CONTENT_TYPE_MOVIE clientId=android.media.AudioManager@dd5cfa8xi@25f0602 callingPack=com.vickvam.lumitube req=1 flags=0x1 sdk=36
+01-01 17:17:00.915  1017  1017 V AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumitube
+01-01 17:17:00.917  7684 12340 W MessageQueue: Handler (android.media.MediaCodec$EventHandler) {f706dc9} sending message to a Handler on a dead thread
+01-01 17:17:00.917  7684 12340 W MessageQueue: java.lang.IllegalStateException: Handler (android.media.MediaCodec$EventHandler) {f706dc9} sending message to a Handler on a dead thread
+01-01 17:17:00.917  7684 12340 W MessageQueue: 	at android.media.MediaCodec.postEventFromNative(MediaCodec.java:5222)
+01-01 17:17:00.917  7684 12340 W MessageQueue: Handler (android.media.MediaCodec$EventHandler) {f706dc9} sending message to a Handler on a dead thread
+01-01 17:17:00.917  7684 12340 W MessageQueue: java.lang.IllegalStateException: Handler (android.media.MediaCodec$EventHandler) {f706dc9} sending message to a Handler on a dead thread
+01-01 17:17:00.917  7684 12340 W MessageQueue: 	at android.media.MediaCodec.postEventFromNative(MediaCodec.java:5222)
+01-01 17:17:00.917  7684 12340 W MessageQueue: Handler (android.media.MediaCodec$EventHandler) {f706dc9} sending message to a Handler on a dead thread
+01-01 17:17:00.917  7684 12340 W MessageQueue: java.lang.IllegalStateException: Handler (android.media.MediaCodec$EventHandler) {f706dc9} sending message to a Handler on a dead thread
+01-01 17:17:00.917  7684 12340 W MessageQueue: 	at android.media.MediaCodec.postEventFromNative(MediaCodec.java:5222)
+01-01 17:17:00.917  7684 12340 W MessageQueue: Handler (android.media.MediaCodec$EventHandler) {f706dc9} sending message to a Handler on a dead thread
+01-01 17:17:00.917  7684 12340 W MessageQueue: java.lang.IllegalStateException: Handler (android.media.MediaCodec$EventHandler) {f706dc9} sending message to a Handler on a dead thread
+01-01 17:17:00.917  7684 12340 W MessageQueue: 	at android.media.MediaCodec.postEventFromNative(MediaCodec.java:5222)
+01-01 17:17:00.918  1017  1017 D AudioMediaPlayerWrapper: com.vickvam.lumitube Only Title and Artist info sync for metadata
+01-01 17:17:00.918  1017  1017 V AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumitube
+01-01 17:17:00.918  1017  1017 D AudioMediaPlayerWrapper: com.vickvam.lumitube Only Title and Artist info sync for metadata
+01-01 17:17:00.918  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:17:00.926  7684 12345 D MediaCodec: flushMediametrics
+01-01 17:17:00.926  7684 12345 D MediaCodec: flushMediametrics
+01-01 17:17:00.926  7684 12345 W MediaCodec: no metrics handle found
+01-01 17:17:00.952  1017  1017 W AudioMediaPlayerWrapper: onMetadataChanged(): com.vickvam.lumitube tried to update with no new data
+01-01 17:17:00.952  1017  1017 W AudioMediaPlayerWrapper: onMetadataChanged(): com.vickvam.lumitube tried to update with no new data
+01-01 17:17:00.953  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=1253664, actions=7339699, custom actions=[], active item id=0, error=null}
+01-01 17:17:00.953  1017  1017 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube tried to update with no new data
+01-01 17:17:00.953  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=1253664, actions=7339699, custom actions=[], active item id=0, error=null}
+01-01 17:17:00.953  1017  1017 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube tried to update with no new data
+01-01 17:17:00.957  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=1253664, actions=7339699, custom actions=[], active item id=0, error=null}
+01-01 17:17:00.957  1017  1017 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube tried to update with no new data
+01-01 17:17:00.957  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=1253664, actions=7339699, custom actions=[], active item id=0, error=null}
+01-01 17:17:00.957  1017  1017 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube tried to update with no new data
+01-01 17:17:00.957  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=1253665, actions=7339699, custom actions=[], active item id=0, error=null}
+01-01 17:17:00.957  1017  1017 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube tried to update with no new data
+01-01 17:17:00.965  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=1253665, actions=7339699, custom actions=[], active item id=0, error=null}
+01-01 17:17:00.966  1017  1017 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube tried to update with no new data
+01-01 17:17:00.966  1017  1017 V AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumitube
+01-01 17:17:00.966  1017  1017 W AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumitube tried to update with no new data
+01-01 17:17:00.966  1017  1017 V AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumitube
+01-01 17:17:00.966  1017  1017 W AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumitube tried to update with no new data
+01-01 17:17:00.966  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=1253666, actions=7339699, custom actions=[], active item id=0, error=null}
+01-01 17:17:00.966  1017  1017 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube tried to update with no new data
+01-01 17:17:00.966  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=1253666, actions=7339699, custom actions=[], active item id=0, error=null}
+01-01 17:17:00.966  1017  1017 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube tried to update with no new data
+01-01 17:17:00.966  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=1253666, actions=7339699, custom actions=[], active item id=0, error=null}
+01-01 17:17:00.966  1017  1017 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube tried to update with no new data
+01-01 17:17:00.966  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=1253666, actions=7339699, custom actions=[], active item id=0, error=null}
+01-01 17:17:00.975  1017  1017 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube tried to update with no new data
+01-01 17:17:00.975  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=1253666, actions=7339699, custom actions=[], active item id=0, error=null}
+01-01 17:17:00.975  1017  1017 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube tried to update with no new data
+01-01 17:17:00.975  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=1253666, actions=7339699, custom actions=[], active item id=0, error=null}
+01-01 17:17:00.975  1017  1017 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube tried to update with no new data
+01-01 17:17:00.991  1017  1017 V AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumitube
+01-01 17:17:00.991  1017  1017 W AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumitube tried to update with no new data
+01-01 17:17:00.991  1017  1017 V AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumitube
+01-01 17:17:00.991  1017  1017 W AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumitube tried to update with no new data
+01-01 17:17:01.005  7684  7703 I DMCodecAdapterFactory: Creating an asynchronous MediaCodec adapter for track type video
+01-01 17:17:01.005  7684 12340 D MediaCodec: flushMediametrics
+01-01 17:17:01.006  7684 12340 D MediaCodec: flushMediametrics
+01-01 17:17:01.006  7684 12340 W MediaCodec: no metrics handle found
+01-01 17:17:01.024  1017  1017 V AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumitube
+01-01 17:17:01.024  1017  1017 W AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumitube tried to update with no new data
+01-01 17:17:01.024  1017  1017 V AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumitube
+01-01 17:17:01.024  1017  1017 W AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumitube tried to update with no new data
+01-01 17:17:01.025  1017  1017 D AudioMediaPlayerWrapper: com.vickvam.lumitube Only Title and Artist info sync for metadata
+01-01 17:17:01.025  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:17:01.027  1017  1017 D AudioMediaPlayerWrapper: com.vickvam.lumitube Only Title and Artist info sync for metadata
+01-01 17:17:01.027  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:17:01.038  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=1253848, actions=7340027, custom actions=[], active item id=0, error=null}
+01-01 17:17:01.042  1017  1017 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube tried to update with no new data
+01-01 17:17:01.044  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=1253848, actions=7340027, custom actions=[], active item id=0, error=null}
+01-01 17:17:01.044  1017  1017 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube tried to update with no new data
+01-01 17:17:01.082  7684 13086 I MediaCodec: MediaCodec will operate in async mode
+01-01 17:17:01.083  7684 13086 D MediaCodec: flushMediametrics
+01-01 17:17:01.083  7684 13086 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 7868439
+01-01 17:17:01.086  7684  7703 D MediaCodec: keep callback message for reclaim
+01-01 17:17:01.089  7684  7703 I DMCodecAdapterFactory: Creating an asynchronous MediaCodec adapter for track type audio
+01-01 17:17:01.097  7684 13091 I MediaCodec: MediaCodec will operate in async mode
+01-01 17:17:01.097  7684 13091 D MediaCodec: flushMediametrics
+01-01 17:17:01.098  7684  7703 D MediaCodec: keep callback message for reclaim
+01-01 17:17:01.332  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=PLAYING(3), position=0, buffered position=20000, speed=1.0, updated=1254105, actions=7340027, custom actions=[], active item id=0, error=null}
+01-01 17:17:01.332  1017  1017 D AudioMediaPlayerWrapper: com.vickvam.lumitube Only Title and Artist info sync for metadata
+01-01 17:17:01.419  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:17:01.425  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=PLAYING(3), position=0, buffered position=20000, speed=1.0, updated=1254105, actions=7340027, custom actions=[], active item id=0, error=null}
+01-01 17:17:01.467  1017  1017 D AudioMediaPlayerWrapper: com.vickvam.lumitube Only Title and Artist info sync for metadata
+01-01 17:17:01.473  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:17:01.474  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=PLAYING(3), position=0, buffered position=20000, speed=1.0, updated=1254153, actions=7340027, custom actions=[], active item id=0, error=null}
+01-01 17:17:01.474  1017  1017 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube tried to update with no new data
+01-01 17:17:01.487  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=PLAYING(3), position=0, buffered position=20000, speed=1.0, updated=1254153, actions=7340027, custom actions=[], active item id=0, error=null}
+01-01 17:17:01.492  1017  1017 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube tried to update with no new data
+01-01 17:17:01.738  1017  1017 D AudioMediaPlayerWrapper: com.vickvam.lumitube Only Title and Artist info sync for metadata
+01-01 17:17:01.738  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:17:01.741  1017  1017 D AudioMediaPlayerWrapper: com.vickvam.lumitube Only Title and Artist info sync for metadata
+01-01 17:17:01.741  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:17:02.972   518  2206 D MediaSessionService: Sending KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_MEDIA_PAUSE, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=1255792000000, downTime=1255792000000, deviceId=-1, source=0x101, displayId=-1 } to com.vickvam.lumitube/androidx.media3.session.id. (userId=0)
+01-01 17:17:02.973   518  2206 I MediaSessionService: tempAllowlistTargetPkgIfPossible callingPackage:com.android.shell targetPackage:com.vickvam.lumitube reason:action=ACTION_DOWN;code=KEYCODE_MEDIA_PAUSE [WIU] [FGS]
+01-01 17:17:02.975   518  2206 D MediaSessionService: Sending KeyEvent { action=ACTION_UP, keyCode=KEYCODE_MEDIA_PAUSE, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=1255792000000, downTime=1255792000000, deviceId=-1, source=0x101, displayId=-1 } to com.vickvam.lumitube/androidx.media3.session.id. (userId=0)
+01-01 17:17:02.975   518  2206 I MediaSessionService: tempAllowlistTargetPkgIfPossible callingPackage:com.android.shell targetPackage:com.vickvam.lumitube reason:action=ACTION_UP;code=KEYCODE_MEDIA_PAUSE [WIU] [FGS]
+01-01 17:17:03.015  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=PAUSED(2), position=939, buffered position=20000, speed=0.0, updated=1255827, actions=7340029, custom actions=[], active item id=0, error=null}
+01-01 17:17:03.026  1017  1017 D AudioMediaPlayerWrapper: com.vickvam.lumitube Only Title and Artist info sync for metadata
+01-01 17:17:03.026  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:17:03.030  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=PAUSED(2), position=939, buffered position=20000, speed=0.0, updated=1255827, actions=7340029, custom actions=[], active item id=0, error=null}
+01-01 17:17:03.031  1017  1017 D AudioMediaPlayerWrapper: com.vickvam.lumitube Only Title and Artist info sync for metadata
+01-01 17:17:03.032  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:17:03.033  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=PAUSED(2), position=939, buffered position=20000, speed=0.0, updated=1255829, actions=7340029, custom actions=[], active item id=0, error=null}
+01-01 17:17:03.033  1017  1017 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube tried to update with no new data
+01-01 17:17:03.033  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=PAUSED(2), position=939, buffered position=20000, speed=0.0, updated=1255829, actions=7340029, custom actions=[], active item id=0, error=null}
+01-01 17:17:03.033  1017  1017 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube tried to update with no new data
+01-01 17:17:31.086   518   564 E ActivityTaskManager: setVisibility=true while transition is not collecting or finishing ActivityRecord{bb3e452 u0 com.vickvam.lumitube/.MainActivity t11} caller=com.android.server.wm.ActivityRecord.setVisibility:5287 com.android.server.wm.TaskFragment.resumeTopActivity:1393 com.android.server.wm.Task.resumeTopActivityInnerLocked:5044 com.android.server.wm.Task.resumeTopActivityUncheckedLocked:4974 com.android.server.wm.Task.resumeTopActivityUncheckedLocked:5025 com.android.server.wm.RootWindowContainer.lambda$applySleepTokens$20:2428 com.android.server.wm.RootWindowContainer.$r8$lambda$9xL80GDJRExKql35hTmQVg_ieD8:0 com.android.server.wm.RootWindowContainer$$ExternalSyntheticLambda10.accept:0 
+01-01 17:17:31.302   518   878 I ImeTracker: com.vickvam.lumitube:1c89d485: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR
+01-01 17:17:31.302   518   878 I ImeTracker: com.vickvam.lumitube:1c89d485: onCancelled at PHASE_SERVER_SHOULD_HIDE
+01-01 17:17:31.303  1516  1516 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.vickvam.lumitube fieldId=0 fieldName=null extras=null}, false)
+01-01 17:17:34.110   518   878 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.vickvam.lumitube/.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+01-01 17:17:34.110   825   854 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{com.vickvam.lumitube/com.vickvam.lumitube.MainActivity}
+01-01 17:17:36.128   518   885 D MediaSessionService: Sending KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_MEDIA_PLAY, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=1288948000000, downTime=1288948000000, deviceId=-1, source=0x101, displayId=-1 } to com.vickvam.lumitube/androidx.media3.session.id. (userId=0)
+01-01 17:17:36.128   518   885 I MediaSessionService: tempAllowlistTargetPkgIfPossible callingPackage:com.android.shell targetPackage:com.vickvam.lumitube reason:action=ACTION_DOWN;code=KEYCODE_MEDIA_PLAY [WIU] [FGS]
+01-01 17:17:36.128   518   885 D MediaSessionService: Sending KeyEvent { action=ACTION_UP, keyCode=KEYCODE_MEDIA_PLAY, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=1288948000000, downTime=1288948000000, deviceId=-1, source=0x101, displayId=-1 } to com.vickvam.lumitube/androidx.media3.session.id. (userId=0)
+01-01 17:17:36.134   518   885 I MediaSessionService: tempAllowlistTargetPkgIfPossible callingPackage:com.android.shell targetPackage:com.vickvam.lumitube reason:action=ACTION_UP;code=KEYCODE_MEDIA_PLAY [WIU] [FGS]
+01-01 17:17:36.134   518  2084 I MediaSessionStack: onPlaybackStateChanged - Pushing session to top | record: com.vickvam.lumitube/androidx.media3.session.id. (userId=0)
+01-01 17:17:36.137  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=PLAYING(3), position=942, buffered position=20000, speed=1.0, updated=1288950, actions=7340027, custom actions=[], active item id=0, error=null}
+01-01 17:17:36.137  1017  1017 D AudioMediaPlayerWrapper: com.vickvam.lumitube Only Title and Artist info sync for metadata
+01-01 17:17:36.139  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:17:36.155  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=PLAYING(3), position=942, buffered position=20000, speed=1.0, updated=1288950, actions=7340027, custom actions=[], active item id=0, error=null}
+01-01 17:17:36.156  1017  1017 D AudioMediaPlayerWrapper: com.vickvam.lumitube Only Title and Artist info sync for metadata
+01-01 17:17:36.166  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:17:36.167  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=PLAYING(3), position=942, buffered position=20000, speed=1.0, updated=1288955, actions=7340027, custom actions=[], active item id=0, error=null}
+01-01 17:17:36.167  1017  1017 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube tried to update with no new data
+01-01 17:17:36.167  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=PLAYING(3), position=942, buffered position=20000, speed=1.0, updated=1288955, actions=7340027, custom actions=[], active item id=0, error=null}
+01-01 17:17:36.167  1017  1017 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube tried to update with no new data
+01-01 17:17:39.136  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=PLAYING(3), position=4019, buffered position=20000, speed=1.0, updated=1291956, actions=7340027, custom actions=[], active item id=0, error=null}
+01-01 17:17:39.137  1017  1017 D AudioMediaPlayerWrapper: com.vickvam.lumitube Only Title and Artist info sync for metadata
+01-01 17:17:39.137  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:17:39.142  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=PLAYING(3), position=4019, buffered position=20000, speed=1.0, updated=1291956, actions=7340027, custom actions=[], active item id=0, error=null}
+01-01 17:17:39.142  1017  1017 D AudioMediaPlayerWrapper: com.vickvam.lumitube Only Title and Artist info sync for metadata
+01-01 17:17:39.143  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:17:39.395   825   854 D WindowManagerShell: onTaskAppeared: ComponentInfo{com.vickvam.lumitube/com.vickvam.lumitube.MainActivity}, state=PipTransitionState(mState=task-appeared, mInSwipePipToHomeTransition=false)
+01-01 17:17:39.397   825   854 D WindowManagerShell: onActivityPinned: com.vickvam.lumitube
+01-01 17:17:39.897   518   537 V WindowManager:     info={id=76 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{8d9c514 Task{4956323 #11 type=standard A=10192:com.vickvam.lumitube}}} m=CHANGE f=NONE leash=Surface(name=Task=11)/@0xbed2e81 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{31cc694 Task{3ad0b3f #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER|MOVE_TO_TOP leash=Surface(name=Task=1)/@0x9b34e20 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{9e77c7e token=android.os.Binder@f216e39})/@0x6ef789d sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+01-01 17:17:40.153   825   854 D WindowManagerShell: onTaskInfoChanged: ComponentInfo{com.vickvam.lumitube/com.vickvam.lumitube.MainActivity}, state=PipTransitionState(mState=entered-pip, mInSwipePipToHomeTransition=false) oldParams=PictureInPictureParams( aspectRatio=281/500 expandedAspectRatio=null sourceRectHint=null hasSetActions=true hasSetCloseAction=false isAutoPipEnabled=true isSeamlessResizeEnabled=true title=null subtitle=null isLaunchIntoPip=false) newParams=PictureInPictureParams( aspectRatio=281/500 expandedAspectRatio=null sourceRectHint=null hasSetActions=true hasSetCloseAction=false isAutoPipEnabled=true isSeamlessResizeEnabled=true title=null subtitle=null isLaunchIntoPip=false)
+01-01 17:17:42.138  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=PLAYING(3), position=7023, buffered position=20000, speed=1.0, updated=1294958, actions=7340027, custom actions=[], active item id=0, error=null}
+01-01 17:17:42.139  1017  1017 D AudioMediaPlayerWrapper: com.vickvam.lumitube Only Title and Artist info sync for metadata
+01-01 17:17:42.139  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:17:42.143  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=PLAYING(3), position=7023, buffered position=20000, speed=1.0, updated=1294958, actions=7340027, custom actions=[], active item id=0, error=null}
+01-01 17:17:42.144  1017  1017 D AudioMediaPlayerWrapper: com.vickvam.lumitube Only Title and Artist info sync for metadata
+01-01 17:17:42.144  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:17:45.127   825   854 D WindowManagerShell: removePip: ComponentInfo{com.vickvam.lumitube/com.vickvam.lumitube.MainActivity}, state=PipTransitionState(mState=exiting-pip, mInSwipePipToHomeTransition=false)
+01-01 17:17:45.139  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=PLAYING(3), position=10006, buffered position=20000, speed=1.0, updated=1297959, actions=7340027, custom actions=[], active item id=0, error=null}
+01-01 17:17:45.143  1017  1017 D AudioMediaPlayerWrapper: com.vickvam.lumitube Only Title and Artist info sync for metadata
+01-01 17:17:45.144  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:17:45.165  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=PLAYING(3), position=10006, buffered position=20000, speed=1.0, updated=1297959, actions=7340027, custom actions=[], active item id=0, error=null}
+01-01 17:17:45.165  1017  1017 D AudioMediaPlayerWrapper: com.vickvam.lumitube Only Title and Artist info sync for metadata
+01-01 17:17:45.165  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:17:45.243   825   854 D WindowManagerShell: removePipImmediately: ComponentInfo{com.vickvam.lumitube/com.vickvam.lumitube.MainActivity}, state=PipTransitionState(mState=exiting-pip, mInSwipePipToHomeTransition=false)
+01-01 17:17:45.283   825   854 D WindowManagerShell: onTaskVanished: ComponentInfo{com.vickvam.lumitube/com.vickvam.lumitube.MainActivity}, state=PipTransitionState(mState=exiting-pip, mInSwipePipToHomeTransition=false)
+01-01 17:17:45.283   825   854 D WindowManagerShell: onExitPipFinished: ComponentInfo{com.vickvam.lumitube/com.vickvam.lumitube.MainActivity}, state=PipTransitionState(mState=exiting-pip, mInSwipePipToHomeTransition=false) leash=Surface(name=Task=11)/@0x593b657
+01-01 17:17:45.293   518   537 V WindowManager:     startWCT=WindowContainerTransaction { changes = {RemoteToken{8d9c514 Task{4956323 #11 type=standard A=10192:com.vickvam.lumitube}}={bounds:Rect(0, 0 - 0, 0),}} hops = [{reorder: RemoteToken{8d9c514 Task{4956323 #11 type=standard A=10192:com.vickvam.lumitube}} to bottom}] errorCallbackToken=null taskFragmentOrganizer=null }
+01-01 17:17:45.293   518   537 V WindowManager:     info={id=77 t=FIRST_CUSTOM+3 f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{8d9c514 Task{4956323 #11 type=standard A=10192:com.vickvam.lumitube}}} m=TO_BACK f=NONE leash=Surface(name=Task=11)/@0xbed2e81 sb=Rect(702, 1233 - 1038, 1831) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+01-01 17:17:45.536  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=PAUSED(2), position=10413, buffered position=20000, speed=0.0, updated=1298355, actions=7340029, custom actions=[], active item id=0, error=null}
+01-01 17:17:45.536  1017  1017 D AudioMediaPlayerWrapper: com.vickvam.lumitube Only Title and Artist info sync for metadata
+01-01 17:17:45.536  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:17:45.537  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=PAUSED(2), position=10413, buffered position=20000, speed=0.0, updated=1298355, actions=7340029, custom actions=[], active item id=0, error=null}
+01-01 17:17:45.538  1017  1017 D AudioMediaPlayerWrapper: com.vickvam.lumitube Only Title and Artist info sync for metadata
+01-01 17:17:45.540  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:17:45.542  7684  7703 D MediaCodec: keep callback message for reclaim
+01-01 17:17:45.547  7684  7703 D MediaCodec: keep callback message for reclaim
+01-01 17:17:45.552  7684 13086 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 7868440
+01-01 17:17:45.558  7684 13086 D CCodecBufferChannel: [c2.goldfish.h264.decoder#597] MediaCodec discarded an unknown buffer
+01-01 17:17:45.558  7684 13086 D CCodecBufferChannel: [c2.goldfish.h264.decoder#597] MediaCodec discarded an unknown buffer
+01-01 17:17:45.558  7684 13086 D CCodecBufferChannel: [c2.goldfish.h264.decoder#597] MediaCodec discarded an unknown buffer
+01-01 17:17:45.559  7684 13086 D CCodecBufferChannel: [c2.goldfish.h264.decoder#597] MediaCodec discarded an unknown buffer
+01-01 17:17:45.562  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=PAUSED(2), position=10413, buffered position=20000, speed=0.0, updated=1298361, actions=7340029, custom actions=[], active item id=0, error=null}
+01-01 17:17:45.562  1017  1017 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube tried to update with no new data
+01-01 17:17:45.562  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=PAUSED(2), position=10413, buffered position=20000, speed=0.0, updated=1298361, actions=7340029, custom actions=[], active item id=0, error=null}
+01-01 17:17:45.562  1017  1017 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube tried to update with no new data
+01-01 17:17:45.562  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=NONE(0), position=10413, buffered position=10413, speed=0.0, updated=1298368, actions=7340029, custom actions=[], active item id=0, error=null}
+01-01 17:17:45.562  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=NONE(0), position=10413, buffered position=10413, speed=0.0, updated=1298368, actions=7340029, custom actions=[], active item id=0, error=null}
+01-01 17:17:45.563  1017  1017 V AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumitube
+01-01 17:17:45.563  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:17:45.563  1017  1017 V AudioMediaPlayerWrapper: onQueueChanged(): com.vickvam.lumitube
+01-01 17:17:45.563  1017  1017 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.vickvam.lumitube
+01-01 17:17:45.567  7684 13091 D CCodecBufferChannel: [c2.android.aac.decoder#386] MediaCodec discarded an unknown buffer
+01-01 17:17:45.567  7684 13091 D CCodecBufferChannel: [c2.android.aac.decoder#386] MediaCodec discarded an unknown buffer
+01-01 17:17:45.567  7684 13091 D CCodecBufferChannel: [c2.android.aac.decoder#386] MediaCodec discarded an unknown buffer
+01-01 17:17:45.567  7684 13091 D CCodecBufferChannel: [c2.android.aac.decoder#386] MediaCodec discarded an unknown buffer
+01-01 17:17:45.569  7684 13086 D MediaCodec: flushMediametrics
+01-01 17:17:45.569  7684 13086 D MediaCodec: flushMediametrics
+01-01 17:17:45.569  7684 13086 W MediaCodec: no metrics handle found
+01-01 17:17:45.580  1017  1017 W AudioMediaPlayerWrapper: onMetadataChanged(): com.vickvam.lumitube tried to update with no new data
+01-01 17:17:45.580  1017  1017 W AudioMediaPlayerWrapper: onMetadataChanged(): com.vickvam.lumitube tried to update with no new data
+01-01 17:17:45.580  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=1298388, actions=7339701, custom actions=[], active item id=0, error=null}
+01-01 17:17:45.580  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=1298388, actions=7339701, custom actions=[], active item id=0, error=null}
+01-01 17:17:45.580  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=1298389, actions=7339701, custom actions=[], active item id=0, error=null}
+01-01 17:17:45.580  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=1298389, actions=7339701, custom actions=[], active item id=0, error=null}
+01-01 17:17:45.590  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=1298390, actions=7339701, custom actions=[], active item id=0, error=null}
+01-01 17:17:45.591  1017  1017 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.vickvam.lumitube : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=1298390, actions=7339701, custom actions=[], active item id=0, error=null}
+01-01 17:17:45.606  7684 13091 D MediaCodec: flushMediametrics
+01-01 17:17:45.606  7684 13091 D MediaCodec: flushMediametrics
+01-01 17:17:45.606  7684 13091 W MediaCodec: no metrics handle found
+01-01 17:17:45.614   518  1385 I ActivityTaskManager: Activity reported stop, but no longer stopping: ActivityRecord{bb3e452 u0 com.vickvam.lumitube/.MainActivity t11 f}} DESTROYING
+01-01 17:17:45.618   518  2206 I MediaSessionStack: removeSession | record: com.vickvam.lumitube/androidx.media3.session.id. (userId=0)
+01-01 17:17:45.618  1017  1017 W AudioMediaPlayerWrapper: The session was destroyed com.vickvam.lumitube
+01-01 17:17:45.618  1017  1017 D MediaPlayerList: sessionUpdatedCallback(): packageName: com.vickvam.lumitube
+01-01 17:17:45.628  1017  1017 W AudioMediaPlayerWrapper: The session was destroyed com.vickvam.lumitube
+01-01 17:17:45.628  1017  1017 D MediaPlayerList: sessionUpdatedCallback(): packageName: com.vickvam.lumitube
+01-01 17:17:45.634   518   940 W InputManager-JNI: Input channel object '42c85de com.vickvam.lumitube/com.vickvam.lumitube.MainActivity (client)' was disposed without first being removed with the input manager!
+01-01 17:17:45.635   518  1385 I WindowManager: setOnBackInvokedCallback(): No window state for package:com.vickvam.lumitube
+01-01 17:17:49.872   825   854 V WindowManagerShell: Transition requested: android.os.BinderProxy@5d8c134 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=15 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.vickvam.lumitube/.MainActivity } baseActivity=ComponentInfo{com.vickvam.lumitube/com.vickvam.lumitube.MainActivity} topActivity=ComponentInfo{com.vickvam.lumitube/com.vickvam.lumitube.MainActivity} origActivity=null realActivity=ComponentInfo{com.vickvam.lumitube/com.vickvam.lumitube.MainActivity} numActivities=1 lastActiveTime=1302692 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@a604b5d} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{8e49cd2 com.vickvam.lumitube.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+01-01 17:17:49.873   518   940 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.vickvam.lumitube/.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+01-01 17:17:49.902   518  2144 D CoreBackPreview: Window{6c980f0 u0 Splash Screen com.vickvam.lumitube}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@8449a1, mPriority=0, mIsAnimationCallback=false}
+01-01 17:17:50.012   518   537 V WindowManager: Sent Transition #78 createdAt=01-01 17:17:49.866 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=15 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.vickvam.lumitube/.MainActivity } baseActivity=ComponentInfo{com.vickvam.lumitube/com.vickvam.lumitube.MainActivity} topActivity=ComponentInfo{com.vickvam.lumitube/com.vickvam.lumitube.MainActivity} origActivity=null realActivity=ComponentInfo{com.vickvam.lumitube/com.vickvam.lumitube.MainActivity} numActivities=1 lastActiveTime=1302692 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{e3b72b4 Task{2cc006d #15 type=standard A=10192:com.vickvam.lumitube}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{77adedd com.vickvam.lumitube.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+01-01 17:17:50.012   518   537 V WindowManager:     info={id=78 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{e3b72b4 Task{2cc006d #15 type=standard A=10192:com.vickvam.lumitube}}} m=OPEN f=NONE leash=Surface(name=Task=15)/@0xa4897c6 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{31cc694 Task{3ad0b3f #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x9b34e20 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+01-01 17:17:50.071   518  2144 D CoreBackPreview: Window{12c7123 u0 com.vickvam.lumitube/com.vickvam.lumitube.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@94b8bd9, mPriority=0, mIsAnimationCallback=false}
+01-01 17:17:50.443   518   537 I ActivityTaskManager: Displayed com.vickvam.lumitube/.MainActivity for user 0: +570ms
+01-01 17:17:50.456   518   987 I ImeTracker: com.vickvam.lumitube:5f10bca1: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+01-01 17:17:50.456   518   987 I ImeTracker: com.vickvam.lumitube:5f10bca1: onCancelled at PHASE_SERVER_SHOULD_HIDE
+01-01 17:17:50.459  1516  1516 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.vickvam.lumitube fieldId=0 fieldName=null extras=null}, false)
+01-01 17:17:50.466   518   987 W InputManager-JNI: Input channel object '6c980f0 Splash Screen com.vickvam.lumitube (client)' was disposed without first being removed with the input manager!
+01-01 17:17:50.467   518  2144 D CoreBackPreview: Window{6c980f0 u0 Splash Screen com.vickvam.lumitube EXITING}: Setting back callback null
+01-01 17:17:55.522 13246 13246 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 17:17:55.524 13246 13246 I AndroidRuntime: Using default boot image
+01-01 17:17:55.524 13246 13246 I AndroidRuntime: Leaving lock profiling enabled
+01-01 17:17:55.587 13246 13246 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 17:17:56.666 13246 13246 D AndroidRuntime: Shutting down VM
+01-01 17:17:58.573 13275 13275 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 17:17:58.576 13275 13275 I AndroidRuntime: Using default boot image
+01-01 17:17:58.576 13275 13275 I AndroidRuntime: Leaving lock profiling enabled
+01-01 17:17:58.648 13275 13275 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 17:17:59.673 13275 13275 D AndroidRuntime: Shutting down VM
+01-01 17:18:01.572 13294 13294 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 17:18:01.574 13294 13294 I AndroidRuntime: Using default boot image
+01-01 17:18:01.574 13294 13294 I AndroidRuntime: Leaving lock profiling enabled
+01-01 17:18:01.637 13294 13294 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 17:18:02.670 13294 13294 D AndroidRuntime: Shutting down VM
+01-01 17:18:05.565 13313 13313 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 17:18:05.568 13313 13313 I AndroidRuntime: Using default boot image
+01-01 17:18:05.568 13313 13313 I AndroidRuntime: Leaving lock profiling enabled
+01-01 17:18:05.629 13313 13313 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 17:18:06.659 13313 13313 D AndroidRuntime: Shutting down VM
+01-01 17:18:08.583 13337 13337 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 17:18:08.585 13337 13337 I AndroidRuntime: Using default boot image
+01-01 17:18:08.585 13337 13337 I AndroidRuntime: Leaving lock profiling enabled
+01-01 17:18:08.646 13337 13337 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 17:18:09.682 13337 13337 D AndroidRuntime: Shutting down VM
+01-01 17:18:11.568 13356 13356 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 17:18:11.570 13356 13356 I AndroidRuntime: Using default boot image
+01-01 17:18:11.570 13356 13356 I AndroidRuntime: Leaving lock profiling enabled
+01-01 17:18:11.632 13356 13356 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 17:18:12.677 13356 13356 D AndroidRuntime: Shutting down VM
+01-01 17:18:18.685   518   537 V WindowManager:     info={id=79 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{31cc694 Task{3ad0b3f #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER|MOVE_TO_TOP leash=Surface(name=Task=1)/@0x9b34e20 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{e3b72b4 Task{2cc006d #15 type=standard A=10192:com.vickvam.lumitube}}} m=TO_BACK f=NONE leash=Surface(name=Task=15)/@0xa4897c6 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{9e77c7e token=android.os.Binder@f216e39})/@0x6ef789d sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+01-01 17:18:28.847   518   594 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.vickvam.lumitube/.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=2
+01-01 17:18:28.847   825   854 V WindowManagerShell: Transition requested: android.os.BinderProxy@1408db1 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=15 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.vickvam.lumitube/.MainActivity } baseActivity=ComponentInfo{com.vickvam.lumitube/com.vickvam.lumitube.MainActivity} topActivity=ComponentInfo{com.vickvam.lumitube/com.vickvam.lumitube.MainActivity} origActivity=null realActivity=ComponentInfo{com.vickvam.lumitube/com.vickvam.lumitube.MainActivity} numActivities=1 lastActiveTime=1331353 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@b8e7296} topActivityType=1 pictureInPictureParams=PictureInPictureParams( aspectRatio=281/500 expandedAspectRatio=null sourceRectHint=null hasSetActions=true hasSetCloseAction=false isAutoPipEnabled=false isSeamlessResizeEnabled=true title=null subtitle=null isLaunchIntoPip=false) shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{894ae17 com.vickvam.lumitube.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+01-01 17:18:28.852   825   854 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{com.vickvam.lumitube/com.vickvam.lumitube.MainActivity}
+01-01 17:18:28.856   518   537 V WindowManager: Sent Transition #80 createdAt=01-01 17:18:28.844 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=15 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.vickvam.lumitube/.MainActivity } baseActivity=ComponentInfo{com.vickvam.lumitube/com.vickvam.lumitube.MainActivity} topActivity=ComponentInfo{com.vickvam.lumitube/com.vickvam.lumitube.MainActivity} origActivity=null realActivity=ComponentInfo{com.vickvam.lumitube/com.vickvam.lumitube.MainActivity} numActivities=1 lastActiveTime=1331353 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{e3b72b4 Task{2cc006d #15 type=standard A=10192:com.vickvam.lumitube}}} topActivityType=1 pictureInPictureParams=PictureInPictureParams( aspectRatio=281/500 expandedAspectRatio=null sourceRectHint=null hasSetActions=true hasSetCloseAction=false isAutoPipEnabled=false isSeamlessResizeEnabled=true title=null subtitle=null isLaunchIntoPip=false) shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{77adedd com.vickvam.lumitube.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+01-01 17:18:28.856   518   537 V WindowManager:     info={id=80 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{e3b72b4 Task{2cc006d #15 type=standard A=10192:com.vickvam.lumitube}}} m=TO_FRONT f=MOVE_TO_TOP leash=Surface(name=Task=15)/@0xa4897c6 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{31cc694 Task{3ad0b3f #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x9b34e20 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+01-01 17:18:29.052   518  1675 I ImeTracker: com.vickvam.lumitube:57b741f6: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+01-01 17:18:29.052   518  1675 I ImeTracker: com.vickvam.lumitube:57b741f6: onCancelled at PHASE_SERVER_SHOULD_HIDE
+01-01 17:18:29.058  1516  1516 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.vickvam.lumitube fieldId=0 fieldName=null extras=null}, false)
+01-01 17:18:37.900 13423 13423 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 17:18:37.902 13423 13423 I AndroidRuntime: Using default boot image
+01-01 17:18:37.902 13423 13423 I AndroidRuntime: Leaving lock profiling enabled
+01-01 17:18:37.964 13423 13423 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 17:18:38.997 13423 13423 D AndroidRuntime: Shutting down VM
+01-01 17:18:40.905 13444 13444 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 17:18:40.908 13444 13444 I AndroidRuntime: Using default boot image
+01-01 17:18:40.908 13444 13444 I AndroidRuntime: Leaving lock profiling enabled
+01-01 17:18:40.972 13444 13444 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 17:18:42.018 13444 13444 D AndroidRuntime: Shutting down VM
+01-01 17:18:54.498 13470 13470 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 17:18:54.501 13470 13470 I AndroidRuntime: Using default boot image
+01-01 17:18:54.501 13470 13470 I AndroidRuntime: Leaving lock profiling enabled
+01-01 17:18:54.564 13470 13470 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 17:18:55.587 13470 13470 D AndroidRuntime: Shutting down VM
+01-01 17:18:57.474 13489 13489 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 17:18:57.476 13489 13489 I AndroidRuntime: Using default boot image
+01-01 17:18:57.476 13489 13489 I AndroidRuntime: Leaving lock profiling enabled
+01-01 17:18:57.539 13489 13489 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 17:18:58.564 13489 13489 D AndroidRuntime: Shutting down VM
+01-01 17:19:01.482 13509 13509 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 17:19:01.485 13509 13509 I AndroidRuntime: Using default boot image
+01-01 17:19:01.485 13509 13509 I AndroidRuntime: Leaving lock profiling enabled
+01-01 17:19:01.554 13509 13509 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 17:19:02.594 13509 13509 D AndroidRuntime: Shutting down VM
+01-01 17:19:04.499 13533 13533 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 17:19:04.501 13533 13533 I AndroidRuntime: Using default boot image
+01-01 17:19:04.501 13533 13533 I AndroidRuntime: Leaving lock profiling enabled
+01-01 17:19:04.562 13533 13533 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 17:19:05.589 13533 13533 D AndroidRuntime: Shutting down VM
+01-01 17:19:07.485 13552 13552 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 17:19:07.487 13552 13552 I AndroidRuntime: Using default boot image
+01-01 17:19:07.487 13552 13552 I AndroidRuntime: Leaving lock profiling enabled
+01-01 17:19:07.548 13552 13552 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 17:19:08.570 13552 13552 D AndroidRuntime: Shutting down VM
