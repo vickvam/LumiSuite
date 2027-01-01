@@ -219,6 +219,7 @@ fun Ripples(deck: Deck, active: Boolean, nav: Nav, bar: Boolean, pip: Boolean = 
     LaunchedEffect(deck.busy) { if (!deck.busy) pulled = false }
     LaunchedEffect(base?.id, active) {
         if (base == null) return@LaunchedEffect
+        if (com.vickvam.lumitube.BuildConfig.BUILD_TYPE == "smoke") android.util.Log.i("LumiTube", "PEMUTAR halaman $index dari ${deck.clips.size} ${base.id} aktif=$active")
         if (active) Now.exo.pause()
         reels.settle(deck.clips, index, active)
         if (!active) return@LaunchedEffect
@@ -252,7 +253,7 @@ fun Ripples(deck: Deck, active: Boolean, nav: Nav, bar: Boolean, pip: Boolean = 
             val slot = reels.slot(i)
             val mine = slot.id == raw.id
             val theirs = slot.official
-            if (mine && theirs != null && !pip) return@VerticalPager OfficialShort(theirs, slot.why, c, i == index && active, nav, { reels.retry(i) }, { by -> val to = index + by; if (to in deck.clips.indices) scope.launch { delay(80); if (!pager.isScrollInProgress && pager.currentPage == index) pager.animateScrollToPage(to) } }) { sheet = it }
+            if (mine && theirs != null && !pip) return@VerticalPager OfficialShort(theirs, slot.why, c, i == index && active, nav, { reels.retry(i) }, { by -> val to = index + by; if (to in deck.clips.indices) scope.launch { val n = index; delay(80); var k = 0; while (pager.isScrollInProgress && k++ < 20) delay(50); if (pager.currentPage == n) pager.animateScrollToPage(to) } }) { sheet = it }
             val view = LocalView.current
             val here = i == index
             val on by rememberUpdatedState(here)
@@ -345,7 +346,8 @@ private fun OfficialShort(o: com.vickvam.lumitube.OfficialPlayer, why: String?, 
         }
     }, Alignment.Center) {
         if (why != null) OfficialFailed(c.id, why, retry)
-        else if (here) OfficialView(o, Modifier.fillMaxSize())
+        // without the focus: taken from a page that leaves, it would draw that page back
+        else if (here) OfficialView(o, Modifier.fillMaxSize(), focus = false)
         else FirstPicture(c.id, Modifier.fillMaxSize())
     }
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 6.dp)) {

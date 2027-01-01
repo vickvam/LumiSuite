@@ -6,7 +6,7 @@ shot() { sleep "${2:-2}"; N=$((N+1)); adb exec-out screencap -p > "shots/$(print
 ui() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb exec-out cat /sdcard/u.xml; }
 tap() { local b i; for i in 1 2 3; do b=$(ui | grep -oE "(text|content-desc)=\"$1\"[^>]*bounds=\"\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]\"" | head -1 | grep -oE '[0-9]+' | tail -4 | tr '\n' ' '); [ -n "$b" ] && break; sleep 1; done
   [ -z "$b" ] && { echo "TIDAK KETEMU: $1"; return; }; set -- $b; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); }
-said() { adb logcat -d | grep -oE "PEMUTAR [^\"]*" | tail -1; }
+said() { adb logcat -d | grep -oE "PEMUTAR [^\"]*" | grep -v halaman | tail -1; }
 uji() { local r=$(said); echo "$r" | grep -qE "$2" && echo "RESMI LOLOS $1: $r" || echo "RESMI GAGAL $1: $r"; }
 buka() { adb shell am start -W -n $P/.MainActivity -a android.intent.action.VIEW -d "$1" >/dev/null; }
 S=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); W=${S%x*}; H=${S#*x}
@@ -40,5 +40,5 @@ tap Komentar; shot resmi_shorts_komentar 4; adb shell input keyevent BACK; sleep
 b=$(ui | grep -oE "text=\"Shorts\"[^>]*bounds=\"\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]\"" | tail -1 | grep -oE "[0-9]+" | tail -4 | tr "\n" " "); set -- $b; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); sleep 14; A=$(said); shot resmi_tab_shorts 1; adb shell input swipe $((W/2)) $((H*6/10)) $((W/2)) $((H*25/100)) 200; sleep 6; C=$(said); shot resmi_tab_shorts2 1; [ "$(echo $A | cut -d' ' -f2)" != "$(echo $C | cut -d' ' -f2)" ] && echo "RESMI LOLOS geser ke Short lain: $A -> $C" || echo "RESMI GAGAL geser ke Short lain: $A -> $C"
 adb shell svc wifi disable; adb shell svc data disable; sleep 4; adb shell input keyevent BACK; sleep 1; buka "https://www.youtube.com/watch?v=jNQXAC9IVRw"; shot resmi_offline 8; adb shell svc wifi enable; adb shell svc data enable
 adb logcat -d -b events | grep -E "am_proc_died|am_kill|am_crash|am_anr" | grep -E "$P|webview|launcher" | sed "s/^/MATI /" | tail -12; adb logcat -d | grep -iE "lowmemorykiller.*$P|Fatal signal|has died.*$P|$P.*has died" | tail -8
-adb logcat -d -b crash > shots/crash.txt; grep -A12 "$P" shots/crash.txt | head -40; adb logcat -d | grep -E "PEMUTAR|LumiTube" | tail -80 > shots/resmi.txt
+adb logcat -d | grep -oE "^.{18}|PEMUTAR (halaman|[^ ]* siap).*" | grep -B1 PEMUTAR | tail -40; adb logcat -d -b crash > shots/crash.txt; grep -A12 "$P" shots/crash.txt | head -40; adb logcat -d | grep -E "PEMUTAR|LumiTube" | tail -80 > shots/resmi.txt
 true
