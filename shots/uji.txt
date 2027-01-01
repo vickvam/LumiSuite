@@ -24,22 +24,22 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 Starting 5 tests on test(AVD) - 14
 test(AVD) - 14 Tests 0/5 completed. (0 skipped) (0 failed)
 
-test(AVD) - 14 Tests 2/5 completed. (0 skipped) (0 failed)
+test(AVD) - 14 Tests 1/5 completed. (0 skipped) (0 failed)
 test(AVD) - 14 Tests 4/5 completed. (0 skipped) (0 failed)
 Finished 5 tests on test(AVD) - 14
 
 [Incubating] Problems report is available at: file:///home/runner/work/LumiSuite/LumiSuite/LumiTube/build/reports/problems/problems-report.html
 
-BUILD SUCCESSFUL in 3m 41s
+BUILD SUCCESSFUL in 4m 47s
 73 actionable tasks: 73 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.5.1/userguide/configuration_cache_enabling.html
-01-01 21:07:45.058 13678 13699 I System.out: LUMI live https://demo.unified-streaming.com/k8s/live/scte35.isml/.m3u8: 4213 ms diputar, panjang 599040 siaran=true 720p suara=audio/mp4a-latm
-01-01 21:08:09.090 13678 13699 I System.out: LUMI rekam dariAwal=false: 21.120000000000005 detik 720p terpisah=false [live.video=1664552]
-01-01 21:08:12.636 13678 13699 I System.out: LUMI rekaman: 3006 ms diputar, panjang 21080 siaran=false 720p suara=audio/mp4a-latm
-01-01 21:08:36.711 13678 13699 I System.out: LUMI rekam dariAwal=true: 236.1599999999994 detik 720p terpisah=false [live.video=18653736]
-01-01 21:08:40.252 13678 13699 I System.out: LUMI rekaman: 3209 ms diputar, panjang 236120 siaran=false 720p suara=audio/mp4a-latm
-01-01 21:08:44.821 13678 13699 I System.out: LUMI gambar segmen: [320x180, 320x180, 320x180] 4502 ms
-01-01 21:08:55.852 13678 13699 I System.out: LUMI cubit Shorts: 5.0×  ·  Ukuran asli
-01-01 21:08:57.316 13678 13699 I System.out: LUMI cubit Shorts: kembali ke ukuran asli
-01-01 21:08:49.448 13678 13699 I System.out: LUMI pemecah 2079 ms: ZYXWVUTSRQPONMLKJIHGFEDCBA=_-9876543210zyxwvutsrqponmlkjihgfedcbaZYXWVUTSRQPONMLKJIDGFAH | wFjKc-Yt70yK1M
-01-01 21:08:47.088 13678 13699 I LUMI    : LUMI masuk di TV: ok LumiTube TV sdk_gphone64_x86_64
+01-01 22:23:08.722 13219 13238 I System.out: LUMI gambar segmen: [320x180, 320x180, 320x180] 8012 ms
+01-01 22:23:20.801 13219 13238 I System.out: LUMI cubit Shorts: 5.0×  ·  Ukuran asli
+01-01 22:23:22.363 13219 13238 I System.out: LUMI cubit Shorts: kembali ke ukuran asli
+01-01 22:23:14.251 13219 13238 I System.out: LUMI pemecah 2611 ms: ZYXWVUTSRQPONMLKJIHGFEDCBA=_-9876543210zyxwvutsrqponmlkjihgfedcbaZYXWVUTSRQPONMLKJIDGFAH | wFjKc-Yt70yK1M
+01-01 22:22:04.584 13219 13238 I System.out: LUMI live https://demo.unified-streaming.com/k8s/live/scte35.isml/.m3u8: 4062 ms diputar, panjang 599040 siaran=true 720p suara=audio/mp4a-latm
+01-01 22:22:28.766 13219 13238 I System.out: LUMI rekam dariAwal=false: 24.960000000000008 detik 720p terpisah=false [live.video=1969112]
+01-01 22:22:32.622 13219 13238 I System.out: LUMI rekaman: 3167 ms diputar, panjang 24920 siaran=false 720p suara=audio/mp4a-latm
+01-01 22:22:56.748 13219 13238 I System.out: LUMI rekam dariAwal=true: 345.6 detik 720p terpisah=false [live.video=27278048]
+01-01 22:23:00.681 13219 13238 I System.out: LUMI rekaman: 3217 ms diputar, panjang 345560 siaran=false 720p suara=audio/mp4a-latm
+01-01 22:23:11.282 13219 13238 I LUMI    : LUMI masuk di TV: ok LumiTube TV sdk_gphone64_x86_64
