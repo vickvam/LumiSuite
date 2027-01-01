@@ -116,8 +116,9 @@ class Reels(private val ctx: Context) {
                 override fun onPlayerError(e: PlaybackException) {
                     val c = id ?: return
                     if (e.code == 403) YouTube.refused(c)
-                    if (tries++ < 3) again() else why = "Video ini tidak bisa diputar"
                     known.remove(c)
+                    if (tries++ < 3) again()
+                    else why = if (e.code == 403) "Akses video ditolak (403). Coba lagi nanti." else "Video ini tidak bisa diputar"
                 }
             })
         }
@@ -130,8 +131,7 @@ class Reels(private val ctx: Context) {
         val from = exo.currentPosition
         YouTube.forget(c); known.remove(c)
         small = tries > 1
-        id = null
-        load(this, c, on, from)
+        load(this, c, on, from, retrying = true)
     }
 
     private val slots = List(if (Store.fast && !BuildConfig.TV) 2 else 3) { Slot(Sources.small(ctx, true)) }
@@ -145,14 +145,16 @@ class Reels(private val ctx: Context) {
 
     private suspend fun lookUp(id: String): Addresses = known[id]?.takeIf { it.fresh } ?: withContext(Dispatchers.IO) { YouTube.video(id) }.also { known[id] = it }
 
-    private fun load(s: Slot, id: String, play: Boolean, from: Long = 0) {
-        if (s.id == id) { s.exo.playWhenReady = play; return }
+    private fun load(s: Slot, id: String, play: Boolean, from: Long = 0, retrying: Boolean = false) {
+        if (!retrying && s.id != id) { s.tries = 0; s.small = false }
+        if (!retrying && s.id == id) { s.exo.playWhenReady = play; return }
         s.job?.cancel()
         s.id = id; s.drawn = false; s.begun = false; s.why = null
         s.exo.stop(); s.exo.clearMediaItems()
         s.exo.playWhenReady = play
         s.job = Store.scope.launch {
             try {
+                if (retrying && s.tries > 0) kotlinx.coroutines.delay(350L * s.tries)
                 val item = MediaItem.Builder().setMediaId(id).build()
                 val d = Downloads.find(id)?.takeIf { it.done && it.height > 0 }
                 if (d != null) { s.height = d.height; s.exo.setMediaSource(Sources.offline(ctx, d.video(), d.sound(), item)); s.exo.prepare(); runCatching { lookUp(id) }; return@launch }
@@ -169,7 +171,11 @@ class Reels(private val ctx: Context) {
     fun settle(clips: List<Clip>, index: Int, play: Boolean) {
         val c = clips.getOrNull(index) ?: return
         slots.forEach { if (it !== slot(index)) it.exo.playWhenReady = false }
-        slot(index).let { if (it.id != c.id) it.small = false; it.tries = 0; load(it, c.id, play) }
+        slot(index).let {
+            // A preloaded Short may already have failed before it became visible.
+            if (it.id == c.id && it.why != null && play) retry(index)
+            else load(it, c.id, play)
+        }
         watch(index, c.id)
         clips.getOrNull(index + 1)?.let { load(slot(index + 1), it.id, false) }
         if (slots.size > 2) clips.getOrNull(index - 1)?.let { load(slot(index - 1), it.id, false) }
