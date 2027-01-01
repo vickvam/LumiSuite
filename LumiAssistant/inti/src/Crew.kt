@@ -696,13 +696,14 @@ class Crew(private val site: Site, start: Project, val home: File, private val s
         tool("tunggu_build", "Menunggu semua build dari kiriman terakhir selesai. Yang gagal disertai catatannya.", false, arrayOf("menit" to "angka:Paling lama, bawaan 60"), { "Menunggu build GitHub" }) { a ->
             val sha = now.base; val end = now() + (a["menit"].n ?: 60).coerceIn(1, 180) * 60_000; val from = now(); var r: List<Hub.Run>; val asleep = HashMap<Long, Long>()
             val line = now.msgs.lastOrNull { it.from == m.id && it.live && it.kind == "alat" }?.id
-            fun told(l: List<Hub.Run>) = l.joinToString("\n") { "${it.name}: " + if (it.done) (if (it.ok) "lolos" else "gagal") else if (it.stuck) "menunggu persetujuan di GitHub" else if (it.state == "in_progress") "berjalan" else "antre" }
+            fun took(x: Hub.Run) = runCatching { now() - java.time.Instant.parse(x.made).toEpochMilli() }.getOrDefault(0L).let { t -> if (t < 60_000) "" else " ${t / 60_000} menit" }
+            fun told(l: List<Hub.Run>) = l.joinToString("\n") { "${it.name}: " + if (it.done) (if (it.ok) "lolos" else "gagal") else if (it.stuck) "menunggu persetujuan di GitHub" else if (it.state == "in_progress") "berjalan" + took(it) else "antre" + took(it) }
             while (true) {
                 r = io { hub.runs(repo, sha).distinctBy { it.name + it.event } }()
                 // one that nobody lets begin would keep everything waiting
                 r.forEach { if (!it.done && it.state != "in_progress") asleep.putIfAbsent(it.id, now()) else asleep.remove(it.id) }
                 val open = r.filter { !it.done && !it.stuck && (r.none { x -> x.done } || now() - (asleep[it.id] ?: now()) < 600 * Brain.PACE) }
-                if (line != null && r.isNotEmpty()) change(line) { it.copy(text = "Menunggu build GitHub: ${r.count { x -> x.done }} dari ${r.size} selesai", detail = told(r)) }
+                if (line != null && r.isNotEmpty()) change(line) { it.copy(text = (r.filter { x -> !x.done }.joinToString { x -> x.name + took(x) }.let { x -> if (x.isEmpty()) "Build GitHub selesai" else "Menunggu $x" }) + " · ${r.count { x -> x.done }} dari ${r.size} build selesai", detail = told(r)) }
                 val wait = if (r.isEmpty()) now() - from < 45 * Brain.PACE else open.isNotEmpty(); if (!wait || now() > end || !pending[m.id].isNullOrEmpty()) break; delay(12 * Brain.PACE) }
             if (r.isEmpty()) return@tool Out("Tidak ada build yang berjalan untuk ${sha.take(7)}. Workflow yang ada: ${io { hub.workflows(repo) }().joinToString { it.first }.ifEmpty { "belum ada" }}", title = "Tidak ada build GitHub")
             val left = r.filter { !it.done }; val still = now() > end || !pending[m.id].isNullOrEmpty()

@@ -95,14 +95,14 @@ private fun TeamSheet(p: Project, live: Live, close: () -> Unit) { var picking b
 // ---------- talk ----------
 
 /** What the tools did between two texts, in one line that opens */
-private sealed interface Row1 { val key: String; class One(val m: Msg, val head: Boolean) : Row1 { override val key get() = m.id }; class Deeds(val l: List<Msg>) : Row1 { override val key get() = "d" + l.first().id } }
+private sealed interface Row1 { val key: String; class One(val m: Msg, val head: Boolean) : Row1 { override val key get() = m.id }; class Deeds(val l: List<Msg>, val head: Boolean) : Row1 { override val key get() = "d" + l.first().id } }
 @Composable
 private fun Talk(p: Project, live: Live) {
     var changing by remember(p.id) { mutableStateOf<Msg?>(null) }; var other by remember { mutableStateOf(false) }
     val asked = p.msgs.lastOrNull { it.from == "kamu" }; val told = p.msgs.lastOrNull { !it.kind.startsWith("alat") }?.takeIf { p.place == "tanya" && !p.busy && it.from == p.lead.id && asked != null }
     val lacks = poor(p)
     fun once() { asked?.let { live.again(it, it.text, it.files) } }
-    val rows = remember(p.msgs) { val out = ArrayList<Row1>(); var who = ""; val of = { m: Msg -> "${m.from}|${m.task}" }; p.msgs.forEach { m -> if (m.kind.startsWith("alat") && !who.startsWith(of(m) + "|")) who = ""; if (m.kind.startsWith("alat")) { val l = out.lastOrNull(); if (l is Row1.Deeds && l.l[0].from == m.from && l.l[0].task == m.task) out[out.lastIndex] = Row1.Deeds(l.l + m) else out += Row1.Deeds(listOf(m)) } else if (m.text.isNotBlank() || m.files.isNotEmpty() || m.live) { val k = of(m) + "|${m.by}"; out += Row1.One(m, k != who); who = k } }; out }
+    val rows = remember(p.msgs) { val out = ArrayList<Row1>(); var who = ""; val of = { m: Msg -> "${m.from}|${m.task}" }; p.msgs.forEach { m -> if (m.kind.startsWith("alat")) { val l = out.lastOrNull(); if (l is Row1.Deeds && l.l[0].from == m.from && l.l[0].task == m.task) out[out.lastIndex] = Row1.Deeds(l.l + m, l.head) else { out += Row1.Deeds(listOf(m), !who.startsWith(of(m) + "|")); if (!who.startsWith(of(m) + "|")) who = of(m) + "|${m.by}" } } else if (m.text.isNotBlank() || m.files.isNotEmpty() || m.live) { val k = of(m) + "|${m.by}"; out += Row1.One(m, k != who); who = k } }; out }
     val list = rememberLazyListState(); val end by remember { derivedStateOf { val i = list.layoutInfo; (i.visibleItemsInfo.lastOrNull()?.index ?: 0) >= i.totalItemsCount - 2 } }; var stick by remember { mutableStateOf(true) }
     LaunchedEffect(Unit) { snapshotFlow { list.isScrollInProgress to end }.collect { (s, e) -> if (s || e) stick = e } }
     val last = rows.lastOrNull(); LaunchedEffect(rows.size, (last as? Row1.One)?.m?.text?.length, p.asks.size, p.state) { if (stick && rows.isNotEmpty()) list.scrollToItem(list.layoutInfo.totalItemsCount.coerceAtLeast(rows.size + 1) - 1, 100_000) }
@@ -111,7 +111,7 @@ private fun Talk(p: Project, live: Live) {
             if (p.msgs.isEmpty()) Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) { Empty(if (p.place == "tanya") "Mau ngobrol apa?" else "Apa yang mau dikerjakan?", if (p.place == "tanya") "AI bisa mencari di web dan membaca lampiran Anda." else if (p.brought.isNotEmpty()) "Isi obrolan Anda sudah dibawa ke sini. Tulis apa yang mau dibuat, dan Ketua langsung mengerjakannya." else if (p.repo.isEmpty()) "Tulis permintaan Anda. Ketua membaginya ke tim." else "Tulis permintaan Anda. Ketua membaginya ke tim, lalu mengerjakannya sampai build lolos dan versinya rilis.") }
             else LazyColumn(Modifier.fillMaxSize(), list, PaddingValues(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 items(rows, { it.key }) { r -> Box(Modifier.fillMaxWidth(), Alignment.TopCenter) { Box(Modifier.widthIn(max = 820.dp).fillMaxWidth()) { when (r) { is Row1.One -> Column { Said(r.m, p, live, r.head, if (r.m.from == "kamu") ({ changing = r.m }) else null)
-                    if (r.m.id == told?.id) Row(Modifier.padding(start = 24.dp, top = 4.dp)) { Small(Icons.Rounded.Refresh, "Ulangi", "Ulangi jawaban") { once() }; Small(Icons.Rounded.SwapHoriz, "Model lain", "Jawab dengan model lain") { other = true } } }; is Row1.Deeds -> Deeds(r.l, p, live) } } } }
+                    if (r.m.id == told?.id) Row(Modifier.padding(start = 24.dp, top = 4.dp)) { Small(Icons.Rounded.Refresh, "Ulangi", "Ulangi jawaban") { once() }; Small(Icons.Rounded.SwapHoriz, "Model lain", "Jawab dengan model lain") { other = true } } }; is Row1.Deeds -> if (r.head) Column(verticalArrangement = Arrangement.spacedBy(6.dp)) { Name(r.l.last(), p); Deeds(r.l, p, live) } else Deeds(r.l, p, live) } } } }
                 if (lacks) item("cari") { Box(Modifier.fillMaxWidth(), Alignment.TopCenter) { Row(Modifier.widthIn(max = 820.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(water.glass).press { App.go(Place.Keys("cari-tavily")) }.padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) { Sym(Icons.Rounded.Search, null, 18.dp, water.accent); Text("Pencarian umum sedang tidak menjawab. Pasang kunci Tavily supaya lebih pasti; ada jatah gratisnya.", Modifier.weight(1f).padding(start = 10.dp, top = 9.dp, bottom = 9.dp), water.soft, style = Type.small); Tap(Icons.Rounded.Close, "Tutup saran", water.soft, 17.dp) { App.quietSearch = true } } } }
                 item("bawah") { Box(Modifier.fillMaxWidth(), Alignment.TopCenter) { Column(Modifier.widthIn(max = 820.dp).fillMaxWidth(), Arrangement.spacedBy(10.dp)) { Waiting(p, live) } } }
             }
@@ -144,13 +144,14 @@ private fun Said(m: Msg, p: Project, live: Live, head: Boolean = true, edit: (()
         val bad = m.kind == "galat"
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(water.glass).press(m.detail.startsWith("http")) { openLink(m.detail) }.padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) { Sym(if (m.kind == "rilis") Icons.Rounded.RocketLaunch else if (bad) Icons.Rounded.WarningAmber else Icons.Rounded.WaterDrop, null, 18.dp, if (bad) alarm else water.accent); Text(m.text, Modifier.padding(start = 10.dp).weight(1f), if (bad) alarm else water.soft, style = Type.small) }
     } else Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(6.dp)) {
-        val i = p.team.indexOfFirst { it.id == m.from }
         val copy = @Composable { if (!m.live && m.text.isNotBlank()) Box(Modifier.clip(CircleShape).press { copyWords(m.text); App.say("Tersalin") }.padding(6.dp)) { Sym(Icons.Rounded.ContentCopy, "Salin jawaban", 15.dp, water.soft) } }
-        if (head) Row(verticalAlignment = Alignment.CenterVertically) { Drop(i.coerceAtLeast(0), if (p.place == "tanya") m.by.ifEmpty { p.nameOf(m.from) } else p.nameOf(m.from), 22.dp, m.live); Text((if (p.place == "tanya") m.by.ifEmpty { p.nameOf(m.from) } else p.nameOf(m.from) + (if (m.by.isEmpty()) "" else " · ${m.by}")) + if (m.task > 0) " · tugas #${m.task}" else "", Modifier.padding(start = 8.dp).weight(1f), water.soft, style = Type.action); copy() }
+        if (head) Name(m, p, copy)
         val body = @Composable { if (m.text.isBlank() && m.live) Text("Berpikir…", color = water.soft, style = Type.small) else Markdown(m.text.ifBlank { "…" }); Files(m.files, live, water.text) }
         if (m.kind == "rencana" || m.kind == "laporan") Panel(Modifier.fillMaxWidth()) { Column(Modifier.padding(14.dp), Arrangement.spacedBy(8.dp)) { Tag(if (m.kind == "rencana") "Rencana" else "Laporan akhir", water.accent, if (m.kind == "rencana") Icons.Rounded.Map else Icons.Rounded.Flag); body() } } else Row(Modifier.fillMaxWidth().padding(start = 30.dp)) { Column(Modifier.weight(1f), Arrangement.spacedBy(8.dp)) { body() }; if (!head) copy() }
     }
 }
+/** Who is speaking or at work */
+@Composable private fun Name(m: Msg, p: Project, more: @Composable () -> Unit = {}) = Row(verticalAlignment = Alignment.CenterVertically) { val quick = p.place == "tanya"; Drop(p.team.indexOfFirst { it.id == m.from }.coerceAtLeast(0), if (quick) m.by.ifEmpty { p.nameOf(m.from) } else p.nameOf(m.from), 22.dp, m.live); Text((if (quick) m.by.ifEmpty { p.nameOf(m.from) } else p.nameOf(m.from) + (if (m.by.isEmpty()) "" else " · ${m.by}")) + if (m.task > 0) " · tugas #${m.task}" else "", Modifier.padding(start = 8.dp).weight(1f), water.soft, style = Type.action); more() }
 private fun deed(name: String) = when { name in listOf("cari_web", "buka_web") -> Icons.Rounded.Public; name.contains("tugas") || name == "lihat_papan" -> Icons.Rounded.Checklist; name in listOf("tulis_file", "ganti_teks", "pindah_file", "hapus_file") -> Icons.Rounded.Edit; name in listOf("perintah", "lihat_latar") -> Icons.Rounded.Terminal; name in listOf("kirim", "tunggu_build", "lihat_build", "jalankan_workflow", "ambil_hasil") -> Icons.Rounded.CloudUpload; name.contains("rilis") -> Icons.Rounded.RocketLaunch; name.contains("gambar") || name.contains("foto") -> Icons.Rounded.Image; name == "buka_skill" -> Icons.Rounded.MenuBook; "__" in name -> Icons.Rounded.Extension; else -> Icons.Rounded.Description }
 @Composable
 private fun Deeds(l: List<Msg>, p: Project, live: Live) {
@@ -264,24 +265,48 @@ private fun length(ms: Long) = if (ms < 60_000) "${(ms / 1000).coerceAtLeast(1)}
 
 @Composable
 private fun Changes(p: Project, live: Live, since: Point?, all: () -> Unit) {
-    var l by remember(p.id, since?.id) { mutableStateOf<List<Live.Change>?>(null) }; var why by remember { mutableStateOf<String?>(null) }; val open = remember(p.id) { mutableStateMapOf<String, Boolean>() }; var again by remember { mutableIntStateOf(0) }
+    val whole = since == null
+    var l by remember(p.id, since?.id) { mutableStateOf(if (whole) live.open else null) }; var why by remember { mutableStateOf<String?>(null) }; val open = remember(p.id) { mutableStateMapOf<String, Boolean>() }; var again by remember { mutableIntStateOf(0) }
+    var sent by remember(p.id) { mutableStateOf(if (p.repo.isEmpty()) emptyList() else live.gone) }; var lost by remember { mutableStateOf<String?>(null) }
     // anew when something was done, not with each word
     val mark = p.msgs.count { !it.live && it.kind.startsWith("alat") } to p.base
-    LaunchedEffect(p.id, since?.id, mark, again) { why = null; try { l = live.changes(since) } catch (e: Trouble) { why = e.say; if (l == null) l = emptyList() } }
-    val x = l; if (x == null) { Wait(); return }
-    // as high as on the other pages
-    if (since == null && x.isEmpty()) { Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) { if (why != null) Empty("Belum bisa dimuat", why!!, "Coba lagi") { again++ } else Empty("Tidak ada perubahan", if (p.repo.isEmpty()) "Belum ada file yang berubah." else "Semuanya sudah ada di GitHub.", if (p.repo.isNotEmpty()) "Buka commit di GitHub" else null) { openLink("https://github.com/${p.repo}/commits/${p.branch}") } }; return }
+    LaunchedEffect(p.id, since?.id, mark, again) { try { l = live.changes(since).also { if (whole) live.open = it }; why = null } catch (e: Trouble) { why = e.say } }
+    if (whole && p.repo.isNotEmpty()) LaunchedEffect(p.id, p.base, again) { try { sent = live.sent(); lost = null } catch (e: Trouble) { lost = e.say } }
+    val x = l; val g = sent
+    if (whole && x?.isEmpty() == true && g?.isEmpty() == true) { Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) { Empty("Belum ada perubahan", "File yang dibuat atau diubah AI muncul di sini, lengkap dengan isinya.") }; return }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        if (since != null) item("sejak") { Row(verticalAlignment = Alignment.CenterVertically) { Text("Sejak sebelum “${since.label}”", Modifier.weight(1f), water.soft, style = Type.small, maxLines = 2); Pill("Lihat semua", onClick = all) } }
-        if (why != null) item("galat") { Empty("Belum bisa dimuat", why!!, "Coba lagi") { again++ } }
-        else if (x.isEmpty()) item("kosong") { Empty("Tidak ada perubahan", "Isinya sama dengan titik itu.") }
-        else item("jumlah") { Text("${x.size} file ${if (since == null) "belum dikirim ke GitHub" else "berbeda"}", color = water.soft, style = Type.small) }
-        items(x, { it.path }) { c -> Panel(Modifier.fillMaxWidth()) { Column { val rows = remember(c) { Lines.diff(c.old, c.new) }; val shown = open[c.path] ?: (x.size <= 4)
+        fun mid(key: String, c: @Composable () -> Unit) = item(key) { Box(Modifier.fillMaxWidth(), Alignment.TopCenter) { Box(Modifier.widthIn(max = 820.dp).fillMaxWidth()) { c() } } }
+        fun title(key: String, t: String, more: String) = mid(key) { Column(Modifier.padding(start = 4.dp, top = 4.dp)) { Text(t, color = water.accent, style = Type.action); Text(more, color = water.soft, style = Type.small) } }
+        if (!whole) mid("sejak") { Row(verticalAlignment = Alignment.CenterVertically) { Text("Sejak sebelum “${since!!.label}”", Modifier.weight(1f), water.soft, style = Type.small, maxLines = 2); Pill("Lihat semua", onClick = all) } }
+        if (why != null) mid("galat") { Empty("Belum bisa dimuat", why!!, "Coba lagi") { again++ } }
+        else if (x == null) mid("muat") { Loading("Memeriksa file yang sedang dikerjakan…") }
+        else if (x.isEmpty()) { if (!whole) mid("kosong") { Empty("Tidak ada perubahan", "Isinya sama dengan titik itu.") } }
+        else title("jumlah", if (whole) (if (p.repo.isEmpty()) "File yang berubah" else "Belum dikirim ke GitHub") else "Yang berbeda", "${x.size} file")
+        if (why == null) x?.forEach { c -> mid("f:" + c.path) { Panel(Modifier.fillMaxWidth()) { Column { val rows = remember(c) { Lines.diff(c.old, c.new) }; val shown = open[c.path] ?: (x.size <= 2)
             Row(Modifier.fillMaxWidth().press { open[c.path] = !shown }.padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Text(c.path, color = water.text, style = Type.action, maxLines = 2); Text(c.kind + rows.count { it?.sign == '+' }.let { a -> " · +$a −${rows.count { it?.sign == '-' }}" }, color = water.soft, style = Type.small) }; if (c.path.endsWith(".html") && c.new.isNotEmpty()) Tap(Icons.Rounded.Preview, "Pratinjau ${c.path}", water.soft, 20.dp) { preview(c.path.substringAfterLast('/'), c.new) }; Sym(if (shown) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null, 20.dp, water.soft) }
-            if (shown) { c.image?.let { b -> remember(b) { bitmap(b) }?.let { Image(it, c.path, Modifier.fillMaxWidth().heightIn(max = 320.dp).padding(12.dp)) } }
-                if (rows.isNotEmpty()) Column(Modifier.fillMaxWidth().background(if (water.dark) Color(0x66020A1E) else Color(0x80FFFFFF)).horizontalScroll(rememberScrollState()).padding(vertical = 8.dp)) { rows.take(400).forEach { r -> if (r == null) Text("  ⋯", color = water.soft, style = Type.code) else Text("${(if (r.b > 0) r.b else r.a).toString().padStart(4)} ${r.sign} ${r.text}", Modifier.background(when (r.sign) { '+' -> Color(0x3316C6FF); '-' -> Color(0x26FF7A8A); else -> Color.Transparent }).padding(horizontal = 10.dp), if (r.sign == ' ') water.soft else water.text, style = Type.code, softWrap = false) }; if (rows.size > 400) Text("  …dan ${rows.size - 400} baris lagi", color = water.soft, style = Type.code) } } } } }
+            if (shown) { c.image?.let { b -> remember(b) { bitmap(b) }?.let { Image(it, c.path, Modifier.fillMaxWidth().heightIn(max = 320.dp).padding(12.dp)) } }; Diff(rows.map { r -> if (r == null) ' ' to "  ⋯" else r.sign to "${(if (r.b > 0) r.b else r.a).toString().padStart(4)} ${r.sign} ${r.text}" }) } } } } }
+        if (whole && p.repo.isNotEmpty()) {
+            if (lost != null) mid("galat2") { Empty("Kiriman belum bisa dimuat", lost!!, "Coba lagi") { again++ } }
+            else if (g == null) mid("muat2") { Loading("Memuat yang sudah dikirim…") }
+            else if (g.isNotEmpty()) title("dikirim", "Sudah di GitHub", "${if (g.size >= 40) "40 kiriman terakhir" else "${g.size} kiriman"} sejak proyek ini dimulai. Ketuk untuk melihat isinya.")
+            if (lost == null) g?.forEach { c -> mid("c:" + c.sha) { Panel(Modifier.fillMaxWidth()) { Column { val shown = open[c.sha] == true
+                Row(Modifier.fillMaxWidth().press { open[c.sha] = !shown }.padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Text(c.says.lineSequence().first(), color = water.text, style = Type.action, maxLines = 3, overflow = TextOverflow.Ellipsis); Text("${ago(c.at)} · ${c.sha.take(7)}", color = water.soft, style = Type.small) }; if (c.url.startsWith("https://")) Tap(Icons.Rounded.OpenInNew, "Buka ${c.sha.take(7)} di GitHub", water.soft, 18.dp) { openLink(c.url) }; Sym(if (shown) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, if (shown) "Tutup kiriman" else "Lihat kiriman", 20.dp, water.soft) }
+                if (shown) Parts(c.sha, live) } } } }
+        }
     }
 }
+@Composable private fun Loading(text: String) = Row(Modifier.padding(horizontal = 4.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(Modifier.size(16.dp), water.accent, 2.dp); Text(text, Modifier.padding(start = 10.dp), water.soft, style = Type.small) }
+/** The files of one commit, each opening by itself */
+@Composable private fun Parts(sha: String, live: Live) {
+    var l by remember(sha) { mutableStateOf<List<Hub.Piece>?>(null) }; var why by remember(sha) { mutableStateOf<String?>(null) }; var one by remember(sha) { mutableStateOf<String?>(null) }
+    LaunchedEffect(sha) { try { l = live.sent(sha); if (l!!.size == 1) one = l!![0].path } catch (e: Trouble) { why = e.say } }
+    Column(Modifier.fillMaxWidth().padding(bottom = 8.dp)) { if (why != null) Text(why!!, Modifier.padding(horizontal = 14.dp, vertical = 6.dp), alarm, style = Type.small) else if (l == null) Box(Modifier.padding(horizontal = 10.dp)) { Loading("Memuat isinya…") }
+        l?.take(150)?.forEach { f -> Row(Modifier.fillMaxWidth().press { one = if (one == f.path) null else f.path }.padding(horizontal = 14.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) { Text(f.path, Modifier.weight(1f), water.text, style = Type.small, maxLines = 2); Text("${f.kind} · +${f.more} −${f.less}", Modifier.padding(start = 10.dp), water.soft, style = Type.small) }
+            if (one == f.path) { if (f.patch.isBlank()) Text("Isinya tidak bisa ditampilkan (bukan teks atau terlalu panjang).", Modifier.padding(horizontal = 14.dp, vertical = 4.dp), water.soft, style = Type.small) else Diff(remember(f) { f.patch.lines().map { t -> if (t.startsWith("@@")) ' ' to "  ⋯" else (t.firstOrNull() ?: ' ') to t } }) } }
+        l?.let { if (it.size > 150) Text("dan ${it.size - 150} file lagi", Modifier.padding(horizontal = 14.dp, vertical = 4.dp), water.soft, style = Type.small) } }
+}
+@Composable private fun Diff(rows: List<Pair<Char, String>>) { if (rows.isEmpty()) return
+    Column(Modifier.fillMaxWidth().background(if (water.dark) Color(0x66020A1E) else Color(0x80FFFFFF)).horizontalScroll(rememberScrollState()).padding(vertical = 8.dp)) { rows.take(400).forEach { (c, t) -> Text(t, Modifier.background(when (c) { '+' -> Color(0x3316C6FF); '-' -> Color(0x26FF7A8A); else -> Color.Transparent }).padding(horizontal = 10.dp), if (c == '+' || c == '-') water.text else water.soft, style = Type.code, softWrap = false) }; if (rows.size > 400) Text("  …dan ${rows.size - 400} baris lagi", color = water.soft, style = Type.code) } }
 @Composable
 private fun Results(p: Project, live: Live) {
     var big by remember { mutableStateOf<Attach?>(null) }; var pull by remember { mutableStateOf<Shipped?>(null) }; val last = p.msgs.lastOrNull { it.kind == "laporan" }

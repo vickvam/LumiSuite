@@ -101,9 +101,10 @@ class Far(private val hub: Hub, private val locker: Locker, val id: String, priv
     fun forget() { mark = null }
     fun file(a: Attach): ByteArray? = names["f-${a.id}"]?.let { locker.open(blob(it)) }
     /** The content of a file as it is over there */
-    fun content(sha: String): ByteArray? = (names["i-$sha"] ?: names["i-$sha.0000"])?.let { locker.open(blob(it)) } ?: runCatching { hub.blob(repo, sha) }.getOrNull()
+    fun content(sha: String): ByteArray? = (names["i-$sha"] ?: names["i-$sha.0000"])?.let { locker.open(blob(it)) } ?: File(cache, "b-$sha").let { f -> if (f.isFile) f.readBytes() else runCatching { hub.blob(repo, sha) }.getOrNull()?.also { if (it.size < 2_000_000) runCatching { f.writeBytes(it) } } }
     fun rouse() = hub.dispatch(repo, Cloud.FILE, hub.repo(repo).branch, obj("proyek" to id))
     val awake get() = hub.awake(repo)
+    fun rest() = hub.rest(repo)
 
     companion object {
         const val PART = 10_000_000

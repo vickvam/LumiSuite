@@ -36,6 +36,8 @@ def play(who, step, said, tools, last):
         at = re.search(r"membaca folder ini di [^:]*: (.+?)\. (?:Hanya|Folder)", who).group(1).split(", ")[0]; sep = "\\" if "\\" in at else "/"
         plan = [("Saya lihat dulu.", [("lihat_perangkat", {"path": at})]), ("", [("baca_perangkat", {"path": at + sep + "catatan-hp.txt"})]), ("", [("baca_perangkat", {"path": at + sep + "lima.rar"})]), ("", [("baca_arsip", {"sumber": at + sep + "empat.rar", "path": "LibarchiveAddingTest.html"})]), ("Isi arsip: " + last[:120] + "\n\n**Selesai membaca.**", [])]
         return plan[min(step, 4)]
+    if "tunggu lama" in said.lower() and "tunggu_build" in tools:
+        return ("", [("tunggu_build", {})]) if step == 0 else ("Build beres.", [])
     if "LAMPIRAN" in said and "ambil_lampiran" in tools:
         plan = [("", [("ambil_lampiran", {"id": re.search(r"ambil_lampiran id (\w+)", said).group(1)})]), ("", [("perintah", {"command": "cat > /tmp/ukur.sh <<'EOF'\nwc -c .lumi/*.bin; git status --short 2>/dev/null\nexit 3\nEOF\nbash /tmp/ukur.sh"})]), ("Ukurannya: " + last[:200], [])]
         return plan[min(step, 2)]
@@ -155,7 +157,7 @@ class H(http.server.BaseHTTPRequestHandler):
         said = "\n".join(map(one, heard)); last = one(heard[-1]) if heard else ""
         # only since you last spoke: a new request begins its script anew
         users = [i for i, m in enumerate(msgs) if m.get("role") == "user" and not any(isinstance(p, dict) and p.get("type") == "tool_result" for p in (m.get("content") if isinstance(m.get("content"), list) else [])) and "Gambar dari alat" not in one(m)]
-        if users and any(w in one(msgs[users[-1]]) for w in ("LAMPIRAN", "SALIN", "PERANGKAT", "Sekarang ubah", "HALO")) and not path.endswith("/responses"):
+        if users and any(w in one(msgs[users[-1]]) for w in ("tunggu lama", "LAMPIRAN", "SALIN", "PERANGKAT", "Sekarang ubah", "HALO")) and not path.endswith("/responses"):
             new = msgs[users[-1]:]; step = len([m for m in new if m.get("role") == "assistant"]); said = "\n".join(one(m) for m in new if m.get("role") in ("user", "tool"))
         names = []
         for t in b.get("tools") or []:
@@ -191,7 +193,7 @@ class H(http.server.BaseHTTPRequestHandler):
         self.sse(ev, slow)
 
     def control(self, path, b):
-        if self.command == "POST": STATE["dry"].update(b.get("dry", {})); return self.send(200, {})
+        if self.command == "POST": STATE["lama"] = b.get("lama", 1.5); STATE["dry"].update(b.get("dry", {})); return self.send(200, {})
         self.send(200, {k: STATE[k] for k in ("vars", "releases", "dispatch", "asked")} | {"secrets": sorted(STATE["secrets"])})
 
     # ---------- GitHub ----------
@@ -280,6 +282,14 @@ class H(http.server.BaseHTTPRequestHandler):
         if p.startswith("/releases/") and m == "DELETE": STATE["releases"] = [r for r in STATE["releases"] if r["id"] != int(p.split("/")[2])]; return self.send(204)
         if p.startswith("/releases/"): r = next(r for r in STATE["releases"] if r["id"] == int(p.split("/")[2])); r.update(b); return self.send(200, r)
         if p == "/pulls": return self.send(201, {"html_url": "https://github.com/x/pull/1"})
+        if p == "/commits":
+            rows = git(R, "log", "-40", "--format=%H%x1f%ct%x1f%an%x1f%B%x1e", self.q.get("sha", "main")).decode().split("\x1e")
+            return self.send(200, [{"sha": a, "html_url": f"https://github.com/{R}/commit/{a}", "commit": {"message": d.strip(), "author": {"name": c}, "committer": {"date": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(int(t)))}}} for a, t, c, d in (r.strip().split("\x1f") for r in rows if r.strip())])
+        if re.match(r"/commits/[0-9a-f]{40}$", p):
+            a = p.split("/")[2]; fs = []
+            for r in git(R, "show", "--root", "--format=", "--numstat", a).decode().splitlines():
+                x, y, n = r.split("\t"); d = git(R, "show", "--root", "--format=", a, "--", n).decode(); fs.append({"filename": n, "status": "added" if "new file mode" in d else "modified", "additions": int(x), "deletions": int(y), "patch": d[d.find("@@"):].rstrip("\n")})
+            return self.send(200, {"sha": a, "files": fs})
         if p.startswith("/commits/"): return self.send(200, {"sha": git(R, "rev-parse", "refs/heads/main" if p.endswith("HEAD") else p.split("/")[2]).decode().strip()})
         raise KeyError(p)
     def machine(self, R, id):
@@ -293,7 +303,7 @@ class H(http.server.BaseHTTPRequestHandler):
     def built(self, R, sha, branch):
         if branch.startswith("lumi/"): return
         n = len(STATE["runs"]) + 100; ok = b"ok" in git(R, "show", sha + ":build.txt") if "build.txt" in git(R, "ls-tree", "--name-only", sha).decode() else True
-        STATE["runs"][n] = {"id": n, "repo": R, "name": "Build", "head_sha": sha, "at": time.time(), "ok": ok, "html_url": f"https://github.com/{R}/actions/runs/{n}", "created_at": "2026-12-31T10:00:00Z"}
-    def run(self, r): done = time.time() - r["at"] > 1.5; return {**r, "status": "completed" if done else "in_progress", "conclusion": ("success" if r["ok"] else "failure") if done else None}
+        STATE["runs"][n] = {"id": n, "repo": R, "name": "Build", "head_sha": sha, "at": time.time(), "ok": ok, "html_url": f"https://github.com/{R}/actions/runs/{n}", "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    def run(self, r): done = time.time() - r["at"] > STATE.get("lama", 1.5); return {**r, "status": "completed" if done else "in_progress", "conclusion": ("success" if r["ok"] else "failure") if done else None}
 
 if __name__ == "__main__": http.server.ThreadingHTTPServer(("0.0.0.0" if os.environ.get("SEMUA") else "127.0.0.1", PORT), H).serve_forever()

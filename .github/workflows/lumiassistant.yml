@@ -32,7 +32,7 @@ jobs:
           chmod +x windows/gradlew gradlew; cd windows && ./gradlew --console=plain --continue :mesin:testClasses :mesin:sejar :pc:testClasses 2>&1 | grep -vE '^(> Task|w: )' ; exit ${PIPESTATUS[0]}
       - name: Try the core
         run: |
-          pip install -q pynacl; J=$(cd windows && ./gradlew -q :mesin:jalur | sed -n 's/^JALUR //p')
+          sudo apt-get -qq install -y libarchive-tools >/dev/null; pip install -q pynacl; J=$(cd windows && ./gradlew -q :mesin:jalur | sed -n 's/^JALUR //p')
           MESIN="java -Dlumi.github=http://127.0.0.1:8077 -jar $PWD/mesin/build/LumiMesin.jar" python3 tools/tiruan.py 8077 /tmp/tiruan & sleep 2
           timeout 600 java -cp "$J" lumi.assistant.uji.UjiKt 8077 /tmp/lumi-uji /tmp/tiruan; C=$?; [ $C = 0 ] || cat /tmp/lumi-uji/mesin*.log /tmp/tiruan/mesin*.log | tail -60; exit $C
       - name: The cloud's program is the one that's recorded

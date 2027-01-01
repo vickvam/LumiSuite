@@ -165,6 +165,13 @@ abstract class Live(protected val k: Keeper, start: Project, protected val home:
     class Change(val path: String, val kind: String, val old: String, val new: String, val image: ByteArray? = null)
     /** What isn't on GitHub yet, or what changed since the point `from` */
     abstract suspend fun changes(from: Point? = null): List<Change>
+    /** As last seen, so the page needn't begin empty */
+    @Volatile var open: List<Change>? = null
+    @Volatile var gone: List<Hub.Sent>? = null
+    /** What has been sent to GitHub since this project began */
+    suspend fun sent(): List<Hub.Sent> = if (now.repo.isEmpty()) emptyList() else withContext(Dispatchers.IO) { k.hub().sent(now.repo, now.branch, now.made) }.also { gone = it }
+    private val pieces = ConcurrentHashMap<String, List<Hub.Piece>>()
+    suspend fun sent(sha: String): List<Hub.Piece> = pieces[sha] ?: withContext(Dispatchers.IO) { k.hub().sent(now.repo, sha) }.also { pieces[sha] = it }
     abstract fun edit(f: (Project) -> Project)
     suspend fun settle(tag: String) { withContext(Dispatchers.IO) { k.hub().settle(now.repo, tag) }; edit { p -> p.copy(shipped = p.shipped.map { if (it.tag == tag) it.copy(trial = false) else it }) } }
     suspend fun pull(tag: String) { withContext(Dispatchers.IO) { k.hub().pull(now.repo, tag) }; edit { p -> p.copy(shipped = p.shipped.map { if (it.tag == tag) it.copy(pulled = true) else it }) } }
@@ -261,7 +268,7 @@ class Afar(k: Keeper, start: Project, home: File) : Live(k, start, home) {
             try { one.give(Parcel(seed, kept.words, k.providers.value.filter { p -> seed.team.any { it.provider == p.id } }, k.plugins.own().associate { it.name to (it.dir?.let { d -> File(d, "SKILL.md").readText() } ?: it.text) }, k.plugins.all.filter { it.on }, k.key("chatgpt:$id").orEmpty(), k.plugins.off.toList(), look?.roots?.map { it.path }.orEmpty(), k.ground.place.replace(" ini", " pengguna")), emptyMap(), files.flatMap { names(it.id).entries }.associate { it.key to it.value }) }
             // GitHub may have thrown away pieces that waited too long
             catch (e: Trouble) { if (e.code in listOf(404, 422)) keep { it.copy(parts = emptyMap()) }; throw e }
-            sentAt = now(); if (call && !one.awake) rouse()
+            sentAt = now(); if (call && (renew || !one.awake)) { renew = false; rouse() }
         }; if (flow.value.note.startsWith("Memanggil")) edit { it.copy(note = "Mesin cloud sedang disiapkan…") } }
         catch (e: CancellationException) { throw e } catch (e: Throwable) { if (call) edit { it.copy(state = "galat", note = whyNot(e)) } else throw e } finally { gate.unlock() }
     }
@@ -287,8 +294,12 @@ class Afar(k: Keeper, start: Project, home: File) : Live(k, start, home) {
         val all = mapOf("LUMI_KUNCI" to key, "LUMI_AI" to ai.toString(), "LUMI_GITHUB" to (k.key("github") ?: throw Trouble("Hubungkan GitHub dulu di Pengaturan"))) + k.keyNames("rahasia:$id:").associateWith { k.key("rahasia:$id:$it")!! }
         val mark = sha256((w + all).toByteArray()).hex(); if (kept.ready == mark) return
         edit { it.copy(note = "Menyiapkan repo…") }
-        val fresh = Far.ready(k.hub(), flow.value.repo, w, all); keep { it.copy(ready = mark) }; if (fresh) Thread.sleep(4000)
+        val fresh = Far.ready(k.hub(), flow.value.repo, w, all); keep { it.copy(ready = mark) }; if (fresh) { renew = runCatching { one.awake }.getOrDefault(false); if (renew) runCatching { one.rest() }; Thread.sleep(6000) }
     }
+    /** An older machine was sent home, so another has to come even if that one is still on its way out */
+    private var renew = false
+    /** Only once everything it needs is in place: a machine called too early would be one of the version before */
+    private suspend fun call(says: String? = null) { gate.lock(); try { withContext(Dispatchers.IO) { prepare(); if (renew || !one.awake) { if (says != null) edit { it.copy(note = says) }; renew = false; rouse() } } } finally { gate.unlock() } }
     private fun rouse() { roused = now(); var n = 0; while (true) try { one.rouse(); return } catch (e: Trouble) { if (e.code !in listOf(404, 422) || n++ > 9) throw e; Thread.sleep(5000) } }
     /** Null when nothing is new */
     suspend fun look(): Boolean = withContext(Dispatchers.IO) {
@@ -317,9 +328,9 @@ class Afar(k: Keeper, start: Project, home: File) : Live(k, start, home) {
                 val ok = runCatching { look() }.onFailure { if (it is CancellationException) throw it; bad++ }.onSuccess { bad = 0; if (it) { still = 0; news = now() } else still++ }.isSuccess
                 val p = flow.value
                 // said something, but no machine took it: call one again
-                if (ok && waiting && now() - maxOf(sentAt, roused) > 40_000) runCatching { withContext(Dispatchers.IO) { if (!one.awake) rouse() } }
+                if (ok && waiting && sentAt > 0 && !gate.isLocked && now() - maxOf(sentAt, roused) > 40_000) runCatching { call() }
                 // it says it's at work, but nothing has come for long: a machine can be gone without a word
-                if (ok && p.state == "jalan" && !waiting && now() - maxOf(news, roused, sentAt) > 180 * Brain.PACE) { news = now(); runCatching { withContext(Dispatchers.IO) { if (!one.awake) { edit { it.copy(note = "Mesin cloud terputus. Disambung lagi…") }; rouse() } } } }
+                if (ok && p.state == "jalan" && !waiting && now() - maxOf(news, roused, sentAt) > 180 * Brain.PACE) { news = now(); if (!gate.isLocked) runCatching { call("Mesin cloud terputus. Disambung lagi…") } }
                 if (!p.busy && !waiting && !watched) break
                 delay(if (bad > 0) minOf(60_000, 5000L * bad) else if (now() - asked < 120_000) 3000 else if (!watched) 20_000 else if (still > 40) 12_000 else 3500)
             }
@@ -329,8 +340,10 @@ class Afar(k: Keeper, start: Project, home: File) : Live(k, start, home) {
     override fun end() { job?.cancel(); k.scope.launch(Dispatchers.IO) { runCatching { val h = k.hub(); listOf(Cloud.into(id), Cloud.out(id)).forEach { b -> runCatching { h.ask("DELETE", "/repos/${flow.value.repo}/git/refs/heads/$b") } } } } }
     override suspend fun fetch(a: Attach): File? = attached(a).takeIf { it.isFile } ?: withContext(Dispatchers.IO) { runCatching { one.look() }; one.file(a)?.let { b -> attached(a).apply { parentFile.mkdirs(); writeBytes(b) } } }
     override suspend fun changes(from: Point?): List<Change> = withContext(Dispatchers.IO) {
-        val p = flow.value; if (kept.files.isEmpty()) return@withContext emptyList(); val h = k.hub(); val base = from?.files ?: if (p.base.isEmpty()) return@withContext emptyList() else h.tree(p.repo, p.base).files; val f = far; f.look()
-        (kept.files.filter { (q, s) -> base[q] != s }.keys + base.keys.filter { it !in kept.files }).take(200).map { q -> change(q, base[q]?.let(f::content), kept.files[q]?.let(f::content)) }
+        val p = flow.value; if (kept.files.isEmpty()) return@withContext emptyList(); val h = k.hub(); val base = from?.files ?: if (p.base.isEmpty()) return@withContext emptyList() else trunk?.takeIf { it.first == p.base }?.second ?: h.tree(p.repo, p.base).files.also { trunk = p.base to it }; val f = far; f.look(); val room = kotlinx.coroutines.sync.Semaphore(6)
+        (kept.files.filter { (q, s) -> base[q] != s }.keys + base.keys.filter { it !in kept.files }).take(200).map { q -> async { room.acquire(); try { change(q, base[q]?.let(f::content), kept.files[q]?.let(f::content)) } finally { room.release() } } }.awaitAll()
     }
+    /** The files at the last commit: they never change */
+    @Volatile private var trunk: Pair<String, Map<String, String>>? = null
     private companion object { const val RAW = "application/x-asli" }
 }

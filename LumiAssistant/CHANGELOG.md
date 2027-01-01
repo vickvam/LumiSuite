@@ -1,5 +1,13 @@
 # Riwayat LumiAssistant (HP)
 
+## 1.0.5
+
+- **Halaman Perubahan ditata ulang.** File yang belum dikirim dan semua kiriman ke GitHub sejak proyek dimulai, lengkap dengan isi perubahannya. Yang terakhir dilihat langsung tampil.
+- Langkah build menyebut yang sedang ditunggu dan sudah berapa menit, misalnya uji di emulator setelah rilisnya terbit.
+- Mesin cloud selalu memakai versi terbaru. Sebelumnya bisa terpanggil sebelum pembaruannya terpasang.
+- Nama AI tetap tampil saat ia sedang mengerjakan langkah.
+- Windows: ikon di bilah tugas tidak berkedip saat hanya menunggu.
+
 ## 1.0.4
 
 - **Lampiran tanpa batas ukuran.** Yang membatasi hanya ruang penyimpanan. Beberapa file bisa dipilih sekaligus, dan file panjang dibaca AI bagian demi bagian.

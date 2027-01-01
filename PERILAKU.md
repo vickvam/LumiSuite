@@ -105,6 +105,9 @@ Contoh jadinya: `LumiAssistant`.
 - Membaca file di perangkat selalu pilihan pengguna: tertutup dari awal, per folder, hanya baca, dan tempat kunci serta kata sandi dilewati. Halamannya menjelaskan ke mana isinya terkirim.
 - Lampiran tidak dibatasi ukurannya. Salin dan kirim bertahap dengan kemajuannya, jangan memuat seluruh file ke memori.
 - Tulisan langkah mengikuti keadaannya: "Menunggu" hanya selama benar-benar menunggu, lalu diganti hasilnya. Warna merah hanya untuk yang sungguh gagal.
+- Saat menunggu, sebut apa yang ditunggu dan sudah berapa lama.
+- Setiap halaman harus berguna sejak dibuka: tampilkan yang terakhir diketahui, muat yang baru di belakang, dan jangan hanya berisi "tidak ada".
+- Windows: aplikasi di belakang tidak pernah meminta perhatian (ikon berkedip) hanya karena isinya berubah.
 - Fitur yang ada di satu tab (misalnya edit pesan di Chat) juga ada di tab lain yang sejenis.
 - AI yang tidak bisa melihat sesuatu harus bilang belum punya akses dan cara memberinya, bukan bilang filenya tidak ada.
 - File yang dilampirkan harus terbaca isinya, termasuk arsip dan dokumen Office. Kalau tidak bisa, sebutkan alasannya.

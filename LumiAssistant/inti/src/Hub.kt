@@ -25,6 +25,9 @@ class Hub(private val net: Net, private val token: String?, private val api: Str
     /** Whether a cloud machine is at work in this repository */
     fun awake(repo: String): Boolean = find("/repos/$repo/actions/workflows/${Cloud.FILE}/runs?per_page=10")["workflow_runs"].list.any { it["status"].s != "completed" }
 
+    /** Ends the machines that are at work: what they hadn't told yet is at most a few seconds */
+    fun rest(repo: String) { find("/repos/$repo/actions/workflows/${Cloud.FILE}/runs?per_page=10")["workflow_runs"].list.filter { it["status"].s != "completed" }.mapNotNull { it["id"].n }.forEach { id -> runCatching { ask("POST", "/repos/$repo/actions/runs/$id/cancel") } } }
+
     class Me(val login: String, val scopes: List<String>?)
     fun me(): Me = net.open(Req("GET", "$api/user", heads, null, 20_000)).use { r -> val t = r.text(); if (r.code >= 400) throw refused(r.code, t, "akun"); Me(parse(t)["login"].s.orEmpty(), r.header("x-oauth-scopes")?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }) }
     class Repo(val name: String, val private: Boolean, val branch: String, val about: String, val pushed: String)
@@ -51,6 +54,12 @@ class Hub(private val net: Net, private val token: String?, private val api: Str
         val t = ask("POST", "/repos/$repo/git/trees", JsonObject(obj("tree" to files.map { (p, h) -> JsonObject(mapOf("path" to JsonPrimitive(p), "mode" to JsonPrimitive(if (runs(p)) "100755" else "100644"), "type" to JsonPrimitive("blob"), "sha" to (h?.let(::JsonPrimitive) ?: JsonNull))) }) + (if (parent != null) mapOf("base_tree" to JsonPrimitive(parent)) else emptyMap())), 120_000)["sha"].s
         return ask("POST", "/repos/$repo/git/commits", obj("message" to says, "tree" to t, "parents" to arr(listOfNotNull(parent))))["sha"].s!!
     }
+    /** What was sent to a branch, the newest first. `files` only from `sent` */
+    class Sent(val sha: String, val says: String, val at: Long, val by: String, val url: String)
+    class Piece(val path: String, val kind: String, val more: Int, val less: Int, val patch: String)
+    fun sent(repo: String, branch: String, since: Long): List<Sent> = ask("GET", "/repos/$repo/commits?sha=${enc(branch)}&per_page=40" + if (since > 0) "&since=${enc(java.time.Instant.ofEpochSecond(since / 1000).toString())}" else "").list.map { c ->
+        val x = c["commit"]; Sent(c["sha"].s.orEmpty(), x["message"].s.orEmpty().trim(), runCatching { java.time.Instant.parse(x["committer"]["date"].s).toEpochMilli() }.getOrDefault(0), x["author"]["name"].s.orEmpty(), c["html_url"].s.orEmpty()) }.filter { "[skip ci]" !in it.says && it.says.isNotEmpty() }
+    fun sent(repo: String, sha: String): List<Piece> = ask("GET", "/repos/$repo/commits/$sha")["files"].list.map { f -> Piece(f["filename"].s.orEmpty(), when (f["status"].s) { "added" -> "baru"; "removed" -> "dihapus"; "renamed" -> "dipindah"; else -> "diubah" }, (f["additions"].n ?: 0).toInt(), (f["deletions"].n ?: 0).toInt(), f["patch"].s.orEmpty()) }
     /** False when somebody else was quicker */
     fun move(repo: String, branch: String, to: String, force: Boolean = false): Boolean = try { ask("PATCH", "/repos/$repo/git/refs/heads/${encPath(branch)}", obj("sha" to to, "force" to force)); true } catch (e: Trouble) {
         if (e.code == 422 || e.code == 404) { if (head(repo, branch) == null) { ask("POST", "/repos/$repo/git/refs", obj("ref" to "refs/heads/$branch", "sha" to to)); true } else false } else throw e }
