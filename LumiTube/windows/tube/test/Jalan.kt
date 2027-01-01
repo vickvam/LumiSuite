@@ -145,21 +145,6 @@ fun main(args: Array<String>) {
         w.click("Unduhan", first = true); Thread.sleep(800); w.shot("unduhan")
         YouTube.instead = { error("tidak boleh ditanya") }; w.ui { Now.play(clips[2]) }; w.check("unduhan diputar tanpa YouTube", w.until(10) { w.ui { Now.playing && Now.offline } }, w.ui { Now.problem.orEmpty() }); Thread.sleep(500); w.shot("unduhan-diputar"); w.ui { Now.close() }; YouTube.instead = { wide() }
     }
-    w.step("pemutar resmi") {
-        fun o() = w.ui { Now.official }
-        YouTube.instead = { throw org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException("uji") }; Official.instead = File(tools, "pemutar-uji.js").readText(); clips.forEach { YouTube.forget(it.id) }
-        w.ui { Now.play(clips[0]) }; w.check("ditolak, lalu pemutar resmi", w.until(40) { w.ui { Now.official != null && Now.playing && Now.at > 1 } }, w.ui { "${Now.problem} ${Now.at} ${Now.official?.ready}" }); Thread.sleep(800); w.shot("resmi")
-        w.at(0.3, 0.35, true); w.check("dijeda dari dalam pemutarnya", w.until(4) { w.ui { !Now.busy && !Now.playing } }); w.ui { Now.toggle() }; w.check("dilanjutkan dari aplikasi", w.until(4) { w.ui { Now.playing } })
-        w.ui { Now.seek(20.0) }; w.check("digeser", w.until(4) { w.ui { Now.at in 20.0..25.0 } }, w.ui { "${Now.at}" })
-        w.ui { Stage.full = true }; Thread.sleep(1800); w.shot("resmi-penuh"); w.check("tetap diputar di layar penuh", w.ui { Now.playing }); w.ui { Stage.full = false }; Thread.sleep(1500); w.shot("resmi-kembali"); w.check("tetap diputar sesudahnya", w.ui { Now.playing && Now.at > 20 }, w.ui { "${Now.at}" })
-        w.ui { Now.expanded = false }; w.check("berhenti saat halamannya ditutup", w.until(4) { w.ui { !Now.busy } }); Thread.sleep(500); w.shot("resmi-kecil"); val t = w.ui { Now.at }
-        w.click("Buka pemutar"); w.check("lanjut dari tempat yang sama", w.until(8) { w.ui { Now.playing && Now.at > t } }, "$t ${w.ui { Now.at }}")
-        w.ui { while (Now.again != Again.Off) Now.cycle(); Now.seek(38.0) }; val was = w.ui { Now.clip?.id }; w.check("video berikutnya sesudah habis", w.ui { Now.upNext } == null || w.until(12) { w.ui { Now.clip?.id != was } })
-        w.ui { Now.play(Clip("TERTUTUP123", "Hanya di YouTube", "Uji")) }; w.check("sebabnya disebut", w.until(10) { w.ui { Now.problem != null } } && w.wait("Buka di YouTube", 4), w.ui { Now.problem.orEmpty() }); w.shot("resmi-tertutup"); w.ui { Now.close() }
-        w.ui { App.deck = Deck(listOf(Clip("tPEE9ZwTmy0", "Short satu", "Uji", short = true), Clip("dQw4w9WgXcQ", "Short dua", "Uji", short = true)), 0) }; w.check("Shorts lewat pemutar resmi", w.until(20) { w.ui { Shown.slot?.official != null && Shown.slot?.playing == true } }); Thread.sleep(600); w.shot("resmi-shorts")
-        w.ui { Shown.step(1) }; w.check("Short berikutnya", w.until(10) { w.ui { Shown.slot?.id == "dQw4w9WgXcQ" && Shown.slot?.playing == true } }); w.ui { App.deck = null }
-        Official.instead = null; w.ui { Official.trust() }; YouTube.instead = { wide() }; clips.forEach { YouTube.forget(it.id) }; w.ui { Now.play(clips[0]) }; w.check("pemutar LumiTube lagi", w.until(15) { w.ui { Now.official == null && Now.playing } }); w.ui { Now.close() }
-    }
     w.step("offline") {
         File(data, "offline").writeText("x"); w.check("tahu sedang offline", w.until(20) { w.ui { !Store.online } }); Thread.sleep(1500); w.shot("offline"); File(data, "offline").delete(); w.check("online lagi", w.until(15) { w.ui { Store.online } })
     }

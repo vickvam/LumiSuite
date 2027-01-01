@@ -101,13 +101,10 @@ fun ShortsView(deck: Deck, go: Go, warm: Reels? = null, stream: Boolean = false,
         if (c == null) Box(Modifier.fillMaxSize(), Alignment.Center) { if (deck.problem != null) Text(deck.problem.orEmpty(), color = Color.White, style = Type.title) else Wait() }
         else {
             val slot = reels.slot(at)
-            val theirs = slot.official?.takeIf { slot.id == c.id }
             Box(Modifier.align(Alignment.Center).fillMaxHeight().padding(vertical = 14.dp).aspectRatio(9f / 16, true).clip(RoundedCornerShape(22.dp)).background(Color.Black), Alignment.Center) {
-                if (theirs != null) { if (slot.why == null) com.vickvam.lumitube.ui.OfficialView(theirs, Modifier.fillMaxSize(), focus = false) }
-                else key(slot) { Box(Modifier.shaped { slot.ratio }) { AndroidView({ TextureView(it).also(slot.exo::setVideoTextureView) }, Modifier.fillMaxSize(), onRelease = { slot.exo.clearVideoTextureView(it) }) } }
-                if (theirs == null && (!slot.begun || slot.id != c.id)) Thumb(c.id, Modifier.fillMaxSize(), true)
+                key(slot) { Box(Modifier.shaped { slot.ratio }) { AndroidView({ TextureView(it).also(slot.exo::setVideoTextureView) }, Modifier.fillMaxSize(), onRelease = { slot.exo.clearVideoTextureView(it) }) } }
+                if (!slot.begun || slot.id != c.id) Thumb(c.id, Modifier.fillMaxSize(), true)
                 if (slot.why != null) Text(slot.why.orEmpty() + "\nTekan OK untuk mencoba lagi", Modifier.padding(20.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xD9020C24)).padding(14.dp), Color.White, style = Type.action, textAlign = TextAlign.Center)
-                else if (theirs != null) {}
                 else if (!slot.playing && slot.exo.playWhenReady) Late(900) { CircularProgressIndicator(Modifier.size(44.dp), Color(0xFF6BD6FF), 3.dp) }
                 else if (!slot.playing && slot.begun) Box(Modifier.size(70.dp).clip(CircleShape).background(Color(0x80020C24)), Alignment.Center) { Sym(Icons.Rounded.PlayArrow, "Dijeda", 42.dp, Color.White) }
             }
@@ -117,7 +114,7 @@ fun ShortsView(deck: Deck, go: Go, warm: Reels? = null, stream: Boolean = false,
                 val views = page?.views ?: c.views
                 Text(listOf(if (views.isNullOrEmpty()) "" else countWords(views) + " ditonton", page?.likes?.takeIf { it.isNotEmpty() }?.let { countWords(it) + " suka" }.orEmpty()).filter { it.isNotEmpty() }.joinToString("  ·  "), color = Color(0xFFA6C1E4), style = Type.small)
             }
-            Column(Modifier.align(Alignment.BottomEnd).padding(end = 40.dp, bottom = 34.dp), Arrangement.spacedBy(8.dp), Alignment.End) { (listOf("Atas / bawah  ·  Short lain", "OK  ·  Jeda atau putar", "Kanan  ·  Suka, simpan, komentar") + if (theirs != null) listOf("Lewat pemutar resmi YouTube") else emptyList()).forEach { Text(it, color = Color(0xFF7C97BC), style = Type.small) } }
+            Column(Modifier.align(Alignment.BottomEnd).padding(end = 40.dp, bottom = 34.dp), Arrangement.spacedBy(8.dp), Alignment.End) { listOf("Atas / bawah  ·  Short lain", "OK  ·  Jeda atau putar", "Kanan  ·  Suka, simpan, komentar").forEach { Text(it, color = Color(0xFF7C97BC), style = Type.small) } }
         }
         if (full != null) when (panel) {
             "main" -> SidePanel(full.title.ifEmpty { "Short" }, { panel = null }, full.channel, dim = false) {

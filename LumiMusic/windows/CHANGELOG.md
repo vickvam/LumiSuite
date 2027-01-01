@@ -1,11 +1,9 @@
 # Perubahan
 
-## 1.1.0
+## 1.1.1 — 2 Januari 2027
 
-- Kalau YouTube menolak pemutar LumiMusic, lagu dilanjutkan dari posisi yang sama di pemutar resmi YouTube di dalam aplikasi, bukan lagi berhenti dengan pesan "YouTube menolak lagu ini"
-- Lagu yang rekamannya hanya boleh diputar di YouTube dicarikan video resminya. Kalau tetap tidak bisa, sebabnya disebut dan ada tombol "Buka di YouTube"
-- Selama YouTube masih menolak, lagu berikutnya langsung memakai pemutar resmi, dan sekitar 20 menit kemudian pemutar LumiMusic dicoba lagi dengan sendirinya
-- Di pemutar resmi: videonya harus terlihat, jadi lagu berhenti saat jendelanya diperkecil atau ditutup, dan iklan bisa muncul. Unduhan dan lagu yang tersimpan tetap seperti biasa
+- Lagu dan video musik tetap di pemutar bawaan LumiMusic, termasuk saat alamat media ditolak.
+- Jika percobaan ulang gagal, aplikasi menampilkan pesan tanpa membuka pemutar lain.
 
 ## 1.0.7
 

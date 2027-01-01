@@ -239,24 +239,20 @@ fun ApplicationScope.Application() {
         // the whole screen, and back to what it was
         var was by remember { mutableStateOf(WindowPlacement.Floating) }
         LaunchedEffect(Stage.full) { if (Stage.full) { was = state.placement; state.placement = WindowPlacement.Fullscreen; delay(120); repeat(3) { if (Stage.full) window.cover(); delay(80) } } else if (state.placement == WindowPlacement.Fullscreen) state.placement = was }
-        LaunchedEffect(Unit) { lumi.desk.Pane.window = window }
-        // YouTube's own player stays in the large window
-        LaunchedEffect(Stage.floating, Now.official) { if (Now.official != null) Stage.floating = false }
         LaunchedEffect(Now.open) { if (!Now.open) { Stage.full = false; Stage.floating = false } }
         // you went to another program, or made the window small: what plays goes on in a small window over the others. Without that window, minimized is the sound alone, or a pause
         lumi.desk.Elsewhere.Follow(window)
         LaunchedEffect(Unit) {
             var halted = false; var mine = false; var out = false; var low = false
             snapshotFlow { state.isMinimized to (!App.hidden && (state.isMinimized || lumi.desk.Elsewhere.out)) }.collect { (min, left) ->
-                if (left && !out && !Stage.floating && !Stage.reel) { if (Shown.leaves) { Stage.reel = true; mine = true } else if (Now.busy && Now.problem == null && Now.official == null && Store.settings.pip) { Stage.floating = true; mine = true } }
+                if (left && !out && !Stage.floating && !Stage.reel) { if (Shown.leaves) { Stage.reel = true; mine = true } else if (Now.busy && Now.problem == null && Store.settings.pip) { Stage.floating = true; mine = true } }
                 if (!left && out && mine) { mine = false; Stage.floating = false; Stage.reel = false }
                 if (min && !low) {
                     Previews.resumed(false); place.keep(); Now.remember()
                     if (!Stage.reel) Shown.slot?.exo?.let { if (it.playWhenReady) { it.pause(); halted = true } }
-                    if (Now.official != null) Now.official?.halt()
-                    else if (Now.busy && !Stage.floating && !Store.settings.background) Now.exo.pause()
+                    if (Now.busy && !Stage.floating && !Store.settings.background) Now.exo.pause()
                 }
-                if (!min && low) { if (Now.expanded) Now.official?.wake(); Previews.resumed(true); if (halted) { Shown.slot?.exo?.play(); halted = false } }
+                if (!min && low) { Previews.resumed(true); if (halted) { Shown.slot?.exo?.play(); halted = false } }
                 out = left; low = min
             }
         }

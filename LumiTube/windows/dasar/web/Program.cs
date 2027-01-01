@@ -2,7 +2,6 @@
 //   masuk <profil> <judul> <alamat> <ikon|-> <gelap|terang>   shows Google's own sign-in page; once YouTube says you're in, the session's cookies are written to the app that asked
 //   segarkan <profil>                                           the same without a window, for a session that's there already
 //   hitung <profil> <kode.js>...                                runs the player's code for the app: no page, no network
-//   putar <profil> <nama> <jendela>                             YouTube's own player inside the window of the app, which says where over its input: "buka <berkas>", "di <x> <y> <lebar> <tinggi>", "sembunyi", "js <kode>"
 // What is typed on the page is never read.
 using System;
 using System.Collections.Generic;
@@ -26,7 +25,6 @@ static class Program {
             if (a.Length > 5 && a[0] == "masuk") Application.Run(new SignIn(a[1], a[2], a[3], a[4], a[5] == "gelap"));
             else if (a.Length > 1 && a[0] == "segarkan") Application.Run(new Renew(a[1]));
             else if (a.Length > 2 && a[0] == "hitung") Application.Run(new Counter(a[1], a.Skip(2).ToArray()));
-            else if (a.Length > 3 && a[0] == "putar") Application.Run(new Player(a[1], a[2], new IntPtr(long.Parse(a[3]))));
             else return 2;
         } catch (WebView2RuntimeNotFoundException) { Error("WebView2 dari Microsoft belum terpasang. Pasang dari https://go.microsoft.com/fwlink/p/?LinkId=2124703 lalu coba lagi"); return 3; }
         catch (Exception e) { Error(e.Message); return 1; }
@@ -54,62 +52,6 @@ static class Program {
         return string.Join("; ", all.Select(c => c.Name + "=" + c.Value));
     }
     public static bool OnYouTube(string url) { Uri u; return Uri.TryCreate(url, UriKind.Absolute, out u) && u.Scheme == "https" && (u.Host == "youtube.com" || u.Host.EndsWith(".youtube.com")); }
-}
-
-/** A bare window inside that of another program. */
-class Inside : Control {
-    [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int t, uint how);
-    readonly IntPtr over;
-    public Inside(IntPtr over) { this.over = over; BackColor = Color.Black; }
-    protected override CreateParams CreateParams { get { var p = base.CreateParams; p.Parent = over; p.Style = unchecked((int)0x46000000); p.ExStyle = 0; return p; } }
-    public void Place(int x, int y, int w, int t) { SetWindowPos(Handle, IntPtr.Zero, x, y, w, t, 0x0010 | 0x0040); }
-    public void Conceal() { SetWindowPos(Handle, IntPtr.Zero, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0004 | 0x0010 | 0x0080); }
-}
-
-/** YouTube's own player, as YouTube offers it to other apps: it knows the app by its name, keeps its buttons, and nothing lies over it. */
-class Player : ApplicationContext {
-    readonly Inside pane; readonly WebView2 web = new WebView2 { Dock = DockStyle.Fill, DefaultBackgroundColor = Color.Black };
-    string page = ""; int turn;
-
-    public Player(string dir, string host, IntPtr over) {
-        pane = new Inside(over); pane.CreateControl(); var made = pane.Handle;
-        pane.Controls.Add(web);
-        var home = "https://" + host + "/";
-        pane.BeginInvoke(new Action(async () => {
-            try {
-                await web.EnsureCoreWebView2Async(await Program.Env(dir, "--autoplay-policy=no-user-gesture-required"));
-                var w = web.CoreWebView2;
-                w.Settings.AreDevToolsEnabled = false; w.Settings.IsStatusBarEnabled = false; w.Settings.AreDefaultContextMenusEnabled = false; w.Settings.IsPasswordAutosaveEnabled = false; w.Settings.IsGeneralAutofillEnabled = false;
-                w.AddWebResourceRequestedFilter(home + "*", CoreWebView2WebResourceContext.All);
-                w.WebResourceRequested += (x, y) => { if (y.Request.Uri.StartsWith(home)) y.Response = w.Environment.CreateWebResourceResponse(new MemoryStream(Encoding.UTF8.GetBytes(page)), 200, "OK", "Content-Type: text/html; charset=utf-8\r\nReferrer-Policy: strict-origin-when-cross-origin"); };
-                w.WebMessageReceived += (x, y) => { if (y.Source.StartsWith(home)) try { Program.Say(y.TryGetWebMessageAsString().Replace("\r", " ").Replace("\n", " ")); } catch (ArgumentException) { } };
-                w.ContainsFullScreenElementChanged += (x, y) => Program.Say("{\"t\":\"penuh\",\"on\":" + (w.ContainsFullScreenElement ? "true" : "false") + "}");
-                w.NewWindowRequested += (x, y) => { y.Handled = true; if (y.IsUserInitiated) Outside(y.Uri); };
-                w.NavigationStarting += (x, y) => { if (!y.Uri.StartsWith(home) && y.Uri != "about:blank") { y.Cancel = true; if (y.IsUserInitiated) Outside(y.Uri); } };
-                w.ProcessFailed += (x, y) => { if (y.ProcessFailedKind == CoreWebView2ProcessFailedKind.BrowserProcessExited || y.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessExited) { Program.Say("{\"t\":\"galat\",\"code\":-2}"); ExitThread(); } };
-                Program.Say("{\"t\":\"buka\"}");
-                var t = new Thread(() => {
-                    string line;
-                    while ((line = Console.In.ReadLine()) != null) { var s = line; try { pane.BeginInvoke(new Action(() => Do(w, home, s))); } catch (InvalidOperationException) { break; } }
-                    Environment.Exit(0);
-                }) { IsBackground = true };
-                t.Start();
-            } catch (WebView2RuntimeNotFoundException) { Program.Say("{\"t\":\"galat\",\"code\":-3}"); ExitThread(); }
-            catch (Exception x) { Program.Error(x.Message); Program.Say("{\"t\":\"galat\",\"code\":-2}"); ExitThread(); }
-        }));
-    }
-
-    static void Outside(string url) { if (Program.OnYouTube(url)) try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true }); } catch (Exception) { } }
-
-    async void Do(CoreWebView2 w, string home, string s) {
-        try {
-            if (s.StartsWith("buka ")) { page = File.ReadAllText(s.Substring(5)); w.Navigate(home + "?" + ++turn); }
-            else if (s.StartsWith("di ")) { var n = s.Split(' '); pane.Place(int.Parse(n[1]), int.Parse(n[2]), int.Parse(n[3]), int.Parse(n[4])); }
-            else if (s == "sembunyi") pane.Conceal();
-            else if (s == "kosong") { pane.Conceal(); w.Navigate("about:blank"); }
-            else if (s.StartsWith("js ")) await w.ExecuteScriptAsync(s.Substring(3));
-        } catch (Exception x) { Program.Error(x.Message); }
-    }
 }
 
 class SignIn : Form {

@@ -104,7 +104,7 @@ fun PlayerLayer(below: Dp, nav: Nav) {
             if (!full) Mini(song, side, Modifier.graphicsLayer { alpha = (1 - open.value * 4).coerceIn(0f, 1f) })
             // the cover goes from the small player's place to the large one's
             val large = coverSize(w, h)
-            if ((!Now.watching && (Now.official == null || Now.problem != null)) || !full) Box(Modifier.layout { m, c ->
+            if (!Now.watching || !full) Box(Modifier.layout { m, c ->
                 val o = open.value.coerceIn(0f, 1f)
                 val s = lerp(48.dp.toPx(), large.toPx(), o)
                 val p = m.measure(Constraints.fixed(s.toInt(), s.toInt()))
@@ -118,18 +118,6 @@ fun PlayerLayer(below: Dp, nav: Nav) {
             }
             // over the cover too
             if (up) Box(Modifier.requiredSize(w, h).graphicsLayer { alpha = ((open.value - 0.35f) / 0.65f).coerceIn(0f, 1f) }) { Below(tab, nav, song) { tab = it } }
-        }
-        // YouTube's own player: in the cover's place, and above the small player while you look around. It has to be seen, large enough and with nothing over it
-        Now.official?.takeIf { Now.problem == null }?.let { o ->
-            val foot = with(d) { WindowInsets.navigationBars.getBottom(d).toDp() }
-            Box(Modifier.layout { m, c ->
-                val f = if (tab == null) open.value.coerceIn(0f, 1f) else 0f
-                val wide = minOf(wp - 16.dp.toPx(), 480.dp.toPx())
-                val tall = maxOf(wide * 9 / 16, 200.dp.toPx())
-                val p = m.measure(Constraints.fixed(wide.toInt(), tall.toInt()))
-                val low = (if (tab == null) run else hp - foot.toPx()) - tall - 8.dp.toPx()
-                layout(c.maxWidth, c.maxHeight) { p.place(((wp - wide) / 2).toInt(), lerp(low, (status + 62.dp).toPx() + ((coverRoom(h).toPx() - tall) / 2).coerceAtLeast(0f), f).toInt()) }
-            }.clip(RoundedCornerShape(14.dp))) { OfficialView(o, Modifier.fillMaxSize()) }
         }
     }
 }
@@ -209,8 +197,6 @@ private fun Full(nav: Nav, w: Dp, h: Dp, status: Dp, open: Animatable<Float, Ani
                 Tap(if (on) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, if (on) "Batal suka" else "Suka", if (on) water.accent else water.text, 28.dp) { Store.toggleLike(s) }
             }
             LazyRow(Modifier.padding(top = 10.dp), contentPadding = PaddingValues(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (Now.official != null) item { Pill("Coba pemutar LumiMusic", Icons.Rounded.Refresh, tall = 34.dp) { Now.retry() } }
-                if (Now.official != null || Now.problem != null && !s.local && Store.online) item { Pill("Buka di YouTube", tall = 34.dp) { Now.exo.pause(); openYouTube(ctx, s.id) } }
                 if (!s.local) {
                     item { Pill("Simpan", Icons.AutoMirrored.Rounded.PlaylistAdd, tall = 34.dp) { nav.save(listOf(s)) } }
                     item { val x = Downloads.find(s.id); Pill(if (x?.done == true) "Terunduh" else if (x != null && x.problem == null) "${((Downloads.progress[s.id] ?: 0f) * 100).toInt()}%" else "Unduh", if (x?.done == true) Icons.Rounded.DownloadDone else Icons.Rounded.Download, tall = 34.dp) { if (x != null && x.problem == null) sheet = "menu" else nav.download(listOf(s)) } }
@@ -222,7 +208,6 @@ private fun Full(nav: Nav, w: Dp, h: Dp, status: Dp, open: Animatable<Float, Ani
             }
             Spacer(Modifier.weight(0.7f))
             Now.problem?.let { Text(it, Modifier.fillMaxWidth().padding(horizontal = 24.dp), alarm, style = Type.small, textAlign = TextAlign.Center, maxLines = 2) }
-            if (Now.problem == null && Now.official != null) Text(com.vickvam.lumimusic.Official.NOTE, Modifier.fillMaxWidth().padding(horizontal = 24.dp), water.soft, style = Type.small, textAlign = TextAlign.Center, maxLines = 2)
             if (Now.problem == null && Now.slow) Text(SLOW, Modifier.fillMaxWidth().padding(horizontal = 24.dp), water.soft, style = Type.small, textAlign = TextAlign.Center, maxLines = 1)
             Stream(Modifier.padding(horizontal = 24.dp))
             Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {

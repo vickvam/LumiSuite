@@ -236,7 +236,7 @@ fun WatchLayer(full: Boolean, pip: Boolean, barBelow: androidx.compose.ui.unit.D
                     Text(clip.title.ifEmpty { "Memuat…" }, color = w.text, style = Type.action, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(clip.channel, color = w.soft, style = Type.small, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                Tap(if (Now.playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, "Putar atau jeda", w.text) { if (Now.official != null) { Now.expanded = true; Now.exo.play() } else Now.toggle() }
+                Tap(if (Now.playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, "Putar atau jeda", w.text) { Now.toggle() }
                 Tap(Icons.Rounded.Close, "Tutup player", w.text) { Now.close() }
             }
             // the video
@@ -247,9 +247,7 @@ fun WatchLayer(full: Boolean, pip: Boolean, barBelow: androidx.compose.ui.unit.D
                 val item = m.measure(Constraints.fixed(pw, ph))
                 layout(pw, ph) { item.place(lerp(side + mini * 0.05f, 0f, p).toInt(), lerp(mini * 0.05f, top.toFloat(), p).toInt()) }
             }.graphicsLayer { shape = RoundedCornerShape(lerp(13f, 0f, o()).dp); this.clip = o() < 1f }.background(Color.Black)) {
-                val theirs = Now.official
-                if (theirs != null) Theirs(theirs, clip, Now.expanded || full, full, setFull)
-                else Screen(Now.expanded || full || pip, full, pip, setFull, ::pull, ::settle, onDownload, if (talk == null) null else beside) { chatting = !chatting }
+                Screen(Now.expanded || full || pip, full, pip, setFull, ::pull, ::settle, onDownload, if (talk == null) null else beside) { chatting = !chatting }
             }
             if (talk != null && full && !pip && (beside || chatSeen)) TalkBeside(
                 talk, if (clip.views.isEmpty() || !Now.onAir) "" else countWords(clip.views) + " menonton",
@@ -271,15 +269,6 @@ fun WatchLayer(full: Boolean, pip: Boolean, barBelow: androidx.compose.ui.unit.D
             } else Box(Modifier.padding(top = under).fillMaxSize()) { Details(nav, true, talk) }
         }
     }
-}
-
-/** YouTube's own player in the picture's place. Small it would be too small for it, so there it waits. */
-@Composable
-private fun Theirs(o: com.vickvam.lumitube.OfficialPlayer, c: Clip, seen: Boolean, full: Boolean, setFull: (Boolean) -> Unit) {
-    LaunchedEffect(o, seen) { if (seen) o.wake() else o.halt() }
-    if (!seen) Thumb(c.id, Modifier.fillMaxSize())
-    else if (Now.problem != null) OfficialFailed(c.id, Now.problem.orEmpty()) { Now.retry() }
-    else OfficialView(o, Modifier.fillMaxSize(), full = full, onFull = setFull)
 }
 
 /** The picture itself with everything drawn over it, and every gesture on it. */
@@ -608,7 +597,6 @@ private fun Details(nav: Nav, related: Boolean, talk: LiveTalk?) {
     LaunchedEffect(talk, Now.onAir) { if (talk != null && Now.onAir && panel == null) panel = "talk" }
     Box(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize(), scroll, contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = if (Now.lineup == null) 90.dp else 170.dp)) {
-            if (Now.official != null) item(key = "resmi") { OfficialBar({ Now.expanded = false }) }
             item {
                 Column(Modifier.clickable { panel = "about" }.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
                     Linked(c.title.ifEmpty { "Memuat…" }, remember(c.title) { com.vickvam.lumitube.yt.tags(c.title) }, nav, style = Type.title, lines = 2)

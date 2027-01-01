@@ -12,7 +12,7 @@ val adapt by tasks.registering(Adapt::class) {
     roots += file("../../core/java"); roots += file("../../app/src/main/java")
     out.set(layout.buildDirectory.dir("bersama"))
     common.set(COMMON)
-    take.set(listOf("Store.kt", "Official.kt", "ui/OfficialBar.kt", "Playback.kt", "Reels.kt", "Lineup.kt", "OnAir.kt", "Party.kt", "Recorder.kt", "Downloads.kt", "Updater.kt",
+    take.set(listOf("Store.kt", "Playback.kt", "Reels.kt", "Lineup.kt", "OnAir.kt", "Party.kt", "Recorder.kt", "Downloads.kt", "Updater.kt",
         "yt/Cuts.kt", "yt/Solver.kt", "yt/Subtitles.kt", "yt/Videos.kt", "yt/YouTube.kt",
         "ui/Theme.kt", "ui/Intro.kt", "ui/Parts.kt", "ui/Cards.kt", "ui/Feeds.kt", "ui/Frame.kt", "ui/LiveChat.kt",
         "ui/Browse.kt", "ui/Pages.kt", "ui/Panels.kt", "ui/Pick.kt", "ui/History.kt", "ui/PartyPage.kt", "ui/Watch.kt", "ui/Ripples.kt"))
@@ -120,8 +120,6 @@ compose.desktop.application {
 tasks.register<JavaExec>("jalan") {
     dependsOn("testClasses"); classpath = sourceSets.test.get().runtimeClasspath; mainClass.set("com.vickvam.lumitube.JalanKt")
     javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(21)) })
-    // the test server's virtual graphics chip gives up under the video
-    jvmArgs("-Dskiko.renderApi=SOFTWARE")
     jvmArgs("-Xmx900m", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Dcompose.application.resources.dir=" + file("alat/windows-x64").path, "-Dlumi.uji=1", "-Dlumi.diam=1", "-Dlumi.data=" + layout.buildDirectory.dir("uji-data").get().asFile.path, "-Dlumi.media=" + layout.buildDirectory.dir("uji-media").get().asFile.path, "--enable-native-access=ALL-UNNAMED", "--add-opens=java.desktop/java.awt=ALL-UNNAMED")
     args(layout.buildDirectory.dir("foto").get().asFile.path)
 }

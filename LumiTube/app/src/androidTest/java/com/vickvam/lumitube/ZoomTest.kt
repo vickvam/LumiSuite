@@ -17,8 +17,6 @@ import org.junit.runner.RunWith
 class ZoomTest {
     @Test fun shortGrowsAndShrinks() {
         val i = InstrumentationRegistry.getInstrumentation(); val ctx = i.targetContext; val d = UiDevice.getInstance(i)
-        // the app's own player, still waiting: YouTube's has no zoom
-        com.vickvam.lumitube.yt.YouTube.instead = { Thread.sleep(60_000); error("uji") }
         ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/shorts/tPEE9ZwTmy0"), ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         assertNotNull("Shorts terbuka", d.wait(Until.findObject(By.text("Shorts")), 20_000))
         Thread.sleep(2500)

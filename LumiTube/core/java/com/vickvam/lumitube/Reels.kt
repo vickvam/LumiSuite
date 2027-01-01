@@ -105,8 +105,6 @@ class Reels(private val ctx: Context) {
         var height by mutableStateOf(0)
         var job: Job? = null
         var tries = 0
-        /** In YouTube's own player, where the one here isn't let */
-        var official by mutableStateOf<OfficialPlayer?>(null)
         /** After a stall in a smaller size */
         var small = false
         init {
@@ -114,31 +112,15 @@ class Reels(private val ctx: Context) {
                 override fun onRenderedFirstFrame() { drawn = true; if (playing) begun = true }
                 override fun onIsPlayingChanged(isPlaying: Boolean) { playing = isPlaying; if (isPlaying && drawn) begun = true }
                 override fun onVideoSizeChanged(v: VideoSize) { if (v.height > 0) ratio = v.width.toFloat() / v.height }
-                override fun onPlayWhenReadyChanged(on: Boolean, reason: Int) { going = on; official?.hold(on) }
+                override fun onPlayWhenReadyChanged(on: Boolean, reason: Int) { going = on }
                 override fun onPlayerError(e: PlaybackException) {
                     val c = id ?: return
-                    if (official != null) return
                     if (e.code == 403) YouTube.refused(c)
-                    if (tries++ < (if (e.code == 403) 1 else 3)) again()
-                    else if (Store.online && Downloads.find(c)?.done != true && !Official.cut(e)) { if (e.code == 403) Official.refused(); give() }
-                    else why = if (Store.online) "Video ini tidak bisa diputar" else "Tidak ada koneksi internet"
+                    if (tries++ < 3) again() else why = "Video ini tidak bisa diputar"
                     known.remove(c)
                 }
             })
         }
-    }
-
-    /** Over to YouTube's own player, from the same place. */
-    private fun Slot.give() {
-        val c = id ?: return
-        why = null; drawn = false; begun = false; playing = false
-        official = OfficialPlayer(c, exo.currentPosition / 1000.0, true) { o ->
-            if (official !== o) return@OfficialPlayer
-            playing = o.playing; why = o.problem
-            if (exo.playWhenReady != o.going) exo.playWhenReady = o.going
-            if (o.ended) o.seek(0.0)
-        }.also { it.hold(exo.playWhenReady) }
-        exo.stop(); exo.clearMediaItems()
     }
 
     /** Loads what this slot holds anew from where it stands, with a new address: the old one may be what's wrong. */
@@ -166,10 +148,9 @@ class Reels(private val ctx: Context) {
     private fun load(s: Slot, id: String, play: Boolean, from: Long = 0) {
         if (s.id == id) { s.exo.playWhenReady = play; return }
         s.job?.cancel()
-        s.id = id; s.drawn = false; s.begun = false; s.why = null; s.official = null
+        s.id = id; s.drawn = false; s.begun = false; s.why = null
         s.exo.stop(); s.exo.clearMediaItems()
         s.exo.playWhenReady = play
-        if (Official.near && Store.online && Downloads.find(id)?.done != true) { s.give(); return }
         s.job = Store.scope.launch {
             try {
                 val item = MediaItem.Builder().setMediaId(id).build()
@@ -180,10 +161,7 @@ class Reels(private val ctx: Context) {
                 s.height = if (a.hls != null) 0 else a.pick(h, Store.fast).height
                 s.exo.setMediaSource(Sources.online(a, h, item), from)
                 s.exo.prepare()
-            } catch (e: CancellationException) { throw e } catch (e: Throwable) {
-                if (Official.refusal(e)) Official.refused()
-                if (s.id == id && Store.online && !Official.cut(e)) s.give() else s.why = whyNot(e)
-            }
+            } catch (e: CancellationException) { throw e } catch (e: Throwable) { s.why = whyNot(e) }
         }
     }
 
@@ -212,15 +190,15 @@ class Reels(private val ctx: Context) {
             while (true) {
                 kotlinx.coroutines.delay(1000)
                 val s = slot(index)
-                if (s.id != id || s.official != null || !s.exo.playWhenReady || s.playing || s.why != null || s.job?.isActive == true || s.exo.playbackSuppressionReason != Player.PLAYBACK_SUPPRESSION_REASON_NONE) { idle = 0; continue }
+                if (s.id != id || !s.exo.playWhenReady || s.playing || s.why != null || s.job?.isActive == true || s.exo.playbackSuppressionReason != Player.PLAYBACK_SUPPRESSION_REASON_NONE) { idle = 0; continue }
                 val now = s.exo.bufferedPosition
                 if (now == last) idle++ else idle = 0
                 last = now
-                if (idle >= 4) { idle = 0; if (s.tries++ < 3) s.again() else if (Store.online) s.give() else s.why = "Tidak ada koneksi internet. Ketuk untuk mencoba lagi" }
+                if (idle >= 4) { idle = 0; if (s.tries++ < 4) s.again() else s.why = "Jaringan terlalu lambat. Ketuk untuk mencoba lagi" }
             }
         }
     }
-    fun retry(index: Int) { val s = slot(index); Official.trust(); s.tries = 0; s.why = null; s.exo.playWhenReady = true; s.again() }
+    fun retry(index: Int) { val s = slot(index); s.tries = 0; s.why = null; s.exo.playWhenReady = true; s.again() }
 
     fun choose(height: Int, clips: List<Clip>, index: Int) { chosen = height; val s = slot(index); s.id = null; load(s, clips[index].id, true) }
     fun pause() = slots.forEach { it.exo.playWhenReady = false }

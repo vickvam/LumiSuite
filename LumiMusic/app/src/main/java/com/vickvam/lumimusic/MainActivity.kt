@@ -95,7 +95,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private var small by mutableStateOf(false)
-    private val floats get() = Store.settings.floating && Now.playing && Now.official == null
+    private val floats get() = Store.settings.floating && Now.playing
     /** Its buttons are those of the player's notification */
     private fun window() = PictureInPictureParams.Builder().setAspectRatio(Rational(16, 10)).also { if (Build.VERSION.SDK_INT >= 31) it.setAutoEnterEnabled(floats).setSeamlessResizeEnabled(false) }
     /** A page of the phone opened from here isn't leaving */

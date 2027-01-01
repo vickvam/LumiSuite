@@ -80,7 +80,6 @@ class Prefs(private val f: File) {
 
 object Log {
     @Volatile var file: File? = null
-    fun i(tag: String, text: String) = w(tag, text)
     fun w(tag: String, text: String, e: Throwable? = null): Int {
         val line = "${java.time.LocalTime.now().withNano(0)} $tag $text" + if (e != null) "  $e" else ""
         System.err.println(line)

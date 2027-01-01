@@ -208,12 +208,12 @@ class MainActivity : ComponentActivity() {
         Now.remember()
         Store.scope.launch { Store.save() }
         Previews.release()
-        if (!Store.settings.background || Now.official != null) Now.exo.pause()
+        if (!Store.settings.background) Now.exo.pause()
     }
 
     /** A Short is what the small window shows, not a video */
     private val short get() = Shown.slot.takeIf { !Now.expanded }
-    private val leaves get() = if (short != null) Shown.leaves else Store.settings.pip && Now.playing && Now.official == null
+    private val leaves get() = if (short != null) Shown.leaves else Store.settings.pip && Now.playing
 
     private fun pip(): PictureInPictureParams.Builder {
         val s = short

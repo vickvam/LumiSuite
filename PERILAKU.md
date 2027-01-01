@@ -140,8 +140,7 @@ Contoh jadinya: `LumiAssistant`.
 - Yang dihapus pemilik tidak muncul lagi setelah sinkronisasi.
 - Unduhan juga tersimpan di galeri atau `Music/`, lengkap dengan judul, artis, dan sampul.
 - Alamat yang ditolak (403) dicarikan jalur lain dan dilanjutkan dari posisi yang sama. Identitas pengunjung yang ditolak dibuang.
-- **Kode galat tidak pernah menjadi jalan buntu.** Kalau semua alamat ditolak, pindah ke pemutar resmi YouTube (`Official.kt`, `OfficialView`) dari posisi yang sama, ingat penolakannya sekitar 20 menit, lalu coba pemutar sendiri lagi. Jangan memalsukan token atau menyamar untuk melewati pemeriksaan YouTube.
-- Syarat pemutar resmi: tidak ada apa pun di atasnya, tombolnya tidak diubah, paling kecil 200 × 200, hanya berputar saat terlihat, dan aplikasinya menyebut namanya lewat Referer. Kalau ia pun tidak bisa, sebut sebabnya dengan kata biasa dan beri "Buka di YouTube".
+- Gunakan hanya pemutar bawaan untuk video, Shorts, dan musik. Jika percobaan ulang gagal, beri pesan yang jelas tanpa beralih ke pemutar lain.
 - Batas simpanan lagu bisa dipilih sampai 20 GB.
 - Tautan dari layanan aslinya bisa dibuka di aplikasi Lumi lewat pengaturan.
 - Radio (isi serupa yang menyusul) punya dua setelan terpisah: setelah satu isi, dan setelah playlist. Kalau mati, pemutaran berhenti.

@@ -13,7 +13,7 @@ val adapt by tasks.registering(Adapt::class) {
     roots += file("../app/src/main/java")
     out.set(layout.buildDirectory.dir("bersama"))
     common.set(COMMON)
-    take.set(listOf("Store.kt", "Official.kt", "Player.kt", "Party.kt", "Downloads.kt", "Copies.kt", "Updater.kt", "yt/Lyrics.kt", "yt/Music.kt", "yt/Solver.kt", "yt/YouTube.kt",
+    take.set(listOf("Store.kt", "Player.kt", "Party.kt", "Downloads.kt", "Copies.kt", "Updater.kt", "yt/Lyrics.kt", "yt/Music.kt", "yt/Solver.kt", "yt/YouTube.kt",
         "ui/Theme.kt", "ui/Intro.kt", "ui/Parts.kt", "ui/Verses.kt", "ui/Home.kt", "ui/Library.kt", "ui/Detail.kt", "ui/Find.kt", "ui/Pick.kt", "ui/PartyPage.kt", "ui/Setup.kt", "ui/PlayerView.kt"))
     rules.set(mapOf(
         "ui/Theme.kt" to WATER,
@@ -108,8 +108,6 @@ compose.desktop.application {
 tasks.register<JavaExec>("jalan") {
     dependsOn("testClasses"); classpath = sourceSets.test.get().runtimeClasspath; mainClass.set("com.vickvam.lumimusic.JalanKt")
     javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(21)) })
-    // the test server's virtual graphics chip gives up under the video
-    jvmArgs("-Dskiko.renderApi=SOFTWARE")
     jvmArgs("-Xmx900m", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Dcompose.application.resources.dir=" + file("alat/windows-x64").path, "-Dlumi.uji=1", "-Dlumi.diam=1", "-Dlumi.data=" + layout.buildDirectory.dir("uji-data").get().asFile.path, "-Dlumi.media=" + layout.buildDirectory.dir("uji-media").get().asFile.path, "--enable-native-access=ALL-UNNAMED", "--add-opens=java.desktop/java.awt=ALL-UNNAMED")
     args(layout.buildDirectory.dir("foto").get().asFile.path)
 }

@@ -178,12 +178,6 @@ internal fun Away() = Column(Modifier.fillMaxSize(), Arrangement.Center, Alignme
 /** The picture with everything drawn over it. A click plays or halts, two make it fill the screen. */
 @Composable
 fun Screen(nav: Nav, small: Boolean = false) {
-    Now.official?.let { o ->
-        // never small, as YouTube's player needs room
-        if (Now.problem != null) Box(Modifier.fillMaxSize().background(Color.Black)) { com.vickvam.lumitube.ui.OfficialFailed(o.id, Now.problem.orEmpty()) { Now.retry() } }
-        else com.vickvam.lumitube.ui.OfficialView(o, Modifier.fillMaxSize(), full = Stage.full) { Stage.full = it }
-        return
-    }
     var shown by remember { mutableStateOf(true) }
     var moved by remember { mutableLongStateOf(0L) }
     var inside by remember { mutableStateOf(false) }
@@ -325,7 +319,6 @@ private fun Beneath(c: Clip, nav: Nav, alone: Boolean, talk: LiveTalk?) {
     val page = Now.page
     val ctx = LocalContext.current
     val inner = @Composable {
-        if (Now.official != null) com.vickvam.lumitube.ui.OfficialBar(null)
         Column(Modifier.fillMaxWidth().padding(horizontal = if (alone) 20.dp else 6.dp, vertical = 12.dp)) {
             Linked(c.title.ifEmpty { "Memuat…" }, remember(c.title) { com.vickvam.lumitube.yt.tags(c.title) }, nav, style = Type.title, lines = 2)
             Row(Modifier.padding(top = 10.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -397,11 +390,11 @@ fun MiniBar(nav: Nav, modifier: Modifier) {
     val w = water
     Column(modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp).clip(RoundedCornerShape(18.dp)).background(if (w.dark) Color(0xFF12397F) else Color(0xFFD0EBFF)).clickable(onClickLabel = "Buka pemutar") { Now.expanded = true; Stage.floating = false }) {
         Row(Modifier.fillMaxWidth().height(72.dp).padding(end = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.semantics { contentDescription = "Buka pemutar" }.padding(5.dp).height(62.dp).aspectRatio(16f / 9).clip(RoundedCornerShape(13.dp)).background(Color.Black), Alignment.Center) { if (Stage.floating || Now.official != null) Thumb(c.id, Modifier.fillMaxSize()) else { if (!Now.drawn) Thumb(c.id, Modifier.fillMaxSize()); Picture(Now.exo, Modifier.shaped { Now.ratio }) }; if (Now.loading) Late { CircularProgressIndicator(Modifier.size(24.dp), Ice, 2.dp) } }
+            Box(Modifier.semantics { contentDescription = "Buka pemutar" }.padding(5.dp).height(62.dp).aspectRatio(16f / 9).clip(RoundedCornerShape(13.dp)).background(Color.Black), Alignment.Center) { if (Stage.floating) Thumb(c.id, Modifier.fillMaxSize()) else { if (!Now.drawn) Thumb(c.id, Modifier.fillMaxSize()); Picture(Now.exo, Modifier.shaped { Now.ratio }) }; if (Now.loading) Late { CircularProgressIndicator(Modifier.size(24.dp), Ice, 2.dp) } }
             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) { Text(c.title.ifEmpty { "Memuat…" }, color = w.text, style = Type.head, maxLines = 1, overflow = TextOverflow.Ellipsis); Text(Now.problem ?: c.channel, color = w.soft, style = Type.small, maxLines = 1, overflow = TextOverflow.Ellipsis) }
             Text("${clock(Now.at)} / ${clock(Now.length)}", Modifier.padding(horizontal = 10.dp), w.soft, style = Type.small)
             Tap(Icons.Rounded.SkipPrevious, "Sebelumnya", w.text) { Now.previous() }
-            Tap(if (Now.problem != null) Icons.Rounded.Replay else if (Now.busy) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, "Putar atau jeda", w.text, 30.dp) { if (Now.official != null && !Now.expanded) { Now.expanded = true; Now.exo.play() } else if (Now.problem != null) Now.retry() else Now.toggle() }
+            Tap(if (Now.problem != null) Icons.Rounded.Replay else if (Now.busy) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, "Putar atau jeda", w.text, 30.dp) { if (Now.problem != null) Now.retry() else Now.toggle() }
             Tap(Icons.Rounded.SkipNext, "Berikutnya", if (Now.upNext != null) w.text else w.line) { Now.next() }
             Volume(w.text)
             Tap(Icons.Rounded.Close, "Tutup player", w.text) { Stage.floating = false; Now.close() }
