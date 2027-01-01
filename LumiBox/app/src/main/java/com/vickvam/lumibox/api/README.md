@@ -1,6 +1,6 @@
 # Folder api: tempat katalog Anda sendiri
 
-Folder ini sengaja kosong. Selama kosong, LumiBox menampilkan film bebas dari `../free/`. Begitu ada kelas `Api` di sini, seluruh aplikasi (beranda, cari, detail, pemutar, unduhan) memakai katalog Anda. Tidak ada berkas lain yang perlu diubah.
+Folder ini berisi `Api.kt` bawaan yang memakai MovieBox (`h5-api.aoneroom.com` dan play/v2 di `officialmoviebox.com`). Selama ada kelas `Api` di sini, seluruh aplikasi (beranda, cari, detail, pemutar, unduhan) memakai katalog itu. Ganti isinya dengan katalog Anda sendiri; kalau folder ini dikosongkan, LumiBox kembali memakai film bebas dari `../free/`. Tidak ada berkas lain yang perlu diubah.
 
 Isi hanya dengan sumber yang berhak Anda pakai: film milik sendiri, server pribadi, atau layanan yang memberi Anda izin dan kunci API.
 

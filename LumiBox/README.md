@@ -4,7 +4,7 @@
 
 Tempat menonton film dan serial untuk HP Android 8.0 ke atas, saudara dari [LumiTube](../LumiTube) dan [LumiMusic](../LumiMusic). Unduh APK terbaru dari [`release/LumiBox.apk`](release/LumiBox.apk) atau [GitHub Releases](https://github.com/vickvam/LumiSuite/releases) (tag `lumibox-v…`).
 
-LumiBox adalah tampilan, pemutar, dan pengelola koleksi. **Katalognya dipasang sendiri** lewat folder [`api`](app/src/main/java/com/vickvam/lumibox/api). Selama folder itu kosong, isinya 21 film dan serial bebas: film terbuka Blender Studio dan film klasik yang hak ciptanya sudah habis.
+LumiBox adalah tampilan, pemutar, dan pengelola koleksi. **Katalog bawaannya memakai MovieBox** lewat [`api/Api.kt`](app/src/main/java/com/vickvam/lumibox/api/Api.kt): beranda, kategori, pencarian, halaman film, episode, dan video MP4 lengkap dengan subtitel. Katalog sendiri bisa dipasang dengan mengganti isi folder [`api`](app/src/main/java/com/vickvam/lumibox/api); selama folder itu kosong, aplikasi memakai 21 film bebas di `free/`.
 
 ## Yang bisa dilakukan
 
@@ -39,11 +39,11 @@ Ciri khasnya: poster memantul di air, kecerahan dan volume yang diisi seperti ge
 
 ## Memasang katalog sendiri
 
-Buat kelas `Api` di folder `app/src/main/java/com/vickvam/lumibox/api/`, lalu bangun ulang. Langkah dan contohnya ada di [`api/README.md`](app/src/main/java/com/vickvam/lumibox/api/README.md), bentuk datanya di [`Catalog.kt`](app/src/main/java/com/vickvam/lumibox/Catalog.kt). Pakai hanya sumber yang berhak Anda gunakan.
+Ganti isi `Api.kt` di folder `app/src/main/java/com/vickvam/lumibox/api/` dengan kelas `Api` Anda, lalu bangun ulang. Langkah dan contohnya ada di [`api/README.md`](app/src/main/java/com/vickvam/lumibox/api/README.md), bentuk datanya di [`Catalog.kt`](app/src/main/java/com/vickvam/lumibox/Catalog.kt). Pakai hanya sumber yang berhak Anda gunakan.
 
 ## Privasi
 
-Profil, daftar, riwayat, dan penilaian hanya tersimpan di HP ini. Tidak ada akun dan tidak ada pelacakan. PIN menjaga profil dari anggota keluarga lain, bukan enkripsi.
+Profil, daftar, riwayat, dan penilaian hanya tersimpan di HP ini. Aplikasi tidak punya akun atau pelacakan sendiri; katalog MovieBox meminta daftar film dan alamat video ke server MovieBox. PIN menjaga profil dari anggota keluarga lain, bukan enkripsi.
 
 ## Membangun
 
