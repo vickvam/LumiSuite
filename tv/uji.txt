@@ -26,18 +26,19 @@ Finished 1 tests on test(AVD) - 9
 
 [Incubating] Problems report is available at: file:///home/runner/work/LumiSuite/LumiSuite/LumiTube/build/reports/problems/problems-report.html
 
-BUILD SUCCESSFUL in 3m 52s
+BUILD SUCCESSFUL in 5m 24s
 73 actionable tasks: 73 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.5.1/userguide/configuration_cache_enabling.html
-01-01 17:51:42.311  7761  7777 I System.out: LUMI bagian [240, 480, 720, 1080] https://storage.googleapis.com/wvmedia/clear/h264/tears/tears_audio_eng.mp4
-01-01 17:51:46.910  7761  7777 I System.out: LUMI alamat ditolak: 403
-01-01 17:51:51.090  7761  7777 I System.out: LUMI ditolak lalu diganti (disiapkan=false): 966 ms, dicari 1 kali
-01-01 17:51:57.596  7761  7777 I System.out: LUMI ditolak lalu diganti (disiapkan=true): 798 ms, dicari 1 kali
-01-01 17:51:57.663  7761  7777 I System.out: LUMI gambar utuh sebelum 272000: 264000
-01-01 17:52:12.954  7761  7777 I System.out: LUMI putaran 1: dingin 1263 ms, disiapkan 563 ms, memori 52 MB, benang 26, beban ?
-01-01 17:52:28.076  7761  7777 I System.out: LUMI putaran 2: dingin 1231 ms, disiapkan 437 ms, memori 51 MB, benang 28, beban ?
-01-01 17:52:43.260  7761  7777 I System.out: LUMI putaran 3: dingin 1301 ms, disiapkan 433 ms, memori 53 MB, benang 28, beban ?
-01-01 17:52:58.253  7761  7777 I System.out: LUMI putaran 4: dingin 1145 ms, disiapkan 317 ms, memori 47 MB, benang 28, beban ?
-01-01 17:53:13.224  7761  7777 I System.out: LUMI putaran 5: dingin 1188 ms, disiapkan 331 ms, memori 55 MB, benang 28, beban ?
-01-01 17:53:28.458  7761  7777 I System.out: LUMI putaran 6: dingin 1351 ms, disiapkan 401 ms, memori 48 MB, benang 28, beban ?
-01-01 17:53:28.459  7761  7777 I System.out: LUMI mulai dari tengah: dingin 1263 ms, disiapkan 433 ms
+01-01 18:38:05.290  9033  9049 I System.out: LUMI bagian [240, 480, 720, 1080] https://storage.googleapis.com/wvmedia/clear/h264/tears/tears_audio_eng.mp4
+01-01 18:38:11.121  9033  9049 I System.out: LUMI alamat ditolak: 403
+01-01 18:38:15.594  9033  9049 I System.out: LUMI ditolak lalu diganti (disiapkan=false): 1230 ms, dicari 1 kali
+01-01 18:38:21.943  9033  9049 I System.out: LUMI ditolak lalu diganti (disiapkan=true): 613 ms, dicari 1 kali
+01-01 18:38:22.125  9033  9049 I System.out: LUMI gambar utuh sebelum 272000: 264000
+01-01 18:38:38.489  9033  9049 I System.out: LUMI putaran 1: dingin 1758 ms, disiapkan 1130 ms, memori 34 MB, benang 28, beban ?
+01-01 18:38:53.923  9033  9049 I System.out: LUMI putaran 2: dingin 1452 ms, disiapkan 379 ms, memori 22 MB, benang 28, beban ?
+01-01 18:39:09.115  9033  9049 I System.out: LUMI putaran 3: dingin 1342 ms, disiapkan 421 ms, memori 34 MB, benang 29, beban ?
+01-01 18:39:25.188  9033  9049 I System.out: LUMI putaran 4: dingin 1587 ms, disiapkan 1030 ms, memori 33 MB, benang 28, beban ?
+01-01 18:39:33.445  9033  9049 I System.out: LUMI tengahdin_5 tersendat 283 ms, 1080 false null
+01-01 18:39:41.916  9033  9049 I System.out: LUMI putaran 5: dingin 1957 ms, disiapkan 844 ms, memori 39 MB, benang 28, beban ?
+01-01 18:39:57.279  9033  9049 I System.out: LUMI putaran 6: dingin 1188 ms, disiapkan 656 ms, memori 30 MB, benang 28, beban ?
+01-01 18:39:57.279  9033  9049 I System.out: LUMI mulai dari tengah: dingin 1587 ms, disiapkan 844 ms
