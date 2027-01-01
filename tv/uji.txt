@@ -26,19 +26,18 @@ Finished 1 tests on test(AVD) - 9
 
 [Incubating] Problems report is available at: file:///home/runner/work/LumiSuite/LumiSuite/LumiTube/build/reports/problems/problems-report.html
 
-BUILD SUCCESSFUL in 5m 24s
+BUILD SUCCESSFUL in 5m 12s
 73 actionable tasks: 73 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.5.1/userguide/configuration_cache_enabling.html
-01-01 18:38:05.290  9033  9049 I System.out: LUMI bagian [240, 480, 720, 1080] https://storage.googleapis.com/wvmedia/clear/h264/tears/tears_audio_eng.mp4
-01-01 18:38:11.121  9033  9049 I System.out: LUMI alamat ditolak: 403
-01-01 18:38:15.594  9033  9049 I System.out: LUMI ditolak lalu diganti (disiapkan=false): 1230 ms, dicari 1 kali
-01-01 18:38:21.943  9033  9049 I System.out: LUMI ditolak lalu diganti (disiapkan=true): 613 ms, dicari 1 kali
-01-01 18:38:22.125  9033  9049 I System.out: LUMI gambar utuh sebelum 272000: 264000
-01-01 18:38:38.489  9033  9049 I System.out: LUMI putaran 1: dingin 1758 ms, disiapkan 1130 ms, memori 34 MB, benang 28, beban ?
-01-01 18:38:53.923  9033  9049 I System.out: LUMI putaran 2: dingin 1452 ms, disiapkan 379 ms, memori 22 MB, benang 28, beban ?
-01-01 18:39:09.115  9033  9049 I System.out: LUMI putaran 3: dingin 1342 ms, disiapkan 421 ms, memori 34 MB, benang 29, beban ?
-01-01 18:39:25.188  9033  9049 I System.out: LUMI putaran 4: dingin 1587 ms, disiapkan 1030 ms, memori 33 MB, benang 28, beban ?
-01-01 18:39:33.445  9033  9049 I System.out: LUMI tengahdin_5 tersendat 283 ms, 1080 false null
-01-01 18:39:41.916  9033  9049 I System.out: LUMI putaran 5: dingin 1957 ms, disiapkan 844 ms, memori 39 MB, benang 28, beban ?
-01-01 18:39:57.279  9033  9049 I System.out: LUMI putaran 6: dingin 1188 ms, disiapkan 656 ms, memori 30 MB, benang 28, beban ?
-01-01 18:39:57.279  9033  9049 I System.out: LUMI mulai dari tengah: dingin 1587 ms, disiapkan 844 ms
+01-01 19:15:12.700  9057  9073 I System.out: LUMI bagian [240, 480, 720, 1080] https://storage.googleapis.com/wvmedia/clear/h264/tears/tears_audio_eng.mp4
+01-01 19:15:17.622  9057  9073 I System.out: LUMI alamat ditolak: 403
+01-01 19:15:21.787  9057  9073 I System.out: LUMI ditolak lalu diganti (disiapkan=false): 948 ms, dicari 1 kali
+01-01 19:15:28.700  9057  9073 I System.out: LUMI ditolak lalu diganti (disiapkan=true): 1157 ms, dicari 1 kali
+01-01 19:15:28.803  9057  9073 I System.out: LUMI gambar utuh sebelum 272000: 264000
+01-01 19:15:44.997  9057  9073 I System.out: LUMI putaran 1: dingin 2097 ms, disiapkan 528 ms, memori 29 MB, benang 26, beban ?
+01-01 19:16:01.034  9057  9073 I System.out: LUMI putaran 2: dingin 2051 ms, disiapkan 552 ms, memori 31 MB, benang 27, beban ?
+01-01 19:16:17.045  9057  9073 I System.out: LUMI putaran 3: dingin 1750 ms, disiapkan 742 ms, memori 31 MB, benang 27, beban ?
+01-01 19:16:32.619  9057  9073 I System.out: LUMI putaran 4: dingin 1559 ms, disiapkan 572 ms, memori 28 MB, benang 28, beban ?
+01-01 19:16:48.020  9057  9073 I System.out: LUMI putaran 5: dingin 1278 ms, disiapkan 637 ms, memori 30 MB, benang 28, beban ?
+01-01 19:17:03.868  9057  9073 I System.out: LUMI putaran 6: dingin 1562 ms, disiapkan 820 ms, memori 31 MB, benang 28, beban ?
+01-01 19:17:03.868  9057  9073 I System.out: LUMI mulai dari tengah: dingin 1750 ms, disiapkan 637 ms
