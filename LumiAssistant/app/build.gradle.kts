@@ -18,6 +18,7 @@ android {
         targetSdk = 36
         versionCode = version.getProperty("versionCode").toInt()
         versionName = version.getProperty("versionName")
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
         buildConfigField("String", "MACHINE", "\"${machine.getProperty("url")}\"")
         buildConfigField("String", "MACHINE_SUM", "\"${machine.getProperty("sha256")}\"")
     }
@@ -34,7 +35,7 @@ android {
     sourceSets.getByName("main") { kotlin.directories += listOf("../inti/src", "../tampilan/src") }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     buildFeatures { compose = true; buildConfig = true }
-    packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
+    packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"; jniLibs.useLegacyPackaging = true }
 }
 kotlin { compilerOptions { optIn.addAll("androidx.compose.foundation.ExperimentalFoundationApi", "androidx.compose.material3.ExperimentalMaterial3Api") } }
 
@@ -46,6 +47,7 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended:1.7.8")
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.core:core-splashscreen:1.2.0")
+    implementation("me.zhanghai.android.libarchive:library:1.1.6")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
 }

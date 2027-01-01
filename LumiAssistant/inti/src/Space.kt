@@ -112,7 +112,7 @@ class Space(val dir: File, private val keep: File) {
         val isWindows = System.getProperty("os.name").orEmpty().startsWith("Windows")
         private val onUnix = !isWindows && System.getProperty("java.vm.name").orEmpty() != "Dalvik"
         /** Never part of a project, whatever its rules say */
-        private val NEVER = setOf("node_modules", ".gradle", "__pycache__", ".venv", ".idea", ".kotlin")
+        internal val NEVER = setOf("node_modules", ".gradle", "__pycache__", ".venv", ".idea", ".kotlin")
         fun gitSha(b: ByteArray) = MessageDigest.getInstance("SHA-1").run { update("blob ${b.size}\u0000".toByteArray()); digest(b) }.hex()
         fun gitSha(f: File): String { val m = MessageDigest.getInstance("SHA-1"); m.update("blob ${f.length()}\u0000".toByteArray()); f.inputStream().use { i -> val b = ByteArray(64 * 1024); while (true) { val n = i.read(b); if (n < 0) break; m.update(b, 0, n) } }; return m.digest().hex() }
         fun binary(b: ByteArray): Boolean { for (i in 0 until minOf(b.size, 8000)) if (b[i] == 0.toByte()) return true; return false }

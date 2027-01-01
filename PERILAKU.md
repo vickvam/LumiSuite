@@ -102,12 +102,16 @@ Contoh jadinya: `LumiAssistant`.
 - Obrolan biasa dan pekerjaan dipisah. Obrolan langsung bisa diketik tanpa pengaturan, dengan gaya santai; pekerjaan punya alat, laporan, dan sambungannya sendiri.
 - Yang gagal dicari dikatakan gagal, bukan "tidak ada". Kalau cara gratisnya lemah, tawarkan yang lebih pasti di tempat gagalnya, dan sarannya bisa ditutup.
 - Jawaban bisa diulang dan pesan bisa diedit. Yang akan terhapus karenanya dikatakan dulu.
+- Membaca file di perangkat selalu pilihan pengguna: tertutup dari awal, per folder, hanya baca, dan tempat kunci serta kata sandi dilewati. Halamannya menjelaskan ke mana isinya terkirim.
+- File yang dilampirkan harus terbaca isinya, termasuk arsip dan dokumen Office. Kalau tidak bisa, sebutkan alasannya.
+- Kolom tulis di halaman pertama kosong setiap aplikasi dibuka. Tulisan di dalam proyek tetap tersimpan.
 - Model bisa diganti kapan saja tanpa kehilangan percakapan. Kalau datanya jadi dikirim ke penyedia lain, katakan.
 - Istilah teknis (plugin, skill, MCP) dijelaskan satu kalimat di tempatnya, dan yang bawaan bisa dimatikan.
 - AI selalu diberi tahu nama model, penyedia, dan effort-nya sendiri. Tanpa itu ia menebak dan bisa mengaku sebagai model lain.
 - Percakapan baru mulai dari nol. Yang dibaca hanya instruksi yang dipasang pengguna.
 - Yang dijanjikan tetap jalan saat perangkat mati harus benar-benar berjalan di tempat lain, dan disambung sendiri kalau mesinnya berganti.
 - Akun langganan dipakai hanya lewat jalan yang diizinkan penyedianya. Kalau tidak ada, katakan, dan tawarkan API key.
+- Yang dihapus langsung hilang dari layar dan tidak pernah kembali, walaupun masih ada pekerjaan yang sedang menulis. Tandai dulu sebagai terhapus, baru hentikan dan bersihkan.
 - **Menghapus folder tidak pernah mengikuti tautan.** `deleteRecursively` dan `walk` di Kotlin mengikuti symlink dan junction, sehingga bisa menghapus file di luar folder. Pakai `File.wipe()` di `LumiAssistant/inti/src/Space.kt`.
 
 # Bagian B: khusus video dan audio

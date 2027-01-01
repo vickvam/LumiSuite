@@ -11,6 +11,7 @@ import android.net.Uri
 import android.provider.MediaStore
 import android.provider.OpenableColumns
 import androidx.activity.compose.BackHandler
+import androidx.compose.material.icons.rounded.*
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -98,12 +99,12 @@ fun saveText(name: String, text: String) = App.act {
 
 private suspend fun taken(u: Uri): Triple<String, String, ByteArray> = withContext(Dispatchers.IO) {
     val r = ctx.contentResolver; val name = runCatching { r.query(u, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null } }.getOrNull() ?: "lampiran"
-    var k = r.getType(u) ?: "application/octet-stream"; var b = r.openInputStream(u)!!.use { it.readUpTo(60_000_000) }; var n = name
+    var k = r.getType(u) ?: "application/octet-stream"; var b = r.openInputStream(u)!!.use { it.readUpTo(56_000_000) }; var n = name
     // photos of a phone are larger than any model looks at, and some kinds aren't known to them
     if (k.startsWith("image/") && k != "image/gif" && (b.size > 1_500_000 || k !in listOf("image/png", "image/jpeg", "image/webp"))) small(b)?.let { b = it; k = "image/jpeg"; n = name.substringBeforeLast('.') + ".jpg" }
     Triple(n, k, b)
 }
-private fun small(b: ByteArray, most: Int = 2000): ByteArray? { var i = read(b, most) ?: return null; val turn = runCatching { android.media.ExifInterface(b.inputStream()).getAttributeInt(android.media.ExifInterface.TAG_ORIENTATION, 1) }.getOrDefault(1); val deg = when (turn) { 3 -> 180f; 6 -> 90f; 8 -> 270f; else -> 0f }; if (deg != 0f) i = Bitmap.createBitmap(i, 0, 0, i.width, i.height, android.graphics.Matrix().apply { postRotate(deg) }, true); return java.io.ByteArrayOutputStream().also { i.compress(Bitmap.CompressFormat.JPEG, 88, it) }.toByteArray() }
+internal fun small(b: ByteArray, most: Int = 2000): ByteArray? { var i = read(b, most) ?: return null; val turn = runCatching { android.media.ExifInterface(b.inputStream()).getAttributeInt(android.media.ExifInterface.TAG_ORIENTATION, 1) }.getOrDefault(1); val deg = when (turn) { 3 -> 180f; 6 -> 90f; 8 -> 270f; else -> 0f }; if (deg != 0f) i = Bitmap.createBitmap(i, 0, 0, i.width, i.height, android.graphics.Matrix().apply { postRotate(deg) }, true); return java.io.ByteArrayOutputStream().also { i.compress(Bitmap.CompressFormat.JPEG, 88, it) }.toByteArray() }
 private fun read(b: ByteArray, most: Int): Bitmap? { val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }; BitmapFactory.decodeByteArray(b, 0, b.size, o); if (o.outWidth <= 0) return null; var n = 1; while (maxOf(o.outWidth, o.outHeight) / (n * 2) >= most) n *= 2; return BitmapFactory.decodeByteArray(b, 0, b.size, BitmapFactory.Options().apply { inSampleSize = n }) }
 fun bitmap(b: ByteArray): ImageBitmap? = read(b, 1800)?.asImageBitmap()
 /** The picture with what was drawn on it */
@@ -116,6 +117,24 @@ fun marked(b: ByteArray, all: List<Dab>): ByteArray {
 
 @Composable fun filePicker(kind: String, done: (String, String, ByteArray) -> Unit): () -> Unit { val d by rememberUpdatedState(done); val l = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { u -> if (u != null) App.act { val (n, k, b) = taken(u); d(n, k, b) } }; return { runCatching { l.launch(kind) }.onFailure { App.say("Pemilih file tidak bisa dibuka") } } }
 @Composable fun folderPicker(done: (String) -> Unit): () -> Unit = {}
+private val mine get() = @Suppress("DEPRECATION") android.os.Environment.getExternalStorageDirectory()
+/** Chosen here and not in the system's own list, which hides the downloads and the top of the storage */
+@Composable fun lookFolder(done: (String) -> Unit): () -> Unit {
+    var at by remember { mutableStateOf<File?>(null) }; val d by rememberUpdatedState(done)
+    fun go() { if (App.k.ground.looks) at = mine else App.say("Izin belum diberikan, jadi AI belum bisa membaca folder HP") }
+    val all = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { go() }; val old = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { go() }
+    at?.let { f -> Sheet({ at = null }, folderName(f.path)) {
+        val cards = remember { ctx.getExternalFilesDirs(null).filterNotNull().mapNotNull { x -> File(x.path.substringBefore("/Android/")).takeIf { it != mine && it.isDirectory } } }
+        val l = remember(f) { f.listFiles().orEmpty().filter { it.isDirectory && !it.name.startsWith(".") }.sortedBy { it.name.lowercase() } }
+        androidx.compose.foundation.lazy.LazyColumn(Modifier.heightIn(max = 420.dp)) {
+            if (f != mine && f !in cards) item { Line(androidx.compose.material.icons.Icons.Rounded.ArrowUpward, "Naik satu folder") { at = f.parentFile } } else if (f in cards) item { Line(androidx.compose.material.icons.Icons.Rounded.ArrowUpward, "Penyimpanan HP") { at = mine } }
+            if (f == mine) items(cards.size) { i -> Line(androidx.compose.material.icons.Icons.Rounded.SdCard, "Kartu memori ${cards[i].name}") { at = cards[i] } }
+            items(l.size) { i -> Line(androidx.compose.material.icons.Icons.Rounded.Folder, l[i].name) { at = l[i] } }
+        }
+        Pill(if (f == mine) "Izinkan seluruh penyimpanan" else "Izinkan folder ini", strong = true, modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp).fillMaxWidth()) { at = null; d(f.path) }
+    } }
+    return { if (App.k.ground.looks) go() else if (android.os.Build.VERSION.SDK_INT >= 30) runCatching { all.launch(Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:${ctx.packageName}"))) }.onFailure { runCatching { all.launch(Intent(android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)) }.onFailure { App.say("Buka Setelan HP, lalu beri LumiAssistant akses semua file") } } else old.launch(android.Manifest.permission.READ_EXTERNAL_STORAGE) }
+}
 @Composable fun cameraPicker(done: (String, String, ByteArray) -> Unit): (() -> Unit)? {
     val has = remember { ctx.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY) }; val d by rememberUpdatedState(done); val f = remember { File(ctx.cacheDir, "kamera/foto.jpg").apply { parentFile!!.mkdirs() } }
     val l = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok -> if (ok && f.length() > 0) App.act { val b = withContext(Dispatchers.IO) { small(f.readBytes()) ?: f.readBytes() }; f.delete(); d("foto.jpg", "image/jpeg", b) } }

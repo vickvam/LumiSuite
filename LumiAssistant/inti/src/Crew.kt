@@ -27,6 +27,12 @@ interface Site {
     /** Everything that must never leave: looked for before each push, blacked out in what's shown */
     fun own(): Collection<String>
     fun notify(title: String, text: String)
+    /** Folders of this device that may be looked into, if you opened any */
+    val peek: Peek? get() = null
+    val place: String get() = "perangkatnya"
+    val unpack: Unpack? get() = null
+    /** A picture small enough for a model to look at */
+    fun small(b: ByteArray): ByteArray? = null
     /** GitHub has it now: a git program beside it should know too */
     suspend fun sent(dir: File, commit: String) {}
 }
@@ -126,7 +132,27 @@ class Crew(private val site: Site, start: Project, val home: File, private val s
     /** What was said meanwhile, as one text with its pictures */
     private fun taken(who: String): Pair<String, List<Attach>>? { val q = pending[who] ?: return null; val all = generateSequence { q.poll() }.toList(); return if (all.isEmpty()) null else all.joinToString("\n\n") { it.text + files(it.files) } to all.flatMap { it.files } }
     /** Files that can be read as text go in as text; for pictures only their names */
-    private fun files(l: List<Attach>) = l.joinToString("") { a -> "\n\n[Lampiran: ${a.name}, ${a.mime}, ${a.size} byte" + (if (space != null) ", bisa disalin ke proyek dengan ambil_lampiran id ${a.id}" else "") + "]" + if (a.isText && a.size < 200_000) "\n```\n${read(a)?.toString(Charsets.UTF_8).orEmpty().take(60_000)}\n```" else "" }
+    private fun files(l: List<Attach>) = l.joinToString("") { a -> "\n\n[Lampiran: ${a.name}, ${a.mime}, ${a.size} byte" + (if (space != null) ", bisa disalin ke proyek dengan ambil_lampiran id ${a.id}" else "") + "]" + if (a.isText && a.size < 200_000) "\n```\n${read(a)?.toString(Charsets.UTF_8).orEmpty().take(60_000)}\n```" else if (Pack.looks(a.name) || Papers.knows(a.name)) "\n" + inner(a) else "" }
+    /** What's in an attached archive or document is told at once, so nobody has to guess */
+    private fun inner(a: Attach): String = try {
+        if (Papers.knows(a.name)) "Isinya:\n" + Papers.text(a.name, read(a) ?: ByteArray(0)).take(60_000)
+        else pack(a.id).use { p -> "Arsip ini sudah dibuka, ${p.entries.size} file. Baca isinya dengan baca_arsip, sumber \"${a.id}\".\n" + p.list(most = 150) }
+    } catch (e: Trouble) { "(${e.say})" }
+    /** An attachment by its id, or a file of an opened folder by its path */
+    private fun pack(from: String): Pack {
+        val own = File(home, "lampiran/${from.filter { it.isLetterOrDigit() }}"); val seen = from.length < 40 && own.isFile
+        val f = if (seen) own else (site.peek ?: throw Trouble("Lampiran itu tidak ada")).at(from); if (!f.isFile) throw Trouble("Itu bukan arsip")
+        return Pack.open(f, if (seen) File(home, "lampiran/${own.name}.zip") else File(home, "arsip/${sha256("${f.path}|${f.length()}|${f.lastModified()}".toByteArray()).hex().take(24)}.zip"), site.unpack)
+    }
+    /** Shows a file to a model, as far as that model can take it in */
+    private fun shown(m: Member, name: String, b: ByteArray, from: Int, text: () -> String): Out {
+        val x = name.substringAfterLast('.').lowercase(); val k = runCatching { mind(m).model }.getOrNull()
+        if (x in listOf("png", "jpg", "jpeg", "webp", "gif", "heic", "heif", "bmp")) { if (k?.seesImage == false) return Out("$name adalah gambar, dan model ini tidak bisa melihat gambar.", bad = true); val ok = x in listOf("png", "jpg", "jpeg", "webp", "gif") && b.size < 1_500_000; val s = if (ok) b else site.small(b) ?: if (b.size < 5_000_000 && x !in listOf("heic", "heif", "bmp")) b else return Out("Gambar itu tidak bisa dibuka.", bad = true); return Out("Gambar $name", listOf(attach(name.substringAfterLast('/'), if (s !== b) "image/jpeg" else if (x == "jpg") "image/jpeg" else "image/$x", s))) }
+        if (x == "pdf") return if (k?.seesFile == true && b.size < 20_000_000) Out("PDF $name", listOf(attach(name.substringAfterLast('/'), "application/pdf", b))) else Out("$name adalah PDF, dan model ini tidak bisa membaca PDF. Katakan itu ke pengguna; model yang bisa membaca file (misalnya Claude, Gemini, atau GPT) bisa dipilih.", bad = true)
+        if (!Papers.knows(name) && Space.binary(b)) return Out("$name bukan teks (${Pack.bytes(b.size.toLong())}).", bad = true)
+        val t = if (Papers.knows(name)) Papers.text(name, b) else text()
+        return Out(t.drop(from).take(24_000).let { if (t.length > from + 24_000) "$it\n…(masih ada; lanjut dengan dari=${from + 24_000})" else it }.ifEmpty { "(kosong)" })
+    }
 
     private fun wake() {
         if (leading?.isActive == true || pending[now.lead.id].isNullOrEmpty()) return
@@ -386,6 +412,7 @@ class Crew(private val site: Site, start: Project, val home: File, private val s
             if (p.secrets.isNotEmpty()) append("GitHub Secrets yang sudah terpasang di repo (isinya tidak bisa kamu lihat): ${p.secrets.joinToString()}.\n")
         } else append("\nIni tugas #$no dari Ketua, di salinan proyekmu sendiri. Selesaikan, uji sejauh mungkin, lalu tulis hasilnya: apa yang dikerjakan, yang diuji, dan yang perlu diketahui Ketua. Jangan push; Ketua yang mengirim.\n")
         if (m.looks) append("Kamu hanya boleh membaca; laporkan temuanmu dengan nama file dan barisnya.\n")
+        site.peek?.let { q -> append("Pengguna mengizinkanmu membaca folder ini di ${site.place}: ${q.roots.joinToString { it.path }}. Hanya membaca; kamu tidak bisa mengubah, memindahkan, atau menghapus apa pun di sana. Pakai lihat_perangkat, cari_perangkat, dan baca_perangkat hanya kalau permintaannya butuh. Isinya pribadi: jangan dikirim ke web atau ditaruh di repo tanpa diminta.\n") }
         if (!model.seesImage) append("Kamu tidak bisa melihat gambar.\n")
         val sk = site.plugins.skills(s != null).filter { x -> x.from == "kamu" || x.from == "bawaan" || p.plugins.isEmpty() || x.from in p.plugins }
         if (sk.isNotEmpty()) append("\nSkill yang tersedia (buka dengan buka_skill bila cocok dengan pekerjaannya):\n" + sk.distinctBy { it.name }.take(80).joinToString("\n") { "- ${it.name}: ${it.about.take(300)}" } + "\n")
@@ -434,6 +461,22 @@ class Crew(private val site: Site, start: Project, val home: File, private val s
         val planning = no == 0 && p.plan && !p.approved; val may = !m.looks && !planning
         tool("cari_web", "Mencari di web. Hasilnya judul, alamat, dan cuplikan.", true, "kata*" to "Kata pencarian", short = { "Mencari “${it["kata"].s}”" }) { a -> Out(site.web.search(a["kata"].s!!, native(m))) }
         tool("buka_web", "Membuka satu halaman web dan membaca teksnya, atau gambarnya.", true, "url*" to "Alamat lengkap", "dari" to "angka:Mulai dari huruf ke berapa, untuk halaman panjang", short = { "Membuka ${it["url"].s?.removePrefix("https://")?.take(60)}" }) { a -> val o = site.web.open(a["url"].s!!); val f = a["dari"].n?.toInt() ?: 0; Out(o.text.drop(f).take(24_000).let { t -> if (o.text.length > f + 24_000) "$t\n…(masih ada; lanjut dengan dari=${f + 24_000})" else t }, o.image?.let { listOf(attach("web.${it.first.substringAfter('/')}", it.first, it.second)) }.orEmpty()) }
+        val peek = site.peek
+        suspend fun <T> io(f: () -> T): T = withContext(Dispatchers.IO) { runInterruptible { f() } }
+        if (peek != null || now.msgs.any { q -> q.files.any { Pack.looks(it.name) } }) {
+            val src = "Id lampiran" + if (peek != null) ", atau path lengkap arsip di folder perangkat" else ""
+            tool("lihat_arsip", "Daftar isi arsip (ZIP, RAR, 7z, tar, dan lainnya).", true, "sumber*" to src, "folder" to "Hanya folder ini di dalam arsip", "kata" to "Hanya yang namanya memuat kata ini", short = { "Melihat isi arsip" }) { a -> Out(io { pack(a["sumber"].s!!).use { it.list(a["folder"].s.orEmpty(), a["kata"].s.orEmpty()) } }) }
+            tool("baca_arsip", "Membaca satu file di dalam arsip, tanpa membongkarnya: teks, dokumen Office, gambar, atau PDF.", true, "sumber*" to src, "path*" to "Path file di dalam arsip", "dari" to "angka:Mulai dari huruf ke berapa, untuk file panjang", short = { "Membaca ${it["path"].s} di arsip" }) { a -> io { val n = a["path"].s!!; val b = pack(a["sumber"].s!!).use { it.read(n) }; shown(m, n, b, a["dari"].n?.toInt() ?: 0) { String(b) } } }
+            if (s != null && may) tool("bongkar_arsip", "Membongkar arsip ke folder proyek.", false, "sumber*" to src, "ke*" to "Folder tujuan di proyek; titik berarti folder utama", "folder" to "Hanya folder ini di dalam arsip", short = { "Membongkar arsip ke ${it["ke"].s}" }) { a -> val to = a["ke"].s!!.trim('/', '.', ' '); val at = a["folder"].s.orEmpty().trim('/'); var n = 0
+                io { pack(a["sumber"].s!!).use { p -> for (e in p.entries) { if (at.isNotEmpty() && !e.path.startsWith("$at/") || e.path.split('/').any { it == ".git" }) continue; if (n >= 5000) throw Trouble("Isinya terlalu banyak; $n file sudah dibongkar. Pilih satu folder saja"); s.put((if (to.isEmpty()) "" else "$to/") + (if (at.isEmpty()) e.path else e.path.removePrefix("$at/")), p.read(e.path, 100_000_000)); n++ } } }
+                Out("$n file dibongkar") }
+        }
+        if (peek != null) {
+            tool("lihat_perangkat", "Daftar isi folder di perangkat pengguna yang ia izinkan dibaca. Hanya membaca.", true, "path" to "Path lengkap folder; kosong untuk melihat folder mana yang diizinkan", short = { "Melihat ${it["path"].s?.ifBlank { null } ?: "folder perangkat"}" }) { a -> Out(io { peek.list(a["path"].s.orEmpty()) }) }
+            tool("cari_perangkat", "Mencari file di folder perangkat yang diizinkan, menurut nama atau isinya. Hanya membaca.", true, "kata*" to "Kata yang dicari, huruf besar kecil tidak berpengaruh", "path" to "Hanya di folder ini", "isi" to "ya:Cari di isi file, bukan di namanya", short = { "Mencari “${it["kata"].s}” di perangkat" }) { a -> Out(io { peek.find(a["kata"].s!!, a["path"].s.orEmpty(), a["isi"].b) }) }
+            tool("baca_perangkat", "Membaca satu file di folder perangkat yang diizinkan: teks, dokumen Office, gambar, atau PDF. Hanya membaca. Untuk ZIP atau RAR pakai lihat_arsip.", true, "path*" to "Path lengkap", "dari" to "angka:Mulai dari huruf ke berapa, untuk file panjang", short = { "Membaca ${it["path"].s?.substringAfterLast('/')?.substringAfterLast('\\')}" }) { a -> io { val f = peek.at(a["path"].s!!); if (f.isDirectory) return@io Out(peek.list(f.path)); if (Pack.looks(f.name)) return@io Out("Itu arsip. Isinya:\n" + pack(f.path).use { it.list() } + "\nBaca dengan baca_arsip."); if (f.length() > 50_000_000) throw Trouble("File itu terlalu besar untuk dibaca (${Pack.bytes(f.length())})"); val b = f.readBytes(); shown(m, f.name, b, a["dari"].n?.toInt() ?: 0) { peek.words(f, b) } } }
+            if (s != null && may) tool("salin_perangkat", "Menyalin satu file dari folder perangkat ke proyek. File aslinya tidak berubah.", false, "path*" to "Path lengkap di perangkat", "ke*" to "Path tujuan di proyek", short = { "Menyalin ${it["path"].s?.substringAfterLast('/')?.substringAfterLast('\\')} ke proyek" }) { a -> io { val f = peek.at(a["path"].s!!); if (!f.isFile) throw Trouble("Itu bukan file"); if (f.length() > 95_000_000) throw Trouble("File itu terlalu besar"); s.put(a["ke"].s!!, f.readBytes()) }; Out("Disalin") }
+        }
         val skills = site.plugins.skills(true).distinctBy { it.name }
         tool("buka_skill", "Membuka isi satu skill, atau satu file di dalamnya.", true, "nama*" to "Nama skill", "file" to "File di folder skill, bila disebut di sana", short = { "Membuka skill ${it["nama"].s}" }) { a ->
             val k = skills.firstOrNull { it.name == a["nama"].s } ?: throw Trouble("Skill itu tidak ada. Yang ada: ${skills.joinToString { it.name }}")

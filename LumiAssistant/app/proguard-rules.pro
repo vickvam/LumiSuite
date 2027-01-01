@@ -1,1 +1,2 @@
 -dontwarn org.jspecify.**
+-keep class me.zhanghai.android.libarchive.** { *; }

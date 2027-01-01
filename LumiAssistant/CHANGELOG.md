@@ -1,5 +1,12 @@
 # Riwayat LumiAssistant (HP)
 
+## 1.0.3
+
+- **ZIP, RAR, 7z, dan tar terbaca.** Lampirkan, dan AI langsung melihat isinya dan membaca file di dalamnya. Di Work bisa juga dibongkar ke proyek. Word, Excel, dan PowerPoint ikut terbaca.
+- **Folder perangkat.** Pilih folder HP atau PC yang boleh dibaca AI, di Pengaturan atau lewat tombol +. Hanya membaca: isinya tidak bisa diubah, dipindah, atau dihapus.
+- Chat baru selalu mulai kosong saat aplikasi dibuka.
+- Chat dan proyek yang dihapus langsung hilang dan tidak muncul lagi.
+
 ## 1.0.2
 
 - **Ulangi jawaban**, dengan model yang sama atau model lain.

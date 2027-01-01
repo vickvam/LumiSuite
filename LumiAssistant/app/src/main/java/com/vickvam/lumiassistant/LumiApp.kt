@@ -59,6 +59,9 @@ class LumiApp : Application() {
         override val home get() = File(filesDir, "lumi"); override val wire = AndroidWire
         override fun lock(b: ByteArray) = Safe.close(b); override fun unlock(b: ByteArray) = Safe.open(b)
         override val shell = null; override val starter = null; override val claude = null
+        override val unpack = opener(File(cacheDir, "arsip")); override val place = "HP ini"
+        override val looks get() = if (Build.VERSION.SDK_INT >= 30) android.os.Environment.isExternalStorageManager() else checkSelfPermission(android.Manifest.permission.READ_EXTERNAL_STORAGE) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        override fun small(b: ByteArray) = lumi.assistant.ui.small(b)
         override fun notify(id: String, title: String, text: String) = this@LumiApp.tell(id, title, text)
         override fun open(url: String) { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
         override fun busy(what: String?) { if (working == what) return; working = what; if (what != null) runCatching { startForegroundService(Intent(this@LumiApp, WorkService::class.java)) } else stopService(Intent(this@LumiApp, WorkService::class.java)) }

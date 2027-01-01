@@ -80,9 +80,10 @@ fun marked(b: ByteArray, all: List<Dab>): ByteArray {
 fun kindOf(n: String) = when (n.substringAfterLast('.').lowercase()) { "png" -> "image/png"; "jpg", "jpeg" -> "image/jpeg"; "webp" -> "image/webp"; "gif" -> "image/gif"; "pdf" -> "application/pdf"; "json" -> "application/json"; "md" -> "text/markdown"; "txt", "log", "csv", "html", "css", "xml" -> "text/plain"; else -> "application/octet-stream" }
 @Composable fun filePicker(kind: String, done: (String, String, ByteArray) -> Unit): () -> Unit = {
     val d = java.awt.FileDialog(null as java.awt.Frame?, "Pilih file", java.awt.FileDialog.LOAD).apply { if (kind == "image/*") file = "*.png;*.jpg;*.jpeg;*.webp;*.gif" else if (kind == "text/*") file = "*.md;*.txt"; isMultipleMode = kind != "text/*"; isVisible = true }
-    val l = d.files.toList(); App.act { l.forEach { f -> val b = withContext(Dispatchers.IO) { if (f.length() > 60_000_000) throw Trouble("${f.name} terlalu besar") else f.readBytes() }; done(f.name, kindOf(f.name), b) } }
+    val l = d.files.toList(); App.act { l.forEach { f -> val b = withContext(Dispatchers.IO) { if (f.length() > 55_000_000) throw Trouble("${f.name} terlalu besar") else f.readBytes() }; done(f.name, kindOf(f.name), b) } }
 }
 @Composable fun folderPicker(done: (String) -> Unit): () -> Unit = { val c = javax.swing.JFileChooser(System.getProperty("user.home")).apply { fileSelectionMode = javax.swing.JFileChooser.DIRECTORIES_ONLY; dialogTitle = "Pilih folder proyek" }; if (c.showDialog(null, "Pilih") == javax.swing.JFileChooser.APPROVE_OPTION) done(c.selectedFile.path) }
+@Composable fun lookFolder(done: (String) -> Unit): () -> Unit = { val c = javax.swing.JFileChooser(System.getProperty("user.home")).apply { fileSelectionMode = javax.swing.JFileChooser.DIRECTORIES_ONLY; dialogTitle = "Pilih folder yang boleh dibaca AI" }; if (c.showDialog(null, "Izinkan") == javax.swing.JFileChooser.APPROVE_OPTION) done(c.selectedFile.path) }
 @Composable fun cameraPicker(done: (String, String, ByteArray) -> Unit): (() -> Unit)? = null
 
 fun updates() = File(theContext.cacheDir, "pembaruan")

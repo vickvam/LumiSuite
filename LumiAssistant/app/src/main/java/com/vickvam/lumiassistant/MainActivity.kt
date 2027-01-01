@@ -37,8 +37,10 @@ class MainActivity : ComponentActivity() {
     }
     private fun handle(i: Intent?): Boolean { val id = i?.getStringExtra("proyek") ?: return false; i.removeExtra("proyek"); App.places.clear(); App.tab = if (App.projects.firstOrNull { it.id == id }?.place == "tanya") 0 else 1; App.go(Place.Work(id)); return true }
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); handle(intent) }
-    override fun onStart() { super.onStart(); seen = true; Updater.opened(); App.k.wake() }
-    override fun onStop() { super.onStop(); seen = false }
+    /** Long enough away to have been closed, in your eyes; picking a file or copying something takes less */
+    private var left = 0L
+    override fun onStart() { super.onStart(); seen = true; if (left > 0 && System.currentTimeMillis() - left > 5 * 60_000) App.empty(); left = 0; Updater.opened(); App.k.wake() }
+    override fun onStop() { super.onStop(); seen = false; left = System.currentTimeMillis() }
 }
 
 /** A page an AI made, shown as it is. It has no way to this app's files. */

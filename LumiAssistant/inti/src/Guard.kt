@@ -14,6 +14,7 @@ object Guard {
     private val FILES = Regex("(?i)(?:^|/)(?:[^/]*\\.(?:jks|keystore|p12|pfx|pem|ppk|mobileprovision)|\\.env(?:\\.(?!example|sample|template)[^/]*)?|id_(?:rsa|ed25519|ecdsa)|\\.npmrc|\\.netrc|credentials\\.json|service-account[^/]*\\.json|keystore\\.properties)$")
     private val FAKE = Regex("(?i)example|contoh|placeholder|your[-_ ]|xxxx|changeme|dummy|\\*\\*\\*|test[-_]?(?:key|password|token)|1234567")
 
+    fun secret(path: String) = FILES.containsMatchIn(path)
     /** `own`: the keys this app keeps, looked for as they are */
     fun look(path: String, b: ByteArray, own: Collection<String>): List<Leak> {
         if (FILES.containsMatchIn(path)) return listOf(Leak(path, 0, "file rahasia"))

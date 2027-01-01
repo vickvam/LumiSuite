@@ -19,6 +19,12 @@ interface Ground {
     val shell: Shell?
     val starter: ((List<String>, Map<String, String>) -> ProcessBuilder)?
     val claude: ClaudeCode?
+    val unpack: Unpack? get() = null
+    /** Whether folders can be looked into at all: on a phone it needs your permission */
+    val looks: Boolean get() = true
+    /** "HP ini" or "PC ini" */
+    val place: String get() = "perangkat ini"
+    fun small(b: ByteArray): ByteArray? = null
     fun notify(id: String, title: String, text: String)
     fun open(url: String)
     /** Something is at work here: the device should let it finish */
@@ -29,7 +35,7 @@ interface Ground {
 
 enum class Mode { Performance, Balance }
 enum class Look { System, Dark, Light }
-@Serializable data class Settings(val mode: Mode? = null, val look: Look = Look.Dark, val notify: Boolean = true, val awake: Boolean = true, val whenDry: String = "tunggu", val updateOnStart: Boolean = true)
+@Serializable data class Settings(val mode: Mode? = null, val look: Look = Look.Dark, val notify: Boolean = true, val awake: Boolean = true, val whenDry: String = "tunggu", val updateOnStart: Boolean = true, val folders: List<String> = emptyList())
 
 /** Everything the app keeps: projects, providers, keys, teams. */
 class Keeper(val ground: Ground) {
@@ -82,7 +88,9 @@ class Keeper(val ground: Ground) {
     private fun folder(id: String) = File(home, "proyek/$id")
     private val lives = ConcurrentHashMap<String, Live>()
     val projects = MutableStateFlow(File(home, "proyek").listFiles().orEmpty().mapNotNull { d -> runCatching { JSON.decodeFromString<Project>(File(d, "proyek.json").readText()) }.getOrNull() }.sortedByDescending { it.changed })
-    internal fun save(p: Project) { write(File(folder(p.id), "proyek.json"), JSON.encodeToString(p).toByteArray()); projects.update { l -> (l.filter { it.id != p.id } + p).sortedByDescending { it.changed } } }
+    /** Once removed it stays so, whatever still happens in there */
+    private val gone: MutableSet<String> = ConcurrentHashMap.newKeySet()
+    @Synchronized internal fun save(p: Project) { if (p.id in gone) return; write(File(folder(p.id), "proyek.json"), JSON.encodeToString(p).toByteArray()); projects.update { l -> (l.filter { it.id != p.id } + p).sortedByDescending { it.changed } } }
     fun live(id: String): Live? = lives[id] ?: projects.value.firstOrNull { it.id == id }?.let { p -> synchronized(lives) { lives.getOrPut(id) { if (p.place == "cloud") Afar(this, p, folder(id)) else Near(this, p, folder(id)) } } }
     /** A chat that isn't one yet: it's kept from its first message on */
     fun sketch(p: Project): Live { val n = p.copy(made = now(), changed = now(), seen = now()); return Near(this, n, folder(n.id)).also { lives[n.id] = it } }
@@ -91,7 +99,17 @@ class Keeper(val ground: Ground) {
     var lastChat: Pick? = runCatching { JSON.decodeFromString<Pick>(chat.readText()) }.getOrNull(); set(v) { field = v; if (v != null) write(chat, JSON.encodeToString(v).toByteArray()) }
     init { File(home, "proyek").listFiles().orEmpty().filter { it.isDirectory && !File(it, "proyek.json").exists() }.forEach { it.wipe() } }
     fun create(p: Project): Live { val n = p.copy(made = now(), changed = now(), seen = now()); folder(n.id).mkdirs(); save(n); return live(n.id)!! }
-    fun remove(id: String) { lives.remove(id)?.end(); projects.update { l -> l.filter { it.id != id } }; keys.keys.filter { it.startsWith("rahasia:$id:") || it == "proyek:$id" || it == "chatgpt:$id" }.forEach { key(it, null) }; folder(id).wipe() }
+    fun remove(vararg ids: String) {
+        synchronized(this) { gone += ids; projects.update { l -> l.filter { it.id !in ids } } }
+        scope.launch(Dispatchers.IO) {
+            ids.forEach { id -> lives.remove(id)?.end(); File(folder(id), "proyek.json").delete() }; work()
+            val mine = keys.keys.filter { n -> ids.any { id -> n.startsWith("rahasia:$id:") || n == "proyek:$id" || n == "chatgpt:$id" } }; mine.forEach { key(it, null) }
+            // what was still being written comes to its end first
+            ids.forEach { folder(it).wipe() }; delay(2500); ids.forEach { folder(it).wipe() }
+        }
+    }
+    /** The folders you opened, as long as they can be looked into */
+    val peek: Peek? get() = settings.value.folders.map(::File).filter { it.isDirectory }.takeIf { it.isNotEmpty() && ground.looks }?.let { Peek(it, listOf(ground.home), ::own) }
     /** Goes on with what was cut off here, and looks after what runs in the cloud */
     fun wake() { projects.value.filter { it.busy || it.place == "cloud" && it.state == "siap" && it.msgs.isNotEmpty() }.forEach { p -> live(p.id)?.wake() } }
     val working get() = lives.values.filter { it is Near && it.now.busy }.map { it.now.title }
@@ -156,6 +174,7 @@ class Near(k: Keeper, start: Project, home: File) : Live(k, start, home) {
     private val site = object : Site {
         override val net = k.net; override val brain = k.brain; override val web = k.web; override val plugins = k.plugins; override val hub get() = k.hub()
         override val shell = k.ground.shell; override val starter = k.ground.starter; override val claude = k.ground.claude; override val borrowed = false
+        override val peek get() = k.peek; override val unpack = k.ground.unpack; override val place = k.ground.place; override fun small(b: ByteArray) = k.ground.small(b)
         override fun provider(id: String) = k.provider(id)
         override suspend fun key(p: Provider) = k.pass(p)
         override fun own() = k.own()
@@ -207,7 +226,9 @@ class Afar(k: Keeper, start: Project, home: File) : Live(k, start, home) {
     private suspend fun send() {
         gate.lock()
         try { withContext(Dispatchers.IO) {
-            prepare(); val seed = kept.seed!!; val files = kept.words.flatMap { it.files }.filter { attached(it).isFile }.associate { "f-${it.id}" to attached(it).readBytes() }
+            prepare(); val seed = kept.seed!!; val files = kept.words.flatMap { it.files }.filter { attached(it).isFile }.associate { a -> "f-${a.id}" to (if (!Pack.looks(a.name)) attached(a) else File(attached(a).path + ".zip").let { z ->
+                // the machine over there opens only ZIP by itself, so others are turned into one here
+                runCatching { Pack.open(attached(a), z, k.ground.unpack).close() }; if (z.isFile) z else attached(a) }).readBytes() }
             one.give(Parcel(seed, kept.words, k.providers.value.filter { p -> seed.team.any { it.provider == p.id } }, k.plugins.own().associate { it.name to (it.dir?.let { d -> File(d, "SKILL.md").readText() } ?: it.text) }, k.plugins.all.filter { it.on }, k.key("chatgpt:$id").orEmpty(), k.plugins.off.toList()), files)
             sentAt = now(); if (!one.awake) rouse()
         }; if (flow.value.note.startsWith("Memanggil")) edit { it.copy(note = "Mesin cloud sedang disiapkan…") } }

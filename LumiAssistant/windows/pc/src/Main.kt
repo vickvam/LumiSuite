@@ -43,6 +43,20 @@ object Desk : Ground {
     override val starter = { c: List<String>, e: Map<String, String> -> Programs.start(c).also { it.environment().putAll(e) } }
     private val code by lazy { ClaudeCode(File(home, "claude")) { Programs.start(it) } }
     override val claude get() = if (Programs.find("claude") != null) code else null
+    /** The tar that comes with Windows opens RAR and 7z as well. What it unpacks is gone again right after */
+    override val unpack: Unpack = { f, each ->
+        val to = java.nio.file.Files.createTempDirectory("lumi-arsip").toFile()
+        try {
+            val tar = File(System.getenv("SystemRoot") ?: "C:\\Windows", "System32/tar.exe").takeIf { it.isFile }?.path ?: if (isWindows) throw Trouble("Windows ini belum punya pembuka arsip. Perbarui Windows, atau ubah arsipnya ke ZIP") else "bsdtar"
+            val p = ProcessBuilder(tar, "-xf", f.path, "-C", to.path).redirectErrorStream(true).start(); p.outputStream.close(); val said = StringBuilder(); val r = thread(isDaemon = true) { runCatching { p.inputStream.bufferedReader().use { b -> while (true) { val c = b.read(); if (c < 0) break; if (said.length < 4000) said.append(c.toChar()) } } } }
+            try { if (!p.waitFor(4, java.util.concurrent.TimeUnit.MINUTES)) throw Trouble("Arsip ini terlalu lama dibuka") } finally { p.destroyForcibly() }; r.join(1000)
+            if (p.exitValue() != 0) throw Trouble(if (Regex("(?i)encrypt|passphrase|password").containsMatchIn(said)) "Arsip ini dikunci kata sandi" else "Arsip ini rusak atau jenisnya tidak didukung Windows")
+            fun walk(d: File, at: String) { for (x in d.listFiles().orEmpty()) { if (java.nio.file.Files.isSymbolicLink(x.toPath())) continue; if (x.isDirectory) walk(x, "$at${x.name}/") else x.inputStream().use { each(at + x.name, it) } } }
+            walk(to, "")
+        } finally { to.wipe() }
+    }
+    override val place = "PC ini"
+    override fun small(b: ByteArray): ByteArray? = runCatching { val i = org.jetbrains.skia.Image.makeFromEncoded(b); val k = minOf(1f, 2000f / maxOf(i.width, i.height)); val s = org.jetbrains.skia.Surface.makeRasterN32Premul((i.width * k).toInt(), (i.height * k).toInt()); s.canvas.clear(-1); s.canvas.drawImageRect(i, org.jetbrains.skia.Rect.makeWH(i.width * k, i.height * k)); s.makeImageSnapshot().encodeToData(org.jetbrains.skia.EncodedImageFormat.JPEG, 88)!!.bytes }.getOrNull()
     val news = mutableStateListOf<Triple<String, String, String>>()
     override fun notify(id: String, title: String, text: String) { javax.swing.SwingUtilities.invokeLater { news += Triple(id, title, text) } }
     override fun open(url: String) = openWeb(url)
@@ -78,7 +92,7 @@ private fun ApplicationScope.Whole() {
     val exit = { place.keep(); vanish(); runCatching { Desk.shell.endAll() }; exitProcess(0) }
     LaunchedEffect(Unit) { Win.leave = exit; Installer.leave = exit }
     // work of your own goes on without the window, and says so beside the clock
-    val close = { if (Desk.working != null) { Win.hidden = true; tray.sendNotification(Notification("LumiAssistant tetap bekerja", "${Desk.working}. Buka atau hentikan lewat ikon di sebelah jam.")) } else exit() }
+    val close = { if (Desk.working != null) { Win.hidden = true; App.empty(); tray.sendNotification(Notification("LumiAssistant tetap bekerja", "${Desk.working}. Buka atau hentikan lewat ikon di sebelah jam.")) } else exit() }
     LaunchedEffect(Win.hidden) { while (Win.hidden) { delay(5000); if (Desk.working == null && Desk.news.isEmpty()) { delay(60_000); if (Win.hidden && Desk.working == null) exit() } } }
     LaunchedEffect(Unit) { snapshotFlow { Desk.news.toList() }.collect { l -> l.forEach { (id, t, s) -> Desk.news.removeAll { it.first == id && it.third == s }; if (!Win.focused || Win.hidden || (App.places.lastOrNull() as? lumi.assistant.ui.Place.Work)?.id != id) tray.sendNotification(Notification(t, s)) } } }
     Tray(icon, tray, Desk.working?.let { "LumiAssistant: $it".take(60) } ?: "LumiAssistant", onAction = { Win.hidden = false; Win.front++ }, menu = {

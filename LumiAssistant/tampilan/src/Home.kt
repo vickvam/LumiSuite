@@ -40,7 +40,7 @@ fun Shell(ground: Boolean = true) {
             Column(Modifier.weight(1f).fillMaxHeight()) {
                 Box(Modifier.weight(1f)) { keep.SaveableStateProvider(place?.toString() ?: "tab${App.tab}-${App.top}") { when (place) {
                     null -> when (App.tab) { 0 -> ChatPage(); 1 -> ProjectsPage(false); 2 -> PluginsPage(); else -> SetupPage() }
-                    is Place.Work -> WorkPage(place.id); is Place.New -> NewPage(place.from); Place.Setup -> SetupPage(); is Place.Keys -> KeysPage(place.provider); Place.Teams -> TeamsPage(); Place.Chats -> ProjectsPage(true)
+                    is Place.Work -> WorkPage(place.id); is Place.New -> NewPage(place.from); Place.Setup -> SetupPage(); is Place.Keys -> KeysPage(place.provider); Place.Teams -> TeamsPage(); Place.Chats -> ProjectsPage(true); Place.Folders -> FoldersPage()
                 } } }
                 if (!App.online) Row(Modifier.fillMaxWidth().background(Color(0xFF26364F)).padding(vertical = 4.dp), Arrangement.Center, Alignment.CenterVertically) { Sym(Icons.Rounded.CloudOff, null, 14.dp, Color.White); Text("Anda sedang offline. Riwayat tetap bisa dibaca", Modifier.padding(start = 7.dp), Color.White, style = Type.tiny) }
                 if (!wide && place == null && !typing) Tabs()
@@ -69,7 +69,7 @@ private fun Tabs() = Row(Modifier.fillMaxWidth().navigationBarsPadding().height(
 /** An ordinary chat: write, and it begins */
 @Composable
 fun ChatPage() {
-    val live = remember { App.chat() }; val p by live.state.collectAsState(); App.turn
+    val live = remember(App.renewed) { App.chat() }; val p by live.state.collectAsState(); App.turn
     // an account or key that was added meanwhile
     LaunchedEffect(App.providers, App.turn) { if (p.lead.model.isEmpty() || App.k.provider(p.lead.provider)?.let(App.k::ready) != true) App.talker().let { m -> if (m != p.lead) live.edit { it.copy(team = listOf(m)) } } }
     val old = App.projects.filter { it.place == "tanya" }
@@ -109,7 +109,7 @@ fun ProjectsPage(quick: Boolean) {
     }
     menu?.let { p -> Sheet({ menu = null }, p.title) { Line(Icons.Rounded.Edit, "Ganti nama") { menu = null; naming = p }; Line(Icons.Rounded.IosShare, "Ekspor percakapan", "Berkas Markdown (.md)") { menu = null; App.k.live(p.id)?.let { saveText(p.title.replace(Regex("[^\\w -]"), "").trim().ifEmpty { "proyek" } + ".md", it.export()) } }; Line(Icons.Rounded.Checklist, "Pilih") { menu = null; choosing = true; picked += p.id }; Line(Icons.Rounded.Delete, "Hapus", tint = alarm) { menu = null; sure = listOf(p) } } }
     naming?.let { p -> Name("Ganti nama", p.title, if (quick) "Nama chat" else "Nama proyek", { naming = null }) { n -> App.k.live(p.id)?.edit { it.copy(title = n) } } }
-    sure?.let { l -> Sure(if (l.size == 1) "Hapus “${l[0].title}”?" else "Hapus ${l.size} ${if (quick) "chat" else "proyek"}?", if (quick) "Percakapan dan lampirannya di perangkat ini terhapus." else "Percakapan, papan tugas, dan salinan file di perangkat ini terhapus. Repo dan rilis di GitHub tidak ikut terhapus. Yang sedang berjalan dihentikan.", "Hapus", { sure = null }) { l.forEach { App.k.remove(it.id) }; choosing = false; picked.clear() } }
+    sure?.let { l -> Sure(if (l.size == 1) "Hapus “${l[0].title}”?" else "Hapus ${l.size} ${if (quick) "chat" else "proyek"}?", if (quick) "Percakapan dan lampirannya di perangkat ini terhapus." else "Percakapan, papan tugas, dan salinan file di perangkat ini terhapus. Repo dan rilis di GitHub tidak ikut terhapus. Yang sedang berjalan dihentikan.", "Hapus", { sure = null }) { App.k.remove(*l.map { it.id }.toTypedArray()); choosing = false; picked.clear() } }
 }
 /** What's needed before the first project, and what's done of it */
 @Composable

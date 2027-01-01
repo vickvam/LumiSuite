@@ -14,6 +14,8 @@ sealed interface Place {
     data object Teams : Place
     /** All chats there have been */
     data object Chats : Place
+    /** Folders of this device the AI may read */
+    data object Folders : Place
 }
 
 /** What the screens share. Outside of the window, so a turned phone or a changed look keeps your place. */
@@ -35,16 +37,16 @@ object App {
     /** You don't want to hear about search keys, for now */
     var quietSearch by mutableStateOf(false)
     var said by mutableStateOf<String?>(null)
-    /** What was typed and not sent, by project: never lost */
+    /** What was typed and not sent, by project: never lost. Only a new chat ("baru") begins empty each time the app is opened */
     val drafts = mutableStateMapOf<String, String>()
 
     fun start(keeper: Keeper) {
         k = keeper; settings = k.settings.value; projects = k.projects.value; providers = k.providers.value; templates = k.templates.value
-        runCatching { (parse(java.io.File(k.home, "draf.json").readText()) as? kotlinx.serialization.json.JsonObject)?.forEach { (a, b) -> drafts[a] = b.s.orEmpty() } }
+        runCatching { (parse(java.io.File(k.home, "draf.json").readText()) as? kotlinx.serialization.json.JsonObject)?.forEach { (a, b) -> if (a != "baru") drafts[a] = b.s.orEmpty() } }
         fun <T> on(f: kotlinx.coroutines.flow.Flow<T>, g: (T) -> Unit) = k.scope.launch(main) { f.collect(g) }
         on(k.settings) { settings = it }; on(k.projects) { projects = it }; on(k.providers) { providers = it }; on(k.templates) { templates = it }; on(k.turn) { turn = it }
         k.scope.launch { k.wake(); loaded = true }
-        k.scope.launch(main) { snapshotFlow { drafts.toMap() }.collect { d -> delay(400); runCatching { java.io.File(k.home, "draf.json").writeText(obj(*d.filter { it.value.isNotBlank() }.map { it.key to it.value }.toTypedArray()).toString()) } } }
+        k.scope.launch(main) { snapshotFlow { drafts.toMap() }.collect { d -> delay(400); runCatching { java.io.File(k.home, "draf.json").writeText(obj(*d.filter { it.value.isNotBlank() && it.key != "baru" }.map { it.key to it.value }.toTypedArray()).toString()) } } }
     }
     fun go(p: Place) { if (places.lastOrNull() != p) places += p }
     private var blank: Live? = null
@@ -56,7 +58,10 @@ object App {
     fun open(i: Int) { places.clear(); tab = i; top++ }
     /** Counts up when a page should begin at its top */
     var top by mutableIntStateOf(0)
-    fun fresh() { places.clear(); tab = 0; top++ }
+    fun fresh() { places.clear(); tab = 0; top++; empty() }
+    /** Opened again: what was begun in a new chat and not sent is gone */
+    fun empty() { drafts.remove("baru"); blank = null; renewed++ }
+    var renewed by mutableIntStateOf(0); private set
     fun say(s: String) { said = s }
     fun act(f: suspend () -> Unit) { k.scope.launch(main) { try { f() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { say(whyNot(e)) } } }
     fun model(p: String, m: String): Pair<Provider, Model>? = providers.firstOrNull { it.id == p }?.let { x -> x to (x.models.firstOrNull { it.id == m } ?: Kinds.guess(m, p)) }
