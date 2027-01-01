@@ -1,0 +1,46 @@
+# Ditulis oleh LumiAssistant. Mengerjakan proyek di mesin GitHub, juga saat HP atau PC mati.
+# Percakapannya terkunci di cabang lumi/masuk-… dan lumi/keluar-…, dan tidak ditulis di catatan ini.
+name: LumiAssistant Cloud
+run-name: LumiAssistant Cloud
+on:
+  workflow_dispatch:
+    inputs:
+      proyek: { description: "Id proyek", required: false }
+  schedule:
+    - cron: "13,43 * * * *"
+permissions: { contents: write, actions: write }
+concurrency: { group: lumiassistant, cancel-in-progress: false }
+jobs:
+  kerja:
+    if: github.event_name != 'schedule' || vars.LUMI_TUNGGU != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Siapkan mesin
+        env:
+          KUNCI: ${{ secrets.LUMI_KUNCI }}
+          AI: ${{ secrets.LUMI_AI }}
+          GITHUB: ${{ secrets.LUMI_GITHUB }}
+          CLAUDE: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          set -e
+          curl -sfL --retry 4 -o "$RUNNER_TEMP/mesin.jar" "https://github.com/vickvam/LumiSuite/releases/download/lumiassistant-mesin-v1.0.2/LumiMesin.jar"
+          echo "f90459c93c37084928668022641719e6a8cc6422d17bd9ac52ffa7cb8b6c6f5a  $RUNNER_TEMP/mesin.jar" | sha256sum -c - > /dev/null
+          sudo useradd -m -s /bin/bash kerja && sudo useradd -m -s /bin/bash claude
+          sudo chmod 755 /home/kerja && chmod 700 "$HOME"
+          command -v setfacl > /dev/null || (sudo apt-get -qq update && sudo apt-get -qq install -y acl) > /dev/null 2>&1
+          sudo mkdir -p /home/kerja/kerjaan /home/kerja/plugin && sudo setfacl -R -m u:kerja:rwX,u:"$USER":rwX -m d:u:kerja:rwX,d:u:"$USER":rwX /home/kerja/kerjaan /home/kerja/plugin
+          for D in "$ANDROID_HOME" /usr/local/share/gradle; do [ -d "$D" ] && sudo chmod -R a+rwX "$D" || true; done
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules > /dev/null && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm || true
+          umask 077; mkdir -p "$HOME/lumi"
+          python3 -c 'import json,os;json.dump({k:os.environ.get(k,"") for k in ("KUNCI","AI","GITHUB")},open(os.path.expanduser("~/lumi/masuk.json"),"w"))'
+          if [ -n "$CLAUDE" ]; then
+            # Claude Code yang resmi, dijalankan dengan token yang Anda pasang sendiri; LumiAssistant tidak membacanya
+            sudo sh -c 'umask 022; npm install -g --silent @anthropic-ai/claude-code' > /dev/null 2>&1; command -v claude > /dev/null
+            printf 'export CLAUDE_CODE_OAUTH_TOKEN=%q\n' "$CLAUDE" | sudo tee /home/claude/.masuk > /dev/null && sudo chown claude /home/claude/.masuk && sudo chmod 400 /home/claude/.masuk
+          fi
+      - name: Kerjakan
+        env: { PROYEK: "${{ inputs.proyek }}", REPO: "${{ github.repository }}" }
+        run: |
+          J="${JAVA_HOME_21_X64:-$JAVA_HOME}/bin/java"
+          "$J" -Xmx3g -XX:+DisableAttachMechanism -jar "$RUNNER_TEMP/mesin.jar" "$REPO" "$PROYEK"
