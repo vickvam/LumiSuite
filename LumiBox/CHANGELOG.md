@@ -1,5 +1,13 @@
 # Riwayat perubahan LumiBox
 
+## 1.1.1
+
+- Alamat video sekarang diminta lewat beberapa host MovieBox; kalau satu host diblokir atau tidak menjawab di jaringan Anda, host lain dicoba sendiri
+- Katalog juga pindah host sendiri bila host biasanya tidak menjawab
+- Permintaan video diulang sekali secara otomatis, jadi gangguan sesaat tidak lagi memunculkan "MovieBox belum memberi video. Coba lagi."
+- Klip memuat dan memutar videonya sendiri, dengan satu percobaan ulang otomatis; kalau tetap gagal ada keterangan dan ketukan untuk mencoba lagi
+- Permintaan cuplikan yang dibatalkan tidak lagi bisa mengganggu pemutaran film yang dipilih
+
 ## 1.1.0
 
 Katalog bawaan sekarang memakai MovieBox.
