@@ -21,5 +21,6 @@ k $D; sleep 1; k $R $OK; shot resmi_berikutnya 6; echo "berikutnya: $(said)"
 k $B; sleep 2; shot resmi_keluar 1
 buka "https://www.youtube.com/watch?v=TERTUTUP123"; shot resmi_tertutup 8; k $B; sleep 1
 buka "https://www.youtube.com/shorts/tPEE9ZwTmy0"; shot resmi_shorts 12; uji "Shorts diputar" "keadaan 1"; k $OK; sleep 1; uji "Shorts dijeda" "keadaan 2"; k $OK $D; shot resmi_shorts2 6; echo "Shorts berikutnya: $(said)"; k $B
+adb logcat -d -b events | grep -E "am_proc_died|am_kill|am_crash|am_anr" | grep -E "$P|webview|launcher" | sed "s/^/MATI /" | tail -12; adb logcat -d | grep -iE "lowmemorykiller.*$P|Fatal signal|has died.*$P|$P.*has died" | tail -8
 adb logcat -d -b crash > shots/crash.txt; grep -A12 "$P" shots/crash.txt | head -40; adb logcat -d | grep -E "PEMUTAR|LumiTube" | tail -80 > shots/resmi.txt
 true

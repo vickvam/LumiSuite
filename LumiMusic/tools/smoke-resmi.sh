@@ -26,5 +26,6 @@ adb shell am start -n $P/.MainActivity >/dev/null; sleep 3; uji "lanjut saat kem
 sleep 38; echo "sesudah habis, lagu lain: $(said)"; shot resmi_lanjut 1
 tap Berikutnya; sleep 6; echo "berikutnya: $(said)"; tap "Tutup pemutar"; sleep 1
 buka "https://music.youtube.com/watch?v=TERTUTUP123"; shot resmi_tertutup 14; adb logcat -d | grep "pemutar resmi" | tail -5
+adb logcat -d -b events | grep -E "am_proc_died|am_kill|am_crash|am_anr" | grep -E "$P|webview|launcher" | sed "s/^/MATI /" | tail -12; adb logcat -d | grep -iE "lowmemorykiller.*$P|Fatal signal|has died.*$P|$P.*has died" | tail -8
 adb logcat -d -b crash > shots/crash.txt; grep -A12 "$P" shots/crash.txt | head -40; adb logcat -d | grep -E "PEMUTAR|LumiMusic" | tail -80 > shots/resmi.txt
 true
