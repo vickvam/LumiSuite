@@ -419,7 +419,7 @@ object Now {
         if (at > failedAt + 30) retried = 0
         failedAt = at
         // an address runs out after some hours or when the network changes, and YouTube refuses a new one now and then: look it up again
-        val most = if (code == 403) 1 else 3
+        val most = if (code == 403) 2 else 3
         if (retried < most && !offline) {
             retried++
             if (code == 403) YouTube.refused(c.id) else YouTube.forget(c.id)
