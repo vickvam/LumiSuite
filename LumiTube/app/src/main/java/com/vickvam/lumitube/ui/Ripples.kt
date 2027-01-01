@@ -252,7 +252,7 @@ fun Ripples(deck: Deck, active: Boolean, nav: Nav, bar: Boolean, pip: Boolean = 
             val slot = reels.slot(i)
             val mine = slot.id == raw.id
             val theirs = slot.official
-            if (mine && theirs != null && !pip) return@VerticalPager OfficialShort(theirs, slot.why, c, i == index && active, nav, { reels.retry(i) }, { by -> val to = index + by; if (to in deck.clips.indices) scope.launch { pager.animateScrollToPage(to) } }) { sheet = it }
+            if (mine && theirs != null && !pip) return@VerticalPager OfficialShort(theirs, slot.why, c, i == index && active, nav, { reels.retry(i) }, { by -> val to = index + by; if (to in deck.clips.indices) scope.launch { delay(80); if (!pager.isScrollInProgress && pager.currentPage == index) pager.animateScrollToPage(to) } }) { sheet = it }
             val view = LocalView.current
             val here = i == index
             val on by rememberUpdatedState(here)
@@ -333,15 +333,15 @@ private fun OfficialShort(o: com.vickvam.lumitube.OfficialPlayer, why: String?, 
     Box(Modifier.weight(1f).fillMaxWidth().pointerInput(o) {
         awaitEachGesture {
             val d = awaitFirstDown(false, androidx.compose.ui.input.pointer.PointerEventPass.Initial)
-            var gone = false
+            var by = Offset.Zero
             while (true) {
                 val e = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
                 val t = e.changes.firstOrNull { it.id == d.id } ?: break
-                if (!t.pressed) { if (gone) t.consume(); break }
-                val by = t.position - d.position
-                if (!gone && kotlin.math.abs(by.y) > 56.dp.toPx() && kotlin.math.abs(by.y) > kotlin.math.abs(by.x) * 1.6f) { gone = true; go(if (by.y < 0) 1 else -1) }
-                if (gone) e.changes.forEach { it.consume() }
+                by = t.position - d.position
+                if (!t.pressed) break
             }
+            // mostly the pages have followed the finger already; where YouTube's page keeps it to itself, they haven't
+            if (kotlin.math.abs(by.y) > 56.dp.toPx() && kotlin.math.abs(by.y) > kotlin.math.abs(by.x) * 1.6f) go(if (by.y < 0) 1 else -1)
         }
     }, Alignment.Center) {
         if (why != null) OfficialFailed(c.id, why, retry)

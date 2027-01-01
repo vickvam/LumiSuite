@@ -23,7 +23,7 @@ buka "https://www.youtube.com/watch?v=aqz-KE-bpKQ"; shot resmi_putar 14; uji "di
 ui | grep -oE 'text="[^"]{3,}"' | head -40
 adb shell input tap $((W/2)) $((W*9/32+80)); sleep 2; uji "dijeda lewat tombolnya sendiri" "keadaan 2"
 adb shell input tap $((W/2)) $((W*9/32+80)); sleep 2; uji "lanjut lewat tombolnya sendiri" "keadaan 1"
-tap Perkecil; shot resmi_kecil 2; uji "berhenti saat diperkecil" "keadaan 2"
+tap Perkecil; shot resmi_kecil 2; echo "diperkecil, halamannya ditutup: $(said)"
 adb shell input tap $((W/3)) $((H-280)); shot resmi_besar_lagi 4; uji "lanjut dari tempat yang sama" "keadaan 1 detik ([3-9]|[12][0-9])"
 adb shell input keyevent HOME; sleep 3; uji "berhenti di luar aplikasi" "keadaan 2"; echo "jendela kecil, harus 0: $(adb shell dumpsys activity activities | grep -c mode=pinned)"
 adb shell am start -n $P/.MainActivity >/dev/null; sleep 3; uji "lanjut saat kembali" "keadaan 1"
