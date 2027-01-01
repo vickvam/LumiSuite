@@ -65,7 +65,8 @@ fun main(args: Array<String>) {
     }
     w.step("menunggu di belakang") {
         fun lama(s: String) = java.net.http.HttpClient.newHttpClient().send(java.net.http.HttpRequest.newBuilder(java.net.URI("http://127.0.0.1:8077/control")).POST(java.net.http.HttpRequest.BodyPublishers.ofString("{\"lama\": $s}")).build(), java.net.http.HttpResponse.BodyHandlers.ofString())
-        fun c() = w.ui { App.projects.first { it.title == "Di awan" } }; lama("100000"); w.ui { App.go(Place.Work(c().id)) }; Thread.sleep(800); w.click("Tulis pesan"); w.type("tunggu lama"); w.key(KeyEvent.VK_ENTER)
+        fun c() = w.ui { App.projects.first { it.title == "Di awan" } }
+        lama("100000"); w.ui { App.go(Place.Work(c().id)) }; Thread.sleep(800); w.click("Tulis pesan"); w.type("tunggu lama"); w.key(KeyEvent.VK_ENTER)
         w.check("yang ditunggu disebut", w.until(60) { c().msgs.any { it.live && it.text.startsWith("Menunggu Build") && "0 dari 1" in it.text } }, c().msgs.takeLast(3).map { it.kind + it.text + it.detail }.toString()); Thread.sleep(500); w.shot("menunggu-build"); w.click("Tulis pesan")
         val note = File(data, "kedip.txt"); note.delete(); val front = ProcessBuilder("powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", File("test/kedip.ps1").absolutePath, note.path, "75").inheritIO().start()
         w.until(30) { note.isFile && "siap" in note.readText() }; Thread.sleep(1500); w.robot.mouseMove(200, 434); w.robot.mousePress(java.awt.event.InputEvent.BUTTON1_DOWN_MASK); w.robot.mouseRelease(java.awt.event.InputEvent.BUTTON1_DOWN_MASK); Thread.sleep(800)
