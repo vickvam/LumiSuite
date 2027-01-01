@@ -1,5 +1,14 @@
 # Riwayat LumiAssistant (HP)
 
+## 1.0.4
+
+- **Lampiran tanpa batas ukuran.** Yang membatasi hanya ruang penyimpanan. Beberapa file bisa dipilih sekaligus, dan file panjang dibaca AI bagian demi bagian.
+- **Folder perangkat juga terbaca di proyek Cloud**, selama aplikasi terbuka. Di PC, menyebut path seperti `D:\Contoh` langsung menawarkan izin membaca foldernya.
+- **Pesan di Work bisa diedit.** Pilih file proyeknya tetap, atau ikut kembali ke sebelum pesan itu.
+- Nama AI tampil sekali untuk pesan yang berurutan.
+- Langkah build menampilkan kemajuan dan hasilnya, tidak lagi tertulis menunggu setelah selesai. Mesin cloud yang terputus dipanggil lagi.
+- Perintah yang berjalan tetapi berakhir dengan kode selain 0 tidak lagi ditandai gagal, dan judulnya menjelaskan isinya. Skrip panjang di Windows bisa dijalankan.
+
 ## 1.0.3
 
 - **ZIP, RAR, 7z, dan tar terbaca.** Lampirkan, dan AI langsung melihat isinya dan membaca file di dalamnya. Di Work bisa juga dibongkar ke proyek. Word, Excel, dan PowerPoint ikut terbaca.

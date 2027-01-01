@@ -1,5 +1,6 @@
 package lumi.assistant.ui
 
+import lumi.assistant.inti.Picked
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.ContentValues
@@ -116,6 +117,14 @@ fun marked(b: ByteArray, all: List<Dab>): ByteArray {
 }
 
 @Composable fun filePicker(kind: String, done: (String, String, ByteArray) -> Unit): () -> Unit { val d by rememberUpdatedState(done); val l = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { u -> if (u != null) App.act { val (n, k, b) = taken(u); d(n, k, b) } }; return { runCatching { l.launch(kind) }.onFailure { App.say("Pemilih file tidak bisa dibuka") } } }
+/** Files of any size: they're read when they're taken over. Only photos are made smaller first, as no model looks at them in full */
+@Composable fun attachPicker(kind: String, done: (List<Picked>) -> Unit): () -> Unit { val d by rememberUpdatedState(done)
+    val l = rememberLauncherForActivityResult(ActivityResultContracts.GetMultipleContents()) { all -> if (all.isNotEmpty()) App.act { d(withContext(Dispatchers.IO) { all.map { u ->
+        val r = ctx.contentResolver; var name = "lampiran"; var size = -1L; runCatching { r.query(u, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { if (it.moveToFirst()) { it.getString(0)?.let { n -> name = n }; if (!it.isNull(1)) size = it.getLong(1) } } }
+        val k = r.getType(u) ?: "application/octet-stream"
+        if (k.startsWith("image/") && size < 50_000_000) taken(u).let { (n, t, b) -> Picked(n, t, b.size.toLong()) { b.inputStream() } } else Picked(name, k, size) { r.openInputStream(u) ?: throw lumi.assistant.inti.Trouble("File itu tidak bisa dibuka") }
+    } }) } }
+    return { runCatching { l.launch(kind) }.onFailure { App.say("Pemilih file tidak bisa dibuka") } } }
 @Composable fun folderPicker(done: (String) -> Unit): () -> Unit = {}
 private val mine get() = @Suppress("DEPRECATION") android.os.Environment.getExternalStorageDirectory()
 /** Chosen here and not in the system's own list, which hides the downloads and the top of the storage */

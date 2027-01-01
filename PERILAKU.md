@@ -103,6 +103,10 @@ Contoh jadinya: `LumiAssistant`.
 - Yang gagal dicari dikatakan gagal, bukan "tidak ada". Kalau cara gratisnya lemah, tawarkan yang lebih pasti di tempat gagalnya, dan sarannya bisa ditutup.
 - Jawaban bisa diulang dan pesan bisa diedit. Yang akan terhapus karenanya dikatakan dulu.
 - Membaca file di perangkat selalu pilihan pengguna: tertutup dari awal, per folder, hanya baca, dan tempat kunci serta kata sandi dilewati. Halamannya menjelaskan ke mana isinya terkirim.
+- Lampiran tidak dibatasi ukurannya. Salin dan kirim bertahap dengan kemajuannya, jangan memuat seluruh file ke memori.
+- Tulisan langkah mengikuti keadaannya: "Menunggu" hanya selama benar-benar menunggu, lalu diganti hasilnya. Warna merah hanya untuk yang sungguh gagal.
+- Fitur yang ada di satu tab (misalnya edit pesan di Chat) juga ada di tab lain yang sejenis.
+- AI yang tidak bisa melihat sesuatu harus bilang belum punya akses dan cara memberinya, bukan bilang filenya tidak ada.
 - File yang dilampirkan harus terbaca isinya, termasuk arsip dan dokumen Office. Kalau tidak bisa, sebutkan alasannya.
 - Kolom tulis di halaman pertama kosong setiap aplikasi dibuka. Tulisan di dalam proyek tetap tersimpan.
 - Model bisa diganti kapan saja tanpa kehilangan percakapan. Kalau datanya jadi dikirim ke penyedia lain, katakan.

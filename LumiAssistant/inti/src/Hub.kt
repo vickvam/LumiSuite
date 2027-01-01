@@ -57,8 +57,11 @@ class Hub(private val net: Net, private val token: String?, private val api: Str
 
     // ---------- building ----------
 
-    class Run(val id: Long, val name: String, val state: String, val end: String, val url: String, val sha: String, val made: String) { val ok get() = end == "success" || end == "skipped" || end == "neutral"; val done get() = state == "completed"; val bad get() = done && !ok }
-    private fun run(r: JsonElement) = Run(r["id"].n ?: 0, r["name"].s.orEmpty(), r["status"].s.orEmpty(), r["conclusion"].s.orEmpty(), r["html_url"].s.orEmpty(), r["head_sha"].s.orEmpty(), r["created_at"].s.orEmpty())
+    class Run(val id: Long, val name: String, val state: String, val end: String, val url: String, val sha: String, val made: String, val event: String = "") {
+        /** Waits for somebody's yes, so waiting for it may never end */
+        val stuck get() = state == "waiting" || state == "action_required" || end == "action_required"
+        val ok get() = end == "success" || end == "skipped" || end == "neutral"; val done get() = state == "completed"; val bad get() = done && !ok }
+    private fun run(r: JsonElement) = Run(r["id"].n ?: 0, r["name"].s.orEmpty(), r["status"].s.orEmpty(), r["conclusion"].s.orEmpty(), r["html_url"].s.orEmpty(), r["head_sha"].s.orEmpty(), r["created_at"].s.orEmpty(), r["event"].s.orEmpty())
     fun runs(repo: String, sha: String? = null): List<Run> = ask("GET", "/repos/$repo/actions/runs?per_page=30" + if (sha != null) "&head_sha=$sha" else "")["workflow_runs"].list.map(::run).filter { it.name != Cloud.NAME }
     fun run(repo: String, id: Long): Run = run(ask("GET", "/repos/$repo/actions/runs/$id")!!)
     fun workflows(repo: String): List<Pair<String, String>> = find("/repos/$repo/actions/workflows?per_page=50")["workflows"].list.filter { it["state"].s == "active" }.map { it["path"].s.orEmpty() to it["name"].s.orEmpty() }.filter { it.second != Cloud.NAME }

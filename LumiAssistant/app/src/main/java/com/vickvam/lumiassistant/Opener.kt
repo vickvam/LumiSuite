@@ -17,7 +17,7 @@ fun opener(cache: File): (File, (String, InputStream) -> Unit) -> Unit = { f, ea
             if (ArchiveEntry.filetype(e) != ArchiveEntry.AE_IFREG) continue
             if (ArchiveEntry.isEncrypted(e)) throw Trouble("Arsip ini dikunci kata sandi")
             val n = ArchiveEntry.pathnameUtf8(e) ?: ArchiveEntry.pathname(e)?.let { String(it) } ?: continue
-            if (ArchiveEntry.size(e) > 700_000_000) throw Trouble("Isi arsip ini terlalu besar")
+            if (ArchiveEntry.size(e) > cache.usableSpace - 300_000_000) throw Trouble("Ruang penyimpanan tidak cukup untuk membuka arsip ini")
             ParcelFileDescriptor.open(t, ParcelFileDescriptor.MODE_READ_WRITE or ParcelFileDescriptor.MODE_CREATE or ParcelFileDescriptor.MODE_TRUNCATE).use { Archive.readDataIntoFd(a, it.fd) }
             t.inputStream().use { each(n, it) }
         }

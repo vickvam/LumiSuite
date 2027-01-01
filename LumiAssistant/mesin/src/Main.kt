@@ -54,6 +54,7 @@ private class CloudSite(override val hub: Hub, @Volatile var parcel: Parcel, pri
         gate.lock(); try { val old = chatgpt ?: throw Trouble("ChatGPT belum masuk untuk cloud"); val n = withContext(Dispatchers.IO) { ChatGpt(net).fresh(old) }; if (n != old) { chatgpt = n; pass.writeText(JSON.encodeToString(n)) }; return n.access } finally { gate.unlock() }
     }
     override fun own() = ai.values + token + listOfNotNull(chatgpt?.access, chatgpt?.refresh)
+    override val away get() = parcel.folders; override val place get() = parcel.place.ifEmpty { "perangkat pengguna" }
     override fun notify(title: String, text: String) {}
     override suspend fun sent(dir: File, commit: String) { withContext(Dispatchers.IO) { if (File(dir, ".git").isDirectory) { git.run("-c", "safe.directory=*", "fetch", "-q", "o", commit, at = dir, must = false); git.run("-c", "safe.directory=*", "reset", "-q", commit, at = dir, must = false) } } }
 }
@@ -77,11 +78,15 @@ private class Work(private val repo: String, private val id: String, private val
 
     private fun wait(at: Long?) = runCatching { val o = (parse(hub.find("/repos/$repo/actions/variables/${Cloud.WAITS}")["value"].s.orEmpty()) as? JsonObject).orEmpty().toMutableMap(); if (at == null) o.remove(id) else o[id] = JsonPrimitive(at); hub.note(repo, Cloud.WAITS, if (o.isEmpty()) null else JsonObject(o).toString()) }.onFailure { note("Penanda tunggu: ${whyNot(it)}") }
 
+    /** What came from the device: it has that already */
+    private val given: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+    /** Puts the pieces of a file together again */
+    private fun whole(f: File, parts: List<String>, get: (String) -> ByteArray?) { if (f.exists()) return; f.parentFile.mkdirs(); val t = File(f.path + ".baru"); t.outputStream().use { o -> parts.sorted().forEach { p -> o.write(locker.open(get(p) ?: throw Trouble("Sebagian file belum sampai"))) } }; t.renameTo(f) }
     private fun parcel(): Parcel? {
         val h = inn.head(Cloud.into(id)); if (h == null || h == seen) return null
         val names = inn.fetch(Cloud.into(id)) ?: return null; seen = h
         File(home, "lampiran").mkdirs()
-        names.filter { it.startsWith("f-") }.forEach { n -> val f = File(home, "lampiran/${n.drop(2)}"); if (!f.exists()) inn.get(Cloud.into(id), n)?.let { f.writeBytes(locker.open(it)) } }
+        names.filter { it.startsWith("f-") }.groupBy { it.drop(2).substringBefore('.') }.forEach { (n, l) -> given += n; whole(File(home, "lampiran/$n"), l) { inn.get(Cloud.into(id), it) } }
         return JSON.decodeFromString(String(locker.open(inn.get(Cloud.into(id), "paket.bin") ?: return null)))
     }
     suspend fun run(): Int = coroutineScope {
@@ -91,7 +96,7 @@ private class Work(private val repo: String, private val id: String, private val
         val names = out.fetch(Cloud.out(id)); fun was(n: String) = out.get(Cloud.out(id), n)?.let(locker::open)
         val last = names?.let { was("laporan.bin")?.let { JSON.decodeFromString<Report>(String(it)) } }
         last?.heard?.let(heard::addAll)
-        names?.filter { it.startsWith("f-") }?.forEach { n -> val f = File(home, "lampiran/${n.drop(2)}"); if (!f.exists()) was(n)?.let(f::writeBytes) }
+        names?.filter { it.startsWith("f-") }?.groupBy { it.drop(2).substringBefore('.') }?.forEach { (n, l) -> whole(File(home, "lampiran/$n"), l) { out.get(Cloud.out(id), it) } }
         was("ingatan.bin")?.takeIf { names != null }?.let { File(home, "ingatan.json").writeBytes(it) }
         if (names != null && p.chatgpt.isEmpty().not()) was("chatgpt.bin")?.let { val k = JSON.decodeFromString<Pass>(String(it)); if (k.host == JSON.decodeFromString<Pass>(p.chatgpt).host) pass.writeBytes(JSON.encodeToString(k).toByteArray()) }
         val site = CloudSite(hub, p, ai, token, pass, inn)
@@ -107,19 +112,22 @@ private class Work(private val repo: String, private val id: String, private val
         val tree = hub.tree(repo, at); crew.begin(tree.files, tree.runs, at)
         val space = crew.space!!
         // what wasn't sent yet
-        if (last != null) space.back(last.files) { sha -> was("i-$sha") ?: hub.blob(repo, sha) }
+        if (last != null) { names!!.filter { it.startsWith("i-") }.groupBy { it.drop(2).substringBefore('.') }.forEach { (h, l) -> whole(space.kept(h), l) { out.get(Cloud.out(id), it) } }; space.back(last.files) { sha -> hub.blob(repo, sha) } }
         note("Proyek siap, ${space.files().size} file"); wait(now() + 25 * 60_000)
 
-        var shown: Project? = null; var sentAt = 0L; val kept = HashMap<String, String>()
+        var shown: Project? = null; var sentAt = 0L; val kept = HashMap<String, String>(); val pieces = HashMap<String, List<String>>()
         fun send() {
-            val now = crew.now; crew.keep(); val files = LinkedHashMap<String, ByteArray>(); val base = space.base.values.toHashSet()
-            val here = space.snap(); files["laporan.bin"] = JSON.encodeToString(Report(now.copy(folder = ""), heard.toList().takeLast(400), now(), here)).toByteArray()
-            File(home, "ingatan.json").takeIf { it.isFile }?.let { files["ingatan.bin"] = it.readBytes() }; if (pass.isFile) files["chatgpt.bin"] = pass.readBytes()
+            val now = crew.now; crew.keep(); val base = space.base.values.toHashSet(); val d = File(HOME, "keluar"); val alive = HashSet<String>()
+            fun put(n: String, b: ByteArray) { alive += n; val h = Space.gitSha(b); if (kept[n] != h) { File(d, n).writeBytes(locker.close(b)); kept[n] = h } }
+            // its name says what's in it, so it's written once; GitHub takes no piece over 100 MB
+            fun once(n: String, f: File) { if (!f.isFile || f.length() > 1_800_000_000) return
+                alive += pieces.getOrPut(n) { val l = ArrayList<String>(); f.inputStream().use { i -> do { val b = i.readUpTo(40_000_000); val x = if (f.length() < 40_000_000) n else "$n.%04d".format(java.util.Locale.ROOT, l.size); File(d, x).writeBytes(locker.close(b)); l += x } while (b.size == 40_000_000) }; l } }
+            val here = space.snap(); put("laporan.bin", JSON.encodeToString(Report(now.copy(folder = ""), heard.toList().takeLast(400), now(), here)).toByteArray())
+            File(home, "ingatan.json").takeIf { it.isFile }?.let { put("ingatan.bin", it.readBytes()) }; if (pass.isFile) put("chatgpt.bin", pass.readBytes())
             // contents that GitHub doesn't have: of now, and of the points to go back to
-            (here.values + now.points.flatMap { it.files.values }).toSet().filter { it !in base }.forEach { h -> space.held(h)?.takeIf { it.size < 40_000_000 }?.let { files["i-$h"] = it } }
-            now.msgs.flatMap { it.files }.plus(now.shots).forEach { a -> File(home, "lampiran/${a.id}").takeIf { it.isFile }?.let { files["f-${a.id}"] = it.readBytes() } }
-            val d = File(HOME, "keluar"); d.listFiles()?.filter { it.isFile && it.name !in files }?.forEach { it.delete(); kept.remove(it.name) }
-            files.forEach { (n, b) -> val h = Space.gitSha(b); if (kept[n] != h) { File(d, n).writeBytes(locker.close(b)); kept[n] = h } }
+            (here.values + now.points.flatMap { it.files.values }).toSet().filter { it !in base }.forEach { h -> once("i-$h", space.kept(h)) }
+            now.msgs.flatMap { it.files }.plus(now.shots).filter { it.id !in given }.forEach { a -> once("f-${a.id}", File(home, "lampiran/${a.id}")) }
+            d.listFiles()?.filter { it.isFile && it.name !in alive }?.forEach { f -> f.delete(); kept.remove(f.name); }; pieces.values.removeAll { l -> l.none { it in alive } }
             out.run("add", "-A"); out.run("commit", "-q", "--allow-empty", "--amend", "-m", "LumiAssistant", must = false).also { if (out.run("rev-parse", "-q", "--verify", "HEAD", must = false).isEmpty()) out.run("commit", "-q", "--allow-empty", "-m", "LumiAssistant") }
             out.run("push", "-q", "-f", "o", "HEAD:refs/heads/${Cloud.out(id)}"); shown = now; sentAt = now()
         }
@@ -134,7 +142,7 @@ private class Work(private val repo: String, private val id: String, private val
             val n = crew.now; val calm = !crew.active; if (!calm) quiet = now()
             if (now() - beat > 15 * 60_000) { beat = now(); wait(now() + 25 * 60_000) }
             // an answer that's being written isn't worth sending for each word
-            val urgent = shown == null || n.state != shown!!.state || n.asks != shown!!.asks || n.msgs.size != shown!!.msgs.size
+            val urgent = shown == null || n.state != shown!!.state || n.asks != shown!!.asks || n.wishes != shown!!.wishes || n.msgs.size != shown!!.msgs.size
             if (n !== shown && now() - sentAt > (if (alone) 300 else if (urgent) 4000 else 9000)) runCatching { withContext(Dispatchers.IO) { send() } }.onFailure { note("Kemajuan belum terkirim: ${whyNot(it)}") }
             val dry = n.dry.mapNotNull { it.until.takeIf { t -> t > now() } }.minOrNull()
             val nap = when { n.state == "kering" && now() - began > 60_000 && (dry == null || dry - now() > 12 * 60_000) -> dry ?: (now() + 55 * 60_000)

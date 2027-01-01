@@ -145,7 +145,7 @@ abstract class Live(protected val k: Keeper, start: Project, protected val home:
     fun say(text: String, to: String = "", files: List<Attach> = emptyList()) = tell(Word(newId(), "pesan", text, to, files = files, at = now()))
     fun tell(kind: String, text: String = "", ref: String = "") = tell(Word(newId(), kind, text, ref = ref, at = now()))
     /** Answers the message `id` once more, as it now is */
-    fun again(id: String, text: String, files: List<Attach>) = tell(Word(newId(), "ulang", text, ref = id, files = files, at = now()))
+    fun again(m: Msg, text: String, files: List<Attach>, back: Boolean = false) = tell(Word(newId(), if (back) "ulang+" else "ulang", text, m.to, m.id, files, now()))
     fun pick(member: String, p: Provider, m: Model, effort: String) = tell("model", JSON.encodeToString(Pick(p.id, m.id, effort, m.title)), member)
     abstract fun wake()
     abstract fun end()
@@ -153,6 +153,15 @@ abstract class Live(protected val k: Keeper, start: Project, protected val home:
     /** Makes sure it's here to be shown */
     open suspend fun fetch(a: Attach): File? = attached(a).takeIf { it.isFile }
     fun attach(name: String, mime: String, b: ByteArray): Attach { val a = Attach(newId(), name.replace(Regex("[\\\\/\\p{Cntrl}]"), "_").takeLast(90), mime, b.size.toLong()); attached(a).apply { parentFile.mkdirs(); writeBytes(b) }; return a }
+    /** A file of any size, as it's read. `done`: how much of it is here already */
+    fun attach(p: Picked, done: (Long) -> Unit = {}): Attach {
+        val a = Attach(newId(), p.name.replace(Regex("[\\\\/\\p{Cntrl}]"), "_").takeLast(90), p.mime); val f = attached(a); f.parentFile.mkdirs(); val n = File(f.path + ".baru")
+        fun room(more: Long) { val free = f.parentFile.usableSpace; if (free in 1 until more + Pack.SPARE) throw Trouble("Ruang penyimpanan tidak cukup untuk ${p.name}") }
+        try { room(p.size.coerceAtLeast(0)); var sum = 0L
+            p.open().use { i -> n.outputStream().use { o -> val b = ByteArray(256 * 1024); while (true) { if (Thread.interrupted()) throw InterruptedException(); val r = i.read(b); if (r < 0) break; o.write(b, 0, r); if ((sum + r) shr 24 != sum shr 24) room(0); sum += r; done(sum) } } }
+            if (!n.renameTo(f)) { n.copyTo(f, true); n.delete() }; return a.copy(size = sum)
+        } catch (e: Throwable) { n.delete(); throw e }
+    }
     class Change(val path: String, val kind: String, val old: String, val new: String, val image: ByteArray? = null)
     /** What isn't on GitHub yet, or what changed since the point `from` */
     abstract suspend fun changes(from: Point? = null): List<Change>
@@ -168,6 +177,9 @@ abstract class Live(protected val k: Keeper, start: Project, protected val home:
         if (p.tasks.isNotEmpty()) append("## Papan tugas\n\n" + p.tasks.joinToString("\n") { "- [${if (it.state == "selesai") "x" else " "}] #${it.no} ${it.title} (${p.nameOf(it.member)}, ${it.state})" } + "\n")
     } }
 }
+
+/** Something chosen on the device, not read yet. `size` -1: it doesn't say */
+class Picked(val name: String, val mime: String, val size: Long, val open: () -> java.io.InputStream)
 
 /** Worked on right here */
 class Near(k: Keeper, start: Project, home: File) : Live(k, start, home) {
@@ -189,7 +201,7 @@ class Near(k: Keeper, start: Project, home: File) : Live(k, start, home) {
     /** The files first, the first time */
     private suspend fun prepared() { setup.lock(); try { if (now.repo.isNotEmpty() && now.base.isEmpty() && now.place != "tanya") { crew.edit { it.copy(note = "Mengambil proyek dari GitHub…") }; crew.fetch(); names().forEach { n -> k.key("rahasia:$id:$n")?.let { v -> withContext(Dispatchers.IO) { k.hub().secret(now.repo, n, v) } } }; crew.edit { it.copy(note = "") } } } finally { setup.unlock() } }
     private fun names() = k.keyNames("rahasia:$id:")
-    override fun tell(w: Word) { if (w.kind == "henti" || w.kind == "model" || crew.active) { crew.hear(w); return }; k.scope.launch { try { prepared(); crew.hear(w) } catch (e: CancellationException) { throw e } catch (e: Throwable) { crew.edit { p -> p.copy(state = "galat", note = whyNot(e), msgs = if (w.kind == "pesan") p.msgs + Msg(w.id + "x", "kamu", w.text, now(), files = w.files) + Msg(newId(), "sistem", whyNot(e), now(), kind = "galat") else p.msgs) } } } }
+    override fun tell(w: Word) { if (w.kind == "henti" || w.kind == "model" || crew.active && w.files.isEmpty() && !w.kind.startsWith("ulang")) { crew.hear(w); return }; k.scope.launch { try { prepared(); crew.hear(w) } catch (e: CancellationException) { throw e } catch (e: Throwable) { crew.edit { p -> p.copy(state = "galat", note = whyNot(e), msgs = if (w.kind == "pesan") p.msgs + Msg(w.id + "x", "kamu", w.text, now(), files = w.files) + Msg(newId(), "sistem", whyNot(e), now(), kind = "galat") else p.msgs) } } } }
     @Synchronized override fun wake() { if (now.busy && !crew.active) crew.resume() }
     override fun end() { crew.stop(); saver.cancel() }
     override fun edit(f: (Project) -> Project) = crew.edit(f)
@@ -202,7 +214,7 @@ class Afar(k: Keeper, start: Project, home: File) : Live(k, start, home) {
     private val key = k.key("proyek:${start.id}") ?: b64(Locker.newKey()).also { k.key("proyek:${start.id}", it) }
     private val note = File(home, "awan.json")
     /** `words`: all that was said lately; `heard`: what arrived; `mine`: what this device did to releases itself */
-    @Serializable private data class Kept(val words: List<Word> = emptyList(), val heard: List<String> = emptyList(), val seed: Project? = null, val ready: String = "", val files: Map<String, String> = emptyMap(), val mine: Map<String, String> = emptyMap())
+    @Serializable private data class Kept(val words: List<Word> = emptyList(), val heard: List<String> = emptyList(), val seed: Project? = null, val ready: String = "", val files: Map<String, String> = emptyMap(), val mine: Map<String, String> = emptyMap(), val parts: Map<String, List<String>> = emptyMap(), val given: Map<String, Attach> = emptyMap())
     @Volatile private var kept = runCatching { JSON.decodeFromString<Kept>(note.readText()) }.getOrDefault(Kept())
     @Synchronized private fun keep(f: (Kept) -> Kept) { kept = f(kept); home.mkdirs(); note.writeText(JSON.encodeToString(kept)) }
     private val far get() = Far(k.hub(), Locker(unb64(key)), id, flow.value.repo, File(home, "awan")).also { it.forget() }
@@ -216,6 +228,7 @@ class Afar(k: Keeper, start: Project, home: File) : Live(k, start, home) {
     override fun tell(w: Word) {
         keep { it.copy(words = (it.words + w).takeLast(300)) }
         if (w.kind == "pesan") edit { p -> p.copy(msgs = p.msgs + Msg(w.id, "kamu", w.text, now(), w.to, files = w.files), state = if (p.busy) p.state else "jalan", note = if (p.busy) "" else "Memanggil mesin cloud…", changed = now(), seen = now()) }
+        else if (w.kind.startsWith("ulang")) edit { p -> p.copy(msgs = redone(p.msgs, w), state = "jalan", note = "Memanggil mesin cloud…", changed = now(), seen = now()) }
         else if (w.kind == "setuju" || w.kind == "lanjut") edit { it.copy(state = "jalan", note = "Memanggil mesin cloud…") }
         else if (w.kind == "jawab") edit { p -> p.copy(asks = p.asks.map { if (it.id == w.ref) it.copy(answer = if (w.text == "ya") 1 else 2) else it }) }
         else if (w.kind == "model") { keep { it.copy(seed = it.seed?.with(w)) }; edit { it.with(w) }; if (!flow.value.busy) return }
@@ -223,16 +236,49 @@ class Afar(k: Keeper, start: Project, home: File) : Live(k, start, home) {
         else if (w.kind == "henti") edit { it.copy(note = "Menghentikan…") }
         k.scope.launch { send(); follow() }
     }
-    private suspend fun send() {
+    private fun redone(l: List<Msg>, w: Word) = (l.indexOfFirst { it.id == w.ref }.let { if (it < 0) l else l.take(it) }) + Msg(w.id, "kamu", w.text, w.at, w.to, files = w.files)
+    /** Sends a file piece by piece; what has arrived needn't go again. What was sent is found under these names */
+    private fun upload(a: Attach, from: File) {
+        if (a.id in kept.parts) return
+        // the machine over there opens only ZIP by itself, so others are turned into one here
+        val z = File(attached(a).path + ".zip"); if (Pack.looks(a.name) && a.mime != RAW) { z.parentFile.mkdirs(); runCatching { Pack.open(from, z, k.ground.unpack).close() } }
+        val f = if (z.isFile) z else from; val size = f.length(); val half = a.id + "~"; val l = ArrayList(kept.parts[half].orEmpty()); val big = size > 2L * Far.PART
+        f.inputStream().use { i ->
+            var skip = l.size.toLong() * Far.PART; while (skip > 0) { val n = i.skip(skip); if (n <= 0) break; skip -= n }
+            while (l.isEmpty() || l.size.toLong() * Far.PART < size) { if (big) edit { it.copy(note = "Mengirim ${a.name}… ${l.size * 100L * Far.PART / size}%") }; l += one.part(i.readUpTo(Far.PART)); keep { it.copy(parts = it.parts + (half to l.toList())) } }
+        }
+        keep { it.copy(parts = it.parts - half + (a.id to l.toList())) }; z.delete()
+        if (big) edit { it.copy(note = if (it.state == "jalan" && it.msgs.none { m -> m.live }) "Memanggil mesin cloud…" else "") }
+    }
+    private fun names(id: String) = kept.parts[id].orEmpty().let { l -> if (l.size == 1) mapOf("f-$id" to l[0]) else l.withIndex().associate { (n, h) -> "f-$id.%04d".format(java.util.Locale.ROOT, n) to h } }
+    /** `call`: a machine should come when none is there */
+    private suspend fun send(call: Boolean = true, add: () -> Word? = { null }) {
         gate.lock()
         try { withContext(Dispatchers.IO) {
-            prepare(); val seed = kept.seed!!; val files = kept.words.flatMap { it.files }.filter { attached(it).isFile }.associate { a -> "f-${a.id}" to (if (!Pack.looks(a.name)) attached(a) else File(attached(a).path + ".zip").let { z ->
-                // the machine over there opens only ZIP by itself, so others are turned into one here
-                runCatching { Pack.open(attached(a), z, k.ground.unpack).close() }; if (z.isFile) z else attached(a) }).readBytes() }
-            one.give(Parcel(seed, kept.words, k.providers.value.filter { p -> seed.team.any { it.provider == p.id } }, k.plugins.own().associate { it.name to (it.dir?.let { d -> File(d, "SKILL.md").readText() } ?: it.text) }, k.plugins.all.filter { it.on }, k.key("chatgpt:$id").orEmpty(), k.plugins.off.toList()), files)
-            sentAt = now(); if (!one.awake) rouse()
+            add()?.let { w -> keep { it.copy(words = (it.words + w).takeLast(300)) } }
+            if (call) prepare(); val seed = kept.seed!!; val files = kept.words.flatMap { it.files }.distinctBy { it.id }; files.forEach { a -> if (attached(a).isFile) upload(a, attached(a)) }
+            val look = k.peek
+            try { one.give(Parcel(seed, kept.words, k.providers.value.filter { p -> seed.team.any { it.provider == p.id } }, k.plugins.own().associate { it.name to (it.dir?.let { d -> File(d, "SKILL.md").readText() } ?: it.text) }, k.plugins.all.filter { it.on }, k.key("chatgpt:$id").orEmpty(), k.plugins.off.toList(), look?.roots?.map { it.path }.orEmpty(), k.ground.place.replace(" ini", " pengguna")), emptyMap(), files.flatMap { names(it.id).entries }.associate { it.key to it.value }) }
+            // GitHub may have thrown away pieces that waited too long
+            catch (e: Trouble) { if (e.code in listOf(404, 422)) keep { it.copy(parts = emptyMap()) }; throw e }
+            sentAt = now(); if (call && !one.awake) rouse()
         }; if (flow.value.note.startsWith("Memanggil")) edit { it.copy(note = "Mesin cloud sedang disiapkan…") } }
-        catch (e: CancellationException) { throw e } catch (e: Throwable) { edit { it.copy(state = "galat", note = whyNot(e)) } } finally { gate.unlock() }
+        catch (e: CancellationException) { throw e } catch (e: Throwable) { if (call) edit { it.copy(state = "galat", note = whyNot(e)) } else throw e } finally { gate.unlock() }
+    }
+    /** When the machine last wanted to see something: it waits for the answer, so look often */
+    @Volatile private var asked = 0L
+    private val served: MutableSet<String> = ConcurrentHashMap.newKeySet()
+    /** The machine would like to see something in the folders you opened. What may be shown is decided here */
+    private suspend fun serve(w: Wish) {
+        try {
+            val g = k.peek?.give(w) ?: throw Trouble("Belum ada folder yang diizinkan di ${k.ground.place}"); val f = g.file
+            if (f == null) { send(false) { Word(newId(), "beri", g.text, ref = w.id, at = now()) }; return }
+            val mark = "${f.path}|${f.length()}|${f.lastModified()}|${w.op}"; val a = kept.given[mark]?.takeIf { it.id in kept.parts } ?: Attach(newId(), f.name, if (w.op == "ambil") RAW else "application/octet-stream", f.length())
+            if (a.id !in kept.parts && f.length() > Far.PART) send(false) { Word(newId(), "beri", "", "sebentar", w.id, at = now()) }
+            send(false) { upload(a, f); keep { it.copy(given = (it.given + (mark to a)).entries.toList().takeLast(60).associate { e -> e.key to e.value }) }; Word(newId(), "beri", "", ref = w.id, files = listOf(a), at = now()) }
+        } catch (e: CancellationException) { throw e }
+        catch (e: Trouble) { runCatching { send(false) { Word(newId(), "beri", e.say, "gagal", w.id, at = now()) } }.onFailure { served -= w.id } }
+        catch (e: Throwable) { served -= w.id }
     }
     /** The workflow and the keys: only when something about them has changed */
     private fun prepare() {
@@ -247,10 +293,12 @@ class Afar(k: Keeper, start: Project, home: File) : Live(k, start, home) {
     /** Null when nothing is new */
     suspend fun look(): Boolean = withContext(Dispatchers.IO) {
         val r = one.look() ?: return@withContext false
-        val was = flow.value; keep { it.copy(heard = r.heard, files = r.files, mine = it.mine.filter { (t, _) -> r.project.shipped.any { s -> s.tag == t } }) }
-        val late = kept.words.filter { it.kind == "pesan" && it.id !in r.heard }.map { w -> Msg(w.id, "kamu", w.text, w.at, w.to, files = w.files) }
+        val was = flow.value; keep { x -> x.copy(words = x.words.filter { it.kind != "beri" || it.id !in r.heard }, heard = r.heard, files = r.files, mine = x.mine.filter { (t, _) -> r.project.shipped.any { s -> s.tag == t } }) }
+        r.project.wishes.forEach { w -> asked = now(); if (served.add(w.id) && kept.words.none { it.ref == w.id && it.to != "sebentar" }) k.scope.launch(Dispatchers.IO) { serve(w) } }
+        val late = kept.words.filter { (it.kind == "pesan" || it.kind.startsWith("ulang")) && it.id !in r.heard }
+        val msgs = late.fold(r.project.msgs) { l, w -> if (l.any { it.id == w.id }) l else if (w.kind == "pesan") l + Msg(w.id, "kamu", w.text, w.at, w.to, files = w.files) else redone(l, w) }
         val team = kept.words.filter { it.kind == "model" && it.id !in r.heard }.fold(r.project) { x, w -> x.with(w) }.team
-        val p = r.project.copy(place = "cloud", team = team, title = was.title, seen = was.seen, note = if (late.isEmpty()) r.project.note else was.note, state = if (late.isEmpty()) r.project.state else "jalan", msgs = r.project.msgs + late.filter { l -> r.project.msgs.none { it.id == l.id } }, shipped = r.project.shipped.map { s -> when (kept.mine[s.tag]) { "stabil" -> s.copy(trial = false); "ditarik" -> s.copy(pulled = true); else -> s } })
+        val p = r.project.copy(place = "cloud", team = team, title = was.title, seen = was.seen, note = if (late.isEmpty()) r.project.note else was.note, state = if (late.isEmpty()) r.project.state else "jalan", msgs = msgs, shipped = r.project.shipped.map { s -> when (kept.mine[s.tag]) { "stabil" -> s.copy(trial = false); "ditarik" -> s.copy(pulled = true); else -> s } })
         flow.value = p; k.save(p)
         if (p.state != was.state || p.shipped.size > was.shipped.size) when {
             p.shipped.size > was.shipped.size -> k.tell(p, p.title, "${p.shipped.last().tag} sudah dirilis di saluran coba")
@@ -260,18 +308,20 @@ class Afar(k: Keeper, start: Project, home: File) : Live(k, start, home) {
         }
         true
     }
-    private val waiting get() = kept.words.any { it.id !in kept.heard && it.kind != "seen" && (it.kind != "model" || flow.value.busy) }
+    private val waiting get() = kept.words.any { it.id !in kept.heard && it.kind != "seen" && it.kind != "beri" && (it.kind != "model" || flow.value.busy) }
     @Synchronized private fun follow() {
         if (job?.isActive == true) return
         job = k.scope.launch {
-            var bad = 0; var still = 0
+            var bad = 0; var still = 0; var news = now()
             while (true) {
-                val ok = runCatching { look() }.onFailure { if (it is CancellationException) throw it; bad++ }.onSuccess { bad = 0; if (it) still = 0 else still++ }.isSuccess
+                val ok = runCatching { look() }.onFailure { if (it is CancellationException) throw it; bad++ }.onSuccess { bad = 0; if (it) { still = 0; news = now() } else still++ }.isSuccess
                 val p = flow.value
                 // said something, but no machine took it: call one again
                 if (ok && waiting && now() - maxOf(sentAt, roused) > 40_000) runCatching { withContext(Dispatchers.IO) { if (!one.awake) rouse() } }
+                // it says it's at work, but nothing has come for long: a machine can be gone without a word
+                if (ok && p.state == "jalan" && !waiting && now() - maxOf(news, roused, sentAt) > 180 * Brain.PACE) { news = now(); runCatching { withContext(Dispatchers.IO) { if (!one.awake) { edit { it.copy(note = "Mesin cloud terputus. Disambung lagi…") }; rouse() } } } }
                 if (!p.busy && !waiting && !watched) break
-                delay(if (bad > 0) minOf(60_000, 5000L * bad) else if (!watched) 20_000 else if (still > 40) 12_000 else 3500)
+                delay(if (bad > 0) minOf(60_000, 5000L * bad) else if (now() - asked < 120_000) 3000 else if (!watched) 20_000 else if (still > 40) 12_000 else 3500)
             }
         }
     }
@@ -282,4 +332,5 @@ class Afar(k: Keeper, start: Project, home: File) : Live(k, start, home) {
         val p = flow.value; if (kept.files.isEmpty()) return@withContext emptyList(); val h = k.hub(); val base = from?.files ?: if (p.base.isEmpty()) return@withContext emptyList() else h.tree(p.repo, p.base).files; val f = far; f.look()
         (kept.files.filter { (q, s) -> base[q] != s }.keys + base.keys.filter { it !in kept.files }).take(200).map { q -> change(q, base[q]?.let(f::content), kept.files[q]?.let(f::content)) }
     }
+    private companion object { const val RAW = "application/x-asli" }
 }

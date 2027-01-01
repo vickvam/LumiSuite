@@ -41,7 +41,7 @@ fun newId(n: Int = 10): String = buildString { repeat(n) { append("abcdefghijkmn
     val isText get() = mime.startsWith("text/") || mime.endsWith("json") || mime.endsWith("xml") || name.substringAfterLast('.').lowercase() in setOf("kt", "kts", "java", "md", "txt", "py", "js", "ts", "tsx", "css", "html", "yml", "yaml", "toml", "gradle", "sh", "sql", "csv", "properties", "c", "cpp", "h", "rs", "go", "log")
 }
 
-/** `by`: the model that said it, as it may change later. `from`: "kamu", "sistem" or a member. `kind`: "" talk, "alat" a tool's use, "rencana", "laporan", "galat" */
+/** `by`: the model that said it, as it may change later. `from`: "kamu", "sistem" or a member. `kind`: "" talk, "alat" a tool's use ("alat!" failed, "alat~" a command that ended with another code than 0), "rencana", "laporan", "galat" */
 @Serializable data class Msg(val id: String, val from: String, val text: String, val at: Long, val to: String = "", val kind: String = "", val detail: String = "", val files: List<Attach> = emptyList(), val live: Boolean = false, val task: Int = 0, val by: String = "")
 
 /** `state`: antre, kerja, gabung, selesai, gagal, batal */
@@ -67,6 +67,8 @@ fun newId(n: Int = 10): String = buildString { repeat(n) { append("abcdefghijkmn
     val base: String = "", val fails: Int = 0, val made: Long = 0, val changed: Long = 0, val seen: Long = 0, val approved: Boolean = false, val note: String = "",
     /** What was said in a chat before it became this project */
     val brought: String = "",
+    /** What the machine in the cloud would like to see of your device */
+    val wishes: List<Wish> = emptyList(),
 ) {
     val lead get() = team.first { it.lead }
     fun member(id: String) = team.firstOrNull { it.id == id }
@@ -75,6 +77,9 @@ fun newId(n: Int = 10): String = buildString { repeat(n) { append("abcdefghijkmn
 }
 /** A team to use again */
 @Serializable data class Template(val id: String, val name: String, val team: List<Member>, val common: String = "", val plan: Boolean = false, val whenDry: String = "tunggu")
+
+/** `op`: lihat, cari, baca, ambil. Only folders you opened are looked into, and your device decides that */
+@Serializable data class Wish(val id: String, val op: String, val path: String = "", val word: String = "", val inside: Boolean = false, val from: Long = 0)
 
 /** What you tell a running project */
 @Serializable data class Word(val id: String, val kind: String, val text: String = "", val to: String = "", val ref: String = "", val files: List<Attach> = emptyList(), val at: Long = 0)

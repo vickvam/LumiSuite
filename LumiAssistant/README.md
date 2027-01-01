@@ -42,4 +42,5 @@ java -cp "$(./gradlew -q :mesin:jalur | sed -n 's/^JALUR //p')" lumi.assistant.u
 ## Arsip dan folder perangkat
 
 - ZIP dibuka langsung. RAR, 7z, tar, dan lainnya dibuka oleh libarchive: di HP lewat [libarchive-android](https://github.com/zhanghai/libarchive-android), di Windows lewat `tar.exe` bawaan. Arsip berkata sandi tidak bisa dibuka.
+- Di proyek Cloud, mesin meminta file lewat `Wish`, lalu perangkat memutuskan dan mengirimnya terkunci (`Afar.serve` di `inti/src/Keeper.kt`). File besar dipecah per 10 MB.
 - AI hanya melihat folder yang dipilih di Pengaturan, dan alatnya hanya bisa membaca (`inti/src/Pack.kt`, kelas `Peek`).

@@ -18,6 +18,8 @@ class Pack private constructor(private val zip: ZipFile) : Closeable {
         // what it says about its size may be a lie, so what really comes is counted
         return try { zip.getInputStream(e).use { it.readUpTo(most + 1) } } catch (x: Trouble) { throw x } catch (x: Exception) { throw Trouble("File itu rusak atau dikunci kata sandi") }.also { if (it.size > most) throw Trouble("File itu terlalu besar untuk dibaca") }
     }
+    /** A file of any size goes past, not through the memory */
+    fun <T> stream(path: String, use: (InputStream) -> T): T { val e = all[clean(path)] ?: throw Trouble("File $path tidak ada di arsip ini"); return try { zip.getInputStream(e).use(use) } catch (x: Trouble) { throw x } catch (x: java.util.zip.ZipException) { throw Trouble("File itu rusak atau dikunci kata sandi") } }
     fun list(at: String = "", find: String = "", most: Int = 400): String {
         val a = clean(at).trimEnd('/'); val l = entries.filter { (a.isEmpty() || it.path.startsWith("$a/")) && (find.isEmpty() || it.path.contains(find, true)) }
         return if (l.isEmpty()) "(tidak ada file${if (find.isEmpty() && a.isEmpty()) "" else " yang cocok"})" else l.take(most).joinToString("\n") { "${it.path}  ${bytes(it.size)}" } + if (l.size > most) "\n…dan ${l.size - most} lagi; persempit dengan folder atau kata" else ""
@@ -25,11 +27,13 @@ class Pack private constructor(private val zip: ZipFile) : Closeable {
     override fun close() = zip.close()
 
     companion object {
-        private const val MANY = 50_000; private const val MOST = 1_500_000_000L
+        private const val MANY = 500_000
+        /** What has to stay free on the device; nothing else limits how large a file may be */
+        const val SPARE = 300_000_000L
         private val NAMES = Regex("(?i).+\\.(?:zip|rar|7z|tar|gz|tgz|xz|txz|bz2|tbz2?|zst|cab|iso|jar|apk|aab|cbz|cbr)$")
         fun looks(name: String) = NAMES.matches(name)
         private fun clean(n: String) = n.replace('\\', '/').split('/').filter { it.isNotEmpty() && it != "." && it != ".." }.joinToString("/")
-        fun bytes(n: Long) = when { n < 0 -> ""; n < 1024 -> "$n B"; n < 1_048_576 -> "${n / 1024} KB"; else -> "%.1f MB".format(java.util.Locale.ROOT, n / 1_048_576.0) }
+        fun bytes(n: Long) = when { n < 0 -> ""; n < 1024 -> "$n B"; n < 1_048_576 -> "${n / 1024} KB"; n >= 1_073_741_824 -> "%.2f GB".format(java.util.Locale.ROOT, n / 1_073_741_824.0); else -> "%.1f MB".format(java.util.Locale.ROOT, n / 1_048_576.0) }
         private fun starts(f: File, vararg b: Int): Boolean { val h = f.inputStream().use { it.readUpTo(b.size) }; return h.size == b.size && b.indices.all { h[it] == b[it].toByte() } }
         private fun direct(f: File): Pack? { if (!starts(f, 0x50, 0x4B)) return null
             for (c in listOf(Charsets.UTF_8, runCatching { charset("IBM437") }.getOrDefault(Charsets.ISO_8859_1))) try { return Pack(ZipFile(f, c)) } catch (e: Exception) {}
@@ -41,7 +45,7 @@ class Pack private constructor(private val zip: ZipFile) : Closeable {
             if (!kept.isFile) {
                 kept.parentFile?.mkdirs(); val n = File(kept.path + ".baru"); var sum = 0L; var count = 0
                 try { ZipOutputStream(n.outputStream().buffered()).use { z -> z.setLevel(1); val had = HashSet<String>()
-                    fun put(name: String, s: InputStream) { val p = clean(name); if (p.isEmpty() || !had.add(p)) return; if (++count > MANY) throw Trouble("Isi arsip ini terlalu banyak"); z.putNextEntry(ZipEntry(p)); val b = ByteArray(65536); while (true) { val r = s.read(b); if (r < 0) break; sum += r; if (sum > MOST) throw Trouble("Isi arsip ini terlalu besar"); z.write(b, 0, r) }; z.closeEntry() }
+                    fun put(name: String, s: InputStream) { val p = clean(name); if (p.isEmpty() || !had.add(p)) return; if (++count > MANY) throw Trouble("Isi arsip ini terlalu banyak"); z.putNextEntry(ZipEntry(p)); val b = ByteArray(65536); while (true) { val r = s.read(b); if (r < 0) break; sum += r; if (sum shr 24 != (sum - r) shr 24 && n.parentFile.usableSpace.let { it in 1 until SPARE }) throw Trouble("Ruang penyimpanan tidak cukup untuk membuka arsip ini"); z.write(b, 0, r) }; z.closeEntry() }
                     // one file squeezed by itself, unless a tar is in there
                     val tar = starts(f, 0x1F, 0x8B) && runCatching { GZIPInputStream(f.inputStream().buffered()).use { it.readUpTo(262) } }.getOrDefault(ByteArray(0)).let { it.size == 262 && String(it, 257, 5, Charsets.ISO_8859_1) == "ustar" }
                     if (starts(f, 0x1F, 0x8B) && !tar) GZIPInputStream(f.inputStream().buffered()).use { put(f.name.removeSuffix(".gz").ifEmpty { "isi" }, it) }
@@ -75,6 +79,26 @@ object Papers {
     } catch (e: Exception) { throw Trouble("Dokumen ini rusak atau dikunci kata sandi") }
 }
 
+/** A part of a text of any length. Whole lines are gathered first, so nothing is judged by half of it. */
+object Piece {
+    const val MOST = 24_000
+    fun of(s: InputStream, from: Long, hide: (String) -> String = { it }): String = s.reader().buffered(65536).use { r ->
+        val got = StringBuilder(); val line = StringBuilder(); var at = 0L; var start = -1L; var more = false
+        while (true) {
+            val c = r.read(); if (c >= 0) line.append(c.toChar())
+            if (c < 0 || c == 10 || line.length >= 200_000) {
+                if (line.isNotEmpty() && at + line.length > from) { if (start < 0) start = at; got.append(line) }
+                at += line.length; line.setLength(0)
+                if (start >= 0 && got.length > from - start + MOST) { more = true; break }
+                if (c < 0) break
+            }
+        }
+        if (start < 0) return if (from == 0L) "(kosong)" else "(sudah di akhir file)"
+        val raw = got.toString(); val off = (from - start).toInt(); val shown = hide(raw)
+        (if (shown == raw) raw.drop(off).take(MOST) else shown.take(MOST * 3)) + if (more) "\n…(masih ada; lanjut dengan dari=${from + MOST})" else ""
+    }
+}
+
 /** Folders of this device that you opened to the AI: to look into, never to change. There's no way to write in here on purpose. */
 class Peek(folders: List<File>, shut: List<File>, private val own: () -> Collection<String>) {
     private fun real(f: File): File = runCatching { f.toPath().toRealPath().toFile() }.getOrElse { f.canonicalFile }
@@ -88,6 +112,15 @@ class Peek(folders: List<File>, shut: List<File>, private val own: () -> Collect
         if (closed(r)) throw Trouble("Tempat kunci, kata sandi, dan data aplikasi tidak dibuka untuk AI")
         if (!r.exists()) throw Trouble("Tidak ada: $path"); return r
     }
+    /** What a machine elsewhere asked for: words, or a file to be sent there */
+    class Got(val text: String, val file: File? = null)
+    fun give(w: Wish): Got = when (w.op) {
+        "lihat" -> Got(list(w.path)); "cari" -> Got(find(w.word, w.path, w.inside))
+        "ambil" -> at(w.path).let { if (!it.isFile) throw Trouble("Itu bukan file"); Got("", it) }
+        else -> { val f = at(w.path); if (f.isDirectory) Got(list(f.path)) else if (whole(f.name)) Got("", f) else Got(part(f, w.from)) }
+    }
+    fun part(f: File, from: Long): String { if (f.inputStream().use { Space.binary(it.readUpTo(8000)) }) return "${f.name} bukan teks (${Pack.bytes(f.length())}). Kalau perlu diperiksa dengan perintah, salin dulu dengan salin_perangkat."
+        return Piece.of(f.inputStream(), from) { words(f, it.toByteArray()) } }
     private fun line(f: File) = if (f.isDirectory) "${f.name}/" else "${f.name}  ${Pack.bytes(f.length())}  ${java.text.SimpleDateFormat("yyyy-MM-dd").format(java.util.Date(f.lastModified()))}"
     fun list(path: String): String {
         if (path.isBlank()) return "Folder yang boleh dibaca:\n" + roots.joinToString("\n") { it.path }
@@ -111,5 +144,18 @@ class Peek(folders: List<File>, shut: List<File>, private val own: () -> Collect
     }
     /** Its text, with lines that hold a key or a password left out */
     fun words(f: File, b: ByteArray): String { val t = String(b); val bad = Guard.look(f.path.replace('\\', '/'), b, own()).associateBy { it.line }; return if (bad.isEmpty()) t else t.lineSequence().mapIndexed { n, l -> bad[n + 1]?.let { "(baris ini disembunyikan: ${it.what})" } ?: l }.joinToString("\n") }
-    companion object { private val SHUT = setOf(".ssh", ".aws", ".gnupg", ".kube", ".docker", ".azure", ".claude", ".codex", ".password-store", "appdata", "application data", "system volume information", "\$recycle.bin") }
+    fun covers(f: File) = real(f).let { r -> roots.any { inside(r, it) } }
+    companion object {
+        /** Kinds that only make sense as a whole */
+        fun whole(name: String) = Pack.looks(name) || Papers.knows(name) || name.substringAfterLast('.').lowercase() in setOf("png", "jpg", "jpeg", "webp", "gif", "heic", "heif", "bmp", "pdf")
+        /** A folder of this computer that's called by its path in what you wrote, or the one around a file */
+        fun named(text: String): File? {
+            for (m in Regex(if (Space.isWindows) "(?i)(?<![a-z])[a-z]:[\\\\/]" else "(?<![\\w/:.])/(?=\\w)").findAll(text)) {
+                var t = text.substring(m.range.first).takeWhile { it !in "\"<>|*?\n\r`" }.take(400)
+                while (t.length > 3) { val c = t.trimEnd(' ', '.', ',', ';', ')', '!', '\''); val f = File(c); if (c.length > 3 && f.exists()) { val d = if (f.isDirectory) f else f.parentFile; if (d?.parentFile != null) return d; break }; t = t.substringBeforeLast(' ', "") }
+            }
+            return null
+        }
+        private val SHUT = setOf(".ssh", ".aws", ".gnupg", ".kube", ".docker", ".azure", ".claude", ".codex", ".password-store", "appdata", "application data", "system volume information", "\$recycle.bin")
+    }
 }

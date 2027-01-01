@@ -38,7 +38,10 @@ object Desk : Ground {
     override val shell = if (isWindows) Shell("Windows, PowerShell", mapOf("PYTHONIOENCODING" to "utf-8", "PYTHONUTF8" to "1")) { c ->
         // handed over packed, so no quote in it gets lost on the way
         val s = "\$ProgressPreference='SilentlyContinue'; [Console]::OutputEncoding=[Text.UTF8Encoding]::new(\$false); \$OutputEncoding=[Text.UTF8Encoding]::new(\$false)\n$c\nif (\$null -ne \$LASTEXITCODE) { exit \$LASTEXITCODE } elseif (-not \$?) { exit 1 }"
-        listOf("powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-OutputFormat", "Text", "-EncodedCommand", b64(s.toByteArray(Charsets.UTF_16LE)))
+        val how = listOf("powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-OutputFormat", "Text")
+        // Windows takes no line longer than 32,767 letters; a long script goes by way of a file
+        if (s.length < 10_000) how + listOf("-EncodedCommand", b64(s.toByteArray(Charsets.UTF_16LE)))
+        else how + listOf("-File", File.createTempFile("lumi", ".ps1").apply { deleteOnExit(); writeBytes(byteArrayOf(-17, -69, -65) + s.toByteArray()) }.path)
     } else Shell("bash") { listOf("bash", "-c", it) }
     override val starter = { c: List<String>, e: Map<String, String> -> Programs.start(c).also { it.environment().putAll(e) } }
     private val code by lazy { ClaudeCode(File(home, "claude")) { Programs.start(it) } }
@@ -49,7 +52,7 @@ object Desk : Ground {
         try {
             val tar = File(System.getenv("SystemRoot") ?: "C:\\Windows", "System32/tar.exe").takeIf { it.isFile }?.path ?: if (isWindows) throw Trouble("Windows ini belum punya pembuka arsip. Perbarui Windows, atau ubah arsipnya ke ZIP") else "bsdtar"
             val p = ProcessBuilder(tar, "-xf", f.path, "-C", to.path).redirectErrorStream(true).start(); p.outputStream.close(); val said = StringBuilder(); val r = thread(isDaemon = true) { runCatching { p.inputStream.bufferedReader().use { b -> while (true) { val c = b.read(); if (c < 0) break; if (said.length < 4000) said.append(c.toChar()) } } } }
-            try { if (!p.waitFor(4, java.util.concurrent.TimeUnit.MINUTES)) throw Trouble("Arsip ini terlalu lama dibuka") } finally { p.destroyForcibly() }; r.join(1000)
+            try { if (!p.waitFor(90, java.util.concurrent.TimeUnit.MINUTES)) throw Trouble("Arsip ini terlalu lama dibuka") } finally { p.destroyForcibly() }; r.join(1000)
             if (p.exitValue() != 0) throw Trouble(if (Regex("(?i)encrypt|passphrase|password").containsMatchIn(said)) "Arsip ini dikunci kata sandi" else "Arsip ini rusak atau jenisnya tidak didukung Windows")
             fun walk(d: File, at: String) { for (x in d.listFiles().orEmpty()) { if (java.nio.file.Files.isSymbolicLink(x.toPath())) continue; if (x.isDirectory) walk(x, "$at${x.name}/") else x.inputStream().use { each(at + x.name, it) } } }
             walk(to, "")

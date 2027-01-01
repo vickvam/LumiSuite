@@ -54,6 +54,10 @@ object App {
     fun chat(): Live = blank ?: k.sketch(Project(newId(), "Chat baru", "tanya", team = listOf(k.lastChat?.takeIf { x -> k.provider(x.provider)?.let(k::ready) == true }?.let { Member("m", it.name.ifEmpty { it.model }, "", it.provider, it.model, it.effort, "", true) } ?: talker()))).also { blank = it }
     fun talker(): Member = (projects.firstOrNull { it.place == "tanya" }?.lead?.takeIf { x -> k.provider(x.provider)?.let(k::ready) == true } ?: firstModel()?.let { (p, m) -> Member("m", m.title, "", p.id, m.id) } ?: Member("m", "AI")).copy(id = "m", lead = true, md = "")
     fun begun() { blank = null }
+    /** Folders you were asked about and didn't want opened */
+    val declined = HashSet<String>()
+    /** Opens a folder to the AI, to read only; what lies within it already needs no line of its own */
+    fun open(folder: String) = k.set { s -> s.copy(folders = (s.folders.filter { it != folder && !it.startsWith(folder.trimEnd('/', '\\') + java.io.File.separator) } + folder)) }
     /** What was sent last, and when */
     val sent = arrayOf<Any>("", 0L)
     fun back() { places.removeLastOrNull() }

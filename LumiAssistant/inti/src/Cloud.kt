@@ -8,7 +8,7 @@ import kotlinx.serialization.json.*
 import java.io.File
 
 /** What a device gives to a machine of GitHub's, locked: the project and everything said to it. The keys go another way, as the repository's secrets. */
-@Serializable data class Parcel(val project: Project, val words: List<Word> = emptyList(), val providers: List<Provider> = emptyList(), val skills: Map<String, String> = emptyMap(), val plugins: List<Plugin> = emptyList(), val chatgpt: String = "", val off: List<String> = emptyList())
+@Serializable data class Parcel(val project: Project, val words: List<Word> = emptyList(), val providers: List<Provider> = emptyList(), val skills: Map<String, String> = emptyMap(), val plugins: List<Plugin> = emptyList(), val chatgpt: String = "", val off: List<String> = emptyList(), val folders: List<String> = emptyList(), val place: String = "")
 /** What it gives back. `heard`: the words that arrived */
 @Serializable data class Report(val project: Project, val heard: List<String> = emptyList(), val at: Long = 0, val files: Map<String, String> = emptyMap())
 
@@ -77,11 +77,14 @@ class Far(private val hub: Hub, private val locker: Locker, val id: String, priv
     init { cache.mkdirs() }
 
     private fun blob(sha: String): ByteArray { val f = File(cache, sha); if (f.isFile) return f.readBytes(); return hub.blob(repo, sha).also { f.writeBytes(it) } }
-    /** Writes the parcel and the files that go with it */
-    fun give(p: Parcel, files: Map<String, ByteArray>) {
+    /** One piece of a file, whatever its size: GitHub takes no large ones at once */
+    fun part(b: ByteArray): String { var n = 0; while (true) try { return hub.putBlob(repo, locker.close(b)) } catch (e: Trouble) { if (e.code !in listOf(0, 403, 429, 500, 502, 503) || n++ > 5) throw e; Thread.sleep(if (e.code in listOf(403, 429)) 60_000 else 4000L * n) } }
+    /** Writes the parcel and the files that go with it. `ready`: names of pieces that are there already */
+    fun give(p: Parcel, files: Map<String, ByteArray>, ready: Map<String, String> = emptyMap()) {
         val all = LinkedHashMap<String, String>(); val was = hub.head(repo, Cloud.into(id))?.let { hub.tree(repo, it).files }.orEmpty()
         was.forEach { (k, v) -> if (k.startsWith("f-")) all[k] = v }
         files.forEach { (k, b) -> if (k !in all) all[k] = hub.putBlob(repo, locker.close(b)) }
+        all += ready
         all["paket.bin"] = hub.putBlob(repo, locker.close(JSON.encodeToString(p).toByteArray()))
         val c = hub.commit(repo, null, all, "LumiAssistant")
         if (!hub.move(repo, Cloud.into(id), c, true)) throw Trouble("Pesan belum terkirim ke cloud. Coba lagi")
@@ -98,11 +101,12 @@ class Far(private val hub: Hub, private val locker: Locker, val id: String, priv
     fun forget() { mark = null }
     fun file(a: Attach): ByteArray? = names["f-${a.id}"]?.let { locker.open(blob(it)) }
     /** The content of a file as it is over there */
-    fun content(sha: String): ByteArray? = names["i-$sha"]?.let { locker.open(blob(it)) } ?: runCatching { hub.blob(repo, sha) }.getOrNull()
+    fun content(sha: String): ByteArray? = (names["i-$sha"] ?: names["i-$sha.0000"])?.let { locker.open(blob(it)) } ?: runCatching { hub.blob(repo, sha) }.getOrNull()
     fun rouse() = hub.dispatch(repo, Cloud.FILE, hub.repo(repo).branch, obj("proyek" to id))
     val awake get() = hub.awake(repo)
 
     companion object {
+        const val PART = 10_000_000
         /** Makes a repository ready: the workflow on its main branch, and the keys as secrets. True when the workflow is new there, which GitHub needs a moment for */
         fun ready(hub: Hub, repo: String, workflow: String, secrets: Map<String, String>): Boolean {
             val r = hub.repo(repo); val head = hub.head(repo, r.branch) ?: throw Trouble("Repo ini masih kosong. Buat satu file dulu di GitHub")

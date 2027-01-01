@@ -69,11 +69,16 @@ class Space(val dir: File, private val keep: File) {
     fun back(to: Map<String, String>, fetch: (String) -> ByteArray) {
         val s = state()
         // everything first, so it's never half
-        val need = to.filter { (p, h) -> s[p] != h }.mapValues { (_, h) -> held(h) ?: fetch(h).also(::hold) }
-        need.forEach { (p, b) -> put(p, b) }
+        val need = to.filter { (p, h) -> s[p] != h }.mapValues { (_, h) -> kept(h).also { if (!it.exists()) hold(fetch(h)) } }
+        need.forEach { (p, b) -> b.inputStream().use { put(p, it) } }
         s.keys.filter { it !in to }.forEach { drop(it) }
     }
-    fun put(path: String, b: ByteArray) { val f = file(path); if (f.isDirectory) throw Trouble("$path adalah folder"); f.parentFile.mkdirs(); f.writeBytes(b); seen.remove(f.path); if (path in runs || runnable(path)) f.setExecutable(true, false) }
+    /** Where a content is kept, whether it's there yet or not */
+    fun kept(sha: String) = File(keep, sha)
+    fun put(path: String, b: ByteArray) = put(path, b.inputStream())
+    fun put(path: String, i: InputStream) { val f = file(path); if (f.isDirectory) throw Trouble("$path adalah folder"); f.parentFile.mkdirs(); f.outputStream().use { i.copyTo(it, 65536) }
+        // never sent along, whoever sends it
+        if (pathOf(f).startsWith("$ASIDE/")) File(root, "$ASIDE/.gitignore").let { if (!it.exists()) it.writeText("*\n") }; seen.remove(f.path); if (path in runs || runnable(path)) f.setExecutable(true, false) }
     fun drop(path: String) { val f = file(path); seen.remove(f.path); f.delete(); var d = f.parentFile; while (d != null && d != root && d.list()?.isEmpty() == true) { d.delete(); d = d.parentFile } }
     fun runnable(path: String) = path in runs || path.endsWith(".sh") || path.substringAfterLast('/') == "gradlew" || !isWindows && base[path] == null && File(root, path).canExecute() && onUnix
 
@@ -112,7 +117,9 @@ class Space(val dir: File, private val keep: File) {
         val isWindows = System.getProperty("os.name").orEmpty().startsWith("Windows")
         private val onUnix = !isWindows && System.getProperty("java.vm.name").orEmpty() != "Dalvik"
         /** Never part of a project, whatever its rules say */
-        internal val NEVER = setOf("node_modules", ".gradle", "__pycache__", ".venv", ".idea", ".kotlin")
+        internal val NEVER = setOf("node_modules", ".gradle", "__pycache__", ".venv", ".idea", ".kotlin", ".lumi")
+        /** For files only to be looked at: no part of the project, so they are neither sent nor kept for going back */
+        const val ASIDE = ".lumi"
         fun gitSha(b: ByteArray) = MessageDigest.getInstance("SHA-1").run { update("blob ${b.size}\u0000".toByteArray()); digest(b) }.hex()
         fun gitSha(f: File): String { val m = MessageDigest.getInstance("SHA-1"); m.update("blob ${f.length()}\u0000".toByteArray()); f.inputStream().use { i -> val b = ByteArray(64 * 1024); while (true) { val n = i.read(b); if (n < 0) break; m.update(b, 0, n) } }; return m.digest().hex() }
         fun binary(b: ByteArray): Boolean { for (i in 0 until minOf(b.size, 8000)) if (b[i] == 0.toByte()) return true; return false }

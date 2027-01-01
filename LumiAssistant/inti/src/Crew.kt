@@ -30,6 +30,8 @@ interface Site {
     /** Folders of this device that may be looked into, if you opened any */
     val peek: Peek? get() = null
     val place: String get() = "perangkatnya"
+    /** The same folders, when the work is done elsewhere: your device looks into them and answers */
+    val away: List<String> get() = emptyList()
     val unpack: Unpack? get() = null
     /** A picture small enough for a model to look at */
     fun small(b: ByteArray): ByteArray? = null
@@ -68,7 +70,7 @@ class Crew(private val site: Site, start: Project, val home: File, private val s
     @Synchronized fun keep() { runCatching { val n = File(memo.path + ".new"); n.writeText(JSON.encodeToString(memory.filterKeys { !it.startsWith("t") }.mapValues { synchronized(it.value) { it.value.toList() } })); n.copyTo(memo, true); n.delete() } }
     fun attached(a: Attach) = File(home, "lampiran/${a.id}")
     fun attach(name: String, mime: String, b: ByteArray): Attach { val a = Attach(newId(), name.replace(Regex("[\\\\/\\p{Cntrl}]"), "_").takeLast(90), mime, b.size.toLong()); attached(a).writeBytes(b); return a }
-    private fun read(a: Attach): ByteArray? = attached(a).takeIf { it.isFile }?.readBytes()
+    private fun read(a: Attach): ByteArray? = attached(a).takeIf { it.isFile && it.length() < 60_000_000 && (a.isImage || a.isText || a.mime == "application/pdf") }?.readBytes()
     private fun based() = space?.let { s -> File(home, "dasar.json").writeText(obj("files" to s.base, "runs" to s.runs.toList()).toString()) }
 
     // ---------- what you tell it ----------
@@ -91,9 +93,10 @@ class Crew(private val site: Site, start: Project, val home: File, private val s
                 wake()
             }
             "setuju" -> if (now.state == "rencana") { edit { it.copy(approved = true, state = "siap") }; say("kamu", w.text.ifEmpty { "Setuju, kerjakan." }); give(now.lead.id, w.copy(text = "Rencana disetujui. Kerjakan sampai tuntas. ${w.text}")); wake() }
+            "beri" -> if (w.to == "sebentar") patience[w.ref] = now() + 6 * 3600_000 else replies[w.ref]?.complete(w)
             "jawab" -> edit { p -> p.copy(asks = p.asks.map { if (it.id == w.ref) it.copy(answer = if (w.text == "ya") 1 else 2) else it }) }
             "henti" -> stop()
-            "ulang" -> again(w)
+            "ulang", "ulang+" -> again(w)
             "lanjut" -> { if (!now.busy || now.dry.isNotEmpty()) edit { it.copy(dry = emptyList()) }; if (leading?.isActive != true) { give(now.lead.id, w.copy(text = w.text.ifEmpty { "Lanjutkan pekerjaanmu dari titik terakhir." })); wake() } }
             "model" -> { edit { it.with(w) }; sessions.remove(w.ref); if (now.dry.any { it.member == w.ref }) edit { p -> p.copy(dry = p.dry.filter { it.member != w.ref }) } }
             "habis" -> edit { it.copy(whenDry = w.text) }
@@ -102,19 +105,22 @@ class Crew(private val site: Site, start: Project, val home: File, private val s
             "seen" -> edit { it.copy(seen = now()) }
         }
     }
-    /** Answers one of your messages anew, as it was or as you changed it. What came after it goes. Only in a chat: a project has its points to go back to */
+    /** Answers one of your messages anew, as it was or as you changed it. What came after it goes. With "ulang+" the files of a project go back too */
     private fun again(w: Word) {
-        if (now.place != "tanya") return
         val all = now.msgs; val i = all.indexOfFirst { it.id == w.ref && it.from == "kamu" }; if (i < 0) return
-        stop(); val m = remember(now.lead.id)
+        val p = now.points.firstOrNull { it.msg == w.ref }
+        if (w.kind == "ulang+" && p != null) { if (!back(p.id, true)) return; hear(w.copy(kind = "pesan", ref = "")); return }
+        stop(); val lead = now.lead.id; val m = remember(lead)
         synchronized(m) {
             // from the last one back to this one, each at its place in what's remembered
-            var at = m.size; for (x in all.drop(i).filter { it.from == "kamu" }.asReversed()) { if (at < 0) break; at = m.take(at).indexOfLast { it.role == "user" && x.text.trim() in it.text } }
+            var at = m.size; for (x in all.drop(i).filter { it.from == "kamu" && it.to in listOf("", "semua", lead) }.asReversed()) { if (at < 0) break; at = m.take(at).indexOfLast { it.role == "user" && x.text.trim() in it.text } }
             if (at >= 0) while (m.size > at) m.removeAt(m.size - 1)
             // made shorter meanwhile: what was said is enough to go on from
-            else { m.clear(); all.take(i).filter { !it.kind.startsWith("alat") && it.from != "sistem" && it.text.isNotBlank() }.forEach { m += if (it.from == "kamu") Item("user", it.text + files(it.files), it.files.filter { f -> !f.isText }) else Item("ai", it.text) } }
+            else { m.clear(); all.take(i).filter { !it.kind.startsWith("alat") && it.from != "sistem" && it.text.isNotBlank() }.forEach { m += if (it.from == "kamu") Item("user", it.text + files(it.files), it.files.filter { f -> !f.isText }) else if (it.from == lead) Item("ai", it.text) else Item("user", "(${now.nameOf(it.from)}: ${it.text})") } }
+            if (space != null) m += Item("user", "(Pengguna mengganti pesannya yang berikut ini. File proyek tetap seperti hasil terakhir, jadi periksa dulu keadaannya.)")
         }
-        sessions.clear(); keep(); edit { p -> p.copy(msgs = p.msgs.take(i), state = "siap", note = "") }
+        val t = all[i].at
+        sessions.clear(); keep(); edit { q -> q.copy(msgs = q.msgs.take(i), points = q.points.filter { it.at < t }, tasks = q.tasks.filter { it.at < t }, state = "siap", note = "") }
         hear(w.copy(kind = "pesan", ref = ""))
     }
     /** What you wrote, with what it calls by a slash and, the first time, the chat it came from */
@@ -132,26 +138,41 @@ class Crew(private val site: Site, start: Project, val home: File, private val s
     /** What was said meanwhile, as one text with its pictures */
     private fun taken(who: String): Pair<String, List<Attach>>? { val q = pending[who] ?: return null; val all = generateSequence { q.poll() }.toList(); return if (all.isEmpty()) null else all.joinToString("\n\n") { it.text + files(it.files) } to all.flatMap { it.files } }
     /** Files that can be read as text go in as text; for pictures only their names */
-    private fun files(l: List<Attach>) = l.joinToString("") { a -> "\n\n[Lampiran: ${a.name}, ${a.mime}, ${a.size} byte" + (if (space != null) ", bisa disalin ke proyek dengan ambil_lampiran id ${a.id}" else "") + "]" + if (a.isText && a.size < 200_000) "\n```\n${read(a)?.toString(Charsets.UTF_8).orEmpty().take(60_000)}\n```" else if (Pack.looks(a.name) || Papers.knows(a.name)) "\n" + inner(a) else "" }
+    private fun files(l: List<Attach>) = l.joinToString("") { a -> "\n\n[Lampiran: ${a.name}, ${a.mime}, ${a.size} byte" + (if (space != null) "; untuk perintah di terminal, ambil dengan ambil_lampiran id ${a.id}" else "") + "]" + if (a.isText && a.size < 200_000) "\n```\n${read(a)?.toString(Charsets.UTF_8).orEmpty().take(60_000)}\n```" else if (a.isText) "\n(Panjang. Baca dengan baca_lampiran, id ${a.id}.)" else if (Pack.looks(a.name) || Papers.knows(a.name)) "\n" + inner(a) else "" }
     /** What's in an attached archive or document is told at once, so nobody has to guess */
     private fun inner(a: Attach): String = try {
-        if (Papers.knows(a.name)) "Isinya:\n" + Papers.text(a.name, read(a) ?: ByteArray(0)).take(60_000)
-        else pack(a.id).use { p -> "Arsip ini sudah dibuka, ${p.entries.size} file. Baca isinya dengan baca_arsip, sumber \"${a.id}\".\n" + p.list(most = 150) }
+        if (Papers.knows(a.name)) "Isinya:\n" + paper(attached(a), a.name).take(60_000)
+        else opened(attached(a)).use { p -> "Arsip ini sudah dibuka, ${p.entries.size} file. Baca isinya dengan baca_arsip, sumber \"${a.id}\".\n" + p.list(most = 150) }
     } catch (e: Trouble) { "(${e.say})" }
+    private fun paper(f: File, name: String): String { if (f.length() > 150_000_000) throw Trouble("Dokumen itu terlalu besar untuk dibaca sekaligus (${Pack.bytes(f.length())})"); return Papers.text(name, f.readBytes()) }
+    private fun mine(id: String): File? = File(home, "lampiran/${id.filter { it.isLetterOrDigit() }}").takeIf { id.length < 40 && it.isFile }
+    private fun opened(f: File): Pack = Pack.open(f, if (f.parentFile == File(home, "lampiran")) File("${f.path}.zip") else File(home, "arsip/${sha256("${f.path}|${f.length()}|${f.lastModified()}".toByteArray()).hex().take(24)}.zip"), site.unpack)
+    private suspend fun <T> io(f: () -> T): T = withContext(Dispatchers.IO) { runInterruptible { f() } }
     /** An attachment by its id, or a file of an opened folder by its path */
-    private fun pack(from: String): Pack {
-        val own = File(home, "lampiran/${from.filter { it.isLetterOrDigit() }}"); val seen = from.length < 40 && own.isFile
-        val f = if (seen) own else (site.peek ?: throw Trouble("Lampiran itu tidak ada")).at(from); if (!f.isFile) throw Trouble("Itu bukan arsip")
-        return Pack.open(f, if (seen) File(home, "lampiran/${own.name}.zip") else File(home, "arsip/${sha256("${f.path}|${f.length()}|${f.lastModified()}".toByteArray()).hex().take(24)}.zip"), site.unpack)
-    }
+    private suspend fun source(from: String): File = mine(from) ?: site.peek?.let { q -> io { q.at(from) } } ?: (if (site.away.isEmpty()) throw Trouble("Lampiran itu tidak ada") else brought[from]?.takeIf { it.isFile } ?: away("baca", from).file()?.also { brought[from] = it } ?: throw Trouble("Itu bukan arsip"))
     /** Shows a file to a model, as far as that model can take it in */
-    private fun shown(m: Member, name: String, b: ByteArray, from: Int, text: () -> String): Out {
-        val x = name.substringAfterLast('.').lowercase(); val k = runCatching { mind(m).model }.getOrNull()
-        if (x in listOf("png", "jpg", "jpeg", "webp", "gif", "heic", "heif", "bmp")) { if (k?.seesImage == false) return Out("$name adalah gambar, dan model ini tidak bisa melihat gambar.", bad = true); val ok = x in listOf("png", "jpg", "jpeg", "webp", "gif") && b.size < 1_500_000; val s = if (ok) b else site.small(b) ?: if (b.size < 5_000_000 && x !in listOf("heic", "heif", "bmp")) b else return Out("Gambar itu tidak bisa dibuka.", bad = true); return Out("Gambar $name", listOf(attach(name.substringAfterLast('/'), if (s !== b) "image/jpeg" else if (x == "jpg") "image/jpeg" else "image/$x", s))) }
-        if (x == "pdf") return if (k?.seesFile == true && b.size < 20_000_000) Out("PDF $name", listOf(attach(name.substringAfterLast('/'), "application/pdf", b))) else Out("$name adalah PDF, dan model ini tidak bisa membaca PDF. Katakan itu ke pengguna; model yang bisa membaca file (misalnya Claude, Gemini, atau GPT) bisa dipilih.", bad = true)
-        if (!Papers.knows(name) && Space.binary(b)) return Out("$name bukan teks (${Pack.bytes(b.size.toLong())}).", bad = true)
-        val t = if (Papers.knows(name)) Papers.text(name, b) else text()
-        return Out(t.drop(from).take(24_000).let { if (t.length > from + 24_000) "$it\n…(masih ada; lanjut dengan dari=${from + 24_000})" else it }.ifEmpty { "(kosong)" })
+    private fun shown(m: Member, name: String, f: File, from: Long): Out {
+        val x = name.substringAfterLast('.').lowercase(); val k = runCatching { mind(m).model }.getOrNull(); val size = f.length()
+        if (x in listOf("png", "jpg", "jpeg", "webp", "gif", "heic", "heif", "bmp")) { if (k?.seesImage == false) return Out("$name adalah gambar, dan model ini tidak bisa melihat gambar.", bad = true); if (size > 60_000_000) return Out("Gambar itu terlalu besar untuk dilihat (${Pack.bytes(size)}).", bad = true); val b = f.readBytes(); val ok = x in listOf("png", "jpg", "jpeg", "webp", "gif") && size < 1_500_000; val s = if (ok) b else site.small(b) ?: if (size < 5_000_000 && x !in listOf("heic", "heif", "bmp")) b else return Out("Gambar itu tidak bisa dibuka.", bad = true); return Out("Gambar $name", listOf(attach(name.substringAfterLast('/'), if (s !== b) "image/jpeg" else if (x == "jpg") "image/jpeg" else "image/$x", s))) }
+        if (x == "pdf") return if (k?.seesFile == true && size < 20_000_000) Out("PDF $name", listOf(attach(name.substringAfterLast('/'), "application/pdf", f.readBytes()))) else if (k?.seesFile == true) Out("PDF itu terlalu besar untuk dikirim ke model (${Pack.bytes(size)}).", bad = true) else Out("$name adalah PDF, dan model ini tidak bisa membaca PDF. Katakan itu ke pengguna; model yang bisa membaca file (misalnya Claude, Gemini, atau GPT) bisa dipilih.", bad = true)
+        if (Pack.looks(name)) return opened(f).use { Out("Itu arsip. Isinya:\n" + it.list() + "\nBaca dengan baca_arsip.") }
+        if (Papers.knows(name)) { val t = paper(f, name); return Out(t.drop(from.toInt()).take(Piece.MOST).let { if (t.length > from + Piece.MOST) "$it\n…(masih ada; lanjut dengan dari=${from + Piece.MOST})" else it }.ifEmpty { "(kosong)" }) }
+        if (f.inputStream().use { Space.binary(it.readUpTo(8000)) }) return Out("$name bukan teks (${Pack.bytes(size)})." + if (space != null) " Periksa dengan perintah di terminal kalau perlu." else "")
+        return Out(Piece.of(f.inputStream(), from))
+    }
+
+    // ---------- your device, seen from a machine elsewhere ----------
+
+    private val replies = ConcurrentHashMap<String, CompletableDeferred<Word>>(); private val patience = ConcurrentHashMap<String, Long>(); private val brought = ConcurrentHashMap<String, File>()
+    private fun Word.file() = files.firstOrNull()?.let(::attached)?.takeIf { it.isFile }
+    /** Your device looks for itself what it may show, and sends only that */
+    private suspend fun away(op: String, path: String, word: String = "", inside: Boolean = false, from: Long = 0): Word {
+        val w = Wish(newId(), op, path, word, inside, from); val c = CompletableDeferred<Word>(); replies[w.id] = c; patience[w.id] = now() + 240 * Brain.PACE
+        edit { it.copy(wishes = it.wishes + w) }
+        try {
+            while (now() < patience[w.id]!!) withTimeoutOrNull(500) { c.await() }?.let { r -> if (r.to == "gagal") throw Trouble(r.text); return r }
+            throw Trouble("${site.place} belum menjawab, jadi isinya belum bisa dilihat. Itu tidak berarti filenya tidak ada. Minta pengguna membuka LumiAssistant di ${site.place} dan membiarkannya terbuka, lalu coba lagi")
+        } finally { replies.remove(w.id); patience.remove(w.id); edit { p -> p.copy(wishes = p.wishes.filter { it.id != w.id }) } }
     }
 
     private fun wake() {
@@ -189,7 +210,7 @@ class Crew(private val site: Site, start: Project, val home: File, private val s
     /** After the app or the machine went away in the middle of it */
     fun resume() {
         val open = now.tasks.filter { it.state in OPEN }
-        edit { p -> p.copy(tasks = p.tasks.map { if (it.state in listOf("kerja", "gabung")) it.copy(state = "antre") else it }, asks = p.asks.filter { it.answer != 0 }, msgs = p.msgs.filter { !it.live || it.text.isNotBlank() }.map { it.copy(live = false) }) }
+        edit { p -> p.copy(tasks = p.tasks.map { if (it.state in listOf("kerja", "gabung")) it.copy(state = "antre") else it }, asks = p.asks.filter { it.answer != 0 }, wishes = emptyList(), msgs = p.msgs.filter { !it.live || it.text.isNotBlank() }.map { it.copy(live = false) }) }
         give(now.lead.id, Word(newId(), "lanjut", "(Pekerjaan sempat terputus dan sekarang disambung. Lanjutkan dari titik terakhir; periksa dulu keadaannya." + (if (open.isEmpty()) "" else " Tugas " + open.joinToString { "#${it.no}" } + " dimulai lagi.") + ")"))
         wake(); schedule()
     }
@@ -200,15 +221,16 @@ class Crew(private val site: Site, start: Project, val home: File, private val s
 
     private fun point(w: Word) { val s = space ?: return; runCatching { val f = s.snap(); val n = now.points.count() + 1
         edit { it.copy(points = (it.points + Point(newId(6), now(), w.text.lineSequence().firstOrNull().orEmpty().take(60).ifEmpty { "Titik $n" }, w.id, f, remember(it.lead.id).size)).takeLast(40)) } }.onFailure { say("sistem", "Titik balik tidak bisa dibuat: ${whyNot(it)}", "galat") } }
-    private fun back(id: String) {
-        val p = now.points.firstOrNull { it.id == id } ?: return
+    private fun back(id: String, quiet: Boolean = false): Boolean {
+        val p = now.points.firstOrNull { it.id == id } ?: return false
         stop()
-        runCatching {
+        return runCatching {
             space?.back(p.files) { sha -> if (now.repo.isEmpty()) throw Trouble("Sebagian isi lama tidak tersimpan lagi") else site.hub.blob(now.repo, sha) }
             val m = remember(now.lead.id); synchronized(m) { while (m.size > p.depth) m.removeAt(m.size - 1) }; sessions.clear(); keep()
             edit { q -> val i = q.msgs.indexOfFirst { it.id == p.msg }; q.copy(msgs = if (i < 0) q.msgs else q.msgs.take(i), points = q.points.filter { it.at < p.at }, tasks = q.tasks.filter { it.at < p.at }, state = "siap", note = "") }
-            say("sistem", "File dan percakapan kembali ke keadaan sebelum: “${p.label}”" + if (now.shipped.any { it.at > p.at }) ". Yang sudah di-push atau dirilis di GitHub tidak ikut berubah." else "")
-        }.onFailure { say("sistem", "Belum bisa kembali: ${whyNot(it)}", "galat") }
+            if (!quiet || now.shipped.any { it.at > p.at }) say("sistem", "File dan percakapan kembali ke keadaan sebelum: “${p.label}”" + if (now.shipped.any { it.at > p.at }) ". Yang sudah di-push atau dirilis di GitHub tidak ikut berubah." else "")
+            true
+        }.onFailure { say("sistem", "Belum bisa kembali: ${whyNot(it)}", "galat") }.getOrDefault(false)
     }
 
     // ---------- the board ----------
@@ -413,6 +435,8 @@ class Crew(private val site: Site, start: Project, val home: File, private val s
         } else append("\nIni tugas #$no dari Ketua, di salinan proyekmu sendiri. Selesaikan, uji sejauh mungkin, lalu tulis hasilnya: apa yang dikerjakan, yang diuji, dan yang perlu diketahui Ketua. Jangan push; Ketua yang mengirim.\n")
         if (m.looks) append("Kamu hanya boleh membaca; laporkan temuanmu dengan nama file dan barisnya.\n")
         site.peek?.let { q -> append("Pengguna mengizinkanmu membaca folder ini di ${site.place}: ${q.roots.joinToString { it.path }}. Hanya membaca; kamu tidak bisa mengubah, memindahkan, atau menghapus apa pun di sana. Pakai lihat_perangkat, cari_perangkat, dan baca_perangkat hanya kalau permintaannya butuh. Isinya pribadi: jangan dikirim ke web atau ditaruh di repo tanpa diminta.\n") }
+        if (site.peek == null) append(if (site.away.isNotEmpty()) "Kamu bekerja di mesin lain, tetapi pengguna mengizinkanmu membaca folder ini di ${site.place}: ${site.away.joinToString()}. Folder itu tidak terlihat dari terminalmu; pakai lihat_perangkat, cari_perangkat, dan baca_perangkat, dan salin_perangkat kalau filenya perlu diperiksa dengan perintah. Hanya membaca. Isinya pribadi: jangan dikirim ke web atau ditaruh di repo tanpa diminta.\n"
+            else "Kamu tidak bisa melihat folder di perangkat pengguna. Kalau ia menyebut path di perangkatnya, jangan menyimpulkan filenya tidak ada: katakan bahwa folder itu perlu diizinkan dulu di Pengaturan, Folder yang boleh dibaca AI, atau filenya dilampirkan.\n")
         if (!model.seesImage) append("Kamu tidak bisa melihat gambar.\n")
         val sk = site.plugins.skills(s != null).filter { x -> x.from == "kamu" || x.from == "bawaan" || p.plugins.isEmpty() || x.from in p.plugins }
         if (sk.isNotEmpty()) append("\nSkill yang tersedia (buka dengan buka_skill bila cocok dengan pekerjaannya):\n" + sk.distinctBy { it.name }.take(80).joinToString("\n") { "- ${it.name}: ${it.about.take(300)}" } + "\n")
@@ -424,19 +448,20 @@ class Crew(private val site: Site, start: Project, val home: File, private val s
 
     // ---------- tools ----------
 
-    class Out(val text: String, val images: List<Attach> = emptyList(), val bad: Boolean = false)
+    /** `title`: what it came to, in place of what it set out to do. `meh`: it ran, but ended with another code than 0 */
+    class Out(val text: String, val images: List<Attach> = emptyList(), val bad: Boolean = false, val title: String? = null, val meh: Boolean = false)
     /** `reads`: changes nothing, so it may run beside others */
-    class Tool(val spec: Spec, val reads: Boolean, val short: (JsonObject) -> String, val go: suspend (JsonObject) -> Out)
+    class Tool(val spec: Spec, val reads: Boolean, val short: (JsonObject) -> String, val fix: (JsonObject) -> JsonObject = { it }, val go: suspend (JsonObject) -> Out)
 
     private suspend fun use(tools: List<Tool>, c: Call, m: Member, no: Int): Out {
-        val t = tools.firstOrNull { it.spec.name == c.name }
-        val id = say(m.id, t?.short?.invoke(c.args) ?: c.name, "alat", live = true, task = no, to = c.name)
-        val o = try { if (t == null) Out("Alat ${c.name} tidak ada. Yang ada: ${tools.joinToString { it.spec.name }}", bad = true) else if (c.args["_rusak"] != null) Out("Masukan alatnya bukan JSON yang utuh; mungkin terpotong. Kirim lagi, lebih pendek.", bad = true) else t.go(c.args) }
+        val t = tools.firstOrNull { it.spec.name == c.name }; val broken = c.args["_rusak"] != null; val args = t?.fix?.invoke(c.args) ?: c.args
+        val id = say(m.id, if (broken) "Masukan ${c.name} terpotong, dikirim ulang" else t?.short?.invoke(args)?.ifBlank { null } ?: c.name, "alat", live = true, task = no, to = c.name)
+        val o = try { if (t == null) Out("Alat ${c.name} tidak ada. Yang ada: ${tools.joinToString { it.spec.name }}", bad = true) else if (broken) Out("Masukannya terpotong sebelum selesai, jadi tidak dijalankan. Bagi menjadi beberapa bagian: tulis bagian pertama dulu, lalu sambung sisanya di langkah berikutnya.", meh = true) else t.go(args) }
             catch (e: CancellationException) { change(id) { it.copy(live = false, detail = "Dihentikan") }; throw e }
             catch (e: Spent) { throw e }
             catch (e: Throwable) { Out("Gagal: ${whyNot(e)}", bad = true) }
         val h = Out(hide(o.text), o.images, o.bad)
-        change(id) { it.copy(live = false, detail = h.text.take(6000), files = h.images, kind = if (h.bad) "alat!" else "alat") }
+        change(id) { it.copy(live = false, text = o.title?.let(::hide) ?: it.text, detail = h.text.take(6000), files = h.images, kind = if (h.bad) "alat!" else if (o.meh) "alat~" else "alat") }
         return h
     }
     /** Asks you, and waits */
@@ -456,26 +481,34 @@ class Crew(private val site: Site, start: Project, val home: File, private val s
             // "path*": needed; "angka:", "ya:", "daftar:" say the kind
             val props = LinkedHashMap<String, JsonElement>(); val need = ArrayList<String>()
             takes.forEach { (k, d) -> val n = k.trimEnd('*'); if (k.endsWith("*")) need += n; props[n] = when { d.startsWith("angka:") -> obj("type" to "integer", "description" to d.substringAfter(':')); d.startsWith("ya:") -> obj("type" to "boolean", "description" to d.substringAfter(':')); d.startsWith("daftar angka:") -> obj("type" to "array", "items" to obj("type" to "integer"), "description" to d.substringAfter(':')); d.startsWith("daftar:") -> obj("type" to "array", "items" to obj("type" to "string"), "description" to d.substringAfter(':')); else -> obj("type" to "string", "description" to d) } }
-            out += Tool(Spec(name, about, obj("type" to "object", "properties" to JsonObject(props), "required" to need)), reads, short) { a -> need.firstOrNull { a[it] == null }?.let { throw Trouble("Isian '$it' belum ada") }; go(a) }
+            // one thing under another name is plain enough
+            fun fix(a: JsonObject): JsonObject { val miss = need.filter { a[it] == null }.singleOrNull() ?: return a; val odd = a.entries.filter { it.key !in props }.singleOrNull() ?: return a; return JsonObject(a + (miss to odd.value)) }
+            out += Tool(Spec(name, about, obj("type" to "object", "properties" to JsonObject(props), "required" to need)), reads, short, ::fix) { a -> need.firstOrNull { a[it] == null }?.let { throw Trouble("Isian '$it' belum ada") }; go(a) }
         }
         val planning = no == 0 && p.plan && !p.approved; val may = !m.looks && !planning
         tool("cari_web", "Mencari di web. Hasilnya judul, alamat, dan cuplikan.", true, "kata*" to "Kata pencarian", short = { "Mencari “${it["kata"].s}”" }) { a -> Out(site.web.search(a["kata"].s!!, native(m))) }
         tool("buka_web", "Membuka satu halaman web dan membaca teksnya, atau gambarnya.", true, "url*" to "Alamat lengkap", "dari" to "angka:Mulai dari huruf ke berapa, untuk halaman panjang", short = { "Membuka ${it["url"].s?.removePrefix("https://")?.take(60)}" }) { a -> val o = site.web.open(a["url"].s!!); val f = a["dari"].n?.toInt() ?: 0; Out(o.text.drop(f).take(24_000).let { t -> if (o.text.length > f + 24_000) "$t\n…(masih ada; lanjut dengan dari=${f + 24_000})" else t }, o.image?.let { listOf(attach("web.${it.first.substringAfter('/')}", it.first, it.second)) }.orEmpty()) }
-        val peek = site.peek
-        suspend fun <T> io(f: () -> T): T = withContext(Dispatchers.IO) { runInterruptible { f() } }
-        if (peek != null || now.msgs.any { q -> q.files.any { Pack.looks(it.name) } }) {
-            val src = "Id lampiran" + if (peek != null) ", atau path lengkap arsip di folder perangkat" else ""
-            tool("lihat_arsip", "Daftar isi arsip (ZIP, RAR, 7z, tar, dan lainnya).", true, "sumber*" to src, "folder" to "Hanya folder ini di dalam arsip", "kata" to "Hanya yang namanya memuat kata ini", short = { "Melihat isi arsip" }) { a -> Out(io { pack(a["sumber"].s!!).use { it.list(a["folder"].s.orEmpty(), a["kata"].s.orEmpty()) } }) }
-            tool("baca_arsip", "Membaca satu file di dalam arsip, tanpa membongkarnya: teks, dokumen Office, gambar, atau PDF.", true, "sumber*" to src, "path*" to "Path file di dalam arsip", "dari" to "angka:Mulai dari huruf ke berapa, untuk file panjang", short = { "Membaca ${it["path"].s} di arsip" }) { a -> io { val n = a["path"].s!!; val b = pack(a["sumber"].s!!).use { it.read(n) }; shown(m, n, b, a["dari"].n?.toInt() ?: 0) { String(b) } } }
-            if (s != null && may) tool("bongkar_arsip", "Membongkar arsip ke folder proyek.", false, "sumber*" to src, "ke*" to "Folder tujuan di proyek; titik berarti folder utama", "folder" to "Hanya folder ini di dalam arsip", short = { "Membongkar arsip ke ${it["ke"].s}" }) { a -> val to = a["ke"].s!!.trim('/', '.', ' '); val at = a["folder"].s.orEmpty().trim('/'); var n = 0
-                io { pack(a["sumber"].s!!).use { p -> for (e in p.entries) { if (at.isNotEmpty() && !e.path.startsWith("$at/") || e.path.split('/').any { it == ".git" }) continue; if (n >= 5000) throw Trouble("Isinya terlalu banyak; $n file sudah dibongkar. Pilih satu folder saja"); s.put((if (to.isEmpty()) "" else "$to/") + (if (at.isEmpty()) e.path else e.path.removePrefix("$at/")), p.read(e.path, 100_000_000)); n++ } } }
+        val peek = site.peek; val far = peek == null && site.away.isNotEmpty(); val look = peek != null || far
+        /** Beside the project unless it's said where */
+        fun put(f: File, name: String, to: String?): Out { val q = to?.trim()?.ifBlank { null } ?: "${Space.ASIDE}/${name.replace(Regex("[\\\\/:]"), "_")}"; f.inputStream().use { s!!.put(q, it) }; return Out("Disalin ke $q (${Pack.bytes(f.length())})" + if (q.startsWith(Space.ASIDE)) ". Folder ${Space.ASIDE} bukan bagian proyek: tidak ikut dikirim ke GitHub, dan hanya ada di salinan kerjamu." else "") }
+        fun last(p: String?) = p?.trimEnd('/', '\\')?.substringAfterLast('/')?.substringAfterLast('\\')
+        if (now.msgs.any { q -> q.files.any { !it.isImage } }) tool("baca_lampiran", "Membaca satu lampiran pengguna, sepanjang apa pun: teks, dokumen Office, gambar, atau PDF.", true, "id*" to "Id lampiran", "dari" to "angka:Mulai dari huruf ke berapa, untuk file panjang", short = { a -> "Membaca " + (now.msgs.flatMap { it.files }.firstOrNull { it.id == a["id"].s }?.name ?: "lampiran") }) { a -> val f = mine(a["id"].s!!) ?: throw Trouble("Lampiran itu tidak ada"); val n = now.msgs.flatMap { it.files }.firstOrNull { it.id == f.name }?.name ?: f.name; io { shown(m, n, f, a["dari"].n ?: 0) } }
+        if (look || now.msgs.any { q -> q.files.any { Pack.looks(it.name) } }) {
+            val src = "Id lampiran" + if (look) ", atau path lengkap arsip di folder perangkat" else ""
+            tool("lihat_arsip", "Daftar isi arsip (ZIP, RAR, 7z, tar, APK, dan lainnya).", true, "sumber*" to src, "folder" to "Hanya folder ini di dalam arsip", "kata" to "Hanya yang namanya memuat kata ini", short = { "Melihat isi arsip" }) { a -> val f = source(a["sumber"].s!!); Out(io { opened(f).use { it.list(a["folder"].s.orEmpty(), a["kata"].s.orEmpty()) } }) }
+            tool("baca_arsip", "Membaca satu file di dalam arsip, tanpa membongkarnya: teks, dokumen Office, gambar, atau PDF.", true, "sumber*" to src, "path*" to "Path file di dalam arsip", "dari" to "angka:Mulai dari huruf ke berapa, untuk file panjang", short = { "Membaca ${it["path"].s} di arsip" }) { a -> val f = source(a["sumber"].s!!); io { val n = a["path"].s!!; val t = File.createTempFile("isi", null, File(home, "arsip").apply { mkdirs() }); try { opened(f).use { p -> if (p.entries.any { it.path == n }) p.stream(n) { i -> t.outputStream().use { i.copyTo(it) } } else t.writeBytes(p.read(n)) }; if (Pack.looks(n)) Out("$n adalah arsip di dalam arsip. ${if (s != null) "Bongkar dulu dengan bongkar_arsip." else "Minta pengguna melampirkannya terpisah."}") else shown(m, n, t, a["dari"].n ?: 0) } finally { t.delete() } } }
+            if (s != null && may) tool("bongkar_arsip", "Membongkar arsip ke folder proyek.", false, "sumber*" to src, "ke*" to "Folder tujuan di proyek; titik berarti folder utama, ${Space.ASIDE}/nama kalau hanya untuk diperiksa", "folder" to "Hanya folder ini di dalam arsip", short = { "Membongkar arsip ke ${it["ke"].s}" }) { a -> val f = source(a["sumber"].s!!); val to = a["ke"].s!!.trim().trimEnd('/').removePrefix("./").trimStart('/').let { if (it == ".") "" else it }; val at = a["folder"].s.orEmpty().trim('/'); var n = 0
+                io { opened(f).use { p -> for (e in p.entries) { if (at.isNotEmpty() && !e.path.startsWith("$at/") || e.path.split('/').any { it == ".git" }) continue; p.stream(e.path) { i -> s.put((if (to.isEmpty()) "" else "$to/") + (if (at.isEmpty()) e.path else e.path.removePrefix("$at/")), i) }; n++ } } }
                 Out("$n file dibongkar") }
         }
-        if (peek != null) {
-            tool("lihat_perangkat", "Daftar isi folder di perangkat pengguna yang ia izinkan dibaca. Hanya membaca.", true, "path" to "Path lengkap folder; kosong untuk melihat folder mana yang diizinkan", short = { "Melihat ${it["path"].s?.ifBlank { null } ?: "folder perangkat"}" }) { a -> Out(io { peek.list(a["path"].s.orEmpty()) }) }
-            tool("cari_perangkat", "Mencari file di folder perangkat yang diizinkan, menurut nama atau isinya. Hanya membaca.", true, "kata*" to "Kata yang dicari, huruf besar kecil tidak berpengaruh", "path" to "Hanya di folder ini", "isi" to "ya:Cari di isi file, bukan di namanya", short = { "Mencari “${it["kata"].s}” di perangkat" }) { a -> Out(io { peek.find(a["kata"].s!!, a["path"].s.orEmpty(), a["isi"].b) }) }
-            tool("baca_perangkat", "Membaca satu file di folder perangkat yang diizinkan: teks, dokumen Office, gambar, atau PDF. Hanya membaca. Untuk ZIP atau RAR pakai lihat_arsip.", true, "path*" to "Path lengkap", "dari" to "angka:Mulai dari huruf ke berapa, untuk file panjang", short = { "Membaca ${it["path"].s?.substringAfterLast('/')?.substringAfterLast('\\')}" }) { a -> io { val f = peek.at(a["path"].s!!); if (f.isDirectory) return@io Out(peek.list(f.path)); if (Pack.looks(f.name)) return@io Out("Itu arsip. Isinya:\n" + pack(f.path).use { it.list() } + "\nBaca dengan baca_arsip."); if (f.length() > 50_000_000) throw Trouble("File itu terlalu besar untuk dibaca (${Pack.bytes(f.length())})"); val b = f.readBytes(); shown(m, f.name, b, a["dari"].n?.toInt() ?: 0) { peek.words(f, b) } } }
-            if (s != null && may) tool("salin_perangkat", "Menyalin satu file dari folder perangkat ke proyek. File aslinya tidak berubah.", false, "path*" to "Path lengkap di perangkat", "ke*" to "Path tujuan di proyek", short = { "Menyalin ${it["path"].s?.substringAfterLast('/')?.substringAfterLast('\\')} ke proyek" }) { a -> io { val f = peek.at(a["path"].s!!); if (!f.isFile) throw Trouble("Itu bukan file"); if (f.length() > 95_000_000) throw Trouble("File itu terlalu besar"); s.put(a["ke"].s!!, f.readBytes()) }; Out("Disalin") }
+        if (look) {
+            val on = if (far) " Isinya dikirim dari ${site.place}, jadi bisa perlu waktu." else ""
+            tool("lihat_perangkat", "Daftar isi folder di perangkat pengguna yang ia izinkan dibaca. Hanya membaca.$on", true, "path" to "Path lengkap folder; kosong untuk melihat folder mana yang diizinkan", short = { "Melihat ${it["path"].s?.ifBlank { null } ?: "folder perangkat"}" }) { a -> Out(if (peek != null) io { peek.list(a["path"].s.orEmpty()) } else away("lihat", a["path"].s.orEmpty()).text) }
+            tool("cari_perangkat", "Mencari file di folder perangkat yang diizinkan, menurut nama atau isinya. Hanya membaca.$on", true, "kata*" to "Kata yang dicari, huruf besar kecil tidak berpengaruh", "path" to "Hanya di folder ini", "isi" to "ya:Cari di isi file, bukan di namanya", short = { "Mencari “${it["kata"].s}” di perangkat" }) { a -> Out(if (peek != null) io { peek.find(a["kata"].s!!, a["path"].s.orEmpty(), a["isi"].b) } else away("cari", a["path"].s.orEmpty(), a["kata"].s!!, a["isi"].b).text) }
+            tool("baca_perangkat", "Membaca satu file di folder perangkat yang diizinkan: teks, dokumen Office, gambar, atau PDF. Hanya membaca. Untuk ZIP atau RAR pakai lihat_arsip.$on", true, "path*" to "Path lengkap", "dari" to "angka:Mulai dari huruf ke berapa, untuk file panjang", short = { "Membaca ${last(it["path"].s)}" }) { a -> val q = a["path"].s!!; val from = a["dari"].n ?: 0
+                if (peek != null) io { peek.give(Wish("", "baca", q, from = from)).let { g -> g.file?.let { shown(m, it.name, it, from) } ?: Out(g.text) } }
+                else away("baca", q, from = from).let { r -> r.file()?.let { f -> if (Pack.looks(q)) brought[q] = f; io { shown(m, last(q)!!, f, from) } } ?: Out(r.text) } }
+            if (s != null && may) tool("salin_perangkat", "Menyalin satu file dari folder perangkat ke folder kerjamu, sebesar apa pun, supaya bisa diperiksa dengan perintah. File aslinya tidak berubah.$on", false, "path*" to "Path lengkap di perangkat", "ke" to "Path tujuan di proyek; kosong berarti ${Space.ASIDE}, yang tidak ikut ke GitHub", short = { "Menyalin ${last(it["path"].s)} dari perangkat" }) { a -> val q = a["path"].s!!; val f = if (peek != null) io { peek.at(q).also { if (!it.isFile) throw Trouble("Itu bukan file") } } else away("ambil", q).file() ?: throw Trouble("File itu tidak sampai. Coba lagi"); io { put(f, last(q)!!, a["ke"].s) } }
         }
         val skills = site.plugins.skills(true).distinctBy { it.name }
         tool("buka_skill", "Membuka isi satu skill, atau satu file di dalamnya.", true, "nama*" to "Nama skill", "file" to "File di folder skill, bila disebut di sana", short = { "Membuka skill ${it["nama"].s}" }) { a ->
@@ -506,19 +539,19 @@ class Crew(private val site: Site, start: Project, val home: File, private val s
                 val r = t.replace(x, a["baru"].s!!.replace("\r\n", "\n")); s.put(s.pathOf(f), (if (win) r.replace("\n", "\r\n") else r).toByteArray()); Out(if (n == 1) "Diganti" else "Diganti di $n tempat") }
             tool("hapus_file", "Menghapus satu file atau folder proyek.", false, "path*" to "Path", short = { "Menghapus ${it["path"].s}" }) { a -> val f = s.file(a["path"].s!!); if (f.canonicalFile == s.dir.canonicalFile) throw Trouble("Seluruh proyek tidak bisa dihapus"); if (!f.exists()) throw Trouble("Tidak ada"); val l = if (f.isDirectory) s.files().map(s::pathOf).filter { it.startsWith(s.pathOf(f) + "/") } else listOf(s.pathOf(f)); f.wipe(); l.forEach(s::drop); Out("${l.size} file dihapus") }
             tool("pindah_file", "Memindahkan atau mengganti nama file.", false, "dari*" to "Path lama", "ke*" to "Path baru", short = { "Memindahkan ${it["dari"].s}" }) { a -> val f = s.file(a["dari"].s!!); if (!f.isFile) throw Trouble("File ${a["dari"].s} tidak ada"); s.put(s.pathOf(s.file(a["ke"].s!!)), f.readBytes()); s.drop(s.pathOf(f)); Out("Dipindahkan") }
-            tool("ambil_lampiran", "Menyalin lampiran pengguna ke proyek.", false, "id*" to "Id lampiran", "ke*" to "Path tujuan", short = { "Menyalin lampiran ke ${it["ke"].s}" }) { a -> val f = File(home, "lampiran/${a["id"].s!!.filter { it.isLetterOrDigit() }}"); if (!f.isFile) throw Trouble("Lampiran itu tidak ada"); s.put(a["ke"].s!!, f.readBytes()); Out("Disalin") }
+            tool("ambil_lampiran", "Menyalin lampiran pengguna ke folder kerjamu, sebesar apa pun.", false, "id*" to "Id lampiran", "ke" to "Path tujuan di proyek; kosong berarti ${Space.ASIDE}, yang tidak ikut ke GitHub", short = { "Menyalin lampiran" + it["ke"].s?.ifBlank { null }?.let { q -> " ke $q" }.orEmpty() }) { a -> val f = mine(a["id"].s!!) ?: throw Trouble("Lampiran itu tidak ada"); io { put(f, now.msgs.flatMap { it.files }.firstOrNull { it.id == f.name }?.name ?: f.name, a["ke"].s) } }
             val painter = painter(); val paintKey = painter?.let { site.key(it.first) }
             if (painter != null) tool("buat_gambar", "Membuat gambar dari penjelasan dengan ${painter.second.title}, disimpan sebagai file PNG.", false, "penjelasan*" to "Gambar yang diinginkan, serinci mungkin", "ke*" to "Path file PNG", short = { "Membuat gambar ${it["ke"].s}" }) { a -> val b = withContext(Dispatchers.IO) { runInterruptible { site.brain.paint(painter.first, painter.second, paintKey, a["penjelasan"].s!!) } }; s.put(a["ke"].s!!, b); Out("Dibuat, ${b.size} byte", listOf(attach("gambar.png", "image/png", b))) }
         }
         val sh = site.shell
         if (s != null && sh != null && !planning) {
-            tool("perintah", "Menjalankan perintah di folder proyek, di ${sh.about}. Untuk server atau emulator yang harus tetap hidup pakai latar=true.", false, "perintah*" to "Perintahnya", "detik" to "angka:Batas waktu, bawaan 300, paling lama 3000", "latar" to "ya:Biarkan berjalan di belakang", short = { it["perintah"].s.orEmpty().lineSequence().first().take(90) }) { a ->
+            tool("perintah", "Menjalankan perintah di folder proyek, di ${sh.about}. Untuk server atau emulator yang harus tetap hidup pakai latar=true. Skrip panjang tulis dulu dengan tulis_file (folder ${Space.ASIDE} untuk yang sementara), lalu jalankan.", false, "perintah*" to "Perintahnya", "detik" to "angka:Batas waktu, bawaan 300, paling lama 3000", "latar" to "ya:Biarkan berjalan di belakang", short = { gist(it["perintah"].s.orEmpty()) }) { a ->
                 val cmd = a["perintah"].s!!
                 if (!site.borrowed) (if (m.looks && !Regex("^[\\w .:/\\\\=\"'-]*(?:test|check|lint|--version|status|log|diff)[\\w .:/\\\\=\"'-]*$").matches(cmd)) "peran ini hanya membaca" else Guard.risk(cmd, s.dir))?.let { why -> if (!permit(m, "Jalankan perintah ini? Alasannya: $why", cmd)) return@tool Out("Pengguna tidak mengizinkan perintah ini ($why). Cari cara lain atau jelaskan mengapa perlu.", bad = true) }
                 if (a["latar"].b) { val i = sh.behind(cmd, s.dir); delay(1500); return@tool Out("Berjalan di belakang dengan id $i.\n" + sh.look(i)?.out.orEmpty().takeLast(3000)) }
                 val sec = (a["detik"].n?.toInt() ?: 300).coerceIn(5, 3000); val live = now.msgs.lastOrNull { it.from == m.id && it.live && it.kind == "alat" }?.id
                 val r = sh.run(cmd, s.dir, sec) { t -> if (live != null) change(live) { it.copy(detail = hide(t)) } }
-                Out((if (r.code == null) "Dihentikan setelah $sec detik.\n" else "Kode ${r.code}\n") + r.out.let { if (it.length > 24_000) it.take(6000) + "\n…(${it.length - 24_000} huruf dilewati)…\n" + it.takeLast(18_000) else it }, bad = r.code != 0) }
+                Out((if (r.code == null) "Dihentikan setelah $sec detik.\n" else "Kode ${r.code}\n") + r.out.let { if (it.length > 24_000) it.take(6000) + "\n…(${it.length - 24_000} huruf dilewati)…\n" + it.takeLast(18_000) else it }, bad = r.code == null, meh = r.code != 0) }
             tool("lihat_latar", "Keluaran perintah yang berjalan di belakang, atau menghentikannya.", true, "id*" to "Id perintah", "hentikan" to "ya:Hentikan", short = { "Melihat perintah di belakang" }) { a -> val r = sh.look(a["id"].s!!) ?: throw Trouble("Tidak ada perintah dengan id itu"); if (a["hentikan"].b) sh.end(a["id"].s!!); Out((if (r.code == null) "Masih berjalan" else "Selesai dengan kode ${r.code}") + "\n" + r.out.takeLast(12_000)) }
         }
         if (no == 0) {
@@ -530,7 +563,7 @@ class Crew(private val site: Site, start: Project, val home: File, private val s
                     val want = a["nomor"].list.mapNotNull { it.n?.toInt() }
                     while (true) {
                         val t = now.tasks; val ready = if (want.isEmpty()) t.filter { it.state !in OPEN && it.no !in told } else t.filter { it.no in want && it.state !in OPEN }.takeIf { r -> r.size >= t.count { it.no in want } }.orEmpty()
-                        if (ready.isNotEmpty()) { ready.forEach { told += it.no }; return@tool Out(ready.joinToString("\n\n") { "Tugas #${it.no} (${it.title}, ${now.nameOf(it.member)}): ${it.state}\n${it.result.take(14_000)}" } + t.filter { it.state in OPEN }.let { o -> if (o.isEmpty()) "" else "\n\nMasih berjalan: " + o.joinToString { "#${it.no}" } }) }
+                        if (ready.isNotEmpty()) { ready.forEach { told += it.no }; return@tool Out(ready.joinToString("\n\n") { "Tugas #${it.no} (${it.title}, ${now.nameOf(it.member)}): ${it.state}\n${it.result.take(14_000)}" } + t.filter { it.state in OPEN }.let { o -> if (o.isEmpty()) "" else "\n\nMasih berjalan: " + o.joinToString { "#${it.no}" } }, title = "Hasil tim diterima") }
                         if (t.none { it.state in OPEN }) return@tool Out("Tidak ada tugas yang berjalan")
                         if (!pending[m.id].isNullOrEmpty()) return@tool Out("Pengguna mengirim pesan; baca dulu. Tugas tetap berjalan.")
                         delay(250)
@@ -661,22 +694,32 @@ class Crew(private val site: Site, start: Project, val home: File, private val s
         tool("kirim", "Mengirim semua perubahan ke GitHub sebagai satu commit di cabang ${now.branch}.", false, arrayOf("pesan*" to "Pesan commit"), { "Push: ${it["pesan"].s?.lineSequence()?.first()?.take(70)}" }) { a -> Out(push(a["pesan"].s!!)) }
         tool("lihat_build", "Keadaan build di GitHub Actions untuk yang terakhir dikirim, dan daftar workflow.", true, arrayOf(), { "Melihat build" }) { Out(io { builds() }()) }
         tool("tunggu_build", "Menunggu semua build dari kiriman terakhir selesai. Yang gagal disertai catatannya.", false, arrayOf("menit" to "angka:Paling lama, bawaan 60"), { "Menunggu build GitHub" }) { a ->
-            val sha = now.base; val end = now() + (a["menit"].n ?: 60).coerceIn(1, 180) * 60_000; val from = now(); var r: List<Hub.Run>
-            while (true) { r = io { hub.runs(repo, sha) }(); val wait = if (r.isEmpty()) now() - from < 45 * Brain.PACE else r.any { !it.done }; if (!wait || now() > end || !pending[m.id].isNullOrEmpty()) break; delay(12 * Brain.PACE) }
-            if (r.isEmpty()) return@tool Out("Tidak ada build yang berjalan untuk ${sha.take(7)}. Workflow yang ada: ${io { hub.workflows(repo) }().joinToString { it.first }.ifEmpty { "belum ada" }}")
-            if (r.any { !it.done }) return@tool Out((if (pending[m.id].isNullOrEmpty()) "Belum selesai" else "Pengguna mengirim pesan; baca dulu. Build masih berjalan") + ":\n" + r.joinToString("\n") { "${it.id} ${it.name}: ${if (it.done) it.end else it.state}" })
+            val sha = now.base; val end = now() + (a["menit"].n ?: 60).coerceIn(1, 180) * 60_000; val from = now(); var r: List<Hub.Run>; val asleep = HashMap<Long, Long>()
+            val line = now.msgs.lastOrNull { it.from == m.id && it.live && it.kind == "alat" }?.id
+            fun told(l: List<Hub.Run>) = l.joinToString("\n") { "${it.name}: " + if (it.done) (if (it.ok) "lolos" else "gagal") else if (it.stuck) "menunggu persetujuan di GitHub" else if (it.state == "in_progress") "berjalan" else "antre" }
+            while (true) {
+                r = io { hub.runs(repo, sha).distinctBy { it.name + it.event } }()
+                // one that nobody lets begin would keep everything waiting
+                r.forEach { if (!it.done && it.state != "in_progress") asleep.putIfAbsent(it.id, now()) else asleep.remove(it.id) }
+                val open = r.filter { !it.done && !it.stuck && (r.none { x -> x.done } || now() - (asleep[it.id] ?: now()) < 600 * Brain.PACE) }
+                if (line != null && r.isNotEmpty()) change(line) { it.copy(text = "Menunggu build GitHub: ${r.count { x -> x.done }} dari ${r.size} selesai", detail = told(r)) }
+                val wait = if (r.isEmpty()) now() - from < 45 * Brain.PACE else open.isNotEmpty(); if (!wait || now() > end || !pending[m.id].isNullOrEmpty()) break; delay(12 * Brain.PACE) }
+            if (r.isEmpty()) return@tool Out("Tidak ada build yang berjalan untuk ${sha.take(7)}. Workflow yang ada: ${io { hub.workflows(repo) }().joinToString { it.first }.ifEmpty { "belum ada" }}", title = "Tidak ada build GitHub")
+            val left = r.filter { !it.done }; val still = now() > end || !pending[m.id].isNullOrEmpty()
+            if (left.isNotEmpty() && still) return@tool Out((if (pending[m.id].isNullOrEmpty()) "Belum selesai" else "Pengguna mengirim pesan; baca dulu. Build masih berjalan") + ":\n" + told(r), title = "Build GitHub masih berjalan")
+            val extra = if (left.isEmpty()) "" else "\nTidak ditunggu, karena tidak kunjung dimulai atau butuh persetujuan pengguna di GitHub: ${left.joinToString { it.name }}"
             val bad = r.filter { it.bad }
-            if (bad.isEmpty()) { edit { it.copy(fails = 0) }; return@tool Out("Semua build lolos:\n" + r.joinToString("\n") { "${it.id} ${it.name}: ${it.end}" }) }
+            if (bad.isEmpty()) { edit { it.copy(fails = 0) }; return@tool Out("Semua build lolos:\n" + r.filter { it.done }.joinToString("\n") { "${it.id} ${it.name}: ${it.end}" } + extra, title = "Build GitHub lolos") }
             edit { it.copy(fails = it.fails + 1) }
             if (now.fails % 3 == 0) { say("sistem", "Build sudah gagal ${now.fails} kali berturut-turut. AI tetap mencoba; tekan Berhenti kalau Anda mau menghentikannya.", "galat"); site.notify(now.title, "Build gagal ${now.fails} kali. AI tetap mencoba") }
-            Out("Build gagal:\n" + bad.map { b -> "# ${b.name} (${b.id}) ${b.url}\n" + io { hub.trouble(repo, b.id) }() }.joinToString("\n\n"), bad = true) }
+            Out("Build gagal:\n" + bad.map { b -> "# ${b.name} (${b.id}) ${b.url}\n" + io { hub.trouble(repo, b.id) }() }.joinToString("\n\n") + extra, bad = true, title = "Build GitHub gagal") }
         tool("jalankan_workflow", "Menjalankan satu workflow yang punya workflow_dispatch.", false, arrayOf("file*" to "Nama file workflow", "masukan" to "Isian dalam JSON"), { "Menjalankan ${it["file"].s}" }) { a -> io { hub.dispatch(repo, a["file"].s!!, now.branch, a["masukan"].let { it as? JsonObject ?: parse(it.s.orEmpty()) as? JsonObject }) }(); Out("Dijalankan. Tunggu dengan tunggu_build.") }
         tool("ambil_hasil", "Mengunduh hasil (artifact) satu build ke folder proyek.", false, arrayOf("build*" to "angka:Id build", "nama" to "Nama artifact; kosong berarti semua", "ke*" to "Folder tujuan, sebaiknya yang diabaikan .gitignore"), { "Mengambil hasil build" }) { a ->
             val l = io { hub.artifacts(repo, a["build"].n!!) }().filter { a["nama"].s.isNullOrEmpty() || it.name == a["nama"].s }; if (l.isEmpty()) throw Trouble("Build itu tidak punya hasil dengan nama itu")
             val to = s.file(a["ke"].s!!); l.forEach { x -> io { hub.artifact(repo, x.id, File(to, x.name)) }() }; Out(to.walkTopDown().filter { it.isFile }.take(200).joinToString("\n") { "${s.pathOf(it)} (${it.length()} byte)" }) }
         tool("rilis", "Menerbitkan rilis di GitHub Releases, di saluran coba. Hanya setelah build dari kiriman terakhir lolos.", false, arrayOf("versi*" to "Nomor versi, misalnya 1.2.0", "judul*" to "Judul rilis", "catatan*" to "Catatan perubahan, dalam Markdown", "berkas" to "daftar:Path file yang dilampirkan, misalnya APK atau EXE", "awalan" to "Awalan tag, bawaan v"), { "Merilis ${it["versi"].s}" }) { a ->
             if (s.changes().isNotEmpty()) throw Trouble("Masih ada perubahan yang belum dikirim. Pakai kirim dulu")
-            val r = io { hub.runs(repo, now.base) }(); if (r.any { !it.done }) throw Trouble("Build masih berjalan. Pakai tunggu_build dulu"); r.firstOrNull { it.bad }?.let { throw Trouble("Build ${it.name} gagal, jadi belum boleh dirilis") }
+            val r = io { hub.runs(repo, now.base) }(); if (r.any { !it.done && it.state == "in_progress" }) throw Trouble("Build masih berjalan. Pakai tunggu_build dulu"); r.firstOrNull { it.bad }?.let { throw Trouble("Build ${it.name} gagal, jadi belum boleh dirilis") }
             val v = a["versi"].s!!.trim().removePrefix("v"); if (!Regex("[0-9A-Za-z][0-9A-Za-z.+-]*").matches(v)) throw Trouble("Nomor versinya tidak wajar"); val tag = (a["awalan"].s ?: "v") + v
             if (io { hub.releaseOf(repo, tag) }() != null) throw Trouble("Rilis $tag sudah ada. Naikkan versinya")
             val f = a["berkas"].list.mapNotNull { it.s }.map { q -> s.file(q).also { if (!it.isFile) throw Trouble("File $q tidak ada") } }
@@ -690,6 +733,19 @@ class Crew(private val site: Site, start: Project, val home: File, private val s
     }
 
     companion object {
+        /** A command in a few words: its first line says little when that only begins a file */
+        fun gist(cmd: String): String {
+            val made = ArrayList<String>(); val rest = ArrayList<String>(); var end: String? = null
+            for (l in cmd.lines()) {
+                if (end != null) { if (l.trim() == end) end = null; continue }
+                val h = Regex("<<-?\\s*[\"']?(\\w+)[\"']?").find(l)
+                if (h != null) { end = h.groupValues[1]; val to = (if (Regex("\\bcat\\b").containsMatchIn(l)) Regex("(?<![0-9&])>{1,2}\\s*([^\\s<>|;&]+)").find(l) else Regex("\\btee\\s+(?:-a\\s+)?([^\\s<>|;&]+)").find(l))?.groupValues?.get(1)
+                    if (to != null) made += to.trim('"', '\'') else rest += l.substring(0, h.range.first).trim(); continue }
+                val t = l.trim(); if (t.isNotEmpty() && !t.startsWith("#") && !Regex("^(?:set [-+]\\w+.*|cd \\S+|export .*)$").matches(t)) rest += t
+            }
+            val then = rest.firstOrNull { it.isNotBlank() }
+            return (if (made.isEmpty()) then ?: cmd.trim().lineSequence().first() else "Menulis ${made.distinct().joinToString()}" + if (then == null) "" else ", lalu $then").take(110)
+        }
         private val SEARCHERS = listOf("openai", "chatgpt", "anthropic", "openrouter")
         private fun words(o: JsonElement?) = o["output"].list.flatMap { it["content"].list }.mapNotNull { it["text"].s }.joinToString("\n")
         /** What was found, or null when nothing in the answer shows that it was looked for */

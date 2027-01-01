@@ -15,7 +15,7 @@ import java.io.File
 @Composable
 fun FoldersPage() {
     val l = App.settings.folders; val here = if (isDesk) "PC" else "HP"; var turn by remember { mutableIntStateOf(0) }; val may = remember(turn, l) { App.k.ground.looks }
-    val add = lookFolder { f -> turn++; App.k.set { s -> s.copy(folders = (s.folders.filter { it != f && !it.startsWith(f.trimEnd('/', '\\') + File.separator) } + f)) }; App.say("AI sekarang bisa membaca ${File(f).name.ifEmpty { f }}") }
+    val add = lookFolder { f -> turn++; App.open(f); App.say("AI sekarang bisa membaca ${File(f).name.ifEmpty { f }}") }
     Column(Modifier.fillMaxSize()) {
         Header("Folder perangkat", App::back)
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp).wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = 760.dp).padding(bottom = 30.dp), Arrangement.spacedBy(12.dp)) {
@@ -31,7 +31,7 @@ fun FoldersPage() {
                 if (l.isNotEmpty() && !may) Text("Izin Android belum diberikan atau sudah dicabut. Ketuk Tambah folder untuk memberikannya lagi.", Modifier.padding(horizontal = 14.dp, vertical = 8.dp), alarm, style = Type.small)
                 Line(Icons.Rounded.CreateNewFolder, "Tambah folder") { add() }
             }
-            Text("Berlaku di Chat dan di proyek yang dikerjakan di perangkat ini. Proyek Cloud berjalan di mesin GitHub, jadi tidak bisa melihat folder ini.", Modifier.padding(horizontal = 6.dp), water.soft, style = Type.small)
+            Text("Berlaku di Chat dan Work. Di proyek Cloud, file yang diminta AI dikirim dari $here ini lewat repo GitHub Anda dalam keadaan terkunci, jadi aplikasi ini harus tetap terbuka.", Modifier.padding(horizontal = 6.dp), water.soft, style = Type.small)
         }
     }
 }

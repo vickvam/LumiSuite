@@ -33,9 +33,16 @@ def play(who, step, said, tools, last):
     if "What color is this picture" in said: return "Red", []
     if "Cari di web:" in said and not tools: return "Temuan dari web. https://contoh.id/sumber", []
     if "baca perangkat" in said.lower() and "lihat_perangkat" in tools:
-        at = re.search(r"membaca folder ini di [^:]*: (.+?)\. Hanya membaca", who).group(1).split(", ")[0]; sep = "\\" if "\\" in at else "/"
+        at = re.search(r"membaca folder ini di [^:]*: (.+?)\. (?:Hanya|Folder)", who).group(1).split(", ")[0]; sep = "\\" if "\\" in at else "/"
         plan = [("Saya lihat dulu.", [("lihat_perangkat", {"path": at})]), ("", [("baca_perangkat", {"path": at + sep + "catatan-hp.txt"})]), ("", [("baca_perangkat", {"path": at + sep + "lima.rar"})]), ("", [("baca_arsip", {"sumber": at + sep + "empat.rar", "path": "LibarchiveAddingTest.html"})]), ("Isi arsip: " + last[:120] + "\n\n**Selesai membaca.**", [])]
         return plan[min(step, 4)]
+    if "LAMPIRAN" in said and "ambil_lampiran" in tools:
+        plan = [("", [("ambil_lampiran", {"id": re.search(r"ambil_lampiran id (\w+)", said).group(1)})]), ("", [("perintah", {"command": "cat > /tmp/ukur.sh <<'EOF'\nwc -c .lumi/*.bin; git status --short 2>/dev/null\nexit 3\nEOF\nbash /tmp/ukur.sh"})]), ("Ukurannya: " + last[:200], [])]
+        return plan[min(step, 2)]
+    if "SALIN" in said and "salin_perangkat" in tools:
+        at = re.search(r"membaca folder ini di [^:]*: (.+?)\. (?:Hanya|Folder)", who).group(1).split(", ")[0]
+        plan = [("", [("salin_perangkat", {"path": at + "/besar.bin"})]), ("", [("perintah", {"perintah": "sha256sum .lumi/besar.bin"})]), ("Hasil: " + last[:200], [])]
+        return plan[min(step, 2)]
     if "ARSIP" in said and "baca_arsip" in tools:
         return ("", [("baca_arsip", {"sumber": re.search(r'sumber "([^"]+)"', said).group(1), "path": "dalam/isi.txt"})]) if step == 0 else ("Di dalamnya: " + last[:80], [])
     if "TANYA" in said or "obrolan biasa" in who:
@@ -148,6 +155,8 @@ class H(http.server.BaseHTTPRequestHandler):
         said = "\n".join(map(one, heard)); last = one(heard[-1]) if heard else ""
         # only since you last spoke: a new request begins its script anew
         users = [i for i, m in enumerate(msgs) if m.get("role") == "user" and not any(isinstance(p, dict) and p.get("type") == "tool_result" for p in (m.get("content") if isinstance(m.get("content"), list) else [])) and "Gambar dari alat" not in one(m)]
+        if users and any(w in one(msgs[users[-1]]) for w in ("LAMPIRAN", "SALIN", "PERANGKAT", "Sekarang ubah", "HALO")) and not path.endswith("/responses"):
+            new = msgs[users[-1]:]; step = len([m for m in new if m.get("role") == "assistant"]); said = "\n".join(one(m) for m in new if m.get("role") in ("user", "tool"))
         names = []
         for t in b.get("tools") or []:
             for f in t.get("tools") or [t]: names.append((f.get("function") or f).get("name", ""))
