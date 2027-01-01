@@ -8,6 +8,7 @@ import com.sun.jna.platform.win32.WinUser
 import com.sun.jna.win32.StdCallLibrary
 import com.sun.jna.win32.W32APIOptions
 import lumi.desk.Log
+import lumi.desk.isWindows
 import kotlin.concurrent.thread
 
 /** News comes as a notification, so the button on the taskbar never has to flash. When something makes it flash all the same, that ends at once, and what was going on is written down. */
