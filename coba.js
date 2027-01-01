@@ -4,13 +4,13 @@ window.log=[];function onYouTubeIframeAPIReady(){window.p=new YT.Player('p',{wid
 </script><script src="https://www.youtube.com/iframe_api"></script>`
 ;(async () => {
   const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--autoplay-policy=no-user-gesture-required'] })
-  for (const host of ['com.vickvam.lumitube', 'example.com', 'vickvam.github.io']) for (const id of ['aqz-KE-bpKQ', 'jNQXAC9IVRw', 'dQw4w9WgXcQ', 'M7lc1UVf-VE']) {
+  for (const host of ['com.vickvam.lumitube', 'example.com', 'www.wikipedia.org']) for (const id of ['aqz-KE-bpKQ', 'jNQXAC9IVRw', 'dQw4w9WgXcQ', 'M7lc1UVf-VE']) {
     const c = await b.newContext(); const t = await c.newPage(); let play = ''
     t.on('response', async r => { if (/youtubei\/v1\/player/.test(r.url())) try { const j = await r.json(); play += ' ' + JSON.stringify(j.playabilityStatus).slice(0, 160) } catch (e) {} })
     await t.route('https://' + host + '/**', r => r.fulfill({ status: 200, contentType: 'text/html', body: page(id) }))
     await t.goto('https://' + host + '/'); await t.waitForTimeout(14000)
     const at = await t.evaluate(() => ({ log, t: window.p && p.getCurrentTime ? p.getCurrentTime() : null }))
-    let words = ''; for (const f of t.frames()) if (/embed/.test(f.url())) words = (await f.evaluate(() => (document.querySelector('.ytp-error-content-wrap, .ytp-error, yt-player-error-message-renderer') || {}).innerText || '').catch(() => '')).replace(/\s+/g, ' ').slice(0, 200)
+    let words = ''; for (const f of t.frames()) if (/embed/.test(f.url())) words = (await f.evaluate(() => document.body.innerText + ' ## ' + [...document.querySelectorAll('video')].map(v => v.readyState + ',' + v.paused + ',' + v.currentTime + ',' + (v.error && v.error.message)).join(';')).catch(e => String(e))).replace(/\s+/g, ' ').slice(0, 260)
     console.log('COBA', host, id, JSON.stringify(at), '|', words, '|', play)
     await c.close()
   }
