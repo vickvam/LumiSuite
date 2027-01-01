@@ -24,8 +24,8 @@ jobs:
           CLAUDE: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
         run: |
           set -e
-          curl -sfL --retry 4 -o "$RUNNER_TEMP/mesin.jar" "https://github.com/vickvam/LumiSuite/releases/download/lumiassistant-mesin-v1.0.3/LumiMesin.jar"
-          echo "e48a539c4a11c5b90b5f1a380fb8aa6239688a4d8f9b670f9551c6e41211218a  $RUNNER_TEMP/mesin.jar" | sha256sum -c - > /dev/null
+          curl -sfL --retry 4 -o "$RUNNER_TEMP/mesin.jar" "https://github.com/vickvam/LumiSuite/releases/download/lumiassistant-mesin-v1.0.4/LumiMesin.jar"
+          echo "a2f581600403da92e2ae767459bd6400f735753a1cff28a67b7c683c68a8cd97  $RUNNER_TEMP/mesin.jar" | sha256sum -c - > /dev/null
           sudo useradd -m -s /bin/bash kerja && sudo useradd -m -s /bin/bash claude
           sudo chmod 755 /home/kerja && chmod 700 "$HOME"
           command -v setfacl > /dev/null || (sudo apt-get -qq update && sudo apt-get -qq install -y acl) > /dev/null 2>&1
