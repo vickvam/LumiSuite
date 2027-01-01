@@ -1,27 +1,10 @@
-01-01 17:36:25.996  5993  5993 W LumiMusic: failed jNQXAC9IVRw ERROR_CODE_IO_UNSPECIFIED: zt0: Source error
-01-01 17:36:26.480  5993  5993 W LumiMusic: failed jNQXAC9IVRw ERROR_CODE_IO_UNSPECIFIED: zt0: Source error
-01-01 17:36:26.481  5993  5993 I LumiMusic: pemutar resmi: jNQXAC9IVRw dari 0.0
-01-01 17:36:27.877  5993  5993 I chromium: [INFO:CONSOLE(25)] "PEMUTAR jNQXAC9IVRw siap, dari https://com.vickvam.lumimusic, mulai 0", source: https://com.vickvam.lumimusic/ (25)
-01-01 17:36:27.878  5993  5993 I chromium: [INFO:CONSOLE(19)] "PEMUTAR jNQXAC9IVRw keadaan 1 detik 0.0", source: https://com.vickvam.lumimusic/ (19)
-01-01 17:36:56.750  5993  5993 I chromium: [INFO:CONSOLE(19)] "PEMUTAR jNQXAC9IVRw keadaan 2 detik 29.0", source: https://com.vickvam.lumimusic/ (19)
-01-01 17:37:00.069  5993  5993 I chromium: [INFO:CONSOLE(19)] "PEMUTAR jNQXAC9IVRw keadaan 1 detik 29.0", source: https://com.vickvam.lumimusic/ (19)
-01-01 17:37:11.002  5993  5993 I chromium: [INFO:CONSOLE(19)] "PEMUTAR jNQXAC9IVRw keadaan 0 detik 40.0", source: https://com.vickvam.lumimusic/ (19)
-01-01 17:37:11.099  5993  5993 I LumiMusic: pemutar resmi: 0FFXOzpEzhk dari 0.0
-01-01 17:37:11.706  5993  5993 I chromium: [INFO:CONSOLE(25)] "PEMUTAR 0FFXOzpEzhk siap, dari https://com.vickvam.lumimusic, mulai 0", source: https://com.vickvam.lumimusic/ (25)
-01-01 17:37:11.706  5993  5993 I chromium: [INFO:CONSOLE(19)] "PEMUTAR 0FFXOzpEzhk keadaan 1 detik 0.0", source: https://com.vickvam.lumimusic/ (19)
-01-01 17:37:51.555  5993  5993 I chromium: [INFO:CONSOLE(19)] "PEMUTAR 0FFXOzpEzhk keadaan 0 detik 40.0", source: https://com.vickvam.lumimusic/ (19)
-01-01 17:37:51.557  5993  5993 I LumiMusic: pemutar resmi: FaOGP7MV6_4 dari 0.0
-01-01 17:37:52.148  5993  5993 I chromium: [INFO:CONSOLE(25)] "PEMUTAR FaOGP7MV6_4 siap, dari https://com.vickvam.lumimusic, mulai 0", source: https://com.vickvam.lumimusic/ (25)
-01-01 17:37:52.148  5993  5993 I chromium: [INFO:CONSOLE(19)] "PEMUTAR FaOGP7MV6_4 keadaan 1 detik 0.0", source: https://com.vickvam.lumimusic/ (19)
-01-01 17:37:57.911  5993  5993 I chromium: [INFO:CONSOLE(19)] "PEMUTAR FaOGP7MV6_4 keadaan 2 detik 5.5", source: https://com.vickvam.lumimusic/ (19)
-01-01 17:37:59.898  5993  5993 I chromium: [INFO:CONSOLE(19)] "PEMUTAR FaOGP7MV6_4 keadaan 1 detik 5.5", source: https://com.vickvam.lumimusic/ (19)
-01-01 17:38:33.747  5993  5993 I chromium: [INFO:CONSOLE(19)] "PEMUTAR FaOGP7MV6_4 keadaan 0 detik 40.0", source: https://com.vickvam.lumimusic/ (19)
-01-01 17:38:33.749  5993  5993 I LumiMusic: pemutar resmi: 3cQEYrzi7zI dari 0.0
-01-01 17:38:34.590  5993  5993 I chromium: [INFO:CONSOLE(25)] "PEMUTAR 3cQEYrzi7zI siap, dari https://com.vickvam.lumimusic, mulai 0", source: https://com.vickvam.lumimusic/ (25)
-01-01 17:38:34.590  5993  5993 I chromium: [INFO:CONSOLE(19)] "PEMUTAR 3cQEYrzi7zI keadaan 1 detik 0.0", source: https://com.vickvam.lumimusic/ (19)
-01-01 17:38:44.364  5993  5993 I LumiMusic: pemutar resmi: 3pktiNgbKp4 dari 0.0
-01-01 17:38:45.003  5993  5993 I chromium: [INFO:CONSOLE(25)] "PEMUTAR 3pktiNgbKp4 siap, dari https://com.vickvam.lumimusic, mulai 0", source: https://com.vickvam.lumimusic/ (25)
-01-01 17:38:45.003  5993  5993 I chromium: [INFO:CONSOLE(19)] "PEMUTAR 3pktiNgbKp4 keadaan 1 detik 0.0", source: https://com.vickvam.lumimusic/ (19)
-01-01 17:38:53.756  5993  5993 I LumiMusic: pemutar resmi: TERTUTUP123 dari 0.0
-01-01 17:38:54.378  5993  5993 I chromium: [INFO:CONSOLE(25)] "PEMUTAR TERTUTUP123 siap, dari https://com.vickvam.lumimusic, mulai 0", source: https://com.vickvam.lumimusic/ (25)
-01-01 17:38:54.379  5993  5993 W LumiMusic: pemutar resmi menolak TERTUTUP123: 150
+01-01 18:19:40.894  5339  5339 W LumiMusic: failed jNQXAC9IVRw ERROR_CODE_IO_UNSPECIFIED: zt0: Source error
+01-01 18:19:41.378  5339  5339 W LumiMusic: failed jNQXAC9IVRw ERROR_CODE_IO_UNSPECIFIED: zt0: Source error
+01-01 18:19:41.378  5339  5339 I LumiMusic: pemutar resmi: jNQXAC9IVRw dari 0.0
+01-01 18:19:42.911  5339  5339 I chromium: [INFO:CONSOLE(25)] "PEMUTAR jNQXAC9IVRw siap, dari https://com.vickvam.lumimusic, mulai 0", source: https://com.vickvam.lumimusic/ (25)
+01-01 18:19:42.911  5339  5339 I chromium: [INFO:CONSOLE(19)] "PEMUTAR jNQXAC9IVRw keadaan 1 detik 0.0", source: https://com.vickvam.lumimusic/ (19)
+01-01 18:22:18.710  6040  6040 W LumiMusic: failed TERTUTUP123 ERROR_CODE_IO_UNSPECIFIED: zt0: Source error
+01-01 18:22:19.378  6040  6040 W LumiMusic: failed TERTUTUP123 ERROR_CODE_IO_UNSPECIFIED: zt0: Source error
+01-01 18:22:19.378  6040  6040 I LumiMusic: pemutar resmi: TERTUTUP123 dari 0.0
+01-01 18:22:20.388  6040  6040 I chromium: [INFO:CONSOLE(25)] "PEMUTAR TERTUTUP123 siap, dari https://com.vickvam.lumimusic, mulai 0", source: https://com.vickvam.lumimusic/ (25)
+01-01 18:22:20.390  6040  6040 W LumiMusic: pemutar resmi menolak TERTUTUP123: 150
