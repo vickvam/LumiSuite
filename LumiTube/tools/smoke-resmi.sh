@@ -12,8 +12,8 @@ buka() { adb shell am start -W -n $P/.MainActivity -a android.intent.action.VIEW
 S=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); W=${S%x*}; H=${S#*x}
 adb root; sleep 3; adb wait-for-device; adb install -r "$1"; adb shell pm grant $P android.permission.POST_NOTIFICATIONS; adb shell settings put global hide_error_dialogs 1
 adb shell am start -W -n $P/.MainActivity; sleep 12
-curl -s -m 20 -X POST 'https://www.youtube.com/youtubei/v1/player?prettyPrint=false' -H 'Content-Type: application/json' -H 'Referer: https://www.youtube.com/embed/aqz-KE-bpKQ' -d '{"videoId":"aqz-KE-bpKQ","context":{"client":{"clientName":"WEB_EMBEDDED_PLAYER","clientVersion":"2.20261201.00.00","hl":"en"},"thirdParty":{"embedUrl":"https://com.vickvam.lumitube/"}}}' | grep -oE '"playabilityStatus":\{.{0,260}' | sed 's/^/JAWABAN YOUTUBE /'
-buka "https://www.youtube.com/watch?v=aqz-KE-bpKQ"; shot resmi_asli 30; shot resmi_asli2 10
+U=$(adb shell stat -c %u /data/data/$P); adb shell am force-stop $P; echo > kosong.js; adb push kosong.js /data/data/$P/files/pemutar.js; adb shell chown $U:$U /data/data/$P/files/pemutar.js; adb shell am start -W -n $P/.MainActivity; sleep 10
+buka "https://www.youtube.com/watch?v=dQw4w9WgXcQ"; shot resmi_asli 30; shot resmi_asli2 10
 adb logcat -d | grep -E "LumiTube|chromium" | tail -30
 U=$(adb shell stat -c %u /data/data/$P); adb shell am force-stop $P
 adb push tools/pemutar-uji.js /data/data/$P/files/pemutar.js; adb shell chown $U:$U /data/data/$P/files/pemutar.js

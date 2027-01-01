@@ -12,7 +12,8 @@ buka() { adb shell am start -W -n $P/.MainActivity -a android.intent.action.VIEW
 S=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); W=${S%x*}; H=${S#*x}
 adb root; sleep 3; adb wait-for-device; adb install -r "$1"; adb shell pm grant $P android.permission.POST_NOTIFICATIONS; adb shell settings put global hide_error_dialogs 1
 adb shell am start -W -n $P/.MainActivity; sleep 12
-buka "https://music.youtube.com/watch?v=jNQXAC9IVRw"; shot resmi_asli 50; adb logcat -d | grep -E "LumiMusic|chromium" | tail -30
+U=$(adb shell stat -c %u /data/data/$P); adb shell am force-stop $P; echo > kosong.js; adb push kosong.js /data/data/$P/files/pemutar.js; adb shell chown $U:$U /data/data/$P/files/pemutar.js; adb shell am start -W -n $P/.MainActivity; sleep 10
+buka "https://music.youtube.com/watch?v=dQw4w9WgXcQ"; shot resmi_asli 30; shot resmi_asli2 8; adb logcat -d | grep -E "LumiMusic|chromium" | tail -30
 U=$(adb shell stat -c %u /data/data/$P); adb shell am force-stop $P
 adb push tools/pemutar-uji.js /data/data/$P/files/pemutar.js; adb shell chown $U:$U /data/data/$P/files/pemutar.js
 adb logcat -c; adb shell am start -W -n $P/.MainActivity; sleep 8

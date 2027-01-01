@@ -9,7 +9,8 @@ uji() { local r=$(said); echo "$r" | grep -qE "$2" && echo "RESMI LOLOS $1: $r" 
 buka() { adb shell am start -W -n $P/com.vickvam.lumitube.MainActivity -a android.intent.action.VIEW -d "$1" >/dev/null; }
 adb root; sleep 3; adb wait-for-device; adb install -r "$1"; adb shell settings put global hide_error_dialogs 1; adb shell dumpsys package com.google.android.webview com.android.webview | grep versionName | head -3
 adb shell am start -W -n $P/com.vickvam.lumitube.MainActivity; sleep 15
-buka "https://www.youtube.com/watch?v=aqz-KE-bpKQ"; shot resmi_asli 35; adb logcat -d | grep -E "LumiTube|chromium" | tail -30
+U=$(adb shell stat -c %u /data/data/$P); adb shell am force-stop $P; echo > kosong.js; adb push kosong.js /data/data/$P/files/pemutar.js; adb shell chown $U:$U /data/data/$P/files/pemutar.js; adb shell am start -W -n $P/com.vickvam.lumitube.MainActivity; sleep 10
+buka "https://www.youtube.com/watch?v=dQw4w9WgXcQ"; shot resmi_asli 35; adb logcat -d | grep -E "LumiTube|chromium" | tail -30
 U=$(adb shell stat -c %u /data/data/$P); adb shell am force-stop $P
 adb push tools/pemutar-uji.js /data/data/$P/files/pemutar.js; adb shell chown $U:$U /data/data/$P/files/pemutar.js
 adb logcat -c; adb shell am start -W -n $P/com.vickvam.lumitube.MainActivity; sleep 10
