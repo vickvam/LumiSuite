@@ -1,5 +1,13 @@
 # Perubahan
 
+## 1.4.0
+
+- "Video tidak bisa diputar (403)" tidak lagi menjadi jalan buntu: kalau YouTube menolak pemutar LumiTube, video dilanjutkan dari posisi yang sama di pemutar resmi YouTube di dalam aplikasi
+- Selama YouTube masih menolak, video berikutnya langsung memakai pemutar resmi, dan sekitar 20 menit kemudian pemutar LumiTube dicoba lagi dengan sendirinya
+- Kalau pemutar resmi pun tidak bisa (misalnya pemilik video hanya mengizinkannya di YouTube), sebabnya disebut dan ada tombol "Buka di YouTube"
+- Berlaku juga untuk Shorts, dengan geser ke atas dan ke bawah seperti biasa
+- Di pemutar resmi: tombolnya milik YouTube, iklan bisa muncul, dan video berhenti saat diperkecil atau saat keluar dari aplikasi. Unduhan dan video lain yang tidak ditolak tetap seperti biasa
+
 ## 1.3.9
 
 - Gambar dalam gambar saat membuka aplikasi terbaru di HP Xiaomi, POCO, dan Redmi: diminta sebelum HyperOS menjeda aplikasi

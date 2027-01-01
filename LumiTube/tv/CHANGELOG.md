@@ -1,9 +1,11 @@
 # Perubahan LumiTube TV
 
-## Berikutnya
+## 1.1.0
 
-Sudah diperbaiki di kode bersama, belum dirilis untuk TV:
-
+- "Video tidak bisa diputar (403)" tidak lagi menjadi jalan buntu: kalau YouTube menolak pemutar LumiTube, video dilanjutkan dari posisi yang sama di pemutar resmi YouTube di dalam aplikasi
+- Selama YouTube masih menolak, video berikutnya langsung memakai pemutar resmi, dan sekitar 20 menit kemudian pemutar LumiTube dicoba lagi dengan sendirinya
+- Kalau pemutar resmi pun tidak bisa (misalnya pemilik video hanya mengizinkannya di YouTube), sebabnya disebut dan ada tombol "Buka di YouTube"
+- Di pemutar resmi: OK menjeda, kiri dan kanan memajukan atau memundurkan, bawah memunculkan tombol lain. Iklan bisa muncul
 - Aplikasi tidak lagi bisa tertutup sendiri saat pindah ke mode Performa sementara gambar pengganti sedang tampil
 - Ombak di garis waktu tidak lagi mulai dari awal saat dijeda dan dilanjutkan
 - Dibersihkan dari daftar aplikasi terbaru, video benar-benar berhenti

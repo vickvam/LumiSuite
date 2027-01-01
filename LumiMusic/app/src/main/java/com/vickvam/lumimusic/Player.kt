@@ -645,7 +645,7 @@ object Now {
         val s = song ?: return
         if (tries < 1 && Store.online) { tries++; YouTube.forget(s.id); val p = exo.currentPosition; exo.stop(); exo.seekTo(index, p); exo.prepare(); return }
         if (Store.online && !s.local && (e == null || !Official.cut(e))) {
-            if (e == null || said == DENIED || Official.refusal(e)) Official.refused()
+            if (e == null || said == com.vickvam.lumimusic.yt.DENIED || Official.refusal(e)) Official.refused()
             return give(exo.currentPosition / 1000.0)
         }
         // one song that can't be had doesn't stop the music; several in a row mean something else is wrong

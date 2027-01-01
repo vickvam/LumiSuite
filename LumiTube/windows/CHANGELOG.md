@@ -1,5 +1,13 @@
 # Perubahan
 
+## 1.1.0
+
+- "Video tidak bisa diputar (403)" tidak lagi menjadi jalan buntu: kalau YouTube menolak pemutar LumiTube, video dilanjutkan dari posisi yang sama di pemutar resmi YouTube di dalam aplikasi
+- Selama YouTube masih menolak, video berikutnya langsung memakai pemutar resmi, dan sekitar 20 menit kemudian pemutar LumiTube dicoba lagi dengan sendirinya
+- Kalau pemutar resmi pun tidak bisa (misalnya pemilik video hanya mengizinkannya di YouTube), sebabnya disebut dan ada tombol "Buka di YouTube"
+- Berlaku juga untuk Shorts
+- Di pemutar resmi: tombolnya milik YouTube, iklan bisa muncul, dan video berhenti saat halamannya ditutup atau jendelanya diperkecil
+
 ## 1.0.6
 
 - Jendela kecil juga muncul saat Anda membuka aplikasi lain, tidak hanya saat LumiTube dikecilkan, dan hilang saat Anda kembali
