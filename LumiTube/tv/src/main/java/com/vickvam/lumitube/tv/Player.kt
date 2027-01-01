@@ -135,7 +135,6 @@ import kotlin.math.PI
 @Composable
 fun Player(go: Go) {
     val clip = Now.clip ?: return
-    Now.official?.let { return Theirs(it, clip) }
     val root = remember { FocusRequester() }
     var shown by remember { mutableStateOf(true) }
     var touched by remember { mutableIntStateOf(0) }
@@ -211,56 +210,6 @@ fun Player(go: Go) {
             }
         }
         panel?.let { w -> PlayerPanel(w, clip, go, { panel = null }) { panel = it } }
-    }
-}
-
-/** YouTube's own player over the whole screen. Nothing may lie over it, so the buttons come below and it makes room for them. */
-@Composable
-private fun Theirs(o: com.vickvam.lumitube.OfficialPlayer, clip: Clip) {
-    val root = remember { FocusRequester() }
-    val ctx = androidx.compose.ui.platform.LocalContext.current
-    var row by remember { mutableStateOf(false) }
-    val before = remember { Focus.holder }
-    val open = row || Now.problem != null
-    DisposableEffect(Unit) { onDispose { Store.scope.launch { delay(60); if (Focus.wanted == null && !Now.expanded && runCatching { before?.requestFocus() }.isFailure) Focus.wanted = FIRST } } }
-    BackHandler { if (row && Now.problem == null) row = false else Now.close() }
-    LaunchedEffect(clip.id) { row = false }
-    LaunchedEffect(open) { delay(40); if (open) Focus.wanted = "resmi:awal" else { Focus.wanted = null; runCatching { root.requestFocus() } } }
-    fun keys(e: KeyEvent): Boolean {
-        val down = e.action == KeyEvent.ACTION_DOWN; val once = down && e.repeatCount == 0
-        when (e.keyCode) {
-            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_SPACE -> { if (once) Now.toggle(); return true }
-            KeyEvent.KEYCODE_MEDIA_PLAY -> { if (once) Now.exo.play(); return true }
-            KeyEvent.KEYCODE_MEDIA_PAUSE, KeyEvent.KEYCODE_MEDIA_STOP -> { if (once) Now.exo.pause(); return true }
-            KeyEvent.KEYCODE_MEDIA_NEXT -> { if (once) Now.next(); return true }
-            KeyEvent.KEYCODE_MEDIA_PREVIOUS -> { if (once) Now.previous(); return true }
-            KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> { if (down) Now.seek(Now.at + Store.settings.skip); return true }
-            KeyEvent.KEYCODE_MEDIA_REWIND -> { if (down) Now.seek(Now.at - Store.settings.skip); return true }
-        }
-        if (open) { if (e.keyCode == KeyEvent.KEYCODE_DPAD_UP && Now.problem == null) { if (once) row = false; return true }; return false }
-        when (e.keyCode) {
-            KeyEvent.KEYCODE_DPAD_LEFT -> if (down) Now.seek(Now.at - Store.settings.skip)
-            KeyEvent.KEYCODE_DPAD_RIGHT -> if (down) Now.seek(Now.at + Store.settings.skip)
-            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_MENU -> if (once) row = true
-            else -> if (isOk(e.keyCode)) { if (once) Now.toggle() } else return false
-        }
-        return true
-    }
-    Column(Modifier.fillMaxSize().background(Color.Black).onPreviewKeyEvent { keys(it.nativeKeyEvent) }.focusRequester(root).focusable()) {
-        Box(Modifier.weight(1f).fillMaxWidth(), Alignment.Center) {
-            if (Now.problem != null) Text(Now.problem.orEmpty(), Modifier.padding(60.dp), Color.White, style = Type.title, textAlign = TextAlign.Center)
-            else com.vickvam.lumitube.ui.OfficialView(o, Modifier.fillMaxSize(), focus = false)
-        }
-        if (open) Column(Modifier.fillMaxWidth().background(water.panel).padding(horizontal = 44.dp, vertical = 18.dp), Arrangement.spacedBy(10.dp)) {
-            Text(clip.title, color = water.text, style = Type.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text("Lewat pemutar resmi YouTube, karena YouTube sedang menolak pemutar LumiTube. Kiri dan kanan untuk memajukan, OK untuk menjeda.", color = water.soft, style = Type.small)
-            Row(Modifier, Arrangement.spacedBy(12.dp)) {
-                Button("Coba pemutar LumiTube", Icons.Rounded.Replay, true, key = "resmi:awal") { Now.retry() }
-                if (Now.upNext != null) Button("Video berikutnya", Icons.Rounded.SkipNext) { Now.next() }
-                Button("Buka di YouTube") { Now.exo.pause(); com.vickvam.lumitube.ui.openYouTube(ctx, clip.id) }
-                Button("Tutup") { Now.close() }
-            }
-        }
     }
 }
 

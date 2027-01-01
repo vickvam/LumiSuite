@@ -108,7 +108,7 @@ object Back {
     internal class Way(var on: Boolean, var go: () -> Unit)
     internal val ways = mutableStateListOf<Way>()
     /** Menus and questions that are open: Esc is theirs then */
-    var over by androidx.compose.runtime.mutableIntStateOf(0); internal set
+    var over = 0; internal set
     /** The latest one that's on takes it. */
     fun go(): Boolean { val w = ways.lastOrNull { it.on } ?: return false; w.go(); return true }
 }

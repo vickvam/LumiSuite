@@ -191,7 +191,7 @@ object Party {
         say("state") {
             put("shared", shared)
             if (c != null) put("video", c.id).put("title", c.title).put("channel", c.channel).put("length", c.length).put("live", c.live)
-                .put("at", Now.here).put("on", Now.exo.playWhenReady && !Now.loading).put("speed", Now.speed.toDouble())
+                .put("at", Now.exo.currentPosition / 1000.0).put("on", Now.exo.playWhenReady && !Now.loading).put("speed", Now.speed.toDouble())
         }
     }
 
@@ -226,7 +226,7 @@ object Party {
             if (Now.speed != m.optDouble("speed", 1.0).toFloat()) Now.go(m.optDouble("speed", 1.0).toFloat())
             if (Now.exo.playWhenReady != on) { if (on) Now.exo.play() else Now.exo.pause() }
             // a second and a half is hardly seen; less isn't worth a jump
-            if (!Now.onAir && !Now.loading && abs(Now.here - at) > 1.5) Now.jump(at + if (on) 0.3 else 0.0)
+            if (!Now.onAir && !Now.loading && abs(Now.exo.currentPosition / 1000.0 - at) > 1.5) Now.jump(at + if (on) 0.3 else 0.0)
         } finally { applying = false }
     }
 

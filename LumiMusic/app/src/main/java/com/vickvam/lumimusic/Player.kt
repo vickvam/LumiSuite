@@ -158,7 +158,7 @@ private class Stream(private val files: DataSource, private val cached: CacheDat
     /** YouTube refuses an address now and then: another one is found, and it goes on from the same place. */
     private fun another(e: IOException, a: Addresses) {
         runCatching { on?.close() }
-        if (generateSequence<Throwable>(e) { it.cause }.filterIsInstance<HttpDataSource.InvalidResponseCodeException>().firstOrNull()?.responseCode !in listOf(403, 410) || ++refusals > 3) throw e
+        if (generateSequence<Throwable>(e) { it.cause }.filterIsInstance<HttpDataSource.InvalidResponseCodeException>().firstOrNull()?.responseCode !in listOf(403, 410) || ++refusals > 8) throw e
         YouTube.refused(id, a)
     }
 
@@ -309,7 +309,6 @@ object Now {
         exo.audioSessionId = ctx.getSystemService(AudioManager::class.java).generateAudioSessionId()
         exo.addListener(object : Player.Listener {
             override fun onEvents(p: Player, e: Player.Events) {
-                if (official != null) { going = p.playWhenReady && official?.ended != true && problem == null; return }
                 playing = p.isPlaying
                 if (playing) skipped = 0
                 if (p.playWhenReady && !going) PlaybackService.wake(Store.ctx)
@@ -324,7 +323,7 @@ object Now {
                 changed()
             }
             override fun onVideoSizeChanged(v: VideoSize) { if (v.height > 0) ratio = v.width * v.pixelWidthHeightRatio / v.height }
-            override fun onPlayWhenReadyChanged(on: Boolean, reason: Int) { official?.hold(on); Party.turned(on) }
+            override fun onPlayWhenReadyChanged(on: Boolean, reason: Int) = Party.turned(on)
             override fun onPlayerError(e: PlaybackException) = failed(e)
             override fun onPlaybackStateChanged(s: Int) { if (s == Player.STATE_ENDED && queue.isNotEmpty()) grow(true) }
         })
@@ -336,7 +335,8 @@ object Now {
                 if (exo.isPlaying) {
                     if (n % 40 == 39) tries = 0
                     tick()
-                    count()
+                    val s = song
+                    if (s != null && queue[index].key != counted && (at > 30 || length > 0 && at > length / 2)) { counted = queue[index].key; Store.heard(s) }
                     if (n++ % 40 == 0) keep()
                     // it didn't come the first time
                     if (n % 100 == 0 && queue.size - index < 3) grow()
@@ -347,67 +347,7 @@ object Now {
         }
     }
 
-    /** Listened to, once it got on for a while */
-    private fun count() { val s = song ?: return; if (queue[index].key != counted && (at > 30 || length > 0 && at > length / 2)) { counted = queue[index].key; Store.heard(s) } }
-
-    /** YouTube's own player has the song, as YouTube wouldn't hand out the file. The player here keeps the queue and what's wished for; that one does it. */
-    var official by mutableStateOf<OfficialPlayer?>(null); private set
-    private var over = false
-    private var noted = 0.0
-    private var failed: OfficialPlayer? = null
-    private fun theirs(s: Song) = Official.near && Store.online && !s.local && Downloads.find(s.id)?.done != true
-    private fun prep() { if (official == null) exo.prepare() }
-
-    private fun give(from: Double) {
-        val s = song ?: return
-        android.util.Log.i("LumiMusic", "pemutar resmi: ${s.id} dari $from")
-        problem = null; tries = 0; playing = false; loading = true; slow = false; over = false; stuckAt = 0
-        official = OfficialPlayer(videos[s.id] ?: s.id, from, false, ::heard).also { if (speed != 1f) it.speed(speed); it.hold(exo.playWhenReady) }
-        at = from; going = exo.playWhenReady
-        exo.stop()
-    }
-
-    private fun heard(o: OfficialPlayer) {
-        if (official !== o) return
-        val s = song ?: return
-        o.problem?.let { if (failed !== o) { failed = o; barred(o, s, it) }; return }
-        playing = o.playing; loading = o.going && !o.ready; at = o.at; if (o.length > 0) length = o.length
-        if (exo.playWhenReady != o.going) exo.playWhenReady = o.going
-        going = o.going && !o.ended
-        if (playing) {
-            skipped = 0; count()
-            if (kotlin.math.abs(at - noted) > 10) { noted = at; keep() }
-            if (sleepAt > 0 && System.currentTimeMillis() > sleepAt) { sleepAt = 0; exo.pause() }
-        }
-        val now = o.ended && !over
-        over = o.ended
-        if (now) when {
-            sleepAt == -1L -> { sleepAt = 0; exo.pause() }
-            exo.repeatMode == Player.REPEAT_MODE_ONE -> o.seek(0.0)
-            after >= 0 -> exo.seekTo(after, 0)
-            else -> grow(true)
-        }
-    }
-
-    /** YouTube's player can't either. Many recordings may only be shown on YouTube, while the song's video may be shown anywhere. */
-    private fun barred(o: OfficialPlayer, s: Song, why: String) {
-        playing = false; loading = false
-        if (o.barred && !s.video && s.id !in videos) {
-            loading = true
-            Store.scope.launch {
-                val v = withContext(Dispatchers.IO) { runCatching { Music.clipOf(s) }.getOrNull() }
-                if (official !== o) return@launch
-                if (v != null && v.id != o.id) { videos[s.id] = v.id; give(o.at) } else { loading = false; stop(s, why) }
-            }
-        } else stop(s, why)
-    }
-    private fun stop(s: Song, why: String) {
-        if (exo.playWhenReady && skipped < 2 && upNext != null) { skipped++; say("${s.title} dilewati: $why"); exo.seekTo(after, 0); return }
-        skipped = 0; going = false; problem = why
-    }
-
     private fun tick() {
-        official?.let { at = it.at; length = if (it.length > 0) it.length else song?.length ?: 0.0; return }
         at = exo.currentPosition.coerceAtLeast(0) / 1000.0
         length = exo.duration.takeIf { it != C.TIME_UNSET }?.div(1000.0) ?: song?.length ?: 0.0
         // as loud as the others, and softly in and out
@@ -425,11 +365,11 @@ object Now {
         if (!waits || exo.totalBufferedDuration != loaded || stuckAt == 0L) { stuckAt = if (waits) now else 0; loaded = exo.totalBufferedDuration }
         val long = if (stuckAt == 0L) 0 else now - stuckAt
         if (slow != long > 5_000) slow = long > 5_000
-        if (long > 18_000) { stuckAt = 0; song?.let { YouTube.refused(it.id) }; again("Terlalu lama memuat. Coba lagi") }
+        if (long > 25_000) { stuckAt = 0; song?.let { YouTube.refused(it.id) }; again("Terlalu lama memuat. Coba lagi") }
     }
 
     /** Where the player is now, for what moves with the song. */
-    fun here() = official?.at ?: (exo.currentPosition / 1000.0)
+    fun here() = exo.currentPosition / 1000.0
 
     /** What was left is there again, paused. */
     fun restore() {
@@ -454,9 +394,8 @@ object Now {
     private fun put(songs: List<Song>, start: Int, from: Double = 0.0) {
         queue = songs.map { Queued(counter++, it) }
         index = start; shuffled = false; watching = false; problem = null; tries = 0
-        official = null
         exo.setMediaItems(songs.map { item(it) }, start, (from * 1000).toLong())
-        prep()
+        exo.prepare()
         changed()
     }
 
@@ -562,7 +501,7 @@ object Now {
                 // turned on while it was asked for
                 if (!own && (repeat != Player.REPEAT_MODE_OFF || !followed)) return@onSuccess
                 append(f.songs.filter { it.id !in there }, !own)
-                if ((ended || exo.playbackState == Player.STATE_ENDED && exo.playWhenReady) && queue.size > was) { exo.seekTo(was, 0); prep(); exo.play() }
+                if ((ended || exo.playbackState == Player.STATE_ENDED && exo.playWhenReady) && queue.size > was) { exo.seekTo(was, 0); exo.prepare(); exo.play() }
             }
         }
     }
@@ -596,14 +535,14 @@ object Now {
 
     // ---------- what the buttons do ----------
 
-    fun toggle() { if (!Party.mayToggle()) return; if (problem != null) return retry(); official?.let { if (it.ended) { it.seek(0.0); exo.play(); return } }; if (exo.playbackState == Player.STATE_ENDED) { exo.seekTo(index, 0); exo.play(); return }; if (exo.playWhenReady) { exo.pause(); keep() } else { if (exo.playbackState == Player.STATE_IDLE) prep(); exo.play() } }
-    fun seek(to: Double) { if (!Party.may("seek", to)) return; official?.let { it.seek(to.coerceAtLeast(0.0)); at = to; return }; exo.seekTo((to * 1000).toLong().coerceAtLeast(0)); at = to; tick() }
-    fun jump(i: Int) { if (i in queue.indices) { tries = 0; problem = null; exo.seekTo(i, 0); prep(); exo.play() } }
-    fun forward() { if (!Party.may("forward")) return; if (exo.hasNextMediaItem()) { exo.seekToNextMediaItem(); if (problem != null) { problem = null; prep() }; exo.play() } }
+    fun toggle() { if (!Party.mayToggle()) return; if (problem != null) return retry(); if (exo.playbackState == Player.STATE_ENDED) { exo.seekTo(index, 0); exo.play(); return }; if (exo.playWhenReady) { exo.pause(); keep() } else { if (exo.playbackState == Player.STATE_IDLE) exo.prepare(); exo.play() } }
+    fun seek(to: Double) { if (!Party.may("seek", to)) return; exo.seekTo((to * 1000).toLong().coerceAtLeast(0)); at = to; tick() }
+    fun jump(i: Int) { if (i in queue.indices) { tries = 0; problem = null; exo.seekTo(i, 0); exo.prepare(); exo.play() } }
+    fun forward() { if (!Party.may("forward")) return; if (exo.hasNextMediaItem()) { exo.seekToNextMediaItem(); if (problem != null) { problem = null; exo.prepare() }; exo.play() } }
     /** Back to its start, and from there to the one before. */
     fun back() { if (!Party.may("back")) return; if (at > 4 || !exo.hasPreviousMediaItem()) seek(0.0) else backOne() }
-    fun backOne() { if (!Party.may("back")) return; if (exo.hasPreviousMediaItem()) { exo.seekToPreviousMediaItem(); if (problem != null) { problem = null; prep() } } }
-    fun go(speed: Float, pitch: Float) { this.speed = speed; this.pitch = pitch; official?.speed(speed); exo.playbackParameters = PlaybackParameters(speed, pitch) }
+    fun backOne() { if (!Party.may("back")) return; if (exo.hasPreviousMediaItem()) { exo.seekToPreviousMediaItem(); if (problem != null) { problem = null; exo.prepare() } } }
+    fun go(speed: Float, pitch: Float) { this.speed = speed; this.pitch = pitch; exo.playbackParameters = PlaybackParameters(speed, pitch) }
     fun skipSilence(on: Boolean) { Store.set { it.copy(skipSilence = on) }; exo.skipSilenceEnabled = on }
 
     private fun changed() {
@@ -618,11 +557,10 @@ object Now {
             // left behind, it's a mere song again
             queue.indexOfFirst { it.key == watched }.let { i -> if (i >= 0 && i != index) exo.replaceMediaItem(i, item(queue[i].song)) }
         }
-        if (theirs(s)) give(exo.currentPosition / 1000.0) else if (official != null) { official = null; playing = false; exo.prepare() }
         if (repeat == Player.REPEAT_MODE_ALL) trim()
         if (queue.size - index < 6 && exo.playWhenReady) grow()
         tick(); keep()
-        if (s.local || official != null) return
+        if (s.local) return
         Store.scope.launch {
             // how loud it is comes with its address; and the next one's is known before it's needed
             loud[s.id] ?: withContext(Dispatchers.IO) { var n = 0; while (n++ < 20 && YouTube.known(s.id) == null) delay(500); YouTube.known(s.id)?.loud }?.let { loud[s.id] = it; if (song?.id == s.id) tick() }
@@ -638,29 +576,23 @@ object Now {
         val why = generateSequence<Throwable>(e) { it.cause }.firstOrNull { it is IOException && it.message != null && it.cause == null } ?: e
         val said = whyNot(why).ifEmpty { "Lagu ini belum bisa diputar" }
         android.util.Log.w("LumiMusic", "failed ${song?.id} ${e.errorCodeName}: $why")
-        again(said, e)
+        again(said)
     }
     /** Once more from the same place; then the next song. */
-    private fun again(said: String, e: Throwable? = null) {
+    private fun again(said: String) {
         val s = song ?: return
         if (tries < 1 && Store.online) { tries++; YouTube.forget(s.id); val p = exo.currentPosition; exo.stop(); exo.seekTo(index, p); exo.prepare(); return }
-        if (Store.online && !s.local && (e == null || !Official.cut(e))) {
-            if (e == null || said == com.vickvam.lumimusic.yt.DENIED || Official.refusal(e)) Official.refused()
-            return give(exo.currentPosition / 1000.0)
-        }
         // one song that can't be had doesn't stop the music; several in a row mean something else is wrong
         if (Store.online && exo.playWhenReady && skipped < 2 && upNext != null) { skipped++; say("${s.title} dilewati: $said"); tries = 0; exo.seekTo(after, 0); exo.prepare(); return }
         skipped = 0; exo.stop()
         problem = if (!Store.online) "Tidak ada koneksi internet" else said
     }
-    /** From the start of all ways again, the app's own player first */
-    fun retry() { tries = 0; problem = null; official = null; Official.trust(); song?.let { YouTube.forget(it.id) }; exo.prepare(); exo.play() }
+    fun retry() { tries = 0; problem = null; song?.let { YouTube.forget(it.id) }; exo.prepare(); exo.play() }
 
     /** The song's video in place of its cover, on from the same moment; for a mere recording the official video is looked for. */
     fun watch(on: Boolean) {
         val s = song ?: return
         if (on == watching || s.local) return
-        if (official != null) return say("Videonya sudah tampil di pemutar resmi YouTube")
         if (on && Party.code != null) return say("Videonya tidak ikut di Dengar bersama")
         fun swap() {
             val p = exo.currentPosition; val i = index
@@ -682,7 +614,7 @@ object Now {
 
     /** Gone from the notification too. */
     fun close() { clear(); Store.leave(Left()) }
-    private fun clear() { Party.leave(); growing?.cancel(); official = null; playing = false; going = false; loading = false; queue = emptyList(); index = 0; shown = -1; exo.stop(); exo.clearMediaItems(); expanded = false; watching = false; problem = null; more = null }
+    private fun clear() { Party.leave(); growing?.cancel(); queue = emptyList(); index = 0; shown = -1; exo.stop(); exo.clearMediaItems(); expanded = false; watching = false; problem = null; more = null }
 
     // ---------- words and relatives ----------
 
@@ -757,6 +689,6 @@ class PlaybackService : MediaSessionService() {
     private var watching: Job? = null
 
     override fun onGetSession(info: MediaSession.ControllerInfo) = session
-    override fun onTaskRemoved(rootIntent: Intent?) { if (Now.busy && Store.settings.afterClose && Now.official == null) Now.keep() else { Now.close(); pauseAllPlayersAndStopSelf() } }
+    override fun onTaskRemoved(rootIntent: Intent?) { if (Now.busy && Store.settings.afterClose) Now.keep() else { Now.close(); pauseAllPlayersAndStopSelf() } }
     override fun onDestroy() { watching?.cancel(); session?.release(); session = null; super.onDestroy() }
 }

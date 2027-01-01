@@ -1,5 +1,10 @@
 # Perubahan LumiTube TV
 
+## 1.1.1
+
+- Pemutar resmi YouTube dihapus seluruhnya. Semua video dan Shorts diputar di pemutar LumiTube lagi, tanpa iklan dan dengan semua tombol, kualitas, dan gerakannya
+- Video yang tetap ditolak YouTube (403) sesudah dicarikan alamat baru disebut dengan kata biasa. "Coba lagi" melanjutkan dari posisi yang sama
+
 ## 1.1.0
 
 - "Video tidak bisa diputar (403)" tidak lagi menjadi jalan buntu: kalau YouTube menolak pemutar LumiTube, video dilanjutkan dari posisi yang sama di pemutar resmi YouTube di dalam aplikasi

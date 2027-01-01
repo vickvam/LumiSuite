@@ -135,6 +135,9 @@ object Sources {
     }
 }
 
+/** Every new address was refused too */
+const val REFUSED = "YouTube sedang menolak video ini. Coba lagi beberapa saat lagi"
+
 /** What the server answered when it wouldn't send the video, if that's what went wrong */
 val PlaybackException.code: Int? @OptIn(UnstableApi::class) get() = generateSequence<Throwable>(this) { it.cause }.filterIsInstance<HttpDataSource.InvalidResponseCodeException>().firstOrNull()?.responseCode
 
@@ -209,16 +212,13 @@ object Now {
         exo = Sources.player(ctx)
         exo.addListener(object : Player.Listener {
             override fun onEvents(player: Player, events: Player.Events) {
-                if (official != null) return
                 playing = player.isPlaying
                 if (playing && Previews.id != null) Previews.stop()
                 loading = looking || player.playbackState == Player.STATE_BUFFERING
                 if (player.duration != C.TIME_UNSET) length = player.duration / 1000.0
                 tick()
             }
-            override fun onPlayWhenReadyChanged(on: Boolean, reason: Int) { official?.hold(on) }
             override fun onPlaybackStateChanged(state: Int) {
-                if (official != null) return
                 ended = state == Player.STATE_ENDED
                 if (state == Player.STATE_READY) problem = null
                 if (state == Player.STATE_BUFFERING && drawn && exo.playWhenReady && System.currentTimeMillis() - seekedAt > 4000) stalled()
@@ -242,48 +242,18 @@ object Now {
                 val t = System.currentTimeMillis()
                 if (exo.playbackState == Player.STATE_BUFFERING && exo.playWhenReady && !offline && !onAir && !looking && Store.online && exo.bufferedPosition == last) idle += t - since else idle = 0
                 last = exo.bufferedPosition; since = t
-                if (idle > 9000) { idle = 0; failedAt = at; if (retried++ < 2) { clip?.let { YouTube.refused(it.id) }; load(if (midway && !drawn) asked else at) } else give(if (midway && !drawn) asked else at) }
+                if (idle > 9000 && retried < 3) { idle = 0; retried++; failedAt = at; clip?.let { YouTube.refused(it.id) }; load(if (midway && !drawn) asked else at) }
                 if (exo.isPlaying) {
                     tick()
-                    mark()
+                    if (kotlin.math.abs(at - saved) > 15) { saved = at; clip?.let { c -> if (shownPlace == 0L && at > 3) { shownPlace = 1; Store.watched(c, at) } else Store.place(c, at) } }
                     // the next one is ready when this one ends
-                    if (BuildConfig.TV && !offline && !onAir && length > 0 && length - at < 25 && Store.settings.autoplay) upNext?.let { if (!Official.near) Ready.look(it) }
+                    if (BuildConfig.TV && !offline && !onAir && length > 0 && length - at < 25 && Store.settings.autoplay) upNext?.let(Ready::look)
                     if (sleepAt > 0 && System.currentTimeMillis() > sleepAt) { sleepAt = 0; exo.pause() }
                 }
                 delay(if (Store.fast) 500 else 200)
             }
         }
     }
-
-    private fun mark() { if (kotlin.math.abs(at - saved) > 15) { saved = at; clip?.let { c -> if (shownPlace == 0L && at > 3) { shownPlace = 1; Store.watched(c, at) } else Store.place(c, at) } } }
-
-    /** YouTube's own player has it, as YouTube wouldn't hand out the video itself. What the player here is told to do, that one does too. */
-    var official by mutableStateOf<OfficialPlayer?>(null); private set
-
-    private fun give(from: Double) {
-        val c = clip ?: return
-        android.util.Log.i("LumiTube", "pemutar resmi: ${c.id} dari $from")
-        job?.cancel(); looking = false; loading = false; problem = null; offline = false; drawn = false; playing = false; ended = false
-        caption = null; cues = emptyList(); ratio = 16f / 9; height = 0
-        official = OfficialPlayer(c.id, from.coerceAtLeast(0.0), c.short, ::heard).also { if (speed != 1f) it.speed(speed) }
-        exo.stop(); exo.clearMediaItems(); exo.play()
-        Previews.stop()
-    }
-
-    private fun heard(o: OfficialPlayer) {
-        if (official !== o) return
-        val over = o.ended && !ended
-        playing = o.playing; ended = o.ended; problem = o.problem
-        at = o.at; if (o.length > 0) length = o.length
-        if (exo.playWhenReady != o.going) exo.playWhenReady = o.going
-        if (playing) {
-            mark()
-            if (sleepAt > 0 && System.currentTimeMillis() > sleepAt) { sleepAt = 0; exo.pause() }
-        }
-        if (over) { if (loop) o.seek(0.0) else finished() }
-    }
-    /** Where it is this very moment */
-    val here get() = official?.at ?: (exo.currentPosition / 1000.0)
 
     private fun tick() {
         at = exo.currentPosition / 1000.0
@@ -335,7 +305,7 @@ object Now {
     fun follow(c: Clip, from: Double) { remember(); expanded = true; begin(c, from) }
 
     private fun begin(c: Clip, from: Double? = null) {
-        clip = c; official = null
+        clip = c
         if (lineup?.has(c.id) == false) lineup = null
         page = null; pageProblem = null; addresses = null; problem = null; ended = false; drawn = false
         caption = null; cues = emptyList(); chosen = 0; retried = 0; hurried = false
@@ -377,8 +347,6 @@ object Now {
     private fun load(from: Double) {
         val c = clip ?: return
         job?.cancel()
-        official = null
-        if (Official.near && Store.online && Downloads.find(c.id)?.done != true) return give(from)
         loading = true; looking = true
         job = Store.scope.launch {
             val d = Downloads.find(c.id)?.takeIf { it.done && chosen == 0 }
@@ -396,8 +364,6 @@ object Now {
                     ready?.first ?: Sources.online(a, height, item(c), plain)
                 }
             } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) {
-                if (Official.refusal(e)) Official.refused()
-                if (Store.online && !Official.cut(e)) { give(from); return@launch }
                 loading = false; looking = false
                 problem = whyNot(e)
                 return@launch
@@ -419,17 +385,14 @@ object Now {
         if (at > failedAt + 30) retried = 0
         failedAt = at
         // an address runs out after some hours or when the network changes, and YouTube refuses a new one now and then: look it up again
-        val most = if (code == 403) 2 else 3
-        if (retried < most && !offline) {
+        if (retried < 3 && !offline) {
             retried++
             if (code == 403) YouTube.refused(c.id) else YouTube.forget(c.id)
             load(if (midway && !drawn) asked else at)
-        } else if (Store.online && !offline && !Official.cut(e)) { if (code == 403) Official.refused(); give(if (midway && !drawn) asked else at) }
-        else { loading = false; problem = if (!Store.online && !offline) "Tidak ada koneksi internet" else "Video tidak bisa diputar" + (code?.let { " ($it)" } ?: "") }
+        } else { loading = false; problem = if (!Store.online && !offline) "Tidak ada koneksi internet" else if (code == 403) REFUSED else "Video tidak bisa diputar" + (code?.let { " ($it)" } ?: "") }
     }
 
-    /** From the start of all ways again, the app's own player first */
-    fun retry() { retried = 0; problem = null; official = null; Official.trust(); clip?.let { YouTube.refused(it.id) }; load(if (midway && !drawn) asked else at); if (page == null) loadPage() }
+    fun retry() { retried = 0; problem = null; clip?.let { YouTube.refused(it.id) }; load(if (midway && !drawn) asked else at); if (page == null) loadPage() }
 
     private fun finished() {
         remember()
@@ -439,16 +402,16 @@ object Now {
         if (lineup != null || Store.settings.autoplay) next()
     }
 
-    fun toggle() { if (!Party.may(if (exo.playWhenReady) "pause" else "play")) return; if (ended) { official?.seek(0.0) ?: exo.seekTo(0); exo.play() } else if (exo.playWhenReady) { exo.pause(); remember() } else exo.play() }
+    fun toggle() { if (!Party.may(if (exo.playWhenReady) "pause" else "play")) return; if (ended) { exo.seekTo(0); exo.play() } else if (exo.playWhenReady) { exo.pause(); remember() } else exo.play() }
     fun seek(to: Double) { if (Party.may("seek", to)) jump(to) }
-    fun jump(to: Double) { seekedAt = System.currentTimeMillis(); val t = to.coerceIn(0.0, if (length > 0) length else to); at = t; official?.let { return it.seek(t) }; exo.seekTo((t * 1000).toLong()) }
+    fun jump(to: Double) { seekedAt = System.currentTimeMillis(); val t = to.coerceIn(0.0, if (length > 0) length else to); at = t; exo.seekTo((t * 1000).toLong()) }
     val upNext: Clip? get() = lineup?.let { return it.after(clip?.id, again == Again.All) } ?: loose.firstOrNull() ?: page?.related?.firstOrNull { r -> !r.isShort && past.none { it.id == r.id } }
     val hasPrevious get() = lineup != null || past.isNotEmpty()
     fun next() { val n = upNext ?: return; if (!Party.mayPick(n)) return; val c = clip; remember(); c?.let { past.addLast(it); if (past.size > 50) past.removeFirst() }; loose = loose.drop(1); begin(n, if (n.id == c?.id) 0.0 else null) }
     fun previous() { if (Party.guest) return; val l = lineup; if (l != null) { val p = if (at > 5) null else l.before(clip?.id, again == Again.All); if (p == null) seek(0.0) else { remember(); begin(p, if (p.id == clip?.id) 0.0 else null) } } else if (at > 5 || past.isEmpty()) seek(0.0) else { val p = past.removeLast(); clip?.let { loose = listOf(it) + loose }; remember(); begin(p) } }
     fun add(c: Clip, first: Boolean) { lineup?.let { lineup = it.with(c, clip?.id, first); return }; loose = if (first) listOf(c) + loose.filter { it.id != c.id } else loose.filter { it.id != c.id } + c }
 
-    fun go(speed: Float) { this.speed = speed; official?.speed(speed); exo.setPlaybackSpeed(speed) }
+    fun go(speed: Float) { this.speed = speed; exo.setPlaybackSpeed(speed) }
     /** Twice as fast while a finger is held on the video. */
     fun hurry(on: Boolean) { hurried = on; exo.setPlaybackSpeed(if (on) 2f else speed) }
     fun toggleLoop() = repeat(if (loop) Again.Off else Again.One)
@@ -467,7 +430,7 @@ object Now {
         remember()
         job?.cancel()
         Party.leave()
-        expanded = false; onAir = false; looking = false; official = null; playing = false
+        expanded = false; onAir = false; looking = false
         clip = null; page = null; loose = emptyList(); lineup = null; listing = false; past.clear(); addresses = null; cues = emptyList(); loading = false
         exo.stop(); exo.clearMediaItems()
     }

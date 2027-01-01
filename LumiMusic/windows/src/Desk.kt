@@ -82,7 +82,7 @@ class SongSupply(private val id: String, private val picture: Boolean) : Supply(
         }
     }
     /** YouTube refuses an address now and then: another one is found, and it goes on from the same place. */
-    @Synchronized private fun another(e: IOException) { if (e !is HttpRefused || e.code != 403 && e.code != 410 || ++refusals > 3) throw e; YouTube.refused(id, from) }
+    @Synchronized private fun another(e: IOException) { if (e !is HttpRefused || e.code != 403 && e.code != 410 || ++refusals > 8) throw e; YouTube.refused(id, from) }
 
     override fun size(): Long { prepare(); return size }
     override fun from(at: Long): InputStream { prepare(); return file?.let { FileSupply(it).from(at) } ?: Reader(at) }

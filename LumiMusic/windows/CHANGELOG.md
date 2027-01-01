@@ -1,5 +1,10 @@
 # Perubahan
 
+## 1.1.1
+
+- Pemutar resmi YouTube dihapus seluruhnya. Semua lagu diputar di pemutar LumiMusic lagi, tanpa iklan, juga saat jendelanya ditutup
+- Data pemutar resmi yang tertinggal di komputer ikut dibersihkan
+
 ## 1.1.0
 
 - Kalau YouTube menolak pemutar LumiMusic, lagu dilanjutkan dari posisi yang sama di pemutar resmi YouTube di dalam aplikasi, bukan lagi berhenti dengan pesan "YouTube menolak lagu ini"

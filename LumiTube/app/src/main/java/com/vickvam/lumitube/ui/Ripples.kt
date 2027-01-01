@@ -145,7 +145,7 @@ object Shown {
     /** To the next Short or the one before, from the small window */
     var step: (Int) -> Unit = {}
     /** Goes on in a small window when you leave the app */
-    val leaves get() = Store.settings.pip && slot?.let { it.going && it.why == null && it.official == null } == true
+    val leaves get() = Store.settings.pip && slot?.let { it.going && it.why == null } == true
 }
 
 /** Shorts, one above the other. `bar`: how much the tabs cover below; `pip`: in the small window, the video alone. */
@@ -219,7 +219,6 @@ fun Ripples(deck: Deck, active: Boolean, nav: Nav, bar: Boolean, pip: Boolean = 
     LaunchedEffect(deck.busy) { if (!deck.busy) pulled = false }
     LaunchedEffect(base?.id, active) {
         if (base == null) return@LaunchedEffect
-        if (com.vickvam.lumitube.BuildConfig.BUILD_TYPE == "smoke") android.util.Log.i("LumiTube", "PEMUTAR halaman $index dari ${deck.clips.size} ${base.id} aktif=$active")
         if (active) Now.exo.pause()
         reels.settle(deck.clips, index, active)
         if (!active) return@LaunchedEffect
@@ -252,8 +251,6 @@ fun Ripples(deck: Deck, active: Boolean, nav: Nav, bar: Boolean, pip: Boolean = 
             val c = full(raw)
             val slot = reels.slot(i)
             val mine = slot.id == raw.id
-            val theirs = slot.official
-            if (mine && theirs != null && !pip) return@VerticalPager OfficialShort(theirs, slot.why, c, i == index && active, nav, { reels.retry(i) }, { by -> val to = index + by; if (to in deck.clips.indices) scope.launch { val n = index; delay(80); var k = 0; while (pager.isScrollInProgress && k++ < 20) delay(50); if (pager.currentPage == n) pager.animateScrollToPage(to) } }) { sheet = it }
             val view = LocalView.current
             val here = i == index
             val on by rememberUpdatedState(here)
@@ -323,44 +320,6 @@ fun Ripples(deck: Deck, active: Boolean, nav: Nav, bar: Boolean, pip: Boolean = 
     if (base != null && !pip) ReelSheet(sheet, full(base), reels, side, nav, { sheet = it }, { clear = true }, { h -> reels.choose(h, deck.clips, index) }) {
         // hidden: on to the next one
         scope.launch { if (index + 1 < deck.clips.size) pager.animateScrollToPage(index + 1) }
-    }
-}
-
-/** A Short in YouTube's own player. Everything of the app stands beside it; a swipe up or down still goes to another. */
-@Composable
-private fun OfficialShort(o: com.vickvam.lumitube.OfficialPlayer, why: String?, c: Clip, here: Boolean, nav: Nav, retry: () -> Unit, step: (Int) -> Unit, sheet: (String) -> Unit) = Column(Modifier.fillMaxSize().statusBarsPadding().padding(top = 56.dp)) {
-    val ctx = LocalContext.current
-    val go by rememberUpdatedState(step)
-    Box(Modifier.weight(1f).fillMaxWidth().pointerInput(o) {
-        awaitEachGesture {
-            val d = awaitFirstDown(false, androidx.compose.ui.input.pointer.PointerEventPass.Initial)
-            var by = Offset.Zero
-            while (true) {
-                val e = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
-                val t = e.changes.firstOrNull { it.id == d.id } ?: break
-                by = t.position - d.position
-                if (!t.pressed) break
-            }
-            // mostly the pages have followed the finger already; where YouTube's page keeps it to itself, they haven't
-            if (kotlin.math.abs(by.y) > 56.dp.toPx() && kotlin.math.abs(by.y) > kotlin.math.abs(by.x) * 1.6f) go(if (by.y < 0) 1 else -1)
-        }
-    }, Alignment.Center) {
-        if (why != null) OfficialFailed(c.id, why, retry)
-        // without the focus: taken from a page that leaves, it would draw that page back
-        else if (here) OfficialView(o, Modifier.fillMaxSize(), focus = false)
-        else FirstPicture(c.id, Modifier.fillMaxSize())
-    }
-    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 6.dp)) {
-        if (c.channel.isNotEmpty()) Row(Modifier.clip(CircleShape).clickable(enabled = c.channelId.isNotEmpty()) { nav.go(Place.Of(c.channelId)) }, verticalAlignment = Alignment.CenterVertically) { Avatar(c.avatar, 28.dp, c.channel); Text(c.channel, Modifier.padding(horizontal = 9.dp), Color.White, style = Type.head, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-        Text(c.title, Modifier.padding(top = 4.dp).clickable { sheet("about") }, Color.White, style = Type.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text("Lewat pemutar resmi YouTube", color = Color(0xFFB9D9F5), style = Type.small)
-        Row(Modifier.fillMaxWidth().padding(top = 2.dp), Arrangement.SpaceBetween) {
-            Side(Icons.Rounded.Favorite, "Suka", if (Store.isLiked(c.id)) Color(0xFF52CDFF) else Color.White) { Store.toggleLike(c) }
-            Side(Icons.AutoMirrored.Rounded.Comment, "Komentar", Color.White) { sheet("comments") }
-            Side(Icons.AutoMirrored.Rounded.PlaylistAdd, "Simpan", if (Store.kept(c.id)) Color(0xFF52CDFF) else Color.White) { nav.save(c) }
-            Side(Icons.Rounded.Share, "Bagikan", Color.White) { share(ctx, c) }
-            Side(Icons.Rounded.MoreVert, "Lainnya", Color.White) { sheet("menu") }
-        }
     }
 }
 
