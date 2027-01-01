@@ -98,6 +98,8 @@ class OfficialPlayer(val id: String, from: Double, val short: Boolean = false, p
                 val now = System.currentTimeMillis()
                 val s = m.optInt("state", -1)
                 ready = true
+                // what was ordered while the page was still on its way
+                if (t == "siap") { if (going) order("play()") else if (s == 1) order("pause()") }
                 playing = s == 1
                 m.optDouble("length", 0.0).let { if (it > 0) length = it }
                 // what it says right after an order is still from before
