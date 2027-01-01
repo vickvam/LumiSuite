@@ -1,30 +1,39 @@
-01-01 19:01:15.063  6391  6391 I LumiTube: pemutar resmi: aqz-KE-bpKQ dari 0.0
-01-01 19:01:16.297  6391  6391 I chromium: [INFO:CONSOLE(25)] "PEMUTAR aqz-KE-bpKQ siap, dari https://com.vickvam.lumitube, mulai 0", source: https://com.vickvam.lumitube/ (25)
-01-01 19:01:16.298  6391  6391 I chromium: [INFO:CONSOLE(19)] "PEMUTAR aqz-KE-bpKQ keadaan 1 detik 0.0", source: https://com.vickvam.lumitube/ (19)
-01-01 19:01:32.099  6391  6391 I chromium: [INFO:CONSOLE(19)] "PEMUTAR aqz-KE-bpKQ keadaan 2 detik 15.8", source: https://com.vickvam.lumitube/ (19)
-01-01 19:01:34.170  6391  6391 I chromium: [INFO:CONSOLE(19)] "PEMUTAR aqz-KE-bpKQ keadaan 1 detik 15.8", source: https://com.vickvam.lumitube/ (19)
-01-01 19:01:51.518  6391  6391 I chromium: [INFO:CONSOLE(25)] "PEMUTAR aqz-KE-bpKQ siap, dari https://com.vickvam.lumitube, mulai 29", source: https://com.vickvam.lumitube/ (25)
-01-01 19:01:51.519  6391  6391 I chromium: [INFO:CONSOLE(19)] "PEMUTAR aqz-KE-bpKQ keadaan 1 detik 29.0", source: https://com.vickvam.lumitube/ (19)
-01-01 19:01:55.694  6391  6391 I chromium: [INFO:CONSOLE(19)] "PEMUTAR aqz-KE-bpKQ keadaan 2 detik 33.3", source: https://com.vickvam.lumitube/ (19)
-01-01 19:01:58.441  6391  6391 I chromium: [INFO:CONSOLE(19)] "PEMUTAR aqz-KE-bpKQ keadaan 1 detik 33.3", source: https://com.vickvam.lumitube/ (19)
-01-01 19:02:05.118  6391  6391 I chromium: [INFO:CONSOLE(19)] "PEMUTAR aqz-KE-bpKQ keadaan 0 detik 40.0", source: https://com.vickvam.lumitube/ (19)
-01-01 19:02:05.120  6391  6391 I LumiTube: pemutar resmi: brLbwajyGNI dari 0.0
-01-01 19:02:05.961  6391  6391 I chromium: [INFO:CONSOLE(25)] "PEMUTAR brLbwajyGNI siap, dari https://com.vickvam.lumitube, mulai 0", source: https://com.vickvam.lumitube/ (25)
-01-01 19:02:05.961  6391  6391 I chromium: [INFO:CONSOLE(19)] "PEMUTAR brLbwajyGNI keadaan 1 detik 0.0", source: https://com.vickvam.lumitube/ (19)
-01-01 19:02:11.039  6391  6391 I LumiTube: pemutar resmi: f7NwyBnIRTE dari 0.0
-01-01 19:02:11.839  6391  6391 I chromium: [INFO:CONSOLE(25)] "PEMUTAR f7NwyBnIRTE siap, dari https://com.vickvam.lumitube, mulai 0", source: https://com.vickvam.lumitube/ (25)
-01-01 19:02:11.839  6391  6391 I chromium: [INFO:CONSOLE(19)] "PEMUTAR f7NwyBnIRTE keadaan 1 detik 0.0", source: https://com.vickvam.lumitube/ (19)
-01-01 19:02:51.574  6391  6391 I chromium: [INFO:CONSOLE(19)] "PEMUTAR f7NwyBnIRTE keadaan 0 detik 40.0", source: https://com.vickvam.lumitube/ (19)
-01-01 19:02:51.576  6391  6391 I LumiTube: pemutar resmi: vE57fPUAQh0 dari 0.0
-01-01 19:02:52.243  6391  6391 I chromium: [INFO:CONSOLE(25)] "PEMUTAR vE57fPUAQh0 siap, dari https://com.vickvam.lumitube, mulai 0", source: https://com.vickvam.lumitube/ (25)
-01-01 19:02:52.243  6391  6391 I chromium: [INFO:CONSOLE(19)] "PEMUTAR vE57fPUAQh0 keadaan 1 detik 0.0", source: https://com.vickvam.lumitube/ (19)
-01-01 19:03:04.243  6391  6391 I LumiTube: pemutar resmi: TERTUTUP123 dari 0.0
-01-01 19:03:04.936  6391  6391 I chromium: [INFO:CONSOLE(25)] "PEMUTAR TERTUTUP123 siap, dari https://com.vickvam.lumitube, mulai 0", source: https://com.vickvam.lumitube/ (25)
-01-01 19:03:04.936  6391  6391 W LumiTube: pemutar resmi menolak TERTUTUP123: 150
-01-01 19:03:17.265  6391  6391 I chromium: [INFO:CONSOLE(25)] "PEMUTAR tPEE9ZwTmy0 siap, dari https://com.vickvam.lumitube, mulai 0", source: https://com.vickvam.lumitube/ (25)
-01-01 19:03:17.265  6391  6391 I chromium: [INFO:CONSOLE(19)] "PEMUTAR tPEE9ZwTmy0 keadaan 1 detik 0.0", source: https://com.vickvam.lumitube/ (19)
-01-01 19:03:37.905  6391  6391 I chromium: [INFO:CONSOLE(25)] "PEMUTAR FpeAeI3vfek siap, dari https://com.vickvam.lumitube, mulai 0", source: https://com.vickvam.lumitube/ (25)
-01-01 19:03:37.906  6391  6391 I chromium: [INFO:CONSOLE(19)] "PEMUTAR FpeAeI3vfek keadaan 1 detik 0.0", source: https://com.vickvam.lumitube/ (19)
-01-01 19:03:55.629  6391  6391 I chromium: [INFO:CONSOLE(25)] "PEMUTAR RuLixwZ3y5w siap, dari https://com.vickvam.lumitube, mulai 0", source: https://com.vickvam.lumitube/ (25)
-01-01 19:03:55.629  6391  6391 I chromium: [INFO:CONSOLE(19)] "PEMUTAR RuLixwZ3y5w keadaan 1 detik 0.0", source: https://com.vickvam.lumitube/ (19)
-01-01 19:04:31.682  6391  6391 I LumiTube: pemutar resmi: jNQXAC9IVRw dari 0.0
+01-01 19:46:18.311  5835  5835 I LumiTube: pemutar resmi: aqz-KE-bpKQ dari 0.0
+01-01 19:46:19.187  5835  5835 I chromium: [INFO:CONSOLE(25)] "PEMUTAR aqz-KE-bpKQ siap, dari https://com.vickvam.lumitube, mulai 0", source: https://com.vickvam.lumitube/ (25)
+01-01 19:46:19.187  5835  5835 I chromium: [INFO:CONSOLE(19)] "PEMUTAR aqz-KE-bpKQ keadaan 1 detik 0.0", source: https://com.vickvam.lumitube/ (19)
+01-01 19:46:35.987  5835  5835 I chromium: [INFO:CONSOLE(19)] "PEMUTAR aqz-KE-bpKQ keadaan 2 detik 17.0", source: https://com.vickvam.lumitube/ (19)
+01-01 19:46:38.099  5835  5835 I chromium: [INFO:CONSOLE(19)] "PEMUTAR aqz-KE-bpKQ keadaan 1 detik 17.0", source: https://com.vickvam.lumitube/ (19)
+01-01 19:46:55.385  5835  5835 I chromium: [INFO:CONSOLE(25)] "PEMUTAR aqz-KE-bpKQ siap, dari https://com.vickvam.lumitube, mulai 30", source: https://com.vickvam.lumitube/ (25)
+01-01 19:46:55.389  5835  5835 I chromium: [INFO:CONSOLE(19)] "PEMUTAR aqz-KE-bpKQ keadaan 1 detik 30.0", source: https://com.vickvam.lumitube/ (19)
+01-01 19:46:59.951  5835  5835 I chromium: [INFO:CONSOLE(19)] "PEMUTAR aqz-KE-bpKQ keadaan 2 detik 34.3", source: https://com.vickvam.lumitube/ (19)
+01-01 19:47:02.386  5835  5835 I chromium: [INFO:CONSOLE(19)] "PEMUTAR aqz-KE-bpKQ keadaan 1 detik 34.3", source: https://com.vickvam.lumitube/ (19)
+01-01 19:47:08.235  5835  5835 I chromium: [INFO:CONSOLE(19)] "PEMUTAR aqz-KE-bpKQ keadaan 0 detik 40.0", source: https://com.vickvam.lumitube/ (19)
+01-01 19:47:08.237  5835  5835 I LumiTube: pemutar resmi: -gL8UIlueWI dari 0.0
+01-01 19:47:09.136  5835  5835 I chromium: [INFO:CONSOLE(25)] "PEMUTAR -gL8UIlueWI siap, dari https://com.vickvam.lumitube, mulai 0", source: https://com.vickvam.lumitube/ (25)
+01-01 19:47:09.136  5835  5835 I chromium: [INFO:CONSOLE(19)] "PEMUTAR -gL8UIlueWI keadaan 1 detik 0.0", source: https://com.vickvam.lumitube/ (19)
+01-01 19:47:16.340  5835  5835 I LumiTube: pemutar resmi: 0-aaUwiacxY dari 0.0
+01-01 19:47:16.865  5835  5835 I chromium: [INFO:CONSOLE(25)] "PEMUTAR 0-aaUwiacxY siap, dari https://com.vickvam.lumitube, mulai 0", source: https://com.vickvam.lumitube/ (25)
+01-01 19:47:16.866  5835  5835 I chromium: [INFO:CONSOLE(19)] "PEMUTAR 0-aaUwiacxY keadaan 1 detik 0.0", source: https://com.vickvam.lumitube/ (19)
+01-01 19:47:56.709  5835  5835 I chromium: [INFO:CONSOLE(19)] "PEMUTAR 0-aaUwiacxY keadaan 0 detik 40.0", source: https://com.vickvam.lumitube/ (19)
+01-01 19:47:56.711  5835  5835 I LumiTube: pemutar resmi: 7PzOHnJvONU dari 0.0
+01-01 19:47:57.295  5835  5835 I chromium: [INFO:CONSOLE(25)] "PEMUTAR 7PzOHnJvONU siap, dari https://com.vickvam.lumitube, mulai 0", source: https://com.vickvam.lumitube/ (25)
+01-01 19:47:57.296  5835  5835 I chromium: [INFO:CONSOLE(19)] "PEMUTAR 7PzOHnJvONU keadaan 1 detik 0.0", source: https://com.vickvam.lumitube/ (19)
+01-01 19:48:09.876  5835  5835 I LumiTube: pemutar resmi: TERTUTUP123 dari 0.0
+01-01 19:48:10.786  5835  5835 I chromium: [INFO:CONSOLE(25)] "PEMUTAR TERTUTUP123 siap, dari https://com.vickvam.lumitube, mulai 0", source: https://com.vickvam.lumitube/ (25)
+01-01 19:48:10.787  5835  5835 W LumiTube: pemutar resmi menolak TERTUTUP123: 150
+01-01 19:48:22.358  5835  5835 I LumiTube: PEMUTAR halaman 0 dari 1 tPEE9ZwTmy0 aktif=true
+01-01 19:48:23.012  5835  5835 I chromium: [INFO:CONSOLE(25)] "PEMUTAR tPEE9ZwTmy0 siap, dari https://com.vickvam.lumitube, mulai 0", source: https://com.vickvam.lumitube/ (25)
+01-01 19:48:23.013  5835  5835 I chromium: [INFO:CONSOLE(19)] "PEMUTAR tPEE9ZwTmy0 keadaan 1 detik 0.0", source: https://com.vickvam.lumitube/ (19)
+01-01 19:48:35.554  5835  5835 I LumiTube: PEMUTAR halaman 1 dari 12 GD0tqRdxFjk aktif=true
+01-01 19:48:36.260  5835  5835 I chromium: [INFO:CONSOLE(25)] "PEMUTAR GD0tqRdxFjk siap, dari https://com.vickvam.lumitube, mulai 0", source: https://com.vickvam.lumitube/ (25)
+01-01 19:48:36.260  5835  5835 I chromium: [INFO:CONSOLE(19)] "PEMUTAR GD0tqRdxFjk keadaan 1 detik 0.0", source: https://com.vickvam.lumitube/ (19)
+01-01 19:48:42.241  5835  5835 I LumiTube: PEMUTAR halaman 0 dari 12 tPEE9ZwTmy0 aktif=true
+01-01 19:48:42.925  5835  5835 I chromium: [INFO:CONSOLE(25)] "PEMUTAR tPEE9ZwTmy0 siap, dari https://com.vickvam.lumitube, mulai 0", source: https://com.vickvam.lumitube/ (25)
+01-01 19:48:42.925  5835  5835 I chromium: [INFO:CONSOLE(19)] "PEMUTAR tPEE9ZwTmy0 keadaan 1 detik 0.0", source: https://com.vickvam.lumitube/ (19)
+01-01 19:49:00.690  5835  5835 I LumiTube: PEMUTAR halaman 0 dari 9 Hp2TuWXwtaY aktif=true
+01-01 19:49:01.333  5835  5835 I chromium: [INFO:CONSOLE(25)] "PEMUTAR Hp2TuWXwtaY siap, dari https://com.vickvam.lumitube, mulai 0", source: https://com.vickvam.lumitube/ (25)
+01-01 19:49:01.334  5835  5835 I chromium: [INFO:CONSOLE(19)] "PEMUTAR Hp2TuWXwtaY keadaan 1 detik 0.0", source: https://com.vickvam.lumitube/ (19)
+01-01 19:49:17.056  5835  5835 I LumiTube: PEMUTAR halaman 1 dari 9 GD0tqRdxFjk aktif=true
+01-01 19:49:17.736  5835  5835 I chromium: [INFO:CONSOLE(25)] "PEMUTAR GD0tqRdxFjk siap, dari https://com.vickvam.lumitube, mulai 0", source: https://com.vickvam.lumitube/ (25)
+01-01 19:49:17.737  5835  5835 I chromium: [INFO:CONSOLE(19)] "PEMUTAR GD0tqRdxFjk keadaan 1 detik 0.0", source: https://com.vickvam.lumitube/ (19)
+01-01 19:49:37.618  5835  5835 I LumiTube: pemutar resmi: jNQXAC9IVRw dari 0.0
