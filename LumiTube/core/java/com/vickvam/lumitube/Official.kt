@@ -92,7 +92,7 @@ class OfficialPlayer(val id: String, from: Double, val short: Boolean = false, p
     fun hear(said: String) {
         val m = runCatching { JSONObject(said) }.getOrNull() ?: return
         when (val t = m.optString("t")) {
-            "galat" -> { val code = m.optInt("code"); barred = code == 101 || code == 150; fail(Official.why(code)) }
+            "galat" -> { val code = m.optInt("code"); android.util.Log.w("LumiTube", "pemutar resmi menolak $id: $code"); barred = code == 101 || code == 150; fail(Official.why(code)) }
             "siap", "ubah", "detik" -> {
                 val now = System.currentTimeMillis()
                 val s = m.optInt("state", -1)
