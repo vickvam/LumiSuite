@@ -1,27 +1,27 @@
-01-01 19:02:14.417  6290  6290 W LumiMusic: failed jNQXAC9IVRw ERROR_CODE_IO_UNSPECIFIED: zt0: Source error
-01-01 19:02:14.762  6290  6290 W LumiMusic: failed jNQXAC9IVRw ERROR_CODE_IO_UNSPECIFIED: zt0: Source error
-01-01 19:02:14.762  6290  6290 I LumiMusic: pemutar resmi: jNQXAC9IVRw dari 0.0
-01-01 19:02:15.549  6290  6290 I chromium: [INFO:CONSOLE(25)] "PEMUTAR jNQXAC9IVRw siap, dari https://com.vickvam.lumimusic, mulai 0", source: https://com.vickvam.lumimusic/ (25)
-01-01 19:02:15.549  6290  6290 I chromium: [INFO:CONSOLE(19)] "PEMUTAR jNQXAC9IVRw keadaan 1 detik 0.0", source: https://com.vickvam.lumimusic/ (19)
-01-01 19:02:43.947  6290  6290 I chromium: [INFO:CONSOLE(19)] "PEMUTAR jNQXAC9IVRw keadaan 2 detik 28.5", source: https://com.vickvam.lumimusic/ (19)
-01-01 19:02:46.970  6290  6290 I chromium: [INFO:CONSOLE(19)] "PEMUTAR jNQXAC9IVRw keadaan 1 detik 28.5", source: https://com.vickvam.lumimusic/ (19)
-01-01 19:02:58.399  6290  6290 I chromium: [INFO:CONSOLE(19)] "PEMUTAR jNQXAC9IVRw keadaan 0 detik 40.0", source: https://com.vickvam.lumimusic/ (19)
-01-01 19:02:58.400  6290  6290 I LumiMusic: pemutar resmi: ChPfwUT52Nc dari 0.0
-01-01 19:02:58.899  6290  6290 I chromium: [INFO:CONSOLE(25)] "PEMUTAR ChPfwUT52Nc siap, dari https://com.vickvam.lumimusic, mulai 0", source: https://com.vickvam.lumimusic/ (25)
-01-01 19:02:58.899  6290  6290 I chromium: [INFO:CONSOLE(19)] "PEMUTAR ChPfwUT52Nc keadaan 1 detik 0.0", source: https://com.vickvam.lumimusic/ (19)
-01-01 19:03:38.749  6290  6290 I chromium: [INFO:CONSOLE(19)] "PEMUTAR ChPfwUT52Nc keadaan 0 detik 40.0", source: https://com.vickvam.lumimusic/ (19)
-01-01 19:03:38.751  6290  6290 I LumiMusic: pemutar resmi: 9d9G1DAi26c dari 0.0
-01-01 19:03:39.430  6290  6290 I chromium: [INFO:CONSOLE(25)] "PEMUTAR 9d9G1DAi26c siap, dari https://com.vickvam.lumimusic, mulai 0", source: https://com.vickvam.lumimusic/ (25)
-01-01 19:03:39.430  6290  6290 I chromium: [INFO:CONSOLE(19)] "PEMUTAR 9d9G1DAi26c keadaan 1 detik 0.0", source: https://com.vickvam.lumimusic/ (19)
-01-01 19:03:44.436  6290  6290 I chromium: [INFO:CONSOLE(19)] "PEMUTAR 9d9G1DAi26c keadaan 2 detik 5.0", source: https://com.vickvam.lumimusic/ (19)
-01-01 19:03:46.509  6290  6290 I chromium: [INFO:CONSOLE(19)] "PEMUTAR 9d9G1DAi26c keadaan 1 detik 5.0", source: https://com.vickvam.lumimusic/ (19)
-01-01 19:04:21.030  6290  6290 I chromium: [INFO:CONSOLE(19)] "PEMUTAR 9d9G1DAi26c keadaan 0 detik 40.0", source: https://com.vickvam.lumimusic/ (19)
-01-01 19:04:21.032  6290  6290 I LumiMusic: pemutar resmi: k9nGyW2YLQA dari 0.0
-01-01 19:04:21.737  6290  6290 I chromium: [INFO:CONSOLE(25)] "PEMUTAR k9nGyW2YLQA siap, dari https://com.vickvam.lumimusic, mulai 0", source: https://com.vickvam.lumimusic/ (25)
-01-01 19:04:21.737  6290  6290 I chromium: [INFO:CONSOLE(19)] "PEMUTAR k9nGyW2YLQA keadaan 1 detik 0.0", source: https://com.vickvam.lumimusic/ (19)
-01-01 19:04:30.597  6290  6290 I LumiMusic: pemutar resmi: qVUq8CSgH3c dari 0.0
-01-01 19:04:31.101  6290  6290 I chromium: [INFO:CONSOLE(25)] "PEMUTAR qVUq8CSgH3c siap, dari https://com.vickvam.lumimusic, mulai 0", source: https://com.vickvam.lumimusic/ (25)
-01-01 19:04:31.101  6290  6290 I chromium: [INFO:CONSOLE(19)] "PEMUTAR qVUq8CSgH3c keadaan 1 detik 0.0", source: https://com.vickvam.lumimusic/ (19)
-01-01 19:04:39.715  6290  6290 I LumiMusic: pemutar resmi: TERTUTUP123 dari 0.0
-01-01 19:04:40.312  6290  6290 I chromium: [INFO:CONSOLE(25)] "PEMUTAR TERTUTUP123 siap, dari https://com.vickvam.lumimusic, mulai 0", source: https://com.vickvam.lumimusic/ (25)
-01-01 19:04:40.312  6290  6290 W LumiMusic: pemutar resmi menolak TERTUTUP123: 150
+01-01 20:01:03.079  6463  6463 W LumiMusic: failed jNQXAC9IVRw ERROR_CODE_IO_UNSPECIFIED: zt0: Source error
+01-01 20:01:03.464  6463  6463 W LumiMusic: failed jNQXAC9IVRw ERROR_CODE_IO_UNSPECIFIED: zt0: Source error
+01-01 20:01:03.464  6463  6463 I LumiMusic: pemutar resmi: jNQXAC9IVRw dari 0.0
+01-01 20:01:04.458  6463  6463 I chromium: [INFO:CONSOLE(25)] "PEMUTAR jNQXAC9IVRw siap, dari https://com.vickvam.lumimusic, mulai 0", source: https://com.vickvam.lumimusic/ (25)
+01-01 20:01:04.458  6463  6463 I chromium: [INFO:CONSOLE(19)] "PEMUTAR jNQXAC9IVRw keadaan 1 detik 0.0", source: https://com.vickvam.lumimusic/ (19)
+01-01 20:01:37.838  6463  6463 I chromium: [INFO:CONSOLE(19)] "PEMUTAR jNQXAC9IVRw keadaan 2 detik 33.5", source: https://com.vickvam.lumimusic/ (19)
+01-01 20:01:40.906  6463  6463 I chromium: [INFO:CONSOLE(19)] "PEMUTAR jNQXAC9IVRw keadaan 1 detik 33.5", source: https://com.vickvam.lumimusic/ (19)
+01-01 20:01:47.307  6463  6463 I chromium: [INFO:CONSOLE(19)] "PEMUTAR jNQXAC9IVRw keadaan 0 detik 40.0", source: https://com.vickvam.lumimusic/ (19)
+01-01 20:01:47.308  6463  6463 I LumiMusic: pemutar resmi: J0FuEKL_2DM dari 0.0
+01-01 20:01:47.926  6463  6463 I chromium: [INFO:CONSOLE(25)] "PEMUTAR J0FuEKL_2DM siap, dari https://com.vickvam.lumimusic, mulai 0", source: https://com.vickvam.lumimusic/ (25)
+01-01 20:01:47.926  6463  6463 I chromium: [INFO:CONSOLE(19)] "PEMUTAR J0FuEKL_2DM keadaan 1 detik 0.0", source: https://com.vickvam.lumimusic/ (19)
+01-01 20:02:27.776  6463  6463 I chromium: [INFO:CONSOLE(19)] "PEMUTAR J0FuEKL_2DM keadaan 0 detik 40.0", source: https://com.vickvam.lumimusic/ (19)
+01-01 20:02:27.778  6463  6463 I LumiMusic: pemutar resmi: 1YPrhv2sdqI dari 0.0
+01-01 20:02:28.551  6463  6463 I chromium: [INFO:CONSOLE(25)] "PEMUTAR 1YPrhv2sdqI siap, dari https://com.vickvam.lumimusic, mulai 0", source: https://com.vickvam.lumimusic/ (25)
+01-01 20:02:28.551  6463  6463 I chromium: [INFO:CONSOLE(19)] "PEMUTAR 1YPrhv2sdqI keadaan 1 detik 0.0", source: https://com.vickvam.lumimusic/ (19)
+01-01 20:02:33.105  6463  6463 I chromium: [INFO:CONSOLE(19)] "PEMUTAR 1YPrhv2sdqI keadaan 2 detik 4.5", source: https://com.vickvam.lumimusic/ (19)
+01-01 20:02:35.752  6463  6463 I chromium: [INFO:CONSOLE(19)] "PEMUTAR 1YPrhv2sdqI keadaan 1 detik 4.5", source: https://com.vickvam.lumimusic/ (19)
+01-01 20:03:10.901  6463  6463 I chromium: [INFO:CONSOLE(19)] "PEMUTAR 1YPrhv2sdqI keadaan 0 detik 40.0", source: https://com.vickvam.lumimusic/ (19)
+01-01 20:03:10.902  6463  6463 I LumiMusic: pemutar resmi: p5YAF131WGA dari 0.0
+01-01 20:03:11.555  6463  6463 I chromium: [INFO:CONSOLE(25)] "PEMUTAR p5YAF131WGA siap, dari https://com.vickvam.lumimusic, mulai 0", source: https://com.vickvam.lumimusic/ (25)
+01-01 20:03:11.556  6463  6463 I chromium: [INFO:CONSOLE(19)] "PEMUTAR p5YAF131WGA keadaan 1 detik 0.0", source: https://com.vickvam.lumimusic/ (19)
+01-01 20:03:20.047  6463  6463 I LumiMusic: pemutar resmi: 4jm5Ajma0OQ dari 0.0
+01-01 20:03:20.628  6463  6463 I chromium: [INFO:CONSOLE(25)] "PEMUTAR 4jm5Ajma0OQ siap, dari https://com.vickvam.lumimusic, mulai 0", source: https://com.vickvam.lumimusic/ (25)
+01-01 20:03:20.628  6463  6463 I chromium: [INFO:CONSOLE(19)] "PEMUTAR 4jm5Ajma0OQ keadaan 1 detik 0.0", source: https://com.vickvam.lumimusic/ (19)
+01-01 20:03:29.249  6463  6463 I LumiMusic: pemutar resmi: TERTUTUP123 dari 0.0
+01-01 20:03:29.887  6463  6463 I chromium: [INFO:CONSOLE(25)] "PEMUTAR TERTUTUP123 siap, dari https://com.vickvam.lumimusic, mulai 0", source: https://com.vickvam.lumimusic/ (25)
+01-01 20:03:29.888  6463  6463 W LumiMusic: pemutar resmi menolak TERTUTUP123: 150
