@@ -76,17 +76,20 @@ fun HomePage(nav: Nav) {
         PullToRefreshBox(pulled, { pulled = true; page.go(true) { pulled = false } }, Modifier.fillMaxSize()) {
             when {
                 home != null -> LazyColumn(Modifier.fillMaxSize(), scroll, PaddingValues(top = top + 104.dp, bottom = BELOW)) {
-                    val heroes = home.heroes.filter(keep).ifEmpty { home.shelves.flatMap { it.films }.filter(keep).distinctBy { it.id }.take(4) }
+                    val heroes = home.heroes.filter(keep).noDisliked().ifEmpty { home.shelves.flatMap { it.films }.filter(keep).noDisliked().distinctBy { it.id }.take(4) }
                     if (heroes.isNotEmpty()) item("heroes$only") { Heroes(heroes, nav) }
                     val going = Store.going.filter { keep(it.film) }
                     if (going.isNotEmpty()) item("going") { Title("Lanjutkan Menonton"); LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) { items(going, { it.film.id }) { Going(it, nav, Modifier.animateItem()) } } }
-                    val shelves = home.shelves.map { it.copy(films = it.films.filter(keep)) }.filter { it.films.isNotEmpty() }
-                    shelves.take(2).forEachIndexed { i, s -> item("a$i") { ShelfRow(s, nav) } }
+                    // topics made out of what the user likes (and kept away from what they turned down)
+                    val liked = Store.mine.liked.seen().filter(keep).take(2)
+                    if (liked.isNotEmpty()) liked.forEach { f -> item("taste ${f.id}") { TasteShelf(f, home, nav, keep) } }
+                    else Store.mine.seen.firstOrNull { it.at > 120 }?.film?.takeIf(keep)?.let { f -> item("taste seen") { TasteShelf(f, home, nav, keep, "Karena Anda menonton") } }
+                    val shelves = home.shelves.map { it.copy(films = it.films.filter(keep).noDisliked()) }.filter { it.films.isNotEmpty() }
+                    shelves.take(2).forEachIndexed { i, s -> item("a$i") { ShelfRow(s, nav) { nav.go(Place.Topic(s.title, s.films)) } } }
                     if (only == 0) item("bottle") { BottleCard { bottle = true } }
-                    val list = Store.mine.list.filter(keep).seen()
+                    val list = Store.mine.list.filter(keep).seen().noDisliked()
                     if (list.isNotEmpty()) item("list") { ShelfRow(Shelf("Daftar Saya", list), nav) { nav.go(Place.Own("list")) } }
-                    because(home, keep)?.let { s -> item("because") { ShelfRow(s, nav) } }
-                    shelves.drop(2).forEachIndexed { i, s -> item("b$i") { ShelfRow(s, nav) } }
+                    shelves.drop(2).forEachIndexed { i, s -> item("b$i") { ShelfRow(s, nav) { nav.go(Place.Topic(s.title, s.films)) } } }
                     if (Catalog.free) item("free") { Text("Film di sini bebas ditonton dan dibagikan: film terbuka Blender Studio dan film yang hak ciptanya sudah habis. Katalog Anda sendiri bisa dipasang lewat folder api.", Modifier.padding(horizontal = 24.dp, vertical = 26.dp).fillMaxWidth(), water.soft, style = Type.small, textAlign = TextAlign.Center) }
                 }
                 page.problem != null -> Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = top + 120.dp)) { Trouble(page.problem!!) { page.go(true) } }
@@ -116,12 +119,24 @@ fun HomePage(nav: Nav) {
 
 @Composable fun rememberSaveableInt(key: String) = androidx.compose.runtime.saveable.rememberSaveable(key = null, inputs = arrayOf(key)) { mutableIntStateOf(0) }
 
-/** Films like the last one that was liked, or else seen */
-private fun because(h: Home, keep: (Film) -> Boolean): Shelf? {
-    val m = Store.mine
-    val f = m.liked.firstOrNull() ?: m.seen.firstOrNull { it.at > 120 }?.film ?: return null
-    val like = (h.heroes + h.shelves.flatMap { it.films }).distinctBy { it.id }.filter { it.id != f.id && keep(it) && m.rates[it.id] != Rate.No }.map { it to it.genres.count { g -> g in f.genres } }.filter { it.second > 0 }.sortedByDescending { it.second }.map { it.first }.take(12)
-    return if (like.size < 3) null else Shelf(if (m.liked.isNotEmpty()) "Karena Anda menyukai ${f.title}" else "Karena Anda menonton ${f.title}", like, RowStyle.Wide)
+/** A topic around one film: what the catalogue suggests for it, or what the home page has in its genres. */
+@Composable
+private fun TasteShelf(f: Film, home: Home, nav: Nav, keep: (Film) -> Boolean, prefix: String = "Karena Anda menyukai") {
+    val rel = remember(f.id) { Load.of("rec ${f.id}") { Catalog.source.related(f) } }.wake()
+    val pool = (rel.value.orEmpty() + home.heroes + home.shelves.flatMap { it.films }).distinctBy { it.id }
+    val fg = f.genres.map { it.trim().lowercase() }.filter { it.isNotEmpty() }.toSet()
+    val picks = pool.seen().filter { it.id != f.id && keep(it) && (fg.isEmpty() || it.genres.any { g -> g.trim().lowercase() in fg }) }.tasteFilter().take(12)
+    if (picks.size < 3) return
+    val title = "$prefix ${f.title}"
+    ShelfRow(Shelf(title, picks, RowStyle.Wide), nav) { nav.go(Place.Topic(title, picks)) }
+}
+
+@Composable
+fun TopicPage(topic: Place.Topic, nav: Nav) {
+    Column(Modifier.fillMaxSize()) {
+        Header(topic.title, nav.back)
+        Grid(topic.films.seen().noDisliked(), nav) { Empty("Belum ada film", "Topik ini masih kosong.") }
+    }
 }
 
 @Composable fun Title(text: String, more: (() -> Unit)? = null) = Row(Modifier.fillMaxWidth().then(if (more != null) Modifier.clickable(onClick = more) else Modifier).padding(start = 16.dp, end = 12.dp, top = 22.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) { Text(text, Modifier.weight(1f), water.text, style = Type.title, maxLines = 1, overflow = TextOverflow.Ellipsis); if (more != null) Sym(Icons.Rounded.ChevronRight, "Semua", 22.dp, water.soft) }

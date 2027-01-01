@@ -12,9 +12,10 @@ class MovieboxTest {
         assumeTrue(System.getenv("LIVE") == "1")
         val api = Api()
         val home = api.home()
-        println("LIVE MovieBox home: heroes=${home.heroes.size} shelves=${home.shelves.size}")
+        println("LIVE MovieBox home: heroes=${home.heroes.size} shelves=${home.shelves.map { it.title }}")
         assertTrue(home.heroes.isNotEmpty())
         assertTrue(home.shelves.isNotEmpty())
+        assertTrue(home.shelves.any { it.title == "Film Trending di Indonesia" })
 
         val genres = api.genres()
         println("LIVE MovieBox genres: ${genres.size} ${genres.take(6)}")
@@ -35,13 +36,24 @@ class MovieboxTest {
         assertTrue(found.isNotEmpty())
         val movie = found.firstOrNull { !it.series } ?: found.first()
         val details = api.details(movie.id)
-        println("LIVE MovieBox detail: ${details.film.title} ${details.film.year} cast=${details.film.cast.size}")
+        println("LIVE MovieBox detail: ${details.film.title} ${details.film.year} cast=${details.film.cast.size} about=${details.film.about.take(60)}")
         assertTrue(details.film.title.isNotBlank())
+        assertTrue(details.film.about.isNotBlank())
+
+        val related = api.related(movie)
+        println("LIVE MovieBox related: ${related.size} ${related.take(3).map { it.title }}")
+        assertTrue(related.isNotEmpty())
+        assertTrue(related.none { it.id == movie.id })
+
+        val adult = api.search("18+")
+        println("LIVE MovieBox adult hidden: ${adult.size} ${adult.take(3).map { it.title to it.genres }}")
+        assertTrue(adult.none { f -> f.genres.any { it.lowercase() in setOf("adult", "erotis", "panas", "xxx") } })
 
         val play = api.stream(movie.id, null)
-        println("LIVE MovieBox stream: videos=${play.videos.size} subs=${play.subtitles.size} heights=${play.videos.map { it.height }}")
+        println("LIVE MovieBox stream: videos=${play.videos.size} subs=${play.subtitles.size} langs=${play.subtitles.map { it.language }} heights=${play.videos.map { it.height }}")
         assertTrue(play.videos.isNotEmpty())
         assertTrue(play.headers["User-Agent"]?.isNotBlank() == true)
+        assertTrue(play.subtitles.any { it.language == "id" })
 
         val series = found.firstOrNull { it.series }
         if (series != null) {

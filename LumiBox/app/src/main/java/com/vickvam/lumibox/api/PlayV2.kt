@@ -71,7 +71,7 @@ internal object PlayV2 {
     )
     private val RETRY_REASONS = setOf("KEY_MISSING", "KEY_EXPIRED_OR_NOT_FOUND", "IP_MISMATCH", "SITE_MISMATCH")
 
-    data class Stream(val id: String, val url: String, val resolution: Int, val format: String, val size: Long, val signKey: String, val signCookie: String)
+    data class Stream(val id: String, val url: String, val resolution: Int, val format: String, val size: Long, val signKey: String, val signCookie: String, val vip: Boolean = false)
     data class Caption(val language: String, val name: String, val url: String)
     data class Play(val streams: List<Stream>, val captions: List<Caption>, val restricted: Boolean = false)
     private data class Session(val kid: String, val site: String, val expiresAt: Long, val offsetMs: Long, val aesKey: ByteArray, val signKey: ByteArray)
@@ -99,7 +99,16 @@ internal object PlayV2 {
         if (!movie) entries += "ep" to episode.coerceAtLeast(1).toString()
         entries += "streamSignType" to "1"
 
-        val body = fetchPlay(entries, referer) ?: return null
+        var body = fetchPlay(entries, referer) ?: return null
+        // the play service sometimes answers with a signed link made long ago, which the media host refuses;
+        // ask again (with a fresh query so a cache can't hand out the same old link) until it is recent
+        var attempt = 0
+        while (stale(body) && attempt < 2) {
+            attempt++
+            runCatching { Thread.sleep(280) }
+            val extra = entries + ("_" to (System.currentTimeMillis().toString() + attempt.toString().last()))
+            body = fetchPlay(extra, referer) ?: body
+        }
         val code = body.optInt("code", -1)
         val data = body.optJSONObject("data")
         if (code != 0) return Play(emptyList(), emptyList(), restricted = data?.optBoolean("limited", false) == true)
@@ -113,11 +122,25 @@ internal object PlayV2 {
         return Play(streams, captions)
     }
 
+    /** The play answer carries links signed at some time `t`; an old `t` is refused by the media host. */
+    private fun stale(body: JSONObject, mostAge: Long = 420L): Boolean {
+        val data = body.optJSONObject("data") ?: return false
+        val urls = mutableListOf<String>()
+        listOf("streams", "hls", "dash").forEach { key ->
+            val arr = data.optJSONArray(key) ?: return@forEach
+            for (i in 0 until arr.length()) arr.optJSONObject(i)?.optString("url")?.let { urls += it }
+        }
+        if (urls.isEmpty()) return false
+        val now = System.currentTimeMillis() / 1000L
+        val ages = urls.mapNotNull { Regex("[?&]t=(\\d+)").find(it)?.groupValues?.getOrNull(1)?.toLongOrNull() }
+        return ages.isNotEmpty() && ages.all { now - it > mostAge }
+    }
+
     private fun streams(data: JSONObject, movie: Boolean): List<Stream> {
         val all = mutableListOf<JSONObject>()
         listOf("streams", "hls", "dash").forEach { key ->
             val arr = data.optJSONArray(key) ?: return@forEach
-            for (i in 0 until arr.length()) arr.optJSONObject(i)?.let { o -> if (!o.optBoolean("vipLocked", false)) all += o }
+            for (i in 0 until arr.length()) arr.optJSONObject(i)?.let { all += it }
         }
         val raw = all.filter { o ->
             val url = o.optString("url").trim()
@@ -155,13 +178,15 @@ internal object PlayV2 {
                 size = o.optString("size").trim().toLongOrNull() ?: 0L,
                 signKey = o.optString("signHeaderKey").trim(),
                 signCookie = o.optString("signCookie").trim(),
+                vip = o.optBoolean("vipLocked", false),
             )
         }
         return out.sortedWith(
             compareByDescending<Stream> { it.format == "MP4" }
+                .thenBy { it.vip }
                 .thenByDescending { it.resolution }
                 .thenByDescending { it.size }
-        ).take(10)
+        ).take(12)
     }
 
     /** The site trailer / notice clip is the same 22 second file for every title. */

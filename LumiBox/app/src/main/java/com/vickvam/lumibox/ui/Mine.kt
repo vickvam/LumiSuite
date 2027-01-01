@@ -171,7 +171,6 @@ fun FindPage(nav: Nav) {
     var found by remember { mutableStateOf<List<Film>?>(null) }
     var problem by remember { mutableStateOf<String?>(null) }
     var again by remember { mutableIntStateOf(0) }
-    val popular = remember { Load.of("popular") { Catalog.source.popular() } }.wake()
     val focus = remember { FocusRequester() }
     val keys = LocalSoftwareKeyboardController.current
     var fresh by rememberSaveable { mutableStateOf(true) }
@@ -199,9 +198,7 @@ fun FindPage(nav: Nav) {
             else LazyColumn(contentPadding = PaddingValues(bottom = BELOW)) {
                 val past = Store.mine.searches
                 if (past.isNotEmpty()) item("past") { Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 6.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) { past.forEach { q -> Pill(q, Icons.Rounded.History) { words = q; keys?.hide() } }; Pill("Bersihkan", Icons.Rounded.Close) { Store.update { it.copy(searches = emptyList()) } } } }
-                item("t") { Title("Paling banyak dicari") }
-                if (popular.value == null) item("w") { if (popular.problem != null) Trouble(popular.problem!!) { popular.go(true) } else Wait() }
-                items(popular.value.orEmpty().seen(), { it.id }) { f -> Row(Modifier.fillMaxWidth().combinedClickable(onLongClick = { nav.menu(f, false) }) { keep.open(f) }.padding(start = 16.dp, end = 6.dp, top = 5.dp, bottom = 5.dp), verticalAlignment = Alignment.CenterVertically) { Cover(f.wide ?: f.poster, Modifier.width(132.dp).aspectRatio(16f / 9), RoundedCornerShape(10.dp), f.title); Text(f.title, Modifier.weight(1f).padding(horizontal = 12.dp), water.text, style = Type.head, maxLines = 2, overflow = TextOverflow.Ellipsis); Tap(Icons.Rounded.PlayCircleOutline, "Putar ${f.title}", water.text, 30.dp) { keep.play(f, null, "") } } }
+                else item("hint") { Text("Ketik judul, genre, atau nama pemeran.", Modifier.padding(horizontal = 24.dp, vertical = 26.dp).fillMaxWidth(), water.soft, style = Type.body, textAlign = TextAlign.Center) }
             }
         }
     }

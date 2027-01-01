@@ -51,6 +51,8 @@ import kotlin.math.abs
 sealed interface Place {
     data class Of(val film: Film) : Place
     data class Genre(val name: String) : Place
+    /** A topic row of the home page, opened as its own list */
+    data class Topic(val title: String, val films: List<Film>) : Place
     data object Find : Place
     /** "downloads", "list", "liked", "history", "files" */
     data class Own(val list: String) : Place

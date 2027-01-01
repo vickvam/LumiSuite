@@ -8,9 +8,10 @@ LumiBox adalah tampilan, pemutar, dan pengelola koleksi. **Katalog bawaannya mem
 
 ## Yang bisa dilakukan
 
-- Beranda dengan poster besar, Lanjutkan Menonton, 10 Teratas, kategori, dan baris yang mengikuti selera
-- Klip: satu adegan dari tiap film, digeser ke atas
-- Baru & Populer, pencarian, Daftar Saya, penilaian, dan riwayat
+- Beranda dengan poster besar, Lanjutkan Menonton, 10 Teratas, kategori, dan topik yang mengikuti selera (termasuk Film Trending di Indonesia); judul topik bisa ditekan untuk melihat semua filmnya
+- Topik "Karena Anda menyukai …" dari film yang disukai; film 18+ disembunyikan dan film yang dinilai "Bukan seleraku" beserta yang serupa tidak muncul di saran
+- Pencarian, Daftar Saya, penilaian, dan riwayat
+- Bahasa Indonesia untuk topik, judul, deskripsi, genre, suasana, dan subtitle yang dipilih sendiri sejak awal
 - Halaman film dengan cuplikan tanpa suara, musim, episode, dan film serupa
 - Pemutar layar penuh: kecerahan, volume, kecepatan, kualitas, audio dan subtitel, kunci layar, timer tidur, lewati intro, dan episode berikutnya otomatis
 - Jendela kecil saat pindah ke aplikasi lain
@@ -27,7 +28,7 @@ Ciri khasnya: poster memantul di air, kecerahan dan volume yang diisi seperti ge
 | --- | --- |
 | Tahan poster | Ringkasan film dan pilihannya |
 | Tarik halaman film ke bawah | Menutupnya |
-| Geser Klip ke atas | Adegan berikutnya |
+| Geser Klip ke atas | Adegan berikutnya (bila katalog menyediakan Klip) |
 | Ketuk layar film | Menampilkan atau menyembunyikan tombol |
 | Ketuk dua kali di kiri / kanan | Mundur / maju 10 detik, ketuk lagi untuk menambah |
 | Geser naik turun di kiri / kanan | Kecerahan / volume |

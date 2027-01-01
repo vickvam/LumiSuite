@@ -1,5 +1,16 @@
 # Riwayat perubahan LumiBox
 
+## 1.2.0
+
+- Video tidak lagi ditolak dengan "Server menolak video ini": alamat yang sudah lama dari server MovieBox diminta ulang sampai baru, dan video VIP ikut diputar
+- Subtitle bahasa Indonesia sekarang diminta dan dipilih sendiri sejak awal, termasuk subtitle yang diberi kode `in_id` oleh MovieBox
+- Judul topik, judul film, deskripsi, genre, dan suasana tampil dalam bahasa Indonesia
+- Beranda punya topik "Film Trending di Indonesia"; semua judul topik bisa ditekan untuk membuka daftar filmnya
+- Topik "Karena Anda menyukai …" dibuat dari film yang Anda sukai; film yang dinilai "Bukan seleraku" beserta film bergenre serupa tidak lagi muncul di saran dan daftar serupa
+- Film dan serial 18+ tidak ditampilkan lagi
+- Tab Klip serta Baru & Populer dihapus; sekarang hanya Beranda dan Saya
+- Halaman pencarian tidak lagi menampilkan "Paling banyak dicari"
+
 ## 1.1.1
 
 - Alamat video sekarang diminta lewat beberapa host MovieBox; kalau satu host diblokir atau tidak menjawab di jaringan Anda, host lain dicoba sendiri

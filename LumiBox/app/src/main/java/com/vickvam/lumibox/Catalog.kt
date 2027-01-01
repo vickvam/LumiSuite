@@ -92,6 +92,8 @@ interface Source {
     suspend fun popular(): List<Film>
     suspend fun search(words: String): List<Film>
     suspend fun details(id: String): Details
+    /** Suggested from a film the user liked. Empty when the source has no such thing. */
+    suspend fun related(film: Film): List<Film> = emptyList()
     /** Asked for right before it plays, so an address may be valid for a short time only. `episode` is null for a film. */
     suspend fun stream(id: String, episode: String?): Stream
 }

@@ -38,6 +38,7 @@ class Api : Source {
     @Volatile private var lastHome: JSONObject? = null
     @Volatile private var lastHomeAt = 0L
     private val detailCache = ConcurrentHashMap<String, Cache>()
+    private val genreIds = ConcurrentHashMap<String, String>()
     private data class Cache(val at: Long, val data: JSONObject)
     private data class Reply(val status: Int, val json: JSONObject?, val user: String? = null, val cookies: List<String> = emptyList())
 
@@ -69,14 +70,20 @@ class Api : Source {
                 }
             } else if (type.startsWith("SUBJECTS")) {
                 val arr = op.optJSONArray("subjects") ?: continue
-                val title = op.optString("title").trim().ifEmpty { "Pilihan" }
+                val title = topic(op.optString("title").trim().ifEmpty { "Pilihan" })
                 val films = arr.list().mapNotNull { film(it) }.distinctBy { it.id }
                 if (films.isNotEmpty() && shelves.none { it.title == title }) shelves += Shelf(title, films)
             }
         }
+        // what is being watched on MovieBox right now, as its own topic
+        val trending = runCatching {
+            bff("/subject/trending", query = mapOf("page" to "1", "perPage" to "20"))
+                .optJSONObject("data")?.optJSONArray("subjectList")?.list()?.mapNotNull { film(it) }?.distinctBy { it.id }.orEmpty()
+        }.getOrElse { emptyList() }
+        if (trending.isNotEmpty()) shelves.add(0, Shelf("Film Trending di Indonesia", trending))
         if (heroes.isEmpty()) heroes += (shelves.firstOrNull()?.films ?: emptyList()).take(6)
         if (shelves.isEmpty() && heroes.isEmpty()) throw IOException("Katalog MovieBox sedang kosong. Coba lagi.")
-        Home(heroes, shelves.take(16))
+        Home(heroes, shelves.take(18))
     }
 
     override suspend fun genres(): List<String> = io {
@@ -93,8 +100,12 @@ class Api : Source {
                         val values = item.optJSONArray("filterVals") ?: continue
                         for (k in 0 until values.length()) {
                             val v = values.optJSONObject(k) ?: continue
-                            val name = v.optString("name").trim().ifEmpty { v.optString("id").trim() }
-                            if (name.isNotEmpty() && !name.equals("All", true)) out += name
+                            val id = v.optString("id").trim()
+                            val name = v.optString("name").trim().ifEmpty { id }
+                            if (name.isNotEmpty() && !id.equals("All", true) && !name.equals("Semua", true)) {
+                                out += name
+                                if (id.isNotEmpty()) genreIds[name] = id
+                            }
                         }
                     }
                 }
@@ -107,8 +118,9 @@ class Api : Source {
     override suspend fun genre(name: String): List<Film> = io {
         val out = mutableListOf<Film>()
         var ok = false
+        val id = genreIds[name] ?: name
         for (channel in listOf(1, 2)) {
-            runCatching { out += filter(channel, mapOf("genre" to name)); ok = true }
+            runCatching { out += filter(channel, mapOf("genre" to id)); ok = true }
         }
         if (!ok) throw IOException("Kategori $name belum bisa dimuat. Coba lagi.")
         out.distinctBy { it.id }.take(60)
@@ -183,17 +195,25 @@ class Api : Source {
         val mp4 = play.streams.filter { it.format == "MP4" }
         val chosen = if (mp4.isNotEmpty()) mp4 else play.streams
         val videos = chosen.map { Video(it.url, if (it.format == "MP4") it.resolution else 0) }.distinctBy { it.url }
-        val subtitles = play.captions.map { Subtitle(it.url, it.language, it.name) }
+        val subtitles = play.captions.map { caption ->
+            val tag = caption.language.trim().lowercase()
+            val indonesian = tag in setOf("id", "in", "ind", "in_id", "id_id", "indonesian")
+            Subtitle(caption.url, if (indonesian) "id" else caption.language, if (indonesian) "Bahasa Indonesia" else caption.name)
+        }.distinctBy { it.language to it.url }.sortedByDescending { it.language == "id" }
         val headers = linkedMapOf("User-Agent" to PlayV2.CDN_UA)
-        if (mp4.isEmpty()) {
-            chosen.firstOrNull { it.signKey.isNotBlank() && it.signCookie.isNotBlank() }?.let { headers[it.signKey] = it.signCookie }
-        }
+        chosen.firstOrNull { it.signKey.isNotBlank() && it.signCookie.isNotBlank() }?.let { headers[it.signKey] = it.signCookie }
         Stream(
             videos = videos,
             subtitles = subtitles,
             headers = headers,
             download = videos.any { it.height > 0 },
         )
+    }
+
+    override suspend fun related(film: Film): List<Film> = io {
+        val arr = bff("/subject/detail-rec", query = mapOf("subjectId" to film.id, "page" to "1", "perPage" to "16"))
+            .optJSONObject("data")?.optJSONArray("items") ?: return@io emptyList()
+        arr.list().mapNotNull { film(it) }.filter { it.id != film.id }.distinctBy { it.id }.take(16)
     }
 
     // ---------- the MovieBox web API ----------
@@ -296,7 +316,8 @@ class Api : Source {
                 .header("Referer", "https://moviebox.ph/")
                 .header("Origin", "https://moviebox.ph")
                 .header("X-Client-Info", JSONObject().put("timezone", TimeZone.getDefault().id).toString())
-                .header("X-Request-Lang", "en")
+                .header("X-Request-Lang", "id")
+                .header("Accept-Language", "id-ID,id;q=0.9,en;q=0.6")
             val now = token
             if (withToken && now != null) {
                 builder.header("Authorization", "Bearer $now").header("Cookie", "token=$now")
@@ -347,6 +368,14 @@ class Api : Source {
 
     // ---------- one subject as LumiBox knows it ----------
 
+    private fun adult(o: JSONObject, title: String, genres: List<String>): Boolean {
+        if (o.optBoolean("isPornographic", false)) return true
+        val g = genres.map { it.trim().lowercase() }
+        if (g.any { it in ADULT_GENRES }) return true
+        val t = title.lowercase()
+        return t.contains("xxx") || t.contains("18+") || t.contains(" adult") || t.startsWith("adult ") || t.contains("bokep")
+    }
+
     private fun film(o: JSONObject, wideOverride: String? = null): Film? {
         val id = o.optString("subjectId").trim()
         val title = o.optString("title").trim()
@@ -357,6 +386,7 @@ class Api : Source {
         val trailerCover = o.optJSONObject("trailer")?.optJSONObject("cover")?.optString("url")?.takeIf { it.startsWith("https://") }
         val wide = wideOverride ?: trailerCover ?: cover
         val genres = o.optString("genre").split(',').map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+        if (adult(o, title, genres)) return null
         val series = type == 2 || type == 7
         val seconds = o.optLong("duration", 0L)
         val minutes = if (!series && seconds > 0) (seconds / 60L).toInt().coerceAtLeast(1) else null
@@ -366,11 +396,9 @@ class Api : Source {
         val stars = o.optJSONArray("staffList") ?: o.optJSONArray("stars")
         val cast = stars?.list()?.filter { it.optInt("staffType", 1) == 1 }?.mapNotNull { it.optString("name").takeIf(String::isNotBlank) }?.distinct()?.take(12).orEmpty()
         val makers = stars?.list()?.filter { it.optInt("staffType", 1) != 1 }?.mapNotNull { it.optString("name").takeIf(String::isNotBlank) }?.distinct()?.take(6).orEmpty()
-        val adult = o.optBoolean("isPornographic", false) || title.contains("Adult", true)
         val age = when {
-            adult -> 18
-            genres.any { it.lowercase() in setOf("animation", "family", "kids") } -> 7
-            genres.any { it.equals("Horror", true) } -> 13
+            genres.any { it.lowercase() in setOf("animasi", "animation", "keluarga", "family", "anak", "kids") } -> 7
+            genres.any { it.equals("Kengerian", true) || it.equals("Horror", true) } -> 13
             else -> null
         }
         val path = o.optString("detailPath").trim()
@@ -398,19 +426,28 @@ class Api : Source {
         )
     }
 
+    /** Topic names of the catalogue, in Indonesian. */
+    private fun topic(raw: String): String {
+        val key = raw.trim()
+        SHELF_NAMES[key]?.let { return it }
+        var out = key
+        for ((en, id) in SHELF_WORDS) out = out.replace(Regex("\\b${Regex.escape(en)}\\b", RegexOption.IGNORE_CASE), id)
+        return out.replace(Regex("\\s+"), " ").trim().ifEmpty { "Pilihan" }
+    }
+
     private fun mood(genres: List<String>): List<String> {
         val out = LinkedHashSet<String>()
         for (g in genres) {
             val m = when (g.lowercase()) {
-                "action", "adventure", "thriller", "crime" -> "Menegangkan"
-                "comedy" -> "Lucu"
-                "romance" -> "Romantis"
+                "action", "adventure", "thriller", "crime", "tindakan", "petualangan", "cerita menegangkan", "kejahatan" -> "Menegangkan"
+                "comedy", "komedi" -> "Lucu"
+                "romance", "percintaan" -> "Romantis"
                 "drama" -> "Menyentuh"
-                "horror" -> "Menakutkan"
-                "animation", "family" -> "Ceria"
-                "fantasy", "sci-fi", "science fiction" -> "Ajaib"
-                "documentary", "history", "biography", "news" -> "Menarik"
-                "music", "musical" -> "Seru"
+                "horror", "kengerian" -> "Menakutkan"
+                "animation", "family", "animasi", "keluarga", "anak" -> "Ceria"
+                "fantasy", "sci-fi", "science fiction", "fantasi", "fiksi ilmiah" -> "Ajaib"
+                "documentary", "history", "biography", "news", "dokumenter", "sejarah", "biografi", "berita" -> "Menarik"
+                "music", "musical", "musik", "musikal" -> "Seru"
                 else -> null
             }
             if (m != null) out += m
@@ -420,4 +457,57 @@ class Api : Source {
     }
 
     private fun JSONArray.list(): List<JSONObject> = (0 until length()).mapNotNull { optJSONObject(it) }
+
+    private companion object {
+        val ADULT_GENRES = setOf("adult", "erotis", "erotic", "panas", "xxx", "dewasa", "18+", "porn", "bokep", "seksi", "sexy")
+        val SHELF_NAMES = mapOf(
+            "Popular Series" to "Serial Populer",
+            "Popular Movie" to "Film Populer",
+            "Nollywood Movie" to "Film Nollywood",
+            "Adult Animation" to "Animasi untuk Dewasa",
+            "Epic Fantasy" to "Fantasi Epik",
+            "Comedy" to "Komedi",
+            "Teen Romance" to "Romansa Remaja",
+            "Categories" to "Kategori",
+            "Superhero Series" to "Serial Superhero",
+            "BL Story" to "Kisah BL",
+            "Action&Thriller" to "Aksi & Menegangkan",
+            "Teen Fantasy" to "Fantasi Remaja",
+            "K-Drama" to "Drama Korea",
+            "C-Drama" to "Drama Cina",
+            "Anime[English Dubbed]" to "Anime [Sulih Suara Inggris]",
+            "Action Movies" to "Film Aksi",
+            "Action Movie" to "Film Aksi",
+            "Rotating Movie" to "Film Pilihan",
+            "New Releases 2026" to "Rilis Baru 2026",
+            "Hot Returnings 2026" to "Kembali Populer 2026",
+            "Horror Movies" to "Film Horor",
+            "Romantic Movie" to "Film Romantis",
+            "Trending Short Drama" to "Drama Pendek Trending",
+            "Must-watch Black Shows" to "Serial Wajib Tonton",
+            "Classic Anime" to "Anime Klasik",
+            "Classic Series" to "Serial Klasik",
+            "Global Hits" to "Hits Global",
+            "Seasonal Anime" to "Anime Musiman",
+            "Trending Music Videos" to "Video Musik Trending",
+            "Early Learning Songs" to "Lagu Belajar Anak",
+            "Kids and Family Movie Picks" to "Pilihan Film Anak & Keluarga",
+            "First Words, Numbers and Life Skills" to "Kata Pertama, Angka & Kecakapan Hidup",
+            "Coming Soon" to "Segera Hadir",
+            "Nollywood" to "Nollywood",
+            "Anime" to "Anime",
+            "Gangster" to "Gangster",
+            "Bet+" to "Bet+",
+            "Live" to "Langsung",
+            "Football Live" to "Sepak Bola Langsung",
+        )
+        val SHELF_WORDS = listOf(
+            "Series" to "Serial", "Movies" to "Film", "Movie" to "Film", "Shows" to "Serial", "Show" to "Serial",
+            "New" to "Baru", "Releases" to "Rilis", "Hot" to "Populer", "Returnings" to "Kembali", "Trending" to "Trending",
+            "Horror" to "Horor", "Romantic" to "Romantis", "Romance" to "Romansa", "Comedy" to "Komedi", "Action" to "Aksi",
+            "Thriller" to "Menegangkan", "Fantasy" to "Fantasi", "Kids" to "Anak", "Family" to "Keluarga", "Classic" to "Klasik",
+            "Seasonal" to "Musiman", "Learning" to "Belajar", "Songs" to "Lagu", "Music" to "Musik", "Videos" to "Video",
+            "Short" to "Pendek", "Drama" to "Drama", "Anime" to "Anime", "Black" to "Kulit Hitam", "Must-watch" to "Wajib Tonton",
+        )
+    }
 }

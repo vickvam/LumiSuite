@@ -61,7 +61,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(SystemBarStyle.dark(0), SystemBarStyle.dark(0))
         // cleared away and opened again: the first page from its top, and nothing plays
-        if (savedInstanceState == null) { tab = 0; places.clear(); Now.close(); homeTop(); mineTop(); freshTop(); clipsTop(); Who.start(); intro = !handle(intent) }
+        if (savedInstanceState == null) { tab = 0; places.clear(); Now.close(); homeTop(); mineTop(); Who.start(); intro = !handle(intent) }
         Downloads.go()
         ContextCompat.registerReceiver(this, recents, IntentFilter("android.intent.action.CLOSE_SYSTEM_DIALOGS").apply { addAction("com.miui.fullscreen_state_change") }, ContextCompat.RECEIVER_EXPORTED)
         ContextCompat.registerReceiver(this, buttons, IntentFilter(BUTTON), ContextCompat.RECEIVER_NOT_EXPORTED)
@@ -173,7 +173,7 @@ class MainActivity : ComponentActivity() {
     private fun handle(i: Intent?): Boolean {
         if (i == null) return false
         if (i.action == Intent.ACTION_VIEW && i.data != null) { val u = i.data!!; val kept = runCatching { contentResolver.takePersistableUriPermission(u, Intent.FLAG_GRANT_READ_URI_PERMISSION) }.isSuccess; i.data = null; openFile(this, u, kept); Who.choosing = false; return true }
-        if (i.getStringExtra("tab") == "unduhan") { i.removeExtra("tab"); tab = 3; places.clear(); places += Place.Own("downloads"); return true }
+        if (i.getStringExtra("tab") == "unduhan") { i.removeExtra("tab"); tab = 1; places.clear(); places += Place.Own("downloads"); return true }
         return false
     }
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); handle(intent) }
@@ -198,7 +198,7 @@ class MainActivity : ComponentActivity() {
         var rating by remember { mutableStateOf<Film?>(null) }
         val keep = rememberSaveableStateHolder()
         val kept = remember { HashSet<String>() }
-        fun name(p: Place) = if (p is Place.Of) "of ${p.film.id}" else p.toString()
+        fun name(p: Place) = when (p) { is Place.Of -> "of ${p.film.id}"; is Place.Topic -> "topic ${p.title}"; else -> p.toString() }
         LaunchedEffect(places.toList()) { val now = places.map(::name).toSet(); (kept - now).forEach(keep::removeState); kept.clear(); kept += now }
         val nav = remember { Nav({ if (places.lastOrNull() != it) places += it }, { places.removeLastOrNull() }, { f, going -> menu = f to going }, { f, e, s -> Now.play(f, e, s) }, { f, e, s ->
             if (Build.VERSION.SDK_INT >= 33) ask.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -215,8 +215,9 @@ class MainActivity : ComponentActivity() {
             val under = if (place is Place.Of) places.dropLast(1).lastOrNull { it !is Place.Of } else place
             Box(Modifier.fillMaxSize()) { keep.SaveableStateProvider(under?.let(::name) ?: "tab$tab-${Store.me.id}") {
                 when (under) {
-                    null, is Place.Of -> when (tab) { 0 -> HomePage(nav); 1 -> ClipsPage(nav, place == null && !Who.choosing && !intro); 2 -> FreshPage(nav); else -> MinePage(nav) }
+                    null, is Place.Of -> when { tab == 0 -> HomePage(nav); else -> MinePage(nav) }
                     is Place.Genre -> GenrePage(under.name, nav)
+                    is Place.Topic -> TopicPage(under, nav)
                     is Place.Own -> OwnPage(under.list, nav)
                     Place.Find -> FindPage(nav)
                     Place.Setup -> SetupPage(nav)
@@ -240,10 +241,10 @@ class MainActivity : ComponentActivity() {
     private fun Tabs(modifier: Modifier) {
         val w = water
         Row(modifier.fillMaxWidth().background(Brush.verticalGradient(0f to w.deep.copy(alpha = 0f), 0.22f to w.deep.copy(alpha = 0.88f), 0.45f to w.deep.copy(alpha = 0.97f), 1f to w.deep)).padding(top = 10.dp).navigationBarsPadding().height(62.dp), Arrangement.SpaceAround, Alignment.CenterVertically) {
-            listOf(Icons.Rounded.Home to "Beranda", Icons.Rounded.SlowMotionVideo to "Klip", Icons.Rounded.LocalFireDepartment to "Baru & Populer", Icons.Rounded.AccountCircle to "Saya").forEachIndexed { i, (icon, name) ->
+            listOf(Icons.Rounded.Home to "Beranda", Icons.Rounded.AccountCircle to "Saya").forEachIndexed { i, (icon, name) ->
                 val on = tab == i
-                Column(Modifier.weight(1f).fillMaxHeight().clickable(remember { MutableInteractionSource() }, null) { if (on && places.isEmpty()) when (i) { 0 -> homeTop(); 1 -> clipsTop(); 2 -> freshTop(); else -> mineTop() }; places.clear(); tab = i }, Arrangement.Center, Alignment.CenterHorizontally) {
-                    Box(Modifier.width(56.dp).height(30.dp).clip(CircleShape).then(if (on) Modifier.background(w.flow) else Modifier), Alignment.Center) { if (i == 3) Face(Store.me, 22.dp) else Sym(icon, null, 22.dp, if (on) Color.White else w.soft) }
+                Column(Modifier.weight(1f).fillMaxHeight().clickable(remember { MutableInteractionSource() }, null) { if (on && places.isEmpty()) if (i == 0) homeTop() else mineTop(); places.clear(); tab = i }, Arrangement.Center, Alignment.CenterHorizontally) {
+                    Box(Modifier.width(56.dp).height(30.dp).clip(CircleShape).then(if (on) Modifier.background(w.flow) else Modifier), Alignment.Center) { if (i == 1) Face(Store.me, 22.dp) else Sym(icon, null, 22.dp, if (on) Color.White else w.soft) }
                     Text(name, Modifier.padding(top = 3.dp), if (on) w.text else w.soft, style = Type.tiny, maxLines = 1)
                 }
             }

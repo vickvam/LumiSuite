@@ -79,6 +79,8 @@ data class Mine(
     val put: Set<String> = emptySet(),
     val rates: Map<String, Rate> = emptyMap(),
     val liked: List<Film> = emptyList(),
+    /** Films the user turned down, so suggestions can keep their genres away */
+    val disliked: List<Film> = emptyList(),
     val searches: List<String> = emptyList(),
     /** The language of the words under the picture; null: none was chosen; "": off */
     val words: String? = null,
@@ -151,7 +153,13 @@ object Store {
 
     fun inList(id: String) = mine.list.any { it.id == id }
     fun toggleList(f: Film) = update { m -> if (m.list.any { it.id == f.id }) m.copy(list = m.list.filter { it.id != f.id }) else m.copy(list = listOf(f) + m.list) }
-    fun rate(f: Film, r: Rate?) = update { m -> m.copy(rates = if (r == null) m.rates - f.id else m.rates + (f.id to r), liked = (if (r == Rate.Yes || r == Rate.Love) listOf(f) else emptyList()) + m.liked.filter { it.id != f.id }) }
+    fun rate(f: Film, r: Rate?) = update { m ->
+        m.copy(
+            rates = if (r == null) m.rates - f.id else m.rates + (f.id to r),
+            liked = (if (r == Rate.Yes || r == Rate.Love) listOf(f) else emptyList()) + m.liked.filter { it.id != f.id },
+            disliked = (if (r == Rate.No) listOf(f) else emptyList()) + m.disliked.filter { it.id != f.id }.take(39),
+        )
+    }
     fun searched(q: String) = update { m -> m.copy(searches = (listOf(q) + m.searches.filter { !it.equals(q, true) }).take(12)) }
 
     fun seen(film: String, episode: String? = null): Seen? = if (episode != null) mine.episodes[episode] else mine.seen.firstOrNull { it.film.id == film }
@@ -190,6 +198,20 @@ object Store {
 }
 
 // ---------- words in Indonesian ----------
+
+/** Films the user turned down, and anything that feels like one of them. */
+fun List<Film>.tasteFilter(): List<Film> {
+    val m = Store.mine
+    val bad = m.rates.filterValues { it == Rate.No }.keys + m.disliked.map { it.id }
+    val badGenres = m.disliked.flatMap { it.genres }.map { it.trim().lowercase() }.filter { it.isNotEmpty() }.toSet()
+    return filter { f -> f.id !in bad && (badGenres.isEmpty() || f.genres.none { it.trim().lowercase() in badGenres }) }
+}
+/** Only the films themselves that were turned down are left out. */
+fun List<Film>.noDisliked(): List<Film> {
+    val m = Store.mine
+    val bad = m.disliked.map { it.id }.toSet() + m.rates.filterValues { it == Rate.No }.keys
+    return filter { it.id !in bad }
+}
 
 fun clock(seconds: Double): String { val s = seconds.toLong().coerceAtLeast(0); return if (s >= 3600) "%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60) else "%d:%02d".format(s / 60, s % 60) }
 fun bytes(n: Long): String = when { n <= 0 -> "0 MB"; n < 1_000_000 -> "<1 MB"; n < 1_000_000_000 -> "${n / 1_000_000} MB"; else -> "%.1f GB".format(n / 1e9) }

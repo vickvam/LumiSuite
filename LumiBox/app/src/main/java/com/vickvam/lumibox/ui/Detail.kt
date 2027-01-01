@@ -82,7 +82,7 @@ fun DetailPage(first: Film, nav: Nav) {
     var choosing by remember { mutableStateOf(false) }
     val seasons = page.value?.seasons.orEmpty()
     val here = seasons.firstOrNull { it.name == season } ?: seasons.firstOrNull()
-    val similar = page.value?.similar.orEmpty().seen()
+    val similar = page.value?.similar.orEmpty().seen().tasteFilter().noDisliked()
     val tabs = listOfNotNull(if (f.series) "Episode" else null, "Serupa", "Info")
     val w = water
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
