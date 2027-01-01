@@ -6,7 +6,7 @@
 - Langkah build menyebut yang sedang ditunggu dan sudah berapa menit, misalnya uji di emulator setelah rilisnya terbit.
 - Mesin cloud selalu memakai versi terbaru. Sebelumnya bisa terpanggil sebelum pembaruannya terpasang.
 - Nama AI tetap tampil saat ia sedang mengerjakan langkah.
-- Windows: ikon di bilah tugas tidak berkedip saat hanya menunggu.
+- Windows: kedipan ikon di bilah tugas langsung dihentikan, dan sebabnya dicatat.
 
 ## 1.0.4
 
