@@ -1,5 +1,9 @@
 # Perubahan LumiTube TV
 
+## 1.1.2
+
+- Dikembalikan ke kode sebelum perubahan 2 Januari 2027, yaitu seperti versi 1.0.2. Nomornya lebih tinggi supaya bisa dipasang menimpa versi yang ada tanpa menghapus data
+
 ## 1.1.1 — 2 Januari 2027
 
 - Video dan Shorts tetap di pemutar bawaan LumiTube, termasuk saat alamat media ditolak.

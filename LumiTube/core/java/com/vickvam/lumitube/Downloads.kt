@@ -219,7 +219,7 @@ object Downloads {
                 try {
                     val code = c.responseCode
                     if (code == 416 && size == 0L) break
-                    if (code != 206 && !(code == 200 && at == 0L)) throw IOException(if (code == 403 || code == 410) "YouTube sedang menolak unduhan ini. Coba lagi nanti" else "Unduhan terputus. Coba lagi")
+                    if (code != 206 && !(code == 200 && at == 0L)) throw IOException("Unduhan ditolak ($code)")
                     var got = 0L
                     c.inputStream.use { input ->
                         val buf = ByteArray(64 * 1024)

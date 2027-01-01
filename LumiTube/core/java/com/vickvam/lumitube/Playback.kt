@@ -341,12 +341,11 @@ object Now {
             Downloads.find(c.id)?.takeIf { it.done && it.art().exists() }?.let { d -> runCatching { setArtworkData(d.art().readBytes(), MediaMetadata.PICTURE_TYPE_FRONT_COVER) } }
         }.build()).build()
 
-    private fun load(from: Double, waitMs: Long = 0L) {
+    private fun load(from: Double) {
         val c = clip ?: return
         job?.cancel()
         loading = true; looking = true
         job = Store.scope.launch {
-            if (waitMs > 0) kotlinx.coroutines.delay(waitMs)
             val d = Downloads.find(c.id)?.takeIf { it.done && chosen == 0 }
             offline = d != null
             var start = (from.coerceAtLeast(0.0) * 1000).toLong()
@@ -385,18 +384,9 @@ object Now {
         // an address runs out after some hours or when the network changes, and YouTube refuses a new one now and then: look it up again
         if (retried < 3 && !offline) {
             retried++
-            if (code == 403) {
-                YouTube.refused(c.id)
-                // After a fresh URL fails, try a lower rendition only in automatic mode.
-                if (retried >= 2 && chosen == 0 && !onAir) {
-                    addresses?.heights?.firstOrNull { it in 240 until height }?.let {
-                        most = it
-                        eased = true
-                    }
-                }
-            } else YouTube.forget(c.id)
-            load(if (midway && !drawn) asked else at, if (code == 403) 350L * retried else 0L)
-        } else { loading = false; problem = if (!Store.online && !offline) "Tidak ada koneksi internet" else if (code == 403) "Akses video ditolak (403). Coba lagi nanti." else "Video tidak bisa diputar" + (code?.let { " ($it)" } ?: "") }
+            if (code == 403) YouTube.refused(c.id) else YouTube.forget(c.id)
+            load(if (midway && !drawn) asked else at)
+        } else { loading = false; problem = if (!Store.online && !offline) "Tidak ada koneksi internet" else "Video tidak bisa diputar" + (code?.let { " ($it)" } ?: "") }
     }
 
     fun retry() { retried = 0; problem = null; clip?.let { YouTube.refused(it.id) }; load(if (midway && !drawn) asked else at); if (page == null) loadPage() }

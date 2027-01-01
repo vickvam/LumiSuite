@@ -1,5 +1,9 @@
 # Perubahan
 
+## 1.2.2
+
+- Dikembalikan ke kode sebelum perubahan 2 Januari 2027, yaitu seperti versi 1.1.10. Nomornya lebih tinggi supaya bisa dipasang menimpa versi yang ada tanpa menghapus data
+
 ## 1.2.1 — 2 Januari 2027
 
 - Lagu dan video musik tetap di pemutar bawaan LumiMusic, termasuk saat alamat media ditolak.
