@@ -231,6 +231,7 @@ fun ApplicationScope.Application() {
         LaunchedEffect(App.front) { if (App.front > 0) { state.isMinimized = false; window.rise() } }
         LaunchedEffect(Unit) { window.rise() }
         LaunchedEffect(Unit) { window.minimumSize = java.awt.Dimension(760, 560) }
+        LaunchedEffect(Unit) { lumi.desk.Pane.window = window }
         LaunchedEffect(Now.song == null) { if (Now.song == null) Stage.floating = false }
         // you went to another program, or made the window small: the words go on in a small window over the others
         lumi.desk.Elsewhere.Follow(window)

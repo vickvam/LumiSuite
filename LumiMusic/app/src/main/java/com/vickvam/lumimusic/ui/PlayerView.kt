@@ -104,7 +104,7 @@ fun PlayerLayer(below: Dp, nav: Nav) {
             if (!full) Mini(song, side, Modifier.graphicsLayer { alpha = (1 - open.value * 4).coerceIn(0f, 1f) })
             // the cover goes from the small player's place to the large one's
             val large = coverSize(w, h)
-            if ((!Now.watching && Now.official == null) || !full) Box(Modifier.layout { m, c ->
+            if ((!Now.watching && (Now.official == null || Now.problem != null)) || !full) Box(Modifier.layout { m, c ->
                 val o = open.value.coerceIn(0f, 1f)
                 val s = lerp(48.dp.toPx(), large.toPx(), o)
                 val p = m.measure(Constraints.fixed(s.toInt(), s.toInt()))

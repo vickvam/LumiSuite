@@ -33,7 +33,7 @@ object Official {
     /** What YouTube's player says when it can't, in plain words */
     fun why(code: Int) = when (code) {
         100 -> "Lagu ini sudah dihapus atau bersifat pribadi"
-        101, 150 -> "Pemilik lagu hanya mengizinkannya diputar di YouTube"
+        101, 150 -> "Lagu ini hanya bisa diputar langsung di YouTube"
         2 -> "Tautan lagu ini tidak benar"
         -1 -> "Pemutar YouTube belum bisa dimuat. Periksa koneksi internet"
         -2 -> "Pemutar YouTube berhenti. Coba lagi"
