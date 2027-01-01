@@ -105,7 +105,7 @@ class OfficialPlayer(val id: String, from: Double, val short: Boolean = false, p
                 val calm = now - ordered > 900
                 val a = m.optDouble("at", 0.0)
                 if (calm || abs(a - at) < 2) at = a
-                if (calm && t == "ubah") { if (s == 1) going = true else if (s == 2) going = false }
+                if (calm && t == "ubah" || now - ordered > 2000) { if (s == 1) going = true else if (s == 2) going = false }
                 if (s == 1) { problem = null; ended = false }
                 if (s == 0 && t == "ubah") ended = true
                 told(this)
