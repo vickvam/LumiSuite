@@ -1,5 +1,9 @@
 # Perubahan LumiTube TV
 
+## Berikutnya
+
+- LumiTube 2.0.1 di HP membuat PO Token (bukti asal YouTube) di WebView. Android TV tidak punya WebView bawaan, jadi TV tetap memakai jalur lama sampai ada caranya di sana
+
 ## 2.0.0
 
 - Dikembalikan ke kode sebelum perubahan 2 Januari 2027, yaitu seperti versi 1.0.2. Semua aplikasi LumiTube dan LumiMusic sekarang bernomor sama, mulai dari 2.0.0. Bisa dipasang menimpa versi yang ada tanpa menghapus data

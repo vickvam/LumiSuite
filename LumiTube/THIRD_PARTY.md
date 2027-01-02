@@ -14,6 +14,8 @@ LumiTube dirilis di bawah GPL-3.0 (lihat `LICENSE`) karena memakai NewPipeExtrac
 
 [Flow](https://github.com/Flow-Tube/Flow) dan [OpenTubeX](https://github.com/OpenTubeX/OpenTubeX) hanya menjadi referensi ide, antara lain kolam pemutar Shorts dan jalur pemutaran cadangan. Tidak ada kode, logo, ikon, atau font YouTube di dalam LumiTube.
 
+`yt/PoTokens.kt` dan `assets/po-token.js` (PO Token, bukti asal yang diminta YouTube sebelum alamat video diberikan) ditulis sendiri untuk LumiTube. Idenya dari [Flow](https://github.com/Flow-Tube/Flow), [Metrolist](https://github.com/MetrolistGroup/Metrolist), dan [bgutils-js](https://github.com/LuanRT/BgUtils): menjalankan BotGuard di WebView, menukar hasilnya dengan integrity token, lalu mencetak token untuk video dan untuk visitor. Tidak ada kode mereka yang disalin. Kunci layanan attestation tidak ditulis di repo: dibaca dari kode pemutar YouTube yang memang sudah diunduh `Solver`.
+
 ## Sonavelt
 
 ```

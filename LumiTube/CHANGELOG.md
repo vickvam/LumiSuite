@@ -1,5 +1,11 @@
 # Perubahan
 
+## 2.0.1 — 2 Januari 2027
+
+- Pemutaran tidak lagi ditolak YouTube di tengah jalan. Aplikasi kini membuat PO Token (bukti asal) di WebView-nya sendiri, dari tantangan YouTube, lalu meminta alamat video lewat pemutar web YouTube dengan token itu. Inilah yang membuat video tidak berhenti dengan galat 403 setelah semenit
+- Token dipakai ulang sampai kedaluwarsa; kalau YouTube menolaknya, token baru dibuat dan alamat dicari lagi dari tempat terakhir
+- Jalur lama (visionOS, TV, embedded, NewPipe) tetap ada sebagai cadangan, jadi video yang tadinya bisa diputar tetap bisa
+
 ## 2.0.0
 
 - Dikembalikan ke kode sebelum perubahan 2 Januari 2027, yaitu seperti versi 1.3.9. Semua aplikasi LumiTube dan LumiMusic sekarang bernomor sama, mulai dari 2.0.0. Bisa dipasang menimpa versi yang ada tanpa menghapus data

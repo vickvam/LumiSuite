@@ -1,5 +1,11 @@
 # Perubahan
 
+## 2.0.1 — 2 Januari 2027
+
+- Lagu tidak lagi ditolak YouTube di tengah jalan. Aplikasi kini membuat PO Token (bukti asal) di WebView-nya sendiri dari tantangan YouTube, lalu meminta alamat lagu lewat pemutar web YouTube dengan token itu
+- Kalau YouTube menolak tokennya, token baru dibuat dan alamat dicari lagi dari tempat terakhir
+- Jalur lama (visionOS, TV, embedded, NewPipe) tetap ada sebagai cadangan
+
 ## 2.0.0
 
 - Dikembalikan ke kode sebelum perubahan 2 Januari 2027, yaitu seperti versi 1.1.10. Semua aplikasi LumiTube dan LumiMusic sekarang bernomor sama, mulai dari 2.0.0. Bisa dipasang menimpa versi yang ada tanpa menghapus data
