@@ -104,7 +104,7 @@ object PoTokens : TokenSource {
         say("__lumi.start(${JSONObject.quote(program)},${JSONObject.quote(name)},${JSONObject.quote(event)})")
         val answer = JSONObject(say("__lumi.snapshot(\"\")"))
         // the key the page itself calls the service with (App = the service the check belongs to): never written down here
-        val key = Regex("""\"INNERTUBE_API_KEY\":\"([^\"]+)\""").find(html)?.groupValues?.get(1).orEmpty()
+        val key = Regex("\"INNERTUBE_API_KEY\":\"([^\"]+)\"").find(html)?.groupValues?.get(1).orEmpty()
         if (key.isEmpty()) throw IOException("Tanpa kunci halaman")
         say("__lumi.minter(${JSONObject.quote(exchange(answer.optString("answer"), key))})")
         return Check().also { it.at = now; it.visitorData = visitor; it.clientVersion = version; it.apiKey = key; checks[site.home] = it }
