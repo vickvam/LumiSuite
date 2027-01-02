@@ -1,5 +1,10 @@
 # Perubahan
 
+## 2.0.2 — 2 Januari 2027
+
+- PO Token kini memakai kode Flow apa adanya (GPL-3.0): token pemutar dibuat dari tantangan halaman YouTube sendiri (terikat visitor dan versi klien halaman), token streaming diikat ke 11 karakter visitor id. Inilah yang membuat video dan lagu diputar sampai habis tanpa galat 403
+- Shorts tidak lagi menutup paksa aplikasi: WebView pemecah kini menangani renderer yang mati, jadi aplikasi tetap jalan dan memakai jalur lain
+
 ## 2.0.1 — 2 Januari 2027
 
 - Pemutaran tidak lagi ditolak YouTube di tengah jalan. Aplikasi kini membuat PO Token (bukti asal) di WebView-nya sendiri, dari tantangan YouTube, lalu meminta alamat video lewat pemutar web YouTube dengan token itu. Inilah yang membuat video tidak berhenti dengan galat 403 setelah semenit

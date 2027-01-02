@@ -1,5 +1,9 @@
 # Perubahan
 
+## 2.0.2 — 2 Januari 2027
+
+- PO Token kini memakai kode Flow apa adanya (GPL-3.0), sama seperti LumiTube 2.0.2: token pemutar dari tantangan halaman YouTube sendiri, token streaming diikat ke 11 karakter visitor id. Lagu diputar sampai habis tanpa galat 403
+
 ## 2.0.1 — 2 Januari 2027
 
 - Lagu tidak lagi ditolak YouTube di tengah jalan. Aplikasi kini membuat PO Token (bukti asal) di WebView-nya sendiri dari tantangan YouTube, lalu meminta alamat lagu lewat pemutar web YouTube dengan token itu
