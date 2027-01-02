@@ -91,6 +91,16 @@ object Solver {
                     w.settings.allowFileAccess = false
                     w.settings.allowContentAccess = false
                     w.addJavascriptInterface(bridge, "Lumi")
+                    // without this, a renderer the system reclaims takes the whole app down with it
+                    w.webViewClient = object : android.webkit.WebViewClient() {
+                        override fun onRenderProcessGone(view: android.webkit.WebView, detail: android.webkit.RenderProcessGoneDetail): Boolean {
+                            android.util.Log.w("Lumi", "pemecah: renderer mati (crash=${detail.didCrash()}), WebView dibuang")
+                            view.destroy()
+                            if (web === view) web = null
+                            bridge.give(JSONObject().put("error", "Pemecah berhenti").toString())
+                            return true
+                        }
+                    }
                     fun asset(n: String) = ctx.assets.open(n).use { it.bufferedReader().readText() }
                     w.evaluateJavascript(asset("solver-lib.js") + ";globalThis.lib=lib;globalThis.require=function(n){return (lib.lib||lib)[n]};0", null)
                     w.evaluateJavascript(asset("solver-core.js") + ";globalThis.jsc=jsc;0", null)

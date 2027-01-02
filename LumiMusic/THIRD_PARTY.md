@@ -12,9 +12,15 @@ LumiMusic dirilis di bawah GPL-3.0 (lihat `LICENSE`) karena memakai NewPipeExtra
 | Kotlin, kotlinx.serialization, Coil, OkHttp | Apache-2.0 | Bahasa, penyimpanan, gambar |
 | Plus Jakarta Sans | SIL OFL 1.1 | Font |
 
-[Metrolist](https://github.com/MetrolistGroup/Metrolist), [Prism](https://github.com/Yigder/Prism), dan [Flow](https://github.com/Flow-Tube/Flow) hanya menjadi referensi ide fitur. Tidak ada kodenya di sini, dan tidak ada kode, logo, ikon, atau font YouTube Music di dalam LumiMusic.
+[Prism](https://github.com/Yigder/Prism) hanya menjadi referensi ide fitur. Tidak ada kode, logo, ikon, atau font YouTube Music di dalam LumiMusic.
 
-`yt/PoTokens.kt` dan `assets/po-token.js` (PO Token) ditulis sendiri untuk LumiMusic, dengan idea yang sama dari Flow, Metrolist, dan [bgutils-js](https://github.com/LuanRT/BgUtils). Kunci layanan attestation tidak ditulis di repo: dibaca dari kode pemutar YouTube yang sudah diunduh `Solver`. Lirik bertempo berasal dari [BetterLyrics](https://github.com/better-lyrics) dan [LRCLIB](https://lrclib.net).
+`yt/PoTokenWebView.kt`, `yt/PoTokenGenerator.kt`, `yt/PagePoToken.kt`, `yt/PageBootstrap.kt`, `yt/JavaScriptUtil.kt`,
+`yt/VisitorId.kt`, `yt/PoTokenException.kt`, dan `assets/po_token.html` (PO Token) diambil dari
+[Flow](https://github.com/Flow-Tube/Flow) (GPL-3.0, oleh A-EDev), yang meneruskannya dari
+[Metrolist](https://github.com/MetrolistGroup/Metrolist); Flow dan Metrolist sama-sama GPL-3.0, dan repo ini juga, jadi
+kodenya dipakai apa adanya. `yt/PoTokens.kt` penghubungnya ditulis untuk LumiMusic. Kunci layanan attestation tidak
+ditulis di repo: dibaca dari kode pemutar YouTube yang memang sudah diunduh `Solver`.
+
 
 ## Sonavelt
 
