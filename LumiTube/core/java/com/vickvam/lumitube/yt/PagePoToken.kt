@@ -129,7 +129,7 @@ class PagePoToken private constructor(
     companion object {
         private const val TAG = "PagePoToken"
         private val http: okhttp3.OkHttpClient by lazy {
-            okhttp3.OkHttpClient.Builder().connectTimeout(20, java.util.concurrent.TimeUnit.SECONDS).readTimeout(30, java.util.concurrent.TimeUnit.SECONDS).build()
+            okhttp3.OkHttpClient.Builder().connectTimeout(20, java.util.concurrent.TimeUnit.SECONDS).readTimeout(30, java.util.concurrent.TimeUnit.SECONDS).callTimeout(15, java.util.concurrent.TimeUnit.SECONDS).build()
         }
         private val minters = Surface.entries.associateWith { PagePoToken(it) }
 

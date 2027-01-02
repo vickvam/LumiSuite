@@ -1,5 +1,11 @@
 # Perubahan
 
+## 2.0.3 — 2 Januari 2027
+
+- Aplikasi tidak lagi membeku saat lagu ditekan atau lama memuat: token dibuat dan dibuang tanpa menahan layar
+- Akun YouTube tidak lagi ikut keluar saat token diganti
+- Pembuatan token dibatasi waktunya; lewat dari itu, lagu dicari lewat jalur lain
+
 ## 2.0.2 — 2 Januari 2027
 
 - PO Token kini memakai kode Flow apa adanya (GPL-3.0), sama seperti LumiTube 2.0.2: token pemutar dari tantangan halaman YouTube sendiri, token streaming diikat ke 11 karakter visitor id. Lagu diputar sampai habis tanpa galat 403

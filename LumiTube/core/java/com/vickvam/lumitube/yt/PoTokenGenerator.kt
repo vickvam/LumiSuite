@@ -2,7 +2,6 @@ package com.vickvam.lumitube.yt
 
 import android.util.Log
 import android.webkit.CookieManager
-import android.webkit.WebStorage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -27,7 +26,7 @@ object PoTokenGenerator {
     private const val TAG = "PoTokenGenerator"
 
     private val webViewSupported by lazy { runCatching { CookieManager.getInstance() }.isSuccess }
-    private var webViewBadImpl = false // whether the system has a bad WebView implementation
+    @Volatile private var webViewBadImpl = false // whether the system has a bad WebView implementation
 
     private val webPoTokenGenLock = Mutex()
     private var webPoTokenSessionId: String? = null
@@ -78,28 +77,27 @@ object PoTokenGenerator {
     val lastStreamingTokenWasLowTrust: Boolean
         get() = webPoTokenStreamingPotLowTrust
 
+    /** Set by [discard], and acted on by the next token that is asked for. */
+    @Volatile private var discarded = false
+
     /**
-     * Drops the BotGuard session and the browsing state it was built on. Clearing the WebView jar
-     * is the point, not a side effect: it carries the identity BotGuard keeps grading. Nothing
-     * signed-in is lost — the app has no account login.
+     * The next token starts from a new BotGuard session. Differs from Flow's resetSession on two points:
+     * it never waits, as the players call it on the main thread and closing the WebView needs that very thread;
+     * and the cookies stay, as here they hold the user's YouTube sign-in.
      */
-    suspend fun resetSession() {
-        webPoTokenGenLock.withLock {
-            withContext(NonCancellable + Dispatchers.Main) {
-                webPoTokenGenerator?.close()
-                runCatching {
-                    CookieManager.getInstance().removeAllCookies(null)
-                    CookieManager.getInstance().flush()
-                    WebStorage.getInstance().deleteAllData()
-                }.onFailure { Log.w(TAG, "Could not clear WebView state: ${it.message}") }
-            }
-            webPoTokenGenerator = null
-            webPoTokenSessionId = null
-            webPoTokenStreamingPot = null
-            webPoTokenStreamingPotLowTrust = false
-            webViewBadImpl = false
-            Log.w(TAG, "BotGuard session and WebView identity reset")
-        }
+    fun discard() {
+        webViewBadImpl = false
+        discarded = true
+    }
+
+    /** Call with [webPoTokenGenLock] held. */
+    private suspend fun dropSession() {
+        webPoTokenGenerator?.let { old -> withContext(NonCancellable + Dispatchers.Main) { old.close() } }
+        webPoTokenGenerator = null
+        webPoTokenSessionId = null
+        webPoTokenStreamingPot = null
+        webPoTokenStreamingPotLowTrust = false
+        Log.w(TAG, "BotGuard session dropped")
     }
 
     fun prewarmWebClient(sessionId: String): Boolean {
@@ -157,6 +155,10 @@ object PoTokenGenerator {
         forceRecreate: Boolean,
     ): Triple<PoTokenWebView, String, Boolean> =
         webPoTokenGenLock.withLock {
+            if (discarded) {
+                discarded = false
+                dropSession()
+            }
             val shouldRecreate =
                 PoTokenAttestationPolicy.shouldReattest(
                     forceRecreate = forceRecreate,

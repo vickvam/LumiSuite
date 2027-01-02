@@ -5,6 +5,7 @@ package com.vickvam.lumitube.yt
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.os.Looper
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
@@ -21,10 +22,11 @@ object PoTokens : TokenSource {
     @Volatile var lastError: String? = null
         private set
 
-    /** Refused by YouTube: the next token starts from a new page and a new attestation. */
+    /** Refused by YouTube: the next token starts from a new page and a new attestation. The players say this on the main
+     *  thread, which the WebView needs too: so it is only noted here, and never waited for. */
     override fun refused() {
         PagePoToken.discardAll()
-        runCatching { runBlocking { PoTokenGenerator.resetSession() } }
+        PoTokenGenerator.discard()
     }
 
     /** Prepares a page attestation before the first video is asked for. */
@@ -37,9 +39,10 @@ object PoTokens : TokenSource {
      * player token too if the page path is unavailable, as Flow did before the page path existed.
      */
     override fun pair(videoId: String): PoTokenPair? = runCatching {
+        check(Looper.myLooper() != Looper.getMainLooper()) { "token diminta di thread utama" }
         val visitor = YouTube.visitorId()
-        val page = runCatching { runBlocking { PagePoToken.forClient("WEB")?.mint(videoId) } }.getOrNull()
-        val shared = runCatching { runBlocking { withTimeoutOrNull(30_000) { PoTokenGenerator.getWebClientPoTokenSuspend(videoId, visitor) } } }.getOrNull()
+        val page = runCatching { runBlocking { withTimeoutOrNull(20_000) { PagePoToken.forClient("WEB")?.mint(videoId) } } }.getOrNull()
+        val shared = runCatching { runBlocking { withTimeoutOrNull(20_000) { PoTokenGenerator.getWebClientPoTokenSuspend(videoId, visitor) } } }.getOrNull()
         val player = page?.token ?: shared?.playerRequestPoToken
         val stream = shared?.streamingDataPoToken ?: page?.token
         if (player.isNullOrEmpty() || stream.isNullOrEmpty()) {

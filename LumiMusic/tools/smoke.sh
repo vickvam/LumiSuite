@@ -97,5 +97,6 @@ tap Beranda tail; sleep 1; tap "Dengar bersama"; sleep 3; adb shell input tap $(
 (python3 tools/party.py ABCD2345 host 50 &); adb shell input keyevent ENTER; shot tamu 10; bunyi "tamu: putar"; sleep 9; bunyi "tamu: jeda"; shot tamu2 0; sleep 8; bunyi "tamu: lanjut dari 40"; sleep 12; bunyi "tamu: lagu lain"; shot tamu3 1
 tap Keluar; sleep 2; tap "Buat ruang baru"; shot ruang 10; K=$(ui | tr '>' '\n' | grep -oE 'text="[A-Z0-9]{4} [A-Z0-9]{4}"' | grep -oE '[A-Z0-9]{4} [A-Z0-9]{4}' | tr -d ' '); echo "UKUR kode $K"
 (python3 tools/party.py $K tamu 34 &); sleep 6; shot tuan 0; tap Koleksi; sleep 1; tap Unduhan; sleep 1; tap "Teh Hijau"; sleep 5; tap Jeda; sleep 4; tap Putar; sleep 5; shot tuan2 0; sleep 14
-kill $PANTAU; adb logcat -d -b crash > shots/crash.txt; adb logcat -d | grep -E "lumimusic|LumiMusic|AndroidRuntime|ExoPlayer" | tail -400 > shots/log.txt; adb shell dumpsys meminfo $P | head -40 > shots/mem.txt
-true
+kill $PANTAU; adb logcat -d -b crash > shots/crash.txt; adb logcat -d -b all | grep "ANR in $P" > shots/macet.txt; adb logcat -d | grep -E "lumimusic|LumiMusic|AndroidRuntime|ExoPlayer" | tail -400 > shots/log.txt; adb shell dumpsys meminfo $P | head -40 > shots/mem.txt
+# closed by itself, or stuck: that fails the run, and isn't only written down
+if grep -q "Process: $P" shots/crash.txt || [ -s shots/macet.txt ]; then echo "::error::aplikasi tertutup sendiri atau macet"; grep -A12 "Process: $P" shots/crash.txt; cat shots/macet.txt; exit 1; fi

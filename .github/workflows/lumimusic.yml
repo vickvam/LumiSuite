@@ -2,7 +2,7 @@ name: LumiMusic
 on:
   push:
     branches: [main, "lumimusic-*"]
-    paths: ["LumiMusic/**", ".github/workflows/lumimusic.yml"]
+    paths: ["LumiMusic/**", ".github/workflows/lumimusic.yml", "tools/cek-apk.py"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -35,6 +35,8 @@ jobs:
       - name: Build the APKs
         run: |
           ./gradlew --console=plain :app:assembleRelease :app:assembleSmoke 2>&1 | grep -vE '^(> Task|w: )' ; exit ${PIPESTATUS[0]}
+      - name: Nothing the code reads is missing from the APKs
+        run: python3 ../tools/cek-apk.py $(find . -path "*/outputs/apk/*" -name "*.apk")
       - uses: actions/upload-artifact@v4
         with:
           name: apk

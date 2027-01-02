@@ -92,6 +92,7 @@ object Ahead {
  *  only starts a player that already shows its first picture. */
 @OptIn(UnstableApi::class)
 class Reels(private val ctx: Context) {
+    @androidx.compose.runtime.Stable
     inner class Slot(val exo: ExoPlayer) {
         var id by mutableStateOf<String?>(null)
         var drawn by mutableStateOf(false)

@@ -172,11 +172,12 @@ adb shell am start -W -n $P/.MainActivity; sleep 5; tap Koleksi; sleep 1; tap Hi
 echo 1.0.0 > v.txt; adb push v.txt /data/data/$P/files/version.txt; adb shell chown $U:$U /data/data/$P/files/version.txt
 adb shell am start -W -n $P/.MainActivity; shot pop_update 8; tap "Unduh dan pasang"; shot pop_unduh 1; shot pop_selesai 8; tap "Lain kali"; sleep 1
 tap Koleksi; sleep 1; tap "Masuk ke YouTube"; shot login 14
-adb logcat -d -b crash > shots/crash.txt
+adb logcat -d -b crash > shots/crash.txt; adb logcat -d -b all | grep "ANR in $P" > shots/macet.txt
 adb logcat -d | grep -E "lumitube|LumiTube|AndroidRuntime|ExoPlayer|MediaCodec" | tail -400 > shots/log.txt
 adb shell dumpsys meminfo $P | head -40 > shots/mem.txt
 
 adb uninstall $P
 chmod +x gradlew; timeout 900 ./gradlew --console=plain :app:connectedDebugAndroidTest 2>&1 | grep -vE "^> Task" | tail -60 > uji.txt; find app/build -name "logcat*Test*" -exec grep -h "LUMI" {} + >> uji.txt
 cp uji.txt shots/ 2>/dev/null
-true
+# closed by itself, or stuck: that fails the run, and isn't only written down
+if grep -q "Process: $P" shots/crash.txt || [ -s shots/macet.txt ] || grep -qE "refusalNeverHoldsTheScreen.*FAILED" uji.txt; then echo "::error::aplikasi tertutup sendiri atau macet"; grep -A12 "Process: $P" shots/crash.txt; cat shots/macet.txt; exit 1; fi

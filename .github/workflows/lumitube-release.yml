@@ -39,6 +39,8 @@ jobs:
             cp app/build/outputs/apk/release/app-release.apk release/LumiTube.apk
           fi
           rm -f "$RUNNER_TEMP/release.keystore"
+      - name: Nothing the code reads is missing from the APK
+        run: python3 ../tools/cek-apk.py release/*.apk
       - name: Publish
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |

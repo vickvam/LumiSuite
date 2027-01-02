@@ -3,6 +3,7 @@
 ## Berikutnya
 
 - LumiTube 2.0.1 di HP membuat PO Token (bukti asal YouTube) di WebView. Android TV tidak punya WebView bawaan, jadi TV tetap memakai jalur lama sampai ada caranya di sana
+- Perbaikan di `core`: penolakan (403) tidak pernah menahan layar, juga di TV yang punya WebView; kolom `$stable` tidak lagi dibuang R8
 
 ## 2.0.0
 

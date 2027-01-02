@@ -13,6 +13,8 @@ jobs:
     defaults: { run: { working-directory: LumiMusic } }
     steps:
       - uses: actions/checkout@v4
+      - name: Nothing the code reads is missing from the APK
+        run: python3 ../tools/cek-apk.py release/*.apk
       - name: Publish
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |

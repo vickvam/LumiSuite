@@ -43,5 +43,6 @@ echo 0.9.0 > v.txt; adb push v.txt /data/data/$P/files/version.txt; adb shell ch
 adb shell am force-stop $P; echo '{"mode":"Performance","look":"Light"}' > s.json; adb push s.json /data/data/$P/files/settings.json; adb shell chown $U:$U /data/data/$P/files/settings.json; adb shell am start -W -n $P/com.vickvam.lumitube.MainActivity; shot terang 14
 adb shell input keyevent 3; shot layar_utama 4
 adb uninstall $P; chmod +x gradlew; timeout 900 ./gradlew --console=plain :tv:connectedDebugAndroidTest 2>&1 | grep -vE "^> Task" | tail -40 > shots/uji.txt; find tv/build -name "logcat*Test*" -exec grep -h LUMI {} + >> shots/uji.txt; cat shots/uji.txt
-adb logcat -d -b crash > shots/crash.txt; adb logcat -d | grep -E "lumitube|LumiTube|AndroidRuntime|ExoPlayer|MediaCodec" | tail -400 > shots/log.txt; adb shell dumpsys meminfo $P | head -40 > shots/mem.txt
-true
+adb logcat -d -b crash > shots/crash.txt; adb logcat -d -b all | grep "ANR in $P" > shots/macet.txt; adb logcat -d | grep -E "lumitube|LumiTube|AndroidRuntime|ExoPlayer|MediaCodec" | tail -400 > shots/log.txt; adb shell dumpsys meminfo $P | head -40 > shots/mem.txt
+# closed by itself, or stuck: that fails the run, and isn't only written down
+if grep -q "Process: $P" shots/crash.txt || [ -s shots/macet.txt ]; then echo "::error::aplikasi tertutup sendiri atau macet"; grep -A12 "Process: $P" shots/crash.txt; cat shots/macet.txt; exit 1; fi

@@ -12,6 +12,19 @@ import org.junit.runner.RunWith
 /** Makes a real PO Token in the phone's own WebView, then asks YouTube for a video's addresses with it. */
 @RunWith(AndroidJUnit4::class)
 class TokenTest {
+    /** A 403 is told on the main thread, which the WebView of the token needs too: 2.0.2 stood still here for good. */
+    @Test(timeout = 90_000) fun refusalNeverHoldsTheScreen() {
+        val i = InstrumentationRegistry.getInstrumentation()
+        PoTokens.start(i.targetContext); YouTube.tokens = PoTokens
+        val making = kotlin.concurrent.thread { runCatching { PoTokens.pair("aqz-KE-bpKQ") } }
+        for (n in 1..20) {
+            val done = java.util.concurrent.CountDownLatch(1)
+            android.os.Handler(android.os.Looper.getMainLooper()).post { YouTube.refused("aqz-KE-bpKQ"); done.countDown() }
+            assertTrue("thread utama macet", done.await(4, java.util.concurrent.TimeUnit.SECONDS)); Thread.sleep(250)
+        }
+        making.join(60_000)
+    }
+
     @Test fun tokenOpensTheStream() {
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
         PoTokens.start(ctx)

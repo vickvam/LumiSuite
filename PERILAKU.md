@@ -68,6 +68,9 @@ Inti keinginan pemilik: aplikasi terasa akrab sejak pertama dibuka, halus, tidak
 
 ## Memuat, jaringan, dan galat
 
+- Thread utama tidak pernah menunggu: tanpa `runBlocking`, `await`, atau kunci (`@Synchronized`) yang juga dipegang pekerjaan jaringan atau WebView. WebView sendiri memerlukan thread utama, jadi menunggunya dari sana membekukan aplikasi selamanya.
+- Cookie WebView berisi sesi masuk pengguna. Jangan dihapus kecuali pengguna menekan Keluar.
+- Kode yang diambil dari proyek lain diperiksa anggapannya (misalnya "aplikasi ini tidak punya akun") sebelum dipakai.
 - Tidak ada yang memuat tanpa akhir. Selalu ada batas waktu, percobaan lain secara otomatis, lalu pesan yang jelas dengan tombol "Coba lagi" yang benar-benar mencoba ulang.
 - Kalau satu jalur ditolak, coba jalur lain sendiri dan lanjutkan dari titik terakhir. Jangan menyimpan dan memakai ulang sesuatu yang sudah ditolak.
 - Satu bagian yang gagal tidak menghambat bagian lain.

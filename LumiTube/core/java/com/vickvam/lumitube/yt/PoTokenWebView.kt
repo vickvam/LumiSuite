@@ -408,6 +408,8 @@ class PoTokenWebView private constructor(
     ) {
         val generation = attestationGeneration.get()
         scope.launch(exceptionHandler) {
+            // read from the player's code: that may be downloaded first, and waits for Solver, which itself waits for this thread
+            val key = withContext(Dispatchers.IO) { googleApiKey() }
             val requestBuilder =
                 okhttp3.Request
                     .Builder()
@@ -417,7 +419,7 @@ class PoTokenWebView private constructor(
                             "User-Agent" to userAgent,
                             "Accept" to "application/json",
                             "Content-Type" to "application/json+protobuf",
-                            "x-goog-api-key" to GOOGLE_API_KEY,
+                            "x-goog-api-key" to key,
                             "x-user-agent" to "grpc-web-javascript/0.1",
                         ).toHeaders(),
                     ).url(url)
@@ -475,8 +477,8 @@ class PoTokenWebView private constructor(
     companion object {
         private const val TAG = "PoTokenWebView"
         // Flow carries this key as a constant; it is instead read from the player code Solver already downloads, so no
-        // key is written down in this repo.
-        private val GOOGLE_API_KEY: String get() = com.vickvam.lumitube.yt.Solver.serviceKeys().lastOrNull().orEmpty()
+        // key is written down in this repo. Never on the main thread.
+        private fun googleApiKey(): String = com.vickvam.lumitube.yt.Solver.serviceKeys().lastOrNull().orEmpty()
         private const val REQUEST_KEY = "O43z0dpjhgX20SCx4KAo"
         private const val USER_AGENT =
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) " +
@@ -488,7 +490,7 @@ class PoTokenWebView private constructor(
         fun webViewUserAgent(context: Context): String = WebSettings.getDefaultUserAgent(context.applicationContext).replace("; wv", "")
 
         private val httpClient: OkHttpClient by lazy {
-            OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS).build()
+            OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS).callTimeout(15, TimeUnit.SECONDS).build()
         }
 
         /**

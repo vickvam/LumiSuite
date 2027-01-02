@@ -1,5 +1,12 @@
 # Perubahan
 
+## 2.0.3 — 2 Januari 2027
+
+- Aplikasi tidak lagi membeku saat video ditekan atau saat YouTube menolak alamat video (403): token dibuat dan dibuang tanpa menahan layar
+- Shorts tidak lagi menutup aplikasi (NoSuchFieldError `$stable`)
+- Akun YouTube tidak lagi ikut keluar saat token diganti
+- Pembuatan token dibatasi waktunya; lewat dari itu, video dicari lewat jalur lain
+
 ## 2.0.2 — 2 Januari 2027
 
 - PO Token kini memakai kode Flow apa adanya (GPL-3.0): token pemutar dibuat dari tantangan halaman YouTube sendiri (terikat visitor dan versi klien halaman), token streaming diikat ke 11 karakter visitor id. Inilah yang membuat video dan lagu diputar sampai habis tanpa galat 403
