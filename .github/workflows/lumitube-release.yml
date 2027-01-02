@@ -47,6 +47,7 @@ jobs:
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           publish() { # which APK, the start of its tag, its name, its changelog
             "$BT/apksigner" verify --print-certs "release/$1"
+            "$BT/apksigner" verify --print-certs "release/$1" | grep -qi 391c3d408f9d78642f1f825173bd61a79d1de932d32f177ab3c371e8d89046b0 || { echo "::error::$1 ditandatangani kunci lain: HP akan menolaknya"; exit 1; }
             V=$("$BT/aapt2" dump badging "release/$1" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p" | head -1)
             cp "release/$1" "$3-$V.apk"
             awk -v v="$V" '/^## /{on=($2==v)} on&&!/^## /' "$4" > notes.md

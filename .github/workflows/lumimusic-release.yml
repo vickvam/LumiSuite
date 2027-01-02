@@ -1,6 +1,8 @@
 name: LumiMusic release
 # Publishes a new version when a signed APK is pushed to LumiMusic/release
+# or runs by hand to build and sign it, with the same two secrets as LumiTube
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths: ["LumiMusic/release/*.apk"]
@@ -9,10 +11,26 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 40
     defaults: { run: { working-directory: LumiMusic } }
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        if: github.event_name == 'workflow_dispatch'
+        with: { distribution: temurin, java-version: "21" }
+      - name: Build and sign
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          KEY: ${{ secrets.LUMITUBE_KEYSTORE_BASE64 }}
+          LUMITUBE_KEYSTORE_PASSWORD: ${{ secrets.LUMITUBE_KEYSTORE_PASSWORD }}
+        run: |
+          [ -n "$KEY" ] || { echo "::error::Secret LUMITUBE_KEYSTORE_BASE64 belum diisi"; exit 1; }
+          echo "$KEY" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          export LUMITUBE_KEYSTORE="$RUNNER_TEMP/release.keystore"
+          chmod +x gradlew
+          ./gradlew --console=plain :app:testDebugUnitTest :app:assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk release/LumiMusic.apk
+          rm -f "$RUNNER_TEMP/release.keystore"
       - name: Nothing the code reads is missing from the APK
         run: python3 ../tools/cek-apk.py release/*.apk
       - name: Publish
@@ -20,6 +38,7 @@ jobs:
         run: |
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$BT/apksigner" verify --print-certs release/LumiMusic.apk
+          "$BT/apksigner" verify --print-certs release/LumiMusic.apk | grep -qi 391c3d408f9d78642f1f825173bd61a79d1de932d32f177ab3c371e8d89046b0 || { echo "::error::ditandatangani kunci lain: HP akan menolaknya"; exit 1; }
           V=$("$BT/aapt2" dump badging release/LumiMusic.apk | sed -n "s/.*versionName='\([^']*\)'.*/\1/p" | head -1)
           cp release/LumiMusic.apk "LumiMusic-$V.apk"
           awk -v v="$V" '/^## /{on=($2==v)} on&&!/^## /' CHANGELOG.md > notes.md
