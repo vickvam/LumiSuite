@@ -21,7 +21,13 @@ class App : Application(), SingletonImageLoader.Factory {
         Now.start(this)
         Store.followNetwork()
         Solver.start(this)
-        Store.scope.launch(Dispatchers.IO) { YouTube.warm() }
+        // the phone can make the PO Tokens YouTube asks for; a system without its own WebView keeps to the older ways
+        val canToken = packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_WEBVIEW)
+        if (canToken) {
+            com.vickvam.lumimusic.yt.PoTokens.start(this)
+            YouTube.tokens = com.vickvam.lumimusic.yt.PoTokens
+        }
+        Store.scope.launch(Dispatchers.IO) { YouTube.warm(); if (canToken) com.vickvam.lumimusic.yt.PoTokens.warm() }
     }
     override fun newImageLoader(context: PlatformContext): ImageLoader = ImageLoader.Builder(context)
         .memoryCache { MemoryCache.Builder().maxSizePercent(context, if (Store.fast) 0.12 else 0.22).build() }.allowRgb565(Store.fast).crossfade(!Store.fast).build()

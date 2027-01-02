@@ -20,7 +20,13 @@ class App : Application(), SingletonImageLoader.Factory {
         Now.start(this)
         Store.followNetwork()
         com.vickvam.lumitube.yt.Solver.start(this)
-        Store.scope.launch(Dispatchers.IO) { com.vickvam.lumitube.yt.YouTube.warm() }
+        // the phone can make the PO Tokens YouTube asks for; the television's system has no WebView, and there it stays off
+        val canToken = packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_WEBVIEW)
+        if (canToken) {
+            com.vickvam.lumitube.yt.PoTokens.start(this)
+            com.vickvam.lumitube.yt.YouTube.tokens = com.vickvam.lumitube.yt.PoTokens
+        }
+        Store.scope.launch(Dispatchers.IO) { com.vickvam.lumitube.yt.YouTube.warm(); if (canToken) com.vickvam.lumitube.yt.PoTokens.warm() }
     }
 
     override fun newImageLoader(context: PlatformContext): ImageLoader = ImageLoader.Builder(context)

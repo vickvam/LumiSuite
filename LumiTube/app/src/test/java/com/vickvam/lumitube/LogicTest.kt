@@ -229,6 +229,26 @@ class LogicTest {
         assertEquals(seen, phone.get()); assertEquals(shown, tv.get()); assertNotEquals(phone.get(), tv.get())
     }
 
+    @Test fun tokenGoesOnAddresses() {
+        assertEquals("https://x/a?itag=140&pot=ab%2BC", com.vickvam.lumitube.yt.withPoToken("https://x/a?itag=140", "ab+C"))
+        assertEquals("https://x/a?pot=t", com.vickvam.lumitube.yt.withPoToken("https://x/a", "t"))
+        // never twice: the address may already carry one
+        assertEquals("https://x/a?pot=one", com.vickvam.lumitube.yt.withPoToken("https://x/a?pot=one", "two"))
+        assertEquals("https://x/a?pot=t", com.vickvam.lumitube.yt.withPoToken("https://x/a?pot=t", ""))
+    }
+
+    @Test fun readsVisitorAndTokens() {
+        // "CgtZUzZ0bmsxV1M2TSi62uHZBjIKCgJVUxIEGgAgHw==": field 1 is the 11 characters "YS6tnk1WS6M"
+        assertEquals("YS6tnk1WS6M", com.vickvam.lumitube.yt.visitorIdOf("CgtZUzZ0bmsxV1M2TSi62uHZBjIKCgJVUxIEGgAgHw%3D%3D"))
+        assertEquals("YS6tnk1WS6M", com.vickvam.lumitube.yt.visitorIdOf("CgtZUzZ0bmsxV1M2TSi62uHZBjIKCgJVUxIEGgAgHw=="))
+        assertNull(com.vickvam.lumitube.yt.visitorIdOf(""))
+        assertNull(com.vickvam.lumitube.yt.visitorIdOf("bukan base64 !!"))
+        assertFalse(com.vickvam.lumitube.yt.isLowTrustPo("a".repeat(116)))
+        assertTrue(com.vickvam.lumitube.yt.isLowTrustPo("a".repeat(60)))
+        // a token decodes to bytes: url-safe, with '.' standing for padding
+        assertEquals("ab>", String(com.vickvam.lumitube.yt.tokenBytes("YWI-")))
+    }
+
     @Test fun wholePictures() {
         fun b(vararg n: Int) = ByteArray(n.size) { n[it].toByte() }
         val sidx = b(0, 0, 0, 56) + "sidx".toByteArray() + b(0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 3, 232, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2) + b(0, 0, 1, 0, 0, 0, 20, 0, 0x90, 0, 0, 0) + b(0, 0, 1, 0, 0, 0, 20, 0, 0x90, 0, 0, 0)

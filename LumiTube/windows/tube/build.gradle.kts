@@ -13,7 +13,7 @@ val adapt by tasks.registering(Adapt::class) {
     out.set(layout.buildDirectory.dir("bersama"))
     common.set(COMMON)
     take.set(listOf("Store.kt", "Playback.kt", "Reels.kt", "Lineup.kt", "OnAir.kt", "Party.kt", "Recorder.kt", "Downloads.kt", "Updater.kt",
-        "yt/Cuts.kt", "yt/Solver.kt", "yt/Subtitles.kt", "yt/Videos.kt", "yt/YouTube.kt",
+        "yt/Cuts.kt", "yt/Solver.kt", "yt/Subtitles.kt", "yt/Videos.kt", "yt/YouTube.kt", "yt/PoTokenRules.kt",
         "ui/Theme.kt", "ui/Intro.kt", "ui/Parts.kt", "ui/Cards.kt", "ui/Feeds.kt", "ui/Frame.kt", "ui/LiveChat.kt",
         "ui/Browse.kt", "ui/Pages.kt", "ui/Panels.kt", "ui/Pick.kt", "ui/History.kt", "ui/PartyPage.kt", "ui/Watch.kt", "ui/Ripples.kt"))
     rules.set(mapOf(

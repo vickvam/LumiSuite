@@ -20,6 +20,14 @@ class LogicTest {
         c.flow(at(9050), 0.5f); assertEquals(0.157f, c.turn - b, 0.01f)
     }
 
+    @Test fun tokenGoesOnAddresses() {
+        assertEquals("https://x/a?itag=140&pot=ab%2BC", com.vickvam.lumimusic.yt.withPoToken("https://x/a?itag=140", "ab+C"))
+        assertEquals("https://x/a?pot=one", com.vickvam.lumimusic.yt.withPoToken("https://x/a?pot=one", "two"))
+        assertEquals("YS6tnk1WS6M", com.vickvam.lumimusic.yt.visitorIdOf("CgtZUzZ0bmsxV1M2TSi62uHZBjIKCgJVUxIEGgAgHw%3D%3D"))
+        assertTrue(com.vickvam.lumimusic.yt.isLowTrustPo("a".repeat(60)))
+        assertFalse(com.vickvam.lumimusic.yt.isLowTrustPo("a".repeat(116)))
+    }
+
     @Test fun lengths() { assertEquals(213.0, seconds("3.33")!!, 0.0); assertEquals(3723.0, seconds("1:02:03")!!, 0.0); assertNull(seconds("2026")); assertNull(seconds("283 jt")) }
 
     @Test fun timedWords() {

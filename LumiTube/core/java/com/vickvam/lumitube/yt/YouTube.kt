@@ -26,6 +26,7 @@ const val APP_UA = "LumiTube/1.0 (https://github.com/vickvam/LumiSuite)"
 private const val TV_UA = "Mozilla/5.0 (SMART-TV; Linux; Tizen 2.4.0) AppleWebKit/538.1 (KHTML, like Gecko) Version/2.4.0 TV Safari/538.1"
 private const val PRODUCER_UA = "com.google.ios.youtubeproducer/0.147.945 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X;)"
 private const val VISION_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 15_7_3) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15"
+private const val MWEB_UA = "Mozilla/5.0 (iPad; CPU OS 16_7_10 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6 Mobile/15E148 Safari/604.1,gzip(gfe)"
 
 fun open(url: String, timeoutMs: Int = 15_000, headers: Map<String, String> = emptyMap()): HttpURLConnection =
     (URL(url).openConnection() as HttpURLConnection).apply {
@@ -101,6 +102,10 @@ object YouTube {
     fun anotherVisitor() = newVisitor()
     init { NewPipe.init(Dl) }
 
+    /** Where the PO Tokens come from; null where none can be made (Windows, the television), and then the ways that
+     *  need none are all there is. */
+    @Volatile var tokens: TokenSource? = null
+
     private val resolved = ConcurrentHashMap<String, Addresses>()
     @Volatile private var visitor: String? = null
     /** Till then every address is tried before it's given out: one was refused just now. */
@@ -124,8 +129,13 @@ object YouTube {
     fun forget(id: String) { resolved.remove(id) }
     /** Where a video is, when that is known from elsewhere. */
     fun keep(id: String, a: Addresses) { resolved[id] = a }
-    /** YouTube answered 403 at this one's address, as it does now and then: the next ones are tried first. */
-    fun refused(id: String) { resolved.remove(id); if (!strict) runCatching { net.connectionPool.evictAll() }; strictTill = System.currentTimeMillis() + 10 * 60_000 }
+    /** YouTube answered 403 at this one's address, as it does now and then: the next tokens and addresses are made new. */
+    fun refused(id: String) {
+        resolved.remove(id)
+        if (!strict) runCatching { net.connectionPool.evictAll() }
+        strictTill = System.currentTimeMillis() + 10 * 60_000
+        runCatching { tokens?.refused() }
+    }
 
     /** Does YouTube send what it said is there? Two bytes of the picture and of the sound tell. Only a plain refusal counts as no. */
     private fun answers(a: Addresses): Boolean {
@@ -139,16 +149,26 @@ object YouTube {
 
     /** The quick way, tried out; refused, once more as somebody new. */
     private fun tried(id: String): Addresses? {
+        byToken(id)?.let { return it }
         visionOs(id)?.let { if (answers(it)) return it }
         if (refusals[id].orEmpty().isNotEmpty() || id in lives) return null
         strictTill = System.currentTimeMillis() + 10 * 60_000
         newVisitor()
-        return visionOs(id, 1)?.takeIf(::answers)
+        return visionOs(id, 1)?.takeIf(::answers) ?: byToken(id)
     }
 
-    fun innertube(call: String, client: JSONObject, body: JSONObject = JSONObject(), site: String = "www", signedIn: Boolean = false, agent: String = VISION_UA, embed: Boolean = false, only: String? = null): JSONObject {
+    /** YouTube's own web player, with the PO Token made from the same page's visitor: it alone serves a video past the
+     *  minute the others stop at. */
+    private fun byToken(id: String): Addresses? {
+        val pair = runCatching { tokens?.pair(id) }.getOrNull() ?: return null
+        return runCatching { signed(id, WEB, pair)?.takeIf(::answers) }.getOrNull()
+    }
+
+    fun innertube(call: String, client: JSONObject, body: JSONObject = JSONObject(), site: String = "www", signedIn: Boolean = false, agent: String = VISION_UA, embed: Boolean = false, only: String? = null, poToken: String? = null): JSONObject {
         body.put("context", JSONObject().put("client", client).apply { if (embed) put("thirdParty", JSONObject().put("embedUrl", "https://github.com/")) })
         val headers = mutableMapOf("Content-Type" to "application/json", "User-Agent" to agent)
+        // the token goes in the answer and beside the request, as YouTube's own page sends it
+        poToken?.takeIf { it.isNotEmpty() }?.let { body.put("serviceIntegrityDimensions", JSONObject().put("poToken", it)) }
         // the parts of the answer that are wanted, which makes it much smaller
         if (only != null) headers["X-Goog-FieldMask"] = only
         if (signedIn) headers += Account.headers() ?: throw IOException("Belum masuk ke YouTube")
@@ -201,7 +221,8 @@ object YouTube {
 
     private fun lookUp(id: String): Addresses {
         instead?.let { return it(id).also { a -> resolved[id] = a } }
-        val quick = runCatching { if (strict) tried(id) else visionOs(id) }.getOrNull()
+        // the token first: what it gives plays to the end, where the others stop a minute in
+        val quick = runCatching { if (strict) tried(id) else byToken(id) ?: visionOs(id) }.getOrNull()
         return (quick ?: byOther(id)).also { if (resolved.size > 80) resolved.clear(); resolved[id] = it }
     }
 
@@ -246,6 +267,7 @@ object YouTube {
         "Mozilla/5.0 (SMART-TV; Linux; Tizen 2.4.0) AppleWebKit/538.1 (KHTML, like Gecko) Version/2.4.0 TV Safari/538.1")
     private val SAFARI = Client({ JSONObject().put("clientName", "WEB").put("clientVersion", "2.20260708.00.00") }, "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.5 Safari/605.1.15,gzip(gfe)")
     private val MWEB = Client({ JSONObject().put("clientName", "MWEB").put("clientVersion", "2.20260708.05.00") }, "Mozilla/5.0 (iPad; CPU OS 16_7_10 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6 Mobile/15E148 Safari/604.1,gzip(gfe)")
+    private val WEB = Client({ JSONObject().put("clientName", "WEB").put("clientVersion", "2.20261122.00.00") }, BROWSER_UA)
     private val IOS = Client({ JSONObject().put("clientName", "IOS").put("clientVersion", "21.26.4").put("deviceMake", "Apple").put("deviceModel", "iPhone16,2").put("osName", "iPhone").put("osVersion", "18.3.2.22D82") }, "com.google.ios.youtube/21.26.4 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X;)")
     private val PRODUCER = Client({ JSONObject().put("clientName", "IOS_PRODUCER").put("clientVersion", "0.147.945").put("deviceMake", "Apple").put("deviceModel", "iPhone16,2").put("osName", "iPhone").put("osVersion", "18.3.2.22D82") }, PRODUCER_UA)
     private val EMBEDDED = Client({ JSONObject().put("clientName", "WEB_EMBEDDED_PLAYER").put("clientVersion", "2.20260708.00.00") },
@@ -254,8 +276,9 @@ object YouTube {
     /** Another of YouTube's own apps whose addresses come open. */
     private fun producer(id: String): Addresses? = read(innertube("player", PRODUCER.body().put("hl", "en").put("visitorData", visitorId()), JSONObject().put("videoId", id).put("contentCheckOk", true).put("racyCheckOk", true), agent = PRODUCER.agent))?.takeIf(::answers)
 
-    /** Clients whose addresses come locked: the player's own code, run by `Solver`, opens them. */
-    private fun signed(id: String, by: Client): Addresses? {
+    /** Clients whose addresses come locked: the player's own code, run by `Solver`, opens them. Web players asked with a
+     *  PO Token serve a whole video, and the request then names the same visitor and page version the token was made for. */
+    private fun signed(id: String, by: Client, token: PoTokenPair? = null): Addresses? {
         val stamp = Solver.stamp()
         val playback = JSONObject().put("html5Preference", "HTML5_PREF_WANTS").put("signatureTimestamp", stamp)
         val body = JSONObject().put("videoId", id).put("contentCheckOk", true).put("racyCheckOk", true)
@@ -264,7 +287,10 @@ object YouTube {
             Regex("\"encryptedHostFlags\":\"([^\"]+)\"").find(page)?.let { playback.put("encryptedHostFlags", it.groupValues[1]) }
         }
         body.put("playbackContext", JSONObject().put("contentPlaybackContext", playback))
-        val answer = innertube("player", by.body().put("hl", "en").put("visitorData", visitorId()), body, agent = by.agent, embed = by.embedded)
+        val client = by.body().put("hl", "en").put("visitorData", token?.visitorData?.takeIf { it.isNotEmpty() } ?: visitorId())
+        // the token was made for the page's own version and visitor: the request must be the same one
+        token?.clientVersion?.takeIf { it.isNotEmpty() }?.let { client.put("clientVersion", it) }
+        val answer = innertube("player", client, body, agent = by.agent, embed = by.embedded, poToken = token?.player)
         val formats = answer.optJSONObject("streamingData")?.optJSONArray("adaptiveFormats")?.objects().orEmpty()
         val locks = formats.associateWith { f -> f.optString("signatureCipher").ifEmpty { null }?.let(::query) }
         fun raw(f: JSONObject) = locks[f]?.get("url") ?: f.optString("url")
@@ -275,8 +301,14 @@ object YouTube {
             query(url.substringAfter('?'))["n"]?.let { n -> solved.second[n]?.let { url = url.replace(Regex("([?&]n=)[^&]+"), "$1" + URLEncoder.encode(it, "UTF-8")) } }
             f.put("url", url)
         }
-        return read(answer)
+        return (read(answer) ?: return null).let { a -> if (token == null) a else a.tokenized(token.stream) }
     }
+
+    /** The same addresses, each carrying the token that says how they were made. */
+    private fun Addresses.tokenized(stream: String) = Addresses(
+        pictures.map { it.copy(url = withPoToken(it.url, stream)) }, withPoToken(sound, stream), soundSize, captions, board, at, hls, about,
+        withPoToken(plainSound, stream), plainSize,
+    )
 
     private fun query(q: String): Map<String, String> = q.split('&').filter { '=' in it }.associate { it.substringBefore('=') to java.net.URLDecoder.decode(it.substringAfter('='), "UTF-8") }
 
@@ -370,7 +402,13 @@ object YouTube {
 
     /** Headers the stream's client expects, or the download is refused or slowed. */
     fun headersFor(url: String): Map<String, String> =
-        if ("c=VISIONOS" in url) mapOf("User-Agent" to VISION_UA) else if ("c=TVHTML5" in url) mapOf("User-Agent" to TV_UA) else if ("c=IOS_PRODUCER" in url) mapOf("User-Agent" to PRODUCER_UA) else if ("/manifest" in url || "/videoplayback/" in url) mapOf("User-Agent" to VISION_UA) else mapOf("Origin" to "https://www.youtube.com", "Referer" to "https://www.youtube.com/")
+        if ("c=VISIONOS" in url) mapOf("User-Agent" to VISION_UA)
+        else if ("c=MWEB" in url) mapOf("User-Agent" to MWEB_UA)
+        else if ("c=WEB_EMBEDDED_PLAYER" in url) mapOf("User-Agent" to MWEB_UA)
+        else if ("c=TVHTML5" in url) mapOf("User-Agent" to TV_UA)
+        else if ("c=IOS_PRODUCER" in url) mapOf("User-Agent" to PRODUCER_UA)
+        else if ("/manifest" in url || "/videoplayback/" in url) mapOf("User-Agent" to VISION_UA)
+        else mapOf("Origin" to "https://www.youtube.com", "Referer" to "https://www.youtube.com/")
 
     private object Dl : Downloader() {
         override fun execute(request: Request): Response {
