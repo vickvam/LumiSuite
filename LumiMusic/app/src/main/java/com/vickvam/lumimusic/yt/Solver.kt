@@ -46,6 +46,12 @@ object Solver {
         return f
     }
 
+    /** The keys YouTube's own player carries, one of which its attestation service answers. They are not written down
+     *  here: they are read from the player's code, which is already kept for the signatures. None when it can't be read. */
+    @Synchronized fun serviceKeys(): List<String> = runCatching {
+        Regex("AIza[0-9A-Za-z_\\-]{35}").findAll(code().readText()).map { it.value }.distinct().toList()
+    }.getOrDefault(emptyList())
+
     fun stamp(): Int {
         val f = code()
         if (stamp == 0) stamp = Regex("(?:signatureTimestamp|sts)\\s*:\\s*(\\d{5})").find(f.readText())?.groupValues?.get(1)?.toInt() ?: throw IOException("Kode pemutar YouTube tidak terbaca")

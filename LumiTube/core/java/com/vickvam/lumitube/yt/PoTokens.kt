@@ -103,9 +103,7 @@ object PoTokens : TokenSource {
         load(script, interpreter)?.let { throw IOException(it) }
         say("__lumi.start(${JSONObject.quote(program)},${JSONObject.quote(name)},${JSONObject.quote(event)})")
         val answer = JSONObject(say("__lumi.snapshot(\"\")"))
-        // the key the page itself calls the service with: never written down here
-        val key = Regex("\"INNERTUBE_API_KEY\":\"([^\"]+)\"").find(html)?.groupValues?.get(1).orEmpty()
-        if (key.isEmpty()) throw IOException("Tanpa kunci halaman")
+        val key = serviceKey() ?: throw IOException("Tanpa kunci layanan")
         say("__lumi.minter(${JSONObject.quote(exchange(answer.optString("answer"), key))})")
         return Check().also { it.at = now; it.visitorData = visitor; it.clientVersion = version; it.apiKey = key; checks[site.home] = it }
     }
@@ -121,6 +119,9 @@ object PoTokens : TokenSource {
         for (i in 0 until all.length()) (all.opt(i) as? String)?.takeIf { it.length > 40 }?.let { return it }
         throw IOException("Tanpa kunci")
     }
+
+    /** The key YouTube's own player calls its attestation service with; none of the page's own keys answer it. */
+    private fun serviceKey(): String? = runCatching { Solver.serviceKeys().lastOrNull() }.getOrNull()
 
     private fun mint(c: Check, binding: String): String {
         val token = say("__lumi.mint(${JSONObject.quote(binding)})")
