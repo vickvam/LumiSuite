@@ -44,6 +44,10 @@ object PoTokens : TokenSource {
     private val talk = Talk()
     private val checks = HashMap<String, Check>()
 
+    /** Why the last token failed, in a few words; for the notes. */
+    @Volatile var lastError: String? = null
+        private set
+
     /** Refused by YouTube: the check runs again for the next video. */
     @Synchronized override fun refused() { checks.clear() }
 
@@ -54,9 +58,8 @@ object PoTokens : TokenSource {
     @Synchronized override fun pair(videoId: String): PoTokenPair? = runCatching {
         val c = checkOf(WEB) ?: return@runCatching null
         val content = token(c, videoId)
-        val id = visitorIdOf(c.visitorData) ?: c.visitorData
-        PoTokenPair(content, token(c, id), c.visitorData, c.clientVersion)
-    }.onFailure { android.util.Log.w("LumiTube", "po token: ${it.javaClass.simpleName} ${it.message}") }.getOrNull()
+        PoTokenPair(content, content, c.visitorData, c.clientVersion)
+    }.onFailure { lastError = "${it.javaClass.simpleName}: ${it.message}"; android.util.Log.w("Lumi", "po token: $lastError") }.getOrNull()
 
     /** A token bound to [videoId] (a content-bound one, as YouTube's own page asks), kept while it is good. */
     private fun token(c: Check, videoId: String): String {
@@ -88,7 +91,7 @@ object PoTokens : TokenSource {
         if (visitor.isEmpty() || version.isEmpty() || program.isEmpty() || name.isEmpty() || url.isEmpty()) throw IOException("Tantangan tidak lengkap")
         val interpreter = open(if (url.startsWith("//")) "https:$url" else url, 10_000, mapOf("User-Agent" to BROWSER_UA)).inputStream.use { it.bufferedReader().readText() }
         val script = ctx.assets.open("po-token.js").bufferedReader().use { it.readText() }
-        load(script, interpreter)
+        load(script, interpreter)?.let { throw IOException(it) }
         say("__lumi.start(${JSONObject.quote(program)},${JSONObject.quote(name)},${JSONObject.quote(event)})")
         val answer = JSONObject(say("__lumi.snapshot(\"\")"))
         // the key the page itself calls the service with: never written down here
@@ -118,10 +121,11 @@ object PoTokens : TokenSource {
 
     // ---------- the WebView ----------
 
-    /** A page nobody sees, with no cookies of ours and no way to the network: only the check runs there. */
-    private fun load(script: String, interpreter: String) {
+    /** A page nobody sees, with no cookies of ours and no way to the network: only the check runs there.
+     *  Returns what went wrong, or null when the check's code is in place. */
+    private fun load(script: String, interpreter: String): String? {
         val armed = CountDownLatch(1)
-        val page = "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><script>$script</script><script>$interpreter</script></head><body></body></html>"
+        var wrong: String? = null
         main.post {
             runCatching {
                 val w = web ?: WebView(ctx).also { w ->
@@ -134,12 +138,20 @@ object PoTokens : TokenSource {
                     web = w
                 }
                 w.webViewClient = object : android.webkit.WebViewClient() {
-                    override fun onPageFinished(view: WebView, url: String) { armed.countDown() }
+                    override fun onPageFinished(view: WebView, url: String) {
+                        view.evaluateJavascript(script, null)
+                        view.evaluateJavascript(interpreter, null)
+                        view.evaluateJavascript("typeof __lumi === 'object' && typeof __lumi.start === 'function' ? 'ok' : 'script'") { r ->
+                            if (r.orEmpty().trim('"') != "ok") wrong = "kode tidak termuat"
+                            armed.countDown()
+                        }
+                    }
                 }
-                w.loadDataWithBaseURL("https://www.youtube.com/", page, "text/html", "utf-8", null)
-            }.onFailure { armed.countDown() }
+                w.loadDataWithBaseURL("https://www.youtube.com/", "<!DOCTYPE html><html><head><meta charset=\"utf-8\"></head><body></body></html>", "text/html", "utf-8", null)
+            }.onFailure { wrong = it.toString(); armed.countDown() }
         }
-        armed.await(10, TimeUnit.SECONDS)
+        if (!armed.await(15, TimeUnit.SECONDS)) return "halaman terlalu lama"
+        return wrong
     }
 
     /** One piece of the script, and what it answered. */

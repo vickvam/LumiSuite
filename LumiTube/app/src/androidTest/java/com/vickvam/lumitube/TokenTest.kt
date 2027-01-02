@@ -18,8 +18,8 @@ class TokenTest {
         YouTube.tokens = PoTokens
         val visitor = YouTube.visitorId()
         val pair = PoTokens.pair("aqz-KE-bpKQ")
-        println("LUMI token: pair=${pair != null} player=${pair?.player?.length} stream=${pair?.stream?.length} visitor=${visitorIdOf(visitor) != null}")
-        assertTrue(pair != null && pair.player.length > 20)
+        println("LUMI token: pair=${pair != null} player=${pair?.player?.length} stream=${pair?.stream?.length} visitor=${visitorIdOf(visitor) != null} why=${PoTokens.lastError}")
+        assertTrue("token tidak dibuat: ${PoTokens.lastError}", pair != null && pair.player.length > 20)
         val a = YouTube.video("aqz-KE-bpKQ")
         fun code(u: String) = com.vickvam.lumitube.yt.open(u, 15_000, YouTube.headersFor(u) + ("Range" to "bytes=0-2047")).let { c -> c.responseCode }
         println("LUMI token: heights=${a.heights} gambar=${code(a.pick(720, false).url)} suara=${code(a.sound)} pot=${"pot=" in a.sound}")
