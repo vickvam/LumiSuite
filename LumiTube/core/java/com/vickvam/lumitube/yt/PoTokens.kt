@@ -77,9 +77,18 @@ object PoTokens : TokenSource {
         checks[site.home]?.takeIf { now - it.at < CHECK_LIFE }?.let { return it }
         val html = open(site.home, 8_000, mapOf("User-Agent" to BROWSER_UA, "Accept-Language" to "en-US", "Cookie" to site.cookie))
             .inputStream.use { it.bufferedReader().readText() }
-        val at = html.indexOf("window.ytAtN(")
+        // the page calls ytAtN with the challenge packed inside a JavaScript string: ytAtN({'R': '...\x7b...'})
+        var at = html.indexOf("window.ytAtN(")
+        while (at >= 0) {
+            var i = at + "window.ytAtN(".length
+            while (i < html.length && html[i].isWhitespace()) i++
+            if (i < html.length && html[i] == '{') break
+            at = html.indexOf("window.ytAtN(", at + 1)
+        }
         if (at < 0) throw IOException("Halaman tanpa tantangan")
-        val quoted = html.indexOf('\'', at)
+        val r = html.indexOf("'R':", at)
+        if (r < 0) throw IOException("Tantangan tidak berbentuk R")
+        val quoted = html.indexOf('\'', r + 4)
         val json = JSONObject(decodeJs(html, quoted + 1, '\''))
         val bg = json.optJSONObject("bgChallenge") ?: throw IOException("Tantangan tidak terbaca")
         val visitor = Regex("\"(?:VISITOR_DATA|EOM_VISITOR_DATA)\":\"([^\"]+)\"").find(html)?.groupValues?.get(1).orEmpty().replace("%3D", "=", true)
